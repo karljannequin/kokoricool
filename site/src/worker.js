@@ -3,7 +3,16 @@ import ACCUEIL from "./index.html";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import BADGE from "./img/badge.webp";
-const IMAGES = { "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE };
+import M_menage from "./img/metiers/menage.webp";
+import M_bricolage from "./img/metiers/bricolage.webp";
+import M_jardin from "./img/metiers/jardin.webp";
+import M_demenagement from "./img/metiers/demenagement.webp";
+import M_animaux from "./img/metiers/animaux.webp";
+import M_courses from "./img/metiers/courses.webp";
+import M_accompagnement from "./img/metiers/accompagnement.webp";
+import M_personne from "./img/metiers/personne.webp";
+import M_repassage from "./img/metiers/repassage.webp";
+const IMAGES = { "/img/metiers/menage.webp": M_menage, "/img/metiers/bricolage.webp": M_bricolage, "/img/metiers/jardin.webp": M_jardin, "/img/metiers/demenagement.webp": M_demenagement, "/img/metiers/animaux.webp": M_animaux, "/img/metiers/courses.webp": M_courses, "/img/metiers/accompagnement.webp": M_accompagnement, "/img/metiers/personne.webp": M_personne, "/img/metiers/repassage.webp": M_repassage, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS demandes (

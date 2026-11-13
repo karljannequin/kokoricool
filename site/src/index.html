@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2a5c">
 <title>Kokoricool · Services à domicile · À la maison, la vie est plus Cool !</title>
-<meta name="description" content="Ménage, repassage, jardinage, petit bricolage, compagnie, garde d'enfants : un réseau 100 % français de services à domicile près de chez vous. Services éligibles au crédit d'impôt.">
+<meta name="description" content="Ménage, repassage, jardin, bricolage, courses, garde d'animaux, accompagnement : un réseau 100 % français de services à domicile près de chez vous. Services éligibles au crédit d'impôt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Kalam:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -252,6 +252,47 @@ footer{background:#111a3a;color:#aab3d0;padding:50px 0 30px;font-size:14px}
   .ctas .btn{width:100%}
   .logo img{height:38px}
 }
+
+/* Cercle des métiers autour du logo */
+.orbite{position:relative;max-width:1180px;height:790px;margin:-20px auto 0}
+.anneau{position:absolute;inset:0;width:100%;height:100%}
+.centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,44%);text-align:center;z-index:2}
+.centre .hero-logo{width:100%}
+.centre .slogan{font-size:clamp(28px,2.8vw,40px);margin:4px 0 22px}
+.centre .ctas{margin-top:0}
+.bulle{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:184px;border:0;background:none;cursor:pointer;font:inherit;padding:0;z-index:3}
+.bulle .photo{display:block;width:150px;height:150px;margin:0 auto;border-radius:50%;background:#fff;border:3px solid var(--rouge);box-shadow:0 14px 34px rgba(27,42,92,.16);overflow:hidden;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.bulle .photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.28) translateY(4%);transition:transform .5s}
+.bulle .etiq{display:flex;align-items:center;gap:8px;margin:-26px auto 0;position:relative;background:var(--bleu);color:#fff;border-radius:999px;padding:6px 14px 6px 6px;width:max-content;max-width:200px;box-shadow:0 8px 20px rgba(27,42,92,.25);transition:background .25s}
+.bulle .etiq i{width:36px;height:36px;border-radius:50%;background:var(--rouge);display:grid;place-items:center;flex:none;border:2px solid #fff}
+.bulle .etiq svg{width:20px;height:20px}
+.bulle .etiq b{font-family:"Baloo 2";font-weight:700;font-size:15px;line-height:1.05;text-align:left}
+.bulle:hover .photo{transform:scale(1.08)}
+.bulle:hover .photo img{transform:scale(1.4) translateY(4%)}
+.bulle:hover .etiq{background:var(--rouge)}
+.bulle:hover .etiq i{background:var(--bleu)}
+@keyframes flotte{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes bulleIn{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.bulle{animation:flotte 5s ease-in-out calc(var(--i)*-.6s) infinite}
+.anim .bulle{animation:bulleIn .6s cubic-bezier(.3,1.5,.5,1) calc(2.1s + var(--i)*.09s) both,flotte 5s ease-in-out calc(3.2s + var(--i)*.3s) infinite}
+.anim .anneau ellipse{stroke-dasharray:0 100;animation:anneau 1.4s cubic-bezier(.6,0,.2,1) 1.8s forwards}
+@keyframes anneau{to{stroke-dasharray:1.6 1.6}}
+.anim .centre .hero-logo{animation:monte .8s cubic-bezier(.2,.7,.2,1) 1.75s both}
+.anim .centre .slogan{animation:monte .8s cubic-bezier(.2,.7,.2,1) 1.95s both}
+.anim .centre .ctas{animation:monte .6s cubic-bezier(.2,.7,.2,1) 2.3s both}
+@media (max-width:1100px){.orbite{height:760px}.bulle{width:160px}.bulle .photo{width:124px;height:124px}.bulle .etiq b{font-size:13.5px}}
+@media (max-width:900px){
+  .orbite{height:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 8px;padding:10px 16px 20px}
+  .anneau,.badge-fr{display:none}
+  .centre{position:static;transform:none;width:100%;grid-column:1/-1;margin-bottom:10px}
+  .bulle,.anim .bulle{position:static;transform:none;width:auto;animation:none}
+  .anim .bulle{animation:monte .5s ease-out calc(2.1s + var(--i)*.07s) both}
+  .bulle .photo{width:100px;height:100px}
+  .bulle .etiq{flex-direction:column;gap:2px;padding:0 8px 8px;margin-top:-18px;background:none;box-shadow:none;max-width:none;width:auto}
+  .bulle .etiq b{color:var(--bleu);text-align:center;font-size:13.5px}
+  .bulle .etiq i{width:32px;height:32px}
+}
+@media (max-width:420px){.orbite{gap:20px 2px}.bulle .photo{width:88px;height:88px}.bulle .etiq b{font-size:12.5px}}
 </style>
 <script>
 // L'animation d'ouverture se joue une fois par visite (sauf si l'utilisateur limite les animations)
@@ -284,7 +325,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add(
   <div class="wrap nav">
     <a class="logo" href="#" aria-label="Kokoricool, accueil"><img src="/img/logo.webp" alt="Kokoricool, services à domicile" width="150" height="62"></a>
     <nav class="menu">
-      <a href="#services">Nos services</a>
+      <a href="#accueil">Nos services</a>
       <a href="#demande">Devis gratuit</a>
       <a class="btn btn-rouge" href="#licence">Devenir licencié</a>
     </nav>
@@ -292,16 +333,16 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add(
 </header>
 
 <!-- ACCUEIL -->
-<section class="hero">
-  <div class="hero-photo"><img src="/img/photo.webp" alt="Une intervenante Kokoricool souriante avec une dame âgée" width="560" height="720"></div>
+<section class="hero" id="accueil">
   <img class="badge-fr" src="/img/badge.webp" alt="Un réseau 100 % français" width="245" height="255">
-  <div class="wrap hero-in">
-    <div class="hero-txt">
+  <div class="orbite">
+    <svg class="anneau" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="50" rx="41" ry="40" fill="none" stroke="#e2141c" stroke-width=".35" stroke-dasharray="1.6 1.6" vector-effect="non-scaling-stroke" pathLength="100"/></svg>
+    <div class="centre">
       <h1><img class="hero-logo" src="/img/logo.webp" alt="Kokoricool, services à domicile" width="750" height="310"></h1>
       <div class="main slogan">À la maison, la vie est plus <span class="souligne">Cool !<svg viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M4 9 Q150 -2 296 7" fill="none" stroke="#e2141c" stroke-width="4" stroke-linecap="round"/></svg></span></div>
-      <div class="tuiles"><button class="tuile" data-service="Ménage"><svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30h32l-4 22H18z" stroke="#1b2a5c"/><path d="M12 30h36" stroke="#1b2a5c"/><circle cx="24" cy="22" r="5" stroke="#1b2a5c"/><circle cx="34" cy="18" r="4" stroke="#1b2a5c"/><path d="M50 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" stroke="#e2141c"/></svg><b>Ménage<br>à domicile</b></button><button class="tuile" data-service="Repassage"><svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46h40c2-12-6-22-20-22h-8" stroke="#1b2a5c"/><path d="M8 46c0-8 8-14 18-14h20" stroke="#1b2a5c"/><path d="M8 50h42" stroke="#e2141c"/><path d="M44 12c4 0 4 4 8 4s4-4 8-4" stroke="#e2141c"/></svg><b>Repassage<br>à domicile</b></button><button class="tuile" data-service="Jardinage et extérieurs"><svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 36h28l-4 18H22z" stroke="#e2141c"/><path d="M32 36V22" stroke="#1b2a5c"/><path d="M32 26c0-10 8-16 18-16 0 10-8 16-18 16z" stroke="#1b2a5c"/><path d="M32 28c0-8-6-13-14-13 0 8 6 13 14 13z" stroke="#1b2a5c"/></svg><b>Jardinage<br>et extérieurs</b></button><button class="tuile" data-service="Petit bricolage"><svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50l22-22" stroke="#1b2a5c"/><path d="M40 10a10 10 0 0 0-4 18l14 14 6-6-14-14a10 10 0 0 0-2-12z" stroke="#1b2a5c"/><path d="M46 46l8 8" stroke="#e2141c"/><path d="M10 14l8-4 6 6-4 8z" stroke="#e2141c"/></svg><b>Petit<br>bricolage</b></button><button class="tuile" data-service="Compagnie et sorties"><svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="20" r="7" stroke="#1b2a5c"/><circle cx="43" cy="22" r="6" stroke="#1b2a5c"/><path d="M8 50c0-9 6-16 14-16s14 7 14 16" stroke="#1b2a5c"/><path d="M34 40c2-3 5-5 9-5 7 0 12 6 12 14" stroke="#1b2a5c"/><path d="M30 12c1-3 5-3 6 0 1-3 5-3 6 0 0 4-6 7-6 7s-6-3-6-7z" stroke="#e2141c"/></svg><b>Compagnie<br>et sorties</b></button><button class="tuile" data-service="Garde d'enfants"><svg viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="8" stroke="#1b2a5c"/><path d="M18 52c0-10 6-18 14-18s14 8 14 18" stroke="#1b2a5c"/><path d="M48 12l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" stroke="#e2141c"/></svg><b>Garde<br>d'enfants</b></button></div>
-      <div class="ctas"><a class="btn btn-rouge" href="#demande">Demander un devis gratuit</a><a class="btn btn-contour" href="#licence">Ouvrir mon agence</a></div>
+      <div class="ctas"><a class="btn btn-rouge" href="#demande">Devis gratuit</a><a class="btn btn-contour" href="#licence">Ouvrir mon agence</a></div>
     </div>
+    <button class="bulle" style="--x:50.0%;--y:10.0%;--i:0" data-service="Ménage et entretien"><span class="photo"><img src="/img/metiers/menage.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Ménage<br>et entretien</b></span></button><button class="bulle" style="--x:76.4%;--y:19.4%;--i:1" data-service="Petit bricolage"><span class="photo"><img src="/img/metiers/bricolage.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Petit<br>bricolage</b></span></button><button class="bulle" style="--x:90.4%;--y:43.1%;--i:2" data-service="Entretien du jardin"><span class="photo"><img src="/img/metiers/jardin.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13c0-5 4-8 8-8 0 5-3 8-8 8zM12 15c0-4-3-6-7-6 0 4 3 6 7 6z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Entretien<br>du jardin</b></span></button><button class="bulle" style="--x:85.5%;--y:70.0%;--i:3" data-service="Aide au déménagement"><span class="photo"><img src="/img/metiers/demenagement.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8l9 4 9-4M12 12v9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Aide au<br>déménagement</b></span></button><button class="bulle" style="--x:64.0%;--y:87.6%;--i:4" data-service="Garde d'animaux"><span class="photo"><img src="/img/metiers/animaux.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="1.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="9" r="1.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 2s-4 0-4-2z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Garde<br>d'animaux</b></span></button><button class="bulle" style="--x:36.0%;--y:87.6%;--i:5" data-service="Courses et repas"><span class="photo"><img src="/img/metiers/courses.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 8H6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Courses<br>et repas</b></span></button><button class="bulle" style="--x:14.5%;--y:70.0%;--i:6" data-service="Accompagnement et aide au quotidien"><span class="photo"><img src="/img/metiers/accompagnement.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="9" r="2.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Accompagnement<br>au quotidien</b></span></button><button class="bulle" style="--x:9.6%;--y:43.1%;--i:7" data-service="Services à la personne"><span class="photo"><img src="/img/metiers/personne.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Services<br>à la personne</b></span></button><button class="bulle" style="--x:23.6%;--y:19.4%;--i:8" data-service="Repassage et linge"><span class="photo"><img src="/img/metiers/repassage.webp" alt="" loading="eager" width="320" height="320"></span><span class="etiq"><i><svg viewBox="0 0 24 24"><path d="M3 17h15c1-5-2-9-8-9H7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17c0-3 3-5 7-5h8M3 20h17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Repassage<br>et linge</b></span></button>
   </div>
   <div class="wrap"><div class="hero-bande">
     <div class="avantage"><div class="rond"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1b2a5c" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8.5 15l2.5 2.5 4.5-4.5" stroke="#e2141c"/></svg></div><div><b>Régulier ou ponctuel</b><span>Chaque semaine ou une seule fois, c'est vous qui choisissez.</span></div></div>
@@ -331,10 +372,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add(
         <div class="champs">
           <div class="plein"><label class="l" for="d-service">Quel service ?</label>
             <select id="d-service" name="service" required>
-              <option value="">Choisissez…</option>
-              <option>Ménage</option><option>Repassage</option><option>Jardinage et extérieurs</option>
-              <option>Petit bricolage</option><option>Compagnie et sorties</option><option>Garde d'enfants</option><option>Plusieurs services</option>
-            </select></div>
+              <option value="">Choisissez…</option><option>Ménage et entretien</option><option>Petit bricolage</option><option>Entretien du jardin</option><option>Aide au déménagement</option><option>Garde d'animaux</option><option>Courses et repas</option><option>Accompagnement et aide au quotidien</option><option>Services à la personne</option><option>Repassage et linge</option><option>Plusieurs services</option></select></div>
           <div><label class="l" for="d-cp">Code postal</label><input id="d-cp" name="code_postal" inputmode="numeric" maxlength="5" placeholder="41000" required></div>
           <div><label class="l" for="d-freq">Fréquence</label>
             <select id="d-freq" name="frequence"><option>Chaque semaine</option><option>Toutes les deux semaines</option><option>Une fois par mois</option><option>Une seule fois</option></select></div>
@@ -353,40 +391,6 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add(
         <h3>Merci, c'est noté !</h3>
         <p class="petit">Le professionnel Kokoricool de votre secteur vous rappelle rapidement.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- SERVICES -->
-<section id="services">
-  <div class="wrap">
-    <h2>Nos services à domicile</h2>
-    <p class="sous">Pour vous libérer du temps et prendre soin de votre maison, de vos proches et de vos extérieurs.</p>
-    <div class="services">
-      <button class="service" data-service="Ménage">
-        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30h32l-4 22H18z" stroke="#1b2a5c"/><path d="M12 30h36" stroke="#1b2a5c"/><circle cx="24" cy="22" r="5" stroke="#1b2a5c"/><circle cx="34" cy="18" r="4" stroke="#1b2a5c"/><path d="M50 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" stroke="#e2141c"/></svg>
-        <h3>Ménage</h3><p>Entretien courant de la maison, vitres, grand ménage de printemps ou avant un départ.</p><span class="lien">Demander un devis →</span>
-      </button>
-      <button class="service" data-service="Repassage">
-        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46h40c2-12-6-22-20-22h-8" stroke="#1b2a5c"/><path d="M8 46c0-8 8-14 18-14h20" stroke="#1b2a5c"/><path d="M8 50h42" stroke="#e2141c"/><path d="M44 12c4 0 4 4 8 4s4-4 8-4" stroke="#e2141c"/></svg>
-        <h3>Repassage</h3><p>Votre linge repassé et plié chez vous, à votre rythme. Fini la corvée du dimanche soir.</p><span class="lien">Demander un devis →</span>
-      </button>
-      <button class="service" data-service="Jardinage et extérieurs">
-        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 36h28l-4 18H22z" stroke="#e2141c"/><path d="M32 36V22" stroke="#1b2a5c"/><path d="M32 26c0-10 8-16 18-16 0 10-8 16-18 16z" stroke="#1b2a5c"/><path d="M32 28c0-8-6-13-14-13 0 8 6 13 14 13z" stroke="#1b2a5c"/></svg>
-        <h3>Jardinage et extérieurs</h3><p>Tonte, taille des haies, désherbage, ramassage des feuilles, entretien de la terrasse.</p><span class="lien">Demander un devis →</span>
-      </button>
-      <button class="service" data-service="Petit bricolage">
-        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50l22-22" stroke="#1b2a5c"/><path d="M40 10a10 10 0 0 0-4 18l14 14 6-6-14-14a10 10 0 0 0-2-12z" stroke="#1b2a5c"/><path d="M46 46l8 8" stroke="#e2141c"/><path d="M10 14l8-4 6 6-4 8z" stroke="#e2141c"/></svg>
-        <h3>Petit bricolage</h3><p>Votre « homme toutes mains » : montage de meubles, étagères, petites réparations du quotidien.</p><span class="lien">Demander un devis →</span>
-      </button>
-      <button class="service" data-service="Compagnie et sorties">
-        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="20" r="7" stroke="#1b2a5c"/><circle cx="43" cy="22" r="6" stroke="#1b2a5c"/><path d="M8 50c0-9 6-16 14-16s14 7 14 16" stroke="#1b2a5c"/><path d="M34 40c2-3 5-5 9-5 7 0 12 6 12 14" stroke="#1b2a5c"/><path d="M30 12c1-3 5-3 6 0 1-3 5-3 6 0 0 4-6 7-6 7s-6-3-6-7z" stroke="#e2141c"/></svg>
-        <h3>Compagnie et sorties</h3><p>Une présence, une promenade, des courses ou un rendez-vous accompagné pour vos proches.</p><span class="lien">Demander un devis →</span>
-      </button>
-      <button class="service" data-service="Garde d'enfants">
-        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="8" stroke="#1b2a5c"/><path d="M18 52c0-10 6-18 14-18s14 8 14 18" stroke="#1b2a5c"/><path d="M48 12l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" stroke="#e2141c"/></svg>
-        <h3>Garde d'enfants</h3><p>Sortie d'école, aide aux devoirs, garde après la classe ou le mercredi (enfants de plus de 3 ans).</p><span class="lien">Demander un devis →</span>
-      </button>
     </div>
   </div>
 </section>
@@ -459,7 +463,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add(
   <div class="wrap">
     <div class="pied">
       <a class="logo" href="#"><svg viewBox="0 0 320 96" style="filter:brightness(0) invert(1)"><use href="#logo"/></svg></a>
-      <nav><a href="#services">Nos services</a><a href="#demande">Demander un devis</a><a href="#licence">Devenir licencié</a><a href="#">Mentions légales</a></nav>
+      <nav><a href="#accueil">Nos services</a><a href="#demande">Demander un devis</a><a href="#licence">Devenir licencié</a><a href="#">Mentions légales</a></nav>
     </div>
     <div class="legal">
       <span>© Kokoricool · Un réseau 100 % français de services à domicile. Chaque agence est une entreprise indépendante, licenciée de la marque.</span>
@@ -470,7 +474,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add(
 
 <script>
 // Un clic sur un service remplit le formulaire et y remonte
-document.querySelectorAll('.service,.tuile').forEach(function(b){
+document.querySelectorAll('.bulle').forEach(function(b){
   b.addEventListener('click',function(){
     document.getElementById('d-service').value=b.dataset.service;
     document.getElementById('demande').scrollIntoView({behavior:'smooth'});
