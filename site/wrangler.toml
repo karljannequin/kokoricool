@@ -4,6 +4,7 @@ main = "src/worker.js"
 compatibility_date = "2026-10-01"
 rules = [
   { type = "Text", globs = ["**/*.html"], fallthrough = false },
+  { type = "Data", globs = ["**/*.webp"], fallthrough = false },
 ]
 
 # Base créée à la première mise en ligne : remplacer l'identifiant.

@@ -1,5 +1,9 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import ACCUEIL from "./index.html";
+import PHOTO from "./img/photo.webp";
+import LOGO from "./img/logo.webp";
+import BADGE from "./img/badge.webp";
+const IMAGES = { "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS demandes (
@@ -39,6 +43,12 @@ export default {
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
       return new Response(ACCUEIL, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" },
+      });
+    }
+
+    if (request.method === "GET" && IMAGES[url.pathname]) {
+      return new Response(IMAGES[url.pathname], {
+        headers: { "content-type": "image/webp", "cache-control": "public, max-age=86400" },
       });
     }
 
