@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b2a5c">
+<title>Kokoricool · Services à domicile · À la maison, la vie est plus Cool !</title>
+<meta name="description" content="Ménage, repassage, jardinage, petit bricolage, compagnie, garde d'enfants : un réseau 100 % français de services à domicile près de chez vous. Services éligibles au crédit d'impôt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Kalam:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bleu:#1b2a5c;--bleu2:#2a3d7c;--rouge:#e2141c;--gris:#f4f6fb;--trait:#e3e7f0;--texte:#2b3245;--doux:#66708a;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--texte);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;color:var(--bleu);line-height:1.1}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800;text-align:center}
+.sous{text-align:center;color:var(--doux);font-size:18px;max-width:640px;margin:10px auto 0}
+.main{font-family:Kalam,cursive;color:var(--rouge)}
+section{padding:84px 0}
+
+/* En-tête */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--trait)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.logo{display:flex;align-items:center;text-decoration:none}
+.logo svg{height:46px;width:auto}
+.menu{display:flex;gap:26px;align-items:center;font-weight:700;font-size:15px}
+.menu a{text-decoration:none;color:var(--bleu)}
+.menu a:hover{color:var(--rouge)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:800 16px Nunito,sans-serif;text-decoration:none;border-radius:999px;padding:14px 26px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-rouge{background:var(--rouge);color:#fff;box-shadow:0 8px 22px rgba(226,20,28,.28)}
+.btn-bleu{background:var(--bleu);color:#fff;box-shadow:0 8px 22px rgba(27,42,92,.25)}
+.btn-blanc{background:#fff;color:var(--bleu)}
+.menu .btn{padding:10px 20px;font-size:14px;color:#fff}
+.menu .btn:hover{color:#fff}
+
+/* Accueil */
+.hero{position:relative;overflow:hidden;padding:56px 0 90px;background:radial-gradient(1200px 500px at 85% -10%,#fde8e9 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#e7ecfa 0,transparent 60%)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--trait);border-radius:999px;padding:7px 14px 7px 8px;font-weight:800;font-size:14px;color:var(--bleu)}
+.drapeau{display:inline-flex;width:24px;height:16px;border-radius:4px;overflow:hidden}
+.drapeau i{flex:1}.drapeau i:nth-child(1){background:#1b3fa0}.drapeau i:nth-child(2){background:#fff}.drapeau i:nth-child(3){background:var(--rouge)}
+.hero h1{font-size:clamp(42px,6vw,72px);font-weight:800;margin:20px 0 6px;letter-spacing:-.5px}
+.hero .main{font-size:clamp(28px,3.4vw,42px);line-height:1.2;position:relative;display:inline-block}
+.souligne{position:relative;display:inline-block}
+.souligne svg{position:absolute;left:-6%;bottom:-6px;width:112%;height:14px}
+.hero p.intro{font-size:19px;color:var(--doux);margin:22px 0 26px;max-width:540px}
+.atouts{display:flex;flex-wrap:wrap;gap:10px 22px;font-weight:700;color:var(--bleu);font-size:15px}
+.atouts span{display:flex;align-items:center;gap:8px}
+.atouts svg{flex:none}
+
+/* Formulaire */
+.carte{background:#fff;border-radius:28px;box-shadow:0 30px 70px rgba(27,42,92,.14);padding:30px;border:1px solid var(--trait)}
+.carte h3{font-size:26px;font-weight:800}
+.carte .petit{color:var(--doux);font-size:15px;margin:2px 0 18px}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.champs .plein{grid-column:1/-1}
+label.l{display:block;font-weight:800;font-size:13px;color:var(--bleu);margin-bottom:5px}
+input,select,textarea{width:100%;font:600 16px Nunito,sans-serif;color:var(--texte);background:var(--gris);border:1.5px solid transparent;border-radius:14px;padding:13px 14px;outline:none;transition:border .15s,background .15s}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{border-color:var(--bleu2);background:#fff}
+.rgpd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--doux);margin:14px 0 16px}
+.rgpd input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--rouge)}
+.carte .btn{width:100%}
+.piege{position:absolute;left:-9999px}
+.merci{display:none;text-align:center;padding:20px 0}
+.merci svg{margin-bottom:10px}
+.merci h3{margin-bottom:6px}
+.erreur{display:none;color:var(--rouge);font-weight:700;font-size:14px;margin-top:10px;text-align:center}
+
+/* Services */
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+.service{background:#fff;border:1px solid var(--trait);border-radius:var(--r);padding:28px 26px;transition:transform .2s,box-shadow .2s;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.service:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(27,42,92,.12)}
+.service .ico{width:64px;height:64px;margin-bottom:14px}
+.service h3{font-size:23px;font-weight:800;margin-bottom:6px}
+.service p{color:var(--doux);font-size:15.5px}
+.service .lien{display:inline-block;margin-top:12px;font-weight:800;color:var(--rouge);font-size:15px}
+
+/* Bandeau avantages */
+.bandeau{background:var(--gris)}
+.avantages{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.avantage{display:flex;gap:14px;align-items:flex-start}
+.avantage .rond{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(27,42,92,.08)}
+.avantage b{display:block;font-family:"Baloo 2";font-size:20px;color:var(--bleu);line-height:1.2}
+.avantage span{color:var(--doux);font-size:14.5px}
+.avantage em{color:var(--rouge);font-style:normal;font-weight:800}
+
+/* Étapes */
+.etapes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px;counter-reset:e}
+.etape{position:relative;background:#fff;border:1px solid var(--trait);border-radius:var(--r);padding:30px 26px 26px}
+.etape:before{counter-increment:e;content:counter(e);position:absolute;top:-20px;left:24px;width:44px;height:44px;border-radius:50%;background:var(--rouge);color:#fff;font:800 22px "Baloo 2";display:grid;place-items:center;box-shadow:0 8px 18px rgba(226,20,28,.3)}
+.etape h3{font-size:22px;margin:8px 0 6px}
+.etape p{color:var(--doux)}
+
+/* Licence */
+.licence{background:var(--bleu);color:#fff;position:relative;overflow:hidden}
+.licence:after{content:"";position:absolute;right:-120px;bottom:-60px;width:520px;height:160px;background:linear-gradient(170deg,transparent 40%,#fff 41%,#fff 52%,var(--rouge) 53%,var(--rouge) 70%,transparent 71%);opacity:.12;transform:rotate(-8deg)}
+.licence h2,.licence h3{color:#fff}
+.licence .sous{color:#c5cde6}
+.lic-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:46px;position:relative;z-index:1}
+.prix{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:30px}
+.prix .montant{font-family:"Baloo 2";font-weight:800;font-size:64px;line-height:1}
+.prix .montant small{font-size:20px;font-weight:700;color:#c5cde6}
+.prix .zero{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.prix .zero span{background:var(--rouge);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px}
+.inclus{list-style:none;display:grid;gap:12px}
+.inclus li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.inclus li svg{flex:none;margin-top:2px}
+.inclus b{color:#fff}
+.inclus span{color:#c5cde6}
+.licence .carte{color:var(--texte)}
+.licence .carte h3{color:var(--bleu)}
+.note{font-size:13px;color:#9fa9c9;margin-top:16px}
+
+/* FAQ */
+.faq{max-width:820px;margin:40px auto 0;display:grid;gap:12px}
+details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
+summary{cursor:pointer;font-weight:800;color:var(--bleu);font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--rouge);font-size:24px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{color:var(--doux);margin-top:10px}
+
+/* Pied */
+footer{background:#111a3a;color:#aab3d0;padding:50px 0 30px;font-size:14px}
+.pied{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.pied .logo svg{height:42px}
+.pied nav{display:flex;gap:22px;flex-wrap:wrap}
+.pied nav a{text-decoration:none;color:#dfe4f3;font-weight:700}
+.legal{border-top:1px solid #26305a;margin-top:30px;padding-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px}
+.vague{display:block;width:100%;height:46px}
+
+@media (max-width:980px){
+  .hero-grid,.lic-grid{grid-template-columns:1fr}
+  .services{grid-template-columns:1fr 1fr}
+  .avantages{grid-template-columns:1fr 1fr}
+  .etapes{grid-template-columns:1fr;gap:34px}
+  .menu a:not(.btn){display:none}
+}
+@media (max-width:620px){
+  section{padding:64px 0}
+  .services,.avantages{grid-template-columns:1fr}
+  .champs{grid-template-columns:1fr}
+  .carte{padding:22px}
+  .logo svg{height:38px}
+  .menu .btn{padding:9px 14px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- Logo redessiné (en attente du fichier officiel) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 320 96">
+    <path d="M62 26 L118 4 L174 26" fill="none" stroke="#1b2a5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#e2141c"><rect x="110" y="13" width="7" height="7" rx="1.5"/><rect x="119" y="13" width="7" height="7" rx="1.5"/><rect x="110" y="22" width="7" height="7" rx="1.5"/><rect x="119" y="22" width="7" height="7" rx="1.5"/></g>
+    <path d="M196 6 l3 10 M207 4 l-1 11 M216 12 l-7 7" stroke="#e2141c" stroke-width="3.5" stroke-linecap="round"/>
+    <text x="4" y="64" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="54" fill="#1b2a5c" letter-spacing="-1" textLength="300" lengthAdjust="spacingAndGlyphs">Kokori<tspan fill="#e2141c">Cool</tspan></text>
+    <path d="M196 74 Q240 90 286 72" fill="none" stroke="#e2141c" stroke-width="4.5" stroke-linecap="round"/>
+    <text x="40" y="92" font-family="Nunito,sans-serif" font-weight="800" font-size="10.5" fill="#1b2a5c" letter-spacing="3">SERVICES À DOMICILE</text>
+  </symbol>
+  <symbol id="coche" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e2141c"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#" aria-label="Kokoricool, accueil"><svg viewBox="0 0 320 96"><use href="#logo"/></svg></a>
+    <nav class="menu">
+      <a href="#services">Nos services</a>
+      <a href="#comment">Comment ça marche</a>
+      <a href="#licence">Devenir licencié</a>
+      <a class="btn btn-rouge" href="#demande">Demander un devis</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ACCUEIL + DEMANDE CLIENT -->
+<section class="hero" id="demande">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><span class="drapeau"><i></i><i></i><i></i></span>Un réseau 100 % français</span>
+      <h1>Des services à domicile près de chez vous</h1>
+      <div class="main">À la maison, la vie est plus <span class="souligne">Cool !<svg viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M4 9 Q150 -2 296 7" fill="none" stroke="#e2141c" stroke-width="4" stroke-linecap="round"/></svg></span></div>
+      <p class="intro">Ménage, repassage, jardinage, petit bricolage, compagnie, garde d'enfants : un professionnel Kokoricool de votre secteur s'occupe de tout, régulièrement ou ponctuellement.</p>
+      <div class="atouts">
+        <span><svg width="22" height="22"><use href="#coche"/></svg>50 % de crédit d'impôt*</span>
+        <span><svg width="22" height="22"><use href="#coche"/></svg>Intervenants de confiance</span>
+        <span><svg width="22" height="22"><use href="#coche"/></svg>Sans engagement</span>
+      </div>
+    </div>
+
+    <div class="carte" id="carte-demande">
+      <form id="f-demande" novalidate>
+        <h3>Votre devis gratuit</h3>
+        <p class="petit">Le professionnel de votre secteur vous rappelle rapidement.</p>
+        <div class="champs">
+          <div class="plein"><label class="l" for="d-service">Quel service ?</label>
+            <select id="d-service" name="service" required>
+              <option value="">Choisissez…</option>
+              <option>Ménage</option><option>Repassage</option><option>Jardinage et extérieurs</option>
+              <option>Petit bricolage</option><option>Compagnie et sorties</option><option>Garde d'enfants</option><option>Plusieurs services</option>
+            </select></div>
+          <div><label class="l" for="d-cp">Code postal</label><input id="d-cp" name="code_postal" inputmode="numeric" maxlength="5" placeholder="41000" required></div>
+          <div><label class="l" for="d-freq">Fréquence</label>
+            <select id="d-freq" name="frequence"><option>Chaque semaine</option><option>Toutes les deux semaines</option><option>Une fois par mois</option><option>Une seule fois</option></select></div>
+          <div><label class="l" for="d-nom">Prénom et nom</label><input id="d-nom" name="nom" autocomplete="name" required></div>
+          <div><label class="l" for="d-tel">Téléphone</label><input id="d-tel" name="telephone" type="tel" autocomplete="tel" required></div>
+          <div class="plein"><label class="l" for="d-mail">E-mail</label><input id="d-mail" name="email" type="email" autocomplete="email"></div>
+          <div class="plein"><label class="l" for="d-msg">Votre besoin (facultatif)</label><textarea id="d-msg" name="message" placeholder="Ex. : 3 heures de ménage le mardi matin, maison de 100 m²"></textarea></div>
+        </div>
+        <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="rgpd"><input type="checkbox" name="accord" required>J'accepte que mes coordonnées soient transmises au professionnel Kokoricool de mon secteur pour qu'il me recontacte.</label>
+        <button class="btn btn-rouge" type="submit">Recevoir mon devis gratuit</button>
+        <div class="erreur"></div>
+      </form>
+      <div class="merci">
+        <svg width="64" height="64"><use href="#coche"/></svg>
+        <h3>Merci, c'est noté !</h3>
+        <p class="petit">Le professionnel Kokoricool de votre secteur vous rappelle rapidement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="wrap">
+    <h2>Nos services à domicile</h2>
+    <p class="sous">Pour vous libérer du temps et prendre soin de votre maison, de vos proches et de vos extérieurs.</p>
+    <div class="services">
+      <button class="service" data-service="Ménage">
+        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30h32l-4 22H18z" stroke="#1b2a5c"/><path d="M12 30h36" stroke="#1b2a5c"/><circle cx="24" cy="22" r="5" stroke="#1b2a5c"/><circle cx="34" cy="18" r="4" stroke="#1b2a5c"/><path d="M50 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" stroke="#e2141c"/></svg>
+        <h3>Ménage</h3><p>Entretien courant de la maison, vitres, grand ménage de printemps ou avant un départ.</p><span class="lien">Demander un devis →</span>
+      </button>
+      <button class="service" data-service="Repassage">
+        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46h40c2-12-6-22-20-22h-8" stroke="#1b2a5c"/><path d="M8 46c0-8 8-14 18-14h20" stroke="#1b2a5c"/><path d="M8 50h42" stroke="#e2141c"/><path d="M44 12c4 0 4 4 8 4s4-4 8-4" stroke="#e2141c"/></svg>
+        <h3>Repassage</h3><p>Votre linge repassé et plié chez vous, à votre rythme. Fini la corvée du dimanche soir.</p><span class="lien">Demander un devis →</span>
+      </button>
+      <button class="service" data-service="Jardinage et extérieurs">
+        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 36h28l-4 18H22z" stroke="#e2141c"/><path d="M32 36V22" stroke="#1b2a5c"/><path d="M32 26c0-10 8-16 18-16 0 10-8 16-18 16z" stroke="#1b2a5c"/><path d="M32 28c0-8-6-13-14-13 0 8 6 13 14 13z" stroke="#1b2a5c"/></svg>
+        <h3>Jardinage et extérieurs</h3><p>Tonte, taille des haies, désherbage, ramassage des feuilles, entretien de la terrasse.</p><span class="lien">Demander un devis →</span>
+      </button>
+      <button class="service" data-service="Petit bricolage">
+        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50l22-22" stroke="#1b2a5c"/><path d="M40 10a10 10 0 0 0-4 18l14 14 6-6-14-14a10 10 0 0 0-2-12z" stroke="#1b2a5c"/><path d="M46 46l8 8" stroke="#e2141c"/><path d="M10 14l8-4 6 6-4 8z" stroke="#e2141c"/></svg>
+        <h3>Petit bricolage</h3><p>Votre « homme toutes mains » : montage de meubles, étagères, petites réparations du quotidien.</p><span class="lien">Demander un devis →</span>
+      </button>
+      <button class="service" data-service="Compagnie et sorties">
+        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="20" r="7" stroke="#1b2a5c"/><circle cx="43" cy="22" r="6" stroke="#1b2a5c"/><path d="M8 50c0-9 6-16 14-16s14 7 14 16" stroke="#1b2a5c"/><path d="M34 40c2-3 5-5 9-5 7 0 12 6 12 14" stroke="#1b2a5c"/><path d="M30 12c1-3 5-3 6 0 1-3 5-3 6 0 0 4-6 7-6 7s-6-3-6-7z" stroke="#e2141c"/></svg>
+        <h3>Compagnie et sorties</h3><p>Une présence, une promenade, des courses ou un rendez-vous accompagné pour vos proches.</p><span class="lien">Demander un devis →</span>
+      </button>
+      <button class="service" data-service="Garde d'enfants">
+        <svg class="ico" viewBox="0 0 64 64" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="8" stroke="#1b2a5c"/><path d="M18 52c0-10 6-18 14-18s14 8 14 18" stroke="#1b2a5c"/><path d="M48 12l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" stroke="#e2141c"/></svg>
+        <h3>Garde d'enfants</h3><p>Sortie d'école, aide aux devoirs, garde après la classe ou le mercredi (enfants de plus de 3 ans).</p><span class="lien">Demander un devis →</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- AVANTAGES -->
+<section class="bandeau">
+  <div class="wrap avantages">
+    <div class="avantage"><div class="rond"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1b2a5c" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8.5 15l2.5 2.5 4.5-4.5" stroke="#e2141c"/></svg></div><div><b>Régulier ou ponctuel</b><span>Chaque semaine ou une seule fois, c'est vous qui choisissez.</span></div></div>
+    <div class="avantage"><div class="rond"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1b2a5c" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-7 6-7s6 3 6 7M15 14c3 0 6 2 6 6"/></svg></div><div><b>Des intervenants de confiance</b><span>Recrutés et suivis par le professionnel de votre secteur.</span></div></div>
+    <div class="avantage"><div class="rond"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1b2a5c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6" stroke="#e2141c"/></svg></div><div><b>Simple et flexible</b><span>Un seul interlocuteur près de chez vous, sans engagement.</span></div></div>
+    <div class="avantage"><div class="rond"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1b2a5c" stroke-width="2" stroke-linecap="round"><ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v5c0 1.4 2.7 2.5 6 2.5M3 12v5c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="16" cy="12" rx="5" ry="2" stroke="#e2141c"/><path d="M11 12v5c0 1.1 2.2 2 5 2s5-.9 5-2v-5" stroke="#e2141c"/></svg></div><div><b>50 % de crédit d'impôt*</b><span>La moitié de vos dépenses vous est <em>remboursée par l'État</em>.</span></div></div>
+  </div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section id="comment">
+  <div class="wrap">
+    <h2>Comment ça marche ?</h2>
+    <p class="sous">Trois étapes, et vous profitez de votre temps libre.</p>
+    <div class="etapes">
+      <div class="etape"><h3>Vous faites votre demande</h3><p>En deux minutes sur ce site : le service, votre code postal, vos coordonnées.</p></div>
+      <div class="etape"><h3>Le pro de votre secteur vous rappelle</h3><p>Il fait le point avec vous et vous propose un devis clair, sans surprise.</p></div>
+      <div class="etape"><h3>Vous profitez</h3><p>Votre intervenant vient chez vous au jour convenu. Et vous récupérez 50 % en crédit d'impôt*.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVENIR LICENCIÉ -->
+<section class="licence" id="licence">
+  <div class="wrap">
+    <h2>Lancez votre agence Kokoricool</h2>
+    <p class="sous">Une marque forte, des clients qui arrivent, des outils prêts à l'emploi. Et vous restez 100 % libre.</p>
+    <div class="lic-grid">
+      <div class="prix">
+        <div class="montant">149 € <small>HT / mois</small></div>
+        <div class="zero"><span>0 € de droit d'entrée</span><span>0 % de royalties</span></div>
+        <ul class="inclus">
+          <li><svg width="22" height="22"><use href="#coche"/></svg><div><b>L'exclusivité de votre zone</b><br><span>Vous êtes le seul Kokoricool de votre secteur.</span></div></li>
+          <li><svg width="22" height="22"><use href="#coche"/></svg><div><b>Les demandes de clients transmises</b><br><span>Chaque demande de votre zone arrive directement chez vous.</span></div></li>
+          <li><svg width="22" height="22"><use href="#coche"/></svg><div><b>Votre page sur le site national</b><br><span>Pour être trouvé sur Google dans votre ville.</span></div></li>
+          <li><svg width="22" height="22"><use href="#coche"/></svg><div><b>Votre espace pro avec CONTROLATOR</b><br><span>Pointage par QR code, check-lists, suivi de vos intervenants.</span></div></li>
+          <li><svg width="22" height="22"><use href="#coche"/></svg><div><b>Une identité visuelle forte</b><br><span>Logo, tenues, véhicules, flyers, réseaux sociaux.</span></div></li>
+          <li><svg width="22" height="22"><use href="#coche"/></svg><div><b>Tarifs et organisation conseillés</b><br><span>Des recommandations, jamais des obligations : vous restez le patron.</span></div></li>
+        </ul>
+        <p class="note">Contrat de licence de marque simple. Vous gérez votre entreprise, vos intervenants et vos clients en toute indépendance.</p>
+      </div>
+
+      <div class="carte" id="carte-licence">
+        <form id="f-licence" novalidate>
+          <h3>Je veux ma zone</h3>
+          <p class="petit">Vérifiez si votre secteur est encore libre. Nous vous rappelons.</p>
+          <div class="champs">
+            <div><label class="l" for="c-nom">Prénom et nom</label><input id="c-nom" name="nom" autocomplete="name" required></div>
+            <div><label class="l" for="c-tel">Téléphone</label><input id="c-tel" name="telephone" type="tel" autocomplete="tel" required></div>
+            <div class="plein"><label class="l" for="c-mail">E-mail</label><input id="c-mail" name="email" type="email" autocomplete="email" required></div>
+            <div><label class="l" for="c-zone">Ville ou zone souhaitée</label><input id="c-zone" name="zone" placeholder="Blois et alentours" required></div>
+            <div><label class="l" for="c-sit">Votre situation</label>
+              <select id="c-sit" name="situation"><option>Je crée mon entreprise</option><option>J'ai déjà une entreprise de services à domicile</option><option>J'ai une autre entreprise</option><option>Autre</option></select></div>
+            <div class="plein"><label class="l" for="c-msg">Un mot sur votre projet (facultatif)</label><textarea id="c-msg" name="message"></textarea></div>
+          </div>
+          <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="rgpd"><input type="checkbox" name="accord" required>J'accepte d'être recontacté au sujet de la licence Kokoricool.</label>
+          <button class="btn btn-rouge" type="submit">Vérifier ma zone</button>
+          <div class="erreur"></div>
+        </form>
+        <div class="merci">
+          <svg width="64" height="64"><use href="#coche"/></svg>
+          <h3>Merci, c'est noté !</h3>
+          <p class="petit">Notre équipe vous rappelle pour faire le point sur votre zone.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="wrap">
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details><summary>Comment fonctionne le crédit d'impôt ?</summary><p>Les services à domicile ouvrent droit à un crédit d'impôt de 50 % des sommes dépensées, dans les limites fixées par la loi. Le professionnel Kokoricool de votre secteur vous remet une attestation fiscale chaque année.</p></details>
+      <details><summary>Qui vient chez moi ?</summary><p>Un intervenant recruté et suivi par le professionnel Kokoricool de votre secteur, qui reste votre interlocuteur unique.</p></details>
+      <details><summary>Suis-je engagé dans la durée ?</summary><p>Non. Vous choisissez une intervention régulière ou ponctuelle, et vous pouvez arrêter quand vous le souhaitez, selon les conditions de votre devis.</p></details>
+      <details><summary>Licence : qu'est-ce que je paie exactement ?</summary><p>149 € HT par mois pour la licence de marque, et c'est tout : pas de droit d'entrée, pas de pourcentage sur votre chiffre d'affaires.</p></details>
+      <details><summary>Licence : suis-je obligé d'appliquer vos tarifs ?</summary><p>Non. Nous vous conseillons des tarifs et une organisation qui marchent, mais vous restez libre de vos prix et de votre façon de travailler.</p></details>
+    </div>
+  </div>
+</section>
+
+<svg class="vague" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46 C420 0 980 0 1440 30 L1440 46Z" fill="#111a3a"/><path d="M0 40 C420 -2 980 0 1440 22" fill="none" stroke="#e2141c" stroke-width="4"/></svg>
+<footer>
+  <div class="wrap">
+    <div class="pied">
+      <a class="logo" href="#"><svg viewBox="0 0 320 96" style="filter:brightness(0) invert(1)"><use href="#logo"/></svg></a>
+      <nav><a href="#services">Nos services</a><a href="#demande">Demander un devis</a><a href="#licence">Devenir licencié</a><a href="#">Mentions légales</a></nav>
+    </div>
+    <div class="legal">
+      <span>© Kokoricool · Un réseau 100 % français de services à domicile. Chaque agence est une entreprise indépendante, licenciée de la marque.</span>
+      <span>* Crédit d'impôt selon l'article 199 sexdecies du Code général des impôts, dans les conditions et limites en vigueur.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Un clic sur un service remplit le formulaire et y remonte
+document.querySelectorAll('.service').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.getElementById('d-service').value=b.dataset.service;
+    document.getElementById('demande').scrollIntoView({behavior:'smooth'});
+    setTimeout(function(){document.getElementById('d-cp').focus({preventScroll:true})},500);
+  });
+});
+// Envoi des formulaires
+function brancher(idForm,url,verif){
+  var f=document.getElementById(idForm),carte=f.parentNode,err=f.querySelector('.erreur'),bt=f.querySelector('button');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d=Object.fromEntries(new FormData(f));
+    var pb=verif(d);
+    if(!d.accord) pb=pb||'Merci de cocher la case d’accord.';
+    if(pb){err.textContent=pb;err.style.display='block';return;}
+    err.style.display='none';bt.disabled=true;bt.textContent='Envoi…';
+    fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json()})
+      .then(function(r){
+        if(!r.ok) throw new Error(r.erreur||'');
+        f.style.display='none';carte.querySelector('.merci').style.display='block';
+      })
+      .catch(function(x){err.textContent=x.message||'Un souci est survenu, merci de réessayer.';err.style.display='block';bt.disabled=false;bt.textContent='Réessayer';});
+  });
+}
+var tel=function(t){return (t||'').replace(/\D/g,'').length>=10};
+brancher('f-demande','/api/demande',function(d){
+  if(!d.service) return 'Choisissez un service.';
+  if(!/^\d{5}$/.test(d.code_postal||'')) return 'Indiquez votre code postal (5 chiffres).';
+  if(!(d.nom||'').trim()) return 'Indiquez votre nom.';
+  if(!tel(d.telephone)) return 'Indiquez un numéro de téléphone valide.';
+});
+brancher('f-licence','/api/candidature',function(d){
+  if(!(d.nom||'').trim()) return 'Indiquez votre nom.';
+  if(!tel(d.telephone)) return 'Indiquez un numéro de téléphone valide.';
+  if(!/^\S+@\S+\.\S+$/.test(d.email||'')) return 'Indiquez une adresse e-mail valide.';
+  if(!(d.zone||'').trim()) return 'Indiquez la zone souhaitée.';
+});
+</script>
+</body>
+</html>

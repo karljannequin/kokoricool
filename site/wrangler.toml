@@ -1,0 +1,13 @@
+# Site public KOKORICOOL (Worker « kokoricool-site »).
+name = "kokoricool-site"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+rules = [
+  { type = "Text", globs = ["**/*.html"], fallthrough = false },
+]
+
+# Base créée à la première mise en ligne : remplacer l'identifiant.
+[[d1_databases]]
+binding = "DB"
+database_name = "kokoricool-prod"
+database_id = "A-CREER"

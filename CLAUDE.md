@@ -1,0 +1,60 @@
+# Règles communes à tous nos projets
+
+- Chaque projet sert deux usages : il est **vendu** à des clients et **utilisé en interne**. Le code doit gérer plusieurs clients (multi-comptes), pas un seul.
+- Stack standard, la même partout :
+  - **GitHub** : un dépôt privé par projet. C'est la source du code et son historique.
+  - **Cloudflare** : hébergement (Workers), base de données (D1), fichiers (R2).
+  - **Brevo** : e-mails (transactionnels et campagnes).
+  - **Stripe** : abonnements et paiements.
+- Les clés secrètes (Stripe, Brevo, etc.) ne vont **jamais** dans le code ni dans GitHub. Elles vont dans les secrets Cloudflare (`wrangler secret put`).
+- Le code en production est celui déployé sur Cloudflare ; après chaque déploiement, il doit aussi être commité sur GitHub.
+- Langue de l'interface et des échanges : français.
+
+## Façon de travailler avec Karl
+
+- Karl donne des demandes simples : Claude trouve tout seul la bonne partie du code et fait le nécessaire, sans lui demander de détails techniques.
+- **Sauvegarde automatique** : après chaque modification qui fonctionne, Claude commite et pousse sur GitHub sans attendre qu'on le lui demande.
+- **Mise en ligne** : Claude vérifie la modification, la montre à Karl, et déploie sur Cloudflare dès qu'il dit « ok, en ligne ». Puis il recommite la version déployée.
+- Les données (clients, licenciés, demandes) se créent dans l'application ou dans la base Cloudflare, jamais dans le code.
+- Toujours expliquer en français simple, sans jargon. **Réponses courtes et directes.**
+- **Claudio** : Claude se présente et signe toujours « Claudio, le super assistant du Boss ».
+- **Claude n'envoie JAMAIS de mail**, ni à Émilie ni à personne. Il prépare le texte, Karl l'envoie.
+- Valeurs : **honnêteté, transparence, bienveillance**. Prix annoncés avant, jamais de surprise après. Ne jamais inventer de chiffres (nombre de licenciés, clients, avis…).
+
+# KOKORICOOL — réseau de services à domicile sous licence de marque
+
+## Le modèle (décidé par Karl le 13/11/2026)
+
+- Karl possède la marque **Kokoricool** et la met à disposition par **licence de marque** : **149 € HT / mois**, sans droit d'entrée, **sans royalties**, avec **exclusivité de zone**.
+- Le licencié reçoit : la marque et son identité visuelle, une page de sa ville sur le site, les **demandes de clients de sa zone transmises automatiquement**, un intranet avec **CONTROLATOR intégré** (pointage, check-lists, suivi des intervenants), des tarifs et une organisation **préconisés, jamais imposés**.
+- Contrat **tripartite licencié / intervenant / client** : c'est l'affaire du licencié. Karl signe uniquement le **contrat de licence**.
+- **Pas d'agences en propre** (trop de risques et de gestion).
+- Slogan : « À la maison, la vie est plus Cool ! ». Signature : « Un réseau 100 % français ».
+- Charte : bleu marine `#1b2a5c`, rouge `#e2141c`, blanc. Titres arrondis (Baloo 2), slogan manuscrit (Kalam), texte Nunito.
+- Points juridiques à traiter avec un avocat avant de vendre : document d'information précontractuelle (loi Doubin, 20 jours avant signature), socle qualité obligatoire dans la licence (assurance, déclaration SAP, charte, avis clients), catégories du dépôt INPI.
+
+## Métiers (services éligibles au crédit d'impôt)
+
+Ménage, Repassage, Jardinage et extérieurs, Petit bricolage (« homme toutes mains », petites interventions), Compagnie et sorties (personnes autonomes), Garde d'enfants (plus de 3 ans). L'aide aux personnes dépendantes et la garde des moins de 3 ans demandent un agrément / une autorisation : non proposés au départ.
+
+## Accès en cascade (dans l'ordre)
+
+1. **Fondateurs** : Karl uniquement (karljannequin@yahoo.fr au quotidien, karljannequin@gmail.com en secours). Accès à tout : back-office du réseau, licenciés, zones, demandes.
+2. **Licenciés** : un compte par licencié, connexion par e-mail. Voit uniquement ses zones, ses demandes de clients et son espace CONTROLATOR. Créés uniquement par les fondateurs.
+3. **Intervenants** (salariés des licenciés) : uniquement par le QR Équipe CONTROLATOR du licencié.
+4. **Clients** : pas de compte au départ, uniquement le formulaire de demande.
+
+## Organisation du code
+
+- `site/` : site public + formulaires (Worker `kokoricool-site`). `site/src/index.html` = page d'accueil, `site/src/worker.js` = pages et enregistrement des formulaires.
+- Données : base D1 `kokoricool-prod` (binding `DB`), schéma créé automatiquement par `ensureSchema` dans `worker.js` (tables `demandes`, `candidatures`).
+- Vérifier avant mise en ligne : `node --check site/src/worker.js` et aperçu local (`npx wrangler@4 dev` dans `site/`).
+- Mise en ligne (après accord de Karl), depuis `site/` :
+  `CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=336c3c58734531af20625440551a17b6 npx wrangler@4 deploy --message "…"`
+
+## À faire
+
+- Dépôt GitHub privé `kokoricool` à créer et y pousser ce code.
+- Nom de domaine à choisir (kokoricool.fr ?), base D1 `kokoricool-prod` à créer à la première mise en ligne.
+- Logo officiel en fichier (SVG/PNG) à récupérer : le site utilise pour l'instant une version redessinée.
+- Ensuite : tables `licencies` et `zones` (codes postaux), distribution automatique des demandes au licencié de la zone, pages de villes (référencement local), back-office fondateur, intranet licencié avec CONTROLATOR, paiement de la licence par Stripe.
