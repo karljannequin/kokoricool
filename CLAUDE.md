@@ -30,12 +30,12 @@
 - Contrat **tripartite licencié / intervenant / client** : c'est l'affaire du licencié. Karl signe uniquement le **contrat de licence**.
 - **Pas d'agences en propre** (trop de risques et de gestion).
 - Slogan : « À la maison, la vie est plus Cool ! ». Signature : « Un réseau 100 % français ».
-- Charte : bleu marine `#1b2a5c`, rouge `#e2141c`, blanc. Titres arrondis (Baloo 2), slogan manuscrit (Kalam), texte Nunito.
+- **Charte graphique (fournie par Karl le 13/11/2026)** : Bleu France `#003087`, Blanc `#FFFFFF`, Rouge France `#E30613`. Titres et logo : **Montserrat ExtraBold** ; textes : **Poppins** ; slogan manuscrit (Kalam). Logo : maison bleu/rouge avec cheminée + « KokoriCool® » + vague tricolore. Valeurs affichées : Proximité, Confiance, Qualité, Sérénité. Le logo actuel est une image découpée dans la charte : à faire redessiner en vectoriel avant impression.
 - Points juridiques à traiter avec un avocat avant de vendre : document d'information précontractuelle (loi Doubin, 20 jours avant signature), socle qualité obligatoire dans la licence (assurance, déclaration SAP, charte, avis clients), catégories du dépôt INPI.
 
 ## Métiers (services éligibles au crédit d'impôt)
 
-Ménage, Repassage, Jardinage et extérieurs, Petit bricolage (« homme toutes mains », petites interventions), Compagnie et sorties (personnes autonomes), Garde d'enfants (plus de 3 ans). L'aide aux personnes dépendantes et la garde des moins de 3 ans demandent un agrément / une autorisation : non proposés au départ.
+**Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13/11/2026) : Ménage et entretien, Repassage et linge, Entretien du jardin, Petits travaux / déménagement / dépannage (une seule case), Courses et repas, Garde d'animaux. Pas d'aide aux seniors, d'accompagnement ni de garde d'enfants. Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).
 
 ## Accès en cascade (dans l'ordre)
 
