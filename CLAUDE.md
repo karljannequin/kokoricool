@@ -37,6 +37,8 @@
 
 **Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13-14/11/2026). Les 7 métiers : 1) Ménage et entretien, 2) Repassage et linge, 3) Entretien du jardin, 4) Petits travaux / déménagement / dépannage (une seule case), 5) Courses et repas, 6) Garde d'animaux, 7) **Moments partagés** (jeux, lecture, couture, discussion ; pour des personnes autonomes : faire confirmer par l'avocat). Pas d'assistance, pas d'organismes (caisses de retraite, mutuelles). Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).
 
+**Positionnement (redit par Karl le 14/11/2026)** : Kokoricool n'est PAS une entreprise pour personnes dépendantes. C'est la bonne humeur à la maison, pour tous les âges et tous les services : que tout le monde se sente bien chez soi, attitude positive, les seniors ne doivent pas être tristes de nous appeler (ce n'est pas « la fin de vie »). Le réseau organise des choses pour les clients (cadeaux de fin d'année, attentions, moments) : « Le Club Kokoricool ». Ton du site : joyeux, jamais misérabiliste.
+
 Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage), familles actives.
 
 ## Accès en cascade (dans l'ordre)

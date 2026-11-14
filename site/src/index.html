@@ -125,6 +125,16 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 
 
 
+
+/* L'esprit Kokoricool */
+.esprit{background:linear-gradient(180deg,#fff,var(--ciel))}
+.esprit-intro{max-width:720px;margin:14px auto 0;text-align:center;color:var(--doux);font-size:18px}
+.esprit-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.esprit-carte{background:#fff;border-radius:26px;padding:28px 24px;display:grid;gap:8px;box-shadow:0 14px 34px rgba(0,48,135,.08)}
+.e-ico{font-size:36px;line-height:1}
+.esprit-carte b{font:800 20px var(--titre);color:var(--bleu)}
+.esprit-carte span:last-child{color:var(--doux)}
+@media (max-width:1000px){.esprit-grille{grid-template-columns:1fr}}
 /* Comment ça marche */
 .centre{text-align:center}
 .comment{background:var(--gris)}
@@ -303,7 +313,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     <div class="hero-txt">
       <h1 class="hero-titre"><img class="hero-logo" src="/img/logo.webp" alt="KokoriCool, services à domicile" width="1344" height="636"></h1>
       <p class="main slogan">À la maison, la vie est plus <span class="souligne">Cool&nbsp;!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 Q150 -2 296 7" fill="none" stroke="#e30613" stroke-width="5" stroke-linecap="round"/></svg></span></p>
-      <p class="consigne">Choisissez vos métiers, un pro près de chez vous s'en occupe.</p>
+      <p class="consigne">On s'occupe de la maison, vous profitez de la vie. À tout âge.</p>
       <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M18 22 Q32 6 46 22" fill="none" stroke="#003087" stroke-width="3" stroke-linecap="round"/><path d="M13 30h38l-4.5 23q-.8 4-5 4H22.5q-4.2 0-5-4z" fill="#003087"/><rect x="11" y="27" width="42" height="6" rx="3" fill="#1446a8"/><circle cx="22" cy="25" r="6" fill="#fff" stroke="#003087" stroke-width="2"/><circle cx="31.5" cy="21.5" r="7.5" fill="#fff" stroke="#003087" stroke-width="2"/><circle cx="41" cy="25" r="6" fill="#fff" stroke="#003087" stroke-width="2"/><rect x="42" y="9" width="15" height="9" rx="3" fill="#ffc531" stroke="#c98a00" stroke-width="1.5" transform="rotate(18 49 13)"/><path d="M9 9l1.6 4 4 1.6-4 1.6L9 20.2l-1.6-4-4-1.6 4-1.6z" fill="#e30613"/><path d="M27 38h10M25 45h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".5"/></svg></span><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M12 9q4 4 0 8t0 8M20 7q4 4 0 8t0 8" fill="none" stroke="#8fb0e8" stroke-width="2.6" stroke-linecap="round"/><path d="M19 26q2-8 10-8h11q7 0 9 8" fill="none" stroke="#003087" stroke-width="4" stroke-linecap="round"/><path d="M8 44q3-18 25-18h12q9 0 11 18z" fill="#003087"/><circle cx="38" cy="35" r="3.2" fill="#fff"/><path d="M5 47h50q3 0 3-3H8q-3 0-3 3z" fill="#e30613"/><path d="M5 47h53" stroke="#e30613" stroke-width="3" stroke-linecap="round"/></svg></span><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M21 24q0-10 11-10t11 10" fill="none" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><rect x="38" y="6" width="9" height="30" rx="4.5" fill="#f0c27a" stroke="#c48a3c" stroke-width="1.5" transform="rotate(16 42 21)"/><path d="M17 18c-4-6 1-11 6-8 2-5 9-4 9 2" fill="#4f9e4a"/><circle cx="27" cy="22" r="6" fill="#e30613"/><path d="M12 24h40l-3.5 32h-33z" fill="#d9a066" stroke="#8a5a33" stroke-width="2" stroke-linejoin="round"/><path d="M22 36h20" stroke="#8a5a33" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg></span><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><ellipse cx="16" cy="25" rx="7" ry="13" fill="#8d6a46" transform="rotate(20 16 25)"/><ellipse cx="48" cy="25" rx="7" ry="13" fill="#8d6a46" transform="rotate(-20 48 25)"/><circle cx="32" cy="33" r="17" fill="#e9b97f"/><ellipse cx="32" cy="41" rx="9" ry="7" fill="#f6dcb6"/><circle cx="25" cy="30" r="2.6" fill="#1d2742"/><circle cx="39" cy="30" r="2.6" fill="#1d2742"/><ellipse cx="32" cy="37" rx="3.6" ry="2.6" fill="#1d2742"/><path d="M28 42q4 3 8 0" fill="none" stroke="#1d2742" stroke-width="2" stroke-linecap="round"/><path d="M19 49q13 8 26 0" fill="none" stroke="#e30613" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="54" r="3.4" fill="#ffc531"/></svg></span><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M33 31L50 18" stroke="#003087" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="52" cy="16" rx="4" ry="6" fill="#003087" transform="rotate(40 52 16)"/><path d="M14 26q0-9 9-9" fill="none" stroke="#003087" stroke-width="3.5" stroke-linecap="round"/><rect x="8" y="26" width="27" height="24" rx="6" fill="#003087"/><path d="M13 34h17" stroke="#fff" stroke-width="2" opacity=".4" stroke-linecap="round"/><path d="M55 22v4M58 27v4M52 28v4" stroke="#8fb0e8" stroke-width="2.4" stroke-linecap="round"/><path d="M47 57V43" stroke="#4f9e4a" stroke-width="3" stroke-linecap="round"/><path d="M47 50q-6-1-7-6 6 0 7 6z" fill="#4f9e4a"/><circle cx="47" cy="38" r="4" fill="#ffc531"/><g fill="#e30613"><circle cx="47" cy="32.5" r="3.3"/><circle cx="52.3" cy="36.5" r="3.3"/><circle cx="50.5" cy="42.5" r="3.3"/><circle cx="43.5" cy="42.5" r="3.3"/><circle cx="41.7" cy="36.5" r="3.3"/></g><circle cx="47" cy="38" r="2.6" fill="#ffc531"/></svg></span><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><rect x="26" y="33" width="31" height="23" rx="2" fill="#d9a066" stroke="#8a5a33" stroke-width="2"/><path d="M26 41h31" stroke="#8a5a33" stroke-width="2"/><rect x="38" y="33" width="7" height="8" fill="#f3d7a6"/><path d="M9 34L28 15" stroke="#003087" stroke-width="5" stroke-linecap="round"/><path d="M24 10a7 7 0 1 0 9 9l-4-1-3-3z" fill="#003087"/><path d="M11 13l14 14" stroke="#9aa6c3" stroke-width="3" stroke-linecap="round"/><rect x="4" y="4" width="8" height="14" rx="3" fill="#e30613" transform="rotate(-45 8 11)"/></svg></span><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><g transform="rotate(-14 22 30)"><rect x="10" y="14" width="22" height="30" rx="3" fill="#fff" stroke="#003087" stroke-width="2.2"/><text x="21" y="34" text-anchor="middle" font-size="15" fill="#003087" font-family="Arial">♠</text></g><g transform="rotate(10 36 30)"><rect x="25" y="13" width="22" height="30" rx="3" fill="#fff" stroke="#e30613" stroke-width="2.2"/><text x="36" y="33" text-anchor="middle" font-size="15" fill="#e30613" font-family="Arial">♥</text></g><circle cx="49" cy="47" r="10" fill="#e7a3b4"/><path d="M41 43q8 2 15-2M40 49q9 3 18-2M43 54q6 1 12-3" fill="none" stroke="#c96f86" stroke-width="1.6"/><path d="M38 34l20 22M60 34L44 56" stroke="#8a5a33" stroke-width="2" stroke-linecap="round"/></svg></span><b>Moments partagés</b></button></div>
       <div class="ctas"><a class="btn btn-rouge" href="#demande" id="cta-hero">Demander mon devis gratuit</a><a class="btn btn-contour" href="#parent">Pour un parent</a></div>
     </div>
@@ -326,10 +336,24 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     <div class="valeur"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" stroke="#ff6d74"/></svg></div><div><b>Proximité</b><span>Une agence locale, un seul interlocuteur près de chez vous.</span></div></div>
     <div class="valeur"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-7 6-7s6 3 6 7"/><path d="M15.5 11.5l2 2 4-4" stroke="#ff6d74"/></svg></div><div><b>Confiance</b><span>Des intervenants recrutés et suivis par votre agence.</span></div></div>
     <div class="valeur"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" stroke="#ff6d74"/></svg></div><div><b>Qualité</b><span>Des services soignés, suivis pointage par pointage.</span></div></div>
-    <div class="valeur"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#ff6d74"/></svg></div><div><b>Sérénité</b><span>Du temps libre pour l'essentiel, sans engagement.</span></div></div>
+    <div class="valeur"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#ff6d74"/></svg></div><div><b>Bonne humeur</b><span>Des intervenants souriants, pour que chacun se sente bien chez soi.</span></div></div>
   </div>
 </div>
 
+
+<!-- ===== L'ESPRIT KOKORICOOL ===== -->
+<section class="esprit" id="esprit">
+  <div class="wrap">
+    <div class="sur centre">L'esprit Kokoricool</div>
+    <h2 class="centre">Chez vous, on apporte aussi la bonne humeur</h2>
+    <p class="esprit-intro">Notre métier, c'est que tout le monde se sente bien à la maison. Faire appel à Kokoricool, ce n'est pas « se faire aider » : c'est se faire plaisir, gagner du temps et garder le sourire.</p>
+    <div class="esprit-grille">
+      <div class="esprit-carte"><span class="e-ico">🏠</span><b>Pour tous les âges</b><span>Jeunes actifs, familles, jeunes retraités, grands-parents en pleine forme : chacun choisit ce qui lui simplifie la vie.</span></div>
+      <div class="esprit-carte"><span class="e-ico">😊</span><b>Le sourire en plus</b><span>Une partie de cartes, un café, une discussion : nos intervenants viennent faire le travail, et mettre de l'ambiance.</span></div>
+      <div class="esprit-carte"><span class="e-ico">🎁</span><b>Le Club Kokoricool</b><span>Cadeaux de fin d'année, petites attentions et moments organisés pour nos clients. Parce qu'on aime faire plaisir.</span></div>
+    </div>
+  </div>
+</section>
 
 <!-- ===== COMMENT ÇA MARCHE ===== -->
 <section class="comment" id="comment">
@@ -400,8 +424,8 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   <div class="wrap par-grid">
     <div class="par-txt">
       <div class="sur">Pour vos parents</div>
-      <h2>Vous êtes loin ? Vous savez quand même.</h2>
-      <p>Votre parent et vous avez chacun un accès. Rien de compliqué : l'intervenant fait les tâches prévues au contrat, et vous êtes prévenu.</p>
+      <h2>Vos parents profitent, et vous avez des nouvelles.</h2>
+      <p>Vos parents gardent leur rythme et leur bonne humeur, on s'occupe du reste. Votre parent et vous avez chacun un accès : rien de compliqué, vous savez ce qui a été fait.</p>
       <ul class="par-liste">
         <li><b>L'intervenant flashe le QR code</b> de votre parent en arrivant et en partant.</li>
         <li><b>Vous recevez un message simple</b> : « Aujourd'hui, 2 h 15 chez votre maman : ménage, courses. »</li>
