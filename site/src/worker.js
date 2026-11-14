@@ -9,7 +9,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS demandes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     cree_le TEXT NOT NULL DEFAULT (datetime('now')),
-    service TEXT, code_postal TEXT, frequence TEXT,
+    service TEXT, pour_qui TEXT, code_postal TEXT, frequence TEXT,
     nom TEXT, telephone TEXT, email TEXT, message TEXT,
     licencie_id INTEGER, statut TEXT NOT NULL DEFAULT 'nouvelle', ip_pays TEXT)`,
   `CREATE INDEX IF NOT EXISTS demandes_cp ON demandes(code_postal)`,
@@ -61,8 +61,8 @@ export default {
       if (txt(d.email) && !mailOk(d.email)) return json({ ok: false, erreur: "Adresse e-mail invalide." }, 400);
       await ensureSchema(env.DB);
       await env.DB.prepare(
-        `INSERT INTO demandes (service, code_postal, frequence, nom, telephone, email, message, ip_pays) VALUES (?,?,?,?,?,?,?,?)`
-      ).bind(txt(d.service, 60), txt(d.code_postal, 5), txt(d.frequence, 60), txt(d.nom, 120), txt(d.telephone, 30),
+        `INSERT INTO demandes (service, pour_qui, code_postal, frequence, nom, telephone, email, message, ip_pays) VALUES (?,?,?,?,?,?,?,?,?)`
+      ).bind(txt(d.service, 60), txt(d.pour_qui, 40), txt(d.code_postal, 5), txt(d.frequence, 60), txt(d.nom, 120), txt(d.telephone, 30),
         txt(d.email, 160), txt(d.message, 2000), request.cf?.country || null).run();
       return json({ ok: true });
     }

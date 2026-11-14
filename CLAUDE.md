@@ -35,7 +35,9 @@
 
 ## Métiers (services éligibles au crédit d'impôt)
 
-**Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13/11/2026) : Ménage et entretien, Repassage et linge, Entretien du jardin, Petits travaux / déménagement / dépannage (une seule case), Courses et repas, Garde d'animaux. Pas d'aide aux seniors, d'accompagnement ni de garde d'enfants. Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).
+**Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13-14/11/2026). Les 7 métiers : 1) Ménage et entretien, 2) Repassage et linge, 3) Entretien du jardin, 4) Petits travaux / déménagement / dépannage (une seule case), 5) Courses et repas, 6) Garde d'animaux, 7) **Moments partagés** (jeux, lecture, couture, discussion ; pour des personnes autonomes : faire confirmer par l'avocat). Pas d'assistance, pas d'organismes (caisses de retraite, mutuelles). Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).
+
+Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage), familles actives.
 
 ## Accès en cascade (dans l'ordre)
 
@@ -53,6 +55,10 @@
   `CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=336c3c58734531af20625440551a17b6 npx wrangler@4 deploy --message "…"`
 
 ## À faire
+
+- **Concept d'accueil (14/11/2026) : « La maison Kokoricool »** : maison en coupe, chaque pièce = un métier, on la touche, elle passe du bazar au Cool ; panneau « Temps libre rendu » ; rangée « Tous nos métiers » ; section « Pour vos parents » ; carte des zones libres pour les licenciés.
+- **Avant la mise en ligne, construire le message de passage aux familles** (promis sur le site, section « Pour vos parents ») : à chaque pointage CONTROLATOR de l'intervenant chez un client, message à la famille (arrivée, tâches faites, mot de l'intervenant). Le client doit l'accepter.
+- Brancher le test « Vérifier ma zone » sur la future table des zones (aujourd'hui toutes les zones répondent « libre », ce qui est vrai au lancement).
 
 - Dépôt GitHub privé `kokoricool` à créer et y pousser ce code.
 - Nom de domaine à choisir (kokoricool.fr ?), base D1 `kokoricool-prod` à créer à la première mise en ligne.
