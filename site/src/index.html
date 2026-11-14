@@ -46,134 +46,73 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .menu a:hover{color:var(--rouge)}
 .menu .btn{padding:10px 20px;font-size:14px;color:#fff}
 
-/* ===== ACCUEIL : la maison ===== */
-.hero{position:relative;overflow:hidden;padding:34px 0 0;background:linear-gradient(180deg,#fff 0,#fff 55%,var(--ciel) 100%)}
-.hero-tete{text-align:center;max-width:880px;margin:0 auto}
-.hero h1{font-size:clamp(34px,5vw,62px);font-weight:900;letter-spacing:-1px}
-.hero h1 .cool{color:var(--rouge);position:relative;display:inline-block;white-space:nowrap}
-.hero h1 .cool svg{position:absolute;left:-2%;bottom:-6px;width:104%;height:14px}
-.slogan{font-size:clamp(24px,2.8vw,34px);margin-top:6px;position:relative;display:inline-block}
-.slogan svg{position:absolute;left:52%;bottom:-8px;width:44%;height:12px}
-.consigne{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:var(--bleu);color:#fff;border-radius:999px;padding:8px 18px 8px 10px;font-weight:600;font-size:15px}
-.consigne i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rouge);font-style:normal;animation:tape 1.6s ease-in-out infinite}
-@keyframes tape{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-
-.scene{display:grid;gap:10px;margin-top:10px;padding-bottom:40px}
-.maison-cadre{position:relative}
-.badge-fr{position:absolute;right:2%;top:2%;width:130px;height:auto;transform:rotate(5deg);mix-blend-mode:multiply;z-index:2}
-svg.maison{width:100%;height:auto;display:block;overflow:visible}
-.piece{cursor:pointer;outline:none}
-.piece .fond{transition:fill .5s}
-.piece .bazar{transition:opacity .45s}
-.piece .net{opacity:0;transition:opacity .45s .1s}
-.piece.ok .bazar{opacity:0}
-.piece.ok .net{opacity:1}
-.piece .voile{display:none}
-.piece .fond{fill:#fff}
-.piece>g[clip-path]{filter:grayscale(1) opacity(.45);transition:filter .6s}
-.piece.ok>g[clip-path]{filter:none}
-.piece.ok .voile{opacity:0}
-.piece:hover .cadre,.piece:focus-visible .cadre{stroke:var(--rouge);stroke-width:5}
-.cadre{fill:none;stroke:transparent;stroke-width:0;transition:stroke .2s}
-.pastille rect{fill:#fff;stroke:var(--trait);stroke-width:1.5;transition:fill .3s,stroke .3s}
-.pastille text{font:700 17px var(--corps);fill:var(--bleu)}
-.pastille .plus{fill:var(--rouge)}
-.pastille .plus-t{font:800 20px var(--titre);fill:#fff}
-.piece.ok .pastille rect.fondp{fill:var(--bleu);stroke:var(--bleu)}
-.piece.ok .pastille text{fill:#fff}
-.piece.ok .pastille .plus{fill:var(--herbe)}
-.balai{opacity:0}
-.piece.anim .balai{animation:balaye .8s ease-out}
-@keyframes balaye{0%{opacity:.9;transform:translateX(-110%)}100%{opacity:0;transform:translateX(110%)}}
-.etoile{transform-box:fill-box;transform-origin:center;animation:etoile .9s ease-out forwards;pointer-events:none}
-@keyframes etoile{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.4) rotate(90deg) translate(var(--dx),var(--dy))}}
-.vapeur{animation:vap 2.2s ease-in-out infinite}
-@keyframes vap{0%{opacity:0;transform:translateY(6px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-14px)}}
-.queue{transform-box:fill-box;transform-origin:left center;animation:queue .5s ease-in-out infinite alternate}
-@keyframes queue{to{transform:rotate(-22deg)}}
-.lampe{animation:lueur 3s ease-in-out infinite}
-@keyframes lueur{50%{opacity:.75}}
-/* Dessin du toit à l'arrivée (le logo qui se construit) */
-.toit-g,.toit-d{stroke-dasharray:420;stroke-dashoffset:0}
-.anim-on .toit-g,.anim-on .toit-d{stroke-dashoffset:420;animation:trace 1s cubic-bezier(.6,0,.2,1) .2s forwards}
-.anim-on .toit-d{animation-delay:.55s}
-.logo-maison{mix-blend-mode:multiply}
-.anim-on .logo-maison{transform-box:fill-box;transform-origin:center bottom;animation:pop2 .6s cubic-bezier(.3,1.5,.5,1) 1.2s both}
-@keyframes pop2{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.anim-on .corps{animation:monte .7s cubic-bezier(.2,.7,.2,1) .9s both}
-.anim-on .exterieur{animation:apparait .8s ease-out 1.2s both}
+/* ===== ACCUEIL : affiche ===== */
+.hero{position:relative;overflow:hidden;background:#fff;padding:24px 0 0;min-height:640px}
+.hero-photo{position:absolute;left:0;top:0;bottom:0;width:44%;max-width:680px}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 60%,transparent),linear-gradient(#000 80%,transparent);mask-composite:intersect}
+.badge-fr{position:absolute;top:22px;right:2.5%;width:132px;height:auto;transform:rotate(5deg);mix-blend-mode:multiply;z-index:3}
+.hero-in{position:relative;z-index:2}
+.hero-txt{margin-left:40%;text-align:center;padding:6px 0 110px;display:grid;justify-items:center;gap:14px}
+.hero-titre{margin:0}
+.hero-logo{width:min(470px,100%);height:auto;display:block;mix-blend-mode:multiply}
+.slogan{font-size:clamp(26px,3vw,40px);color:var(--bleu);line-height:1.15;margin-top:-6px}
+.slogan .souligne{color:var(--rouge);position:relative;display:inline-block;white-space:nowrap}
+.slogan .souligne svg{position:absolute;left:-4%;bottom:-6px;width:108%;height:13px}
+.consigne{font-weight:600;color:var(--doux);font-size:16px}
+.tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:700px}
+.tuile{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;background:#fff;border:2px solid transparent;border-radius:22px;box-shadow:0 10px 28px rgba(0,48,135,.12);padding:16px 8px 14px;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,box-shadow .2s,background .3s,border-color .3s}
+.tuile:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,48,135,.18);border-color:var(--rouge)}
+.tuile b{font:800 13.5px var(--titre);color:var(--bleu);line-height:1.2}
+.tuile svg{transition:transform .3s}
+.tuile:hover svg{transform:scale(1.08) rotate(-3deg)}
+.t-coche{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--gris);color:transparent;display:grid;place-items:center;font-weight:800;font-size:13px;transition:background .3s,color .3s}
+.tuile.ok{background:var(--bleu);border-color:var(--bleu)}
+.tuile.ok b{color:#fff}
+.tuile.ok svg path,.tuile.ok svg circle,.tuile.ok svg rect{stroke:#fff}
+.tuile.ok .t-coche{background:var(--herbe);color:#fff}
+.tuile:nth-child(5){grid-column:1/span 1}
+.tuiles .tuile:nth-child(n+5){transform:none}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.tricolore{position:absolute;right:0;bottom:0;width:60%;height:84px;z-index:1}
+.tricolore path{stroke-dasharray:1000;stroke-dashoffset:0}
+/* animation d'arrivée */
+.anim-on .hero-photo img{animation:zoomDoux 1.3s cubic-bezier(.2,.7,.2,1) both}
+.anim-on .hero-logo{animation:monte .8s cubic-bezier(.2,.7,.2,1) .2s both}
+.anim-on .slogan{animation:monte .8s cubic-bezier(.2,.7,.2,1) .35s both}
+.anim-on .slogan .souligne path{stroke-dasharray:320;stroke-dashoffset:320;animation:trace .6s ease-out 1s forwards}
+.anim-on .tuile{animation:monte .55s cubic-bezier(.2,.7,.2,1) both}
+.anim-on .tuile:nth-child(1){animation-delay:.5s}.anim-on .tuile:nth-child(2){animation-delay:.56s}.anim-on .tuile:nth-child(3){animation-delay:.62s}.anim-on .tuile:nth-child(4){animation-delay:.68s}.anim-on .tuile:nth-child(5){animation-delay:.74s}.anim-on .tuile:nth-child(6){animation-delay:.8s}.anim-on .tuile:nth-child(7){animation-delay:.86s}
+.anim-on .badge-fr{animation:tampon .55s cubic-bezier(.3,1.4,.5,1) 1s both}
+.anim-on .tricolore path{stroke-dashoffset:1000;animation:trace 1.2s cubic-bezier(.6,0,.2,1) .6s forwards}
+@keyframes zoomDoux{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes monte{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes trace{to{stroke-dashoffset:0}}
+@keyframes tampon{0%{opacity:0;transform:rotate(5deg) scale(1.6)}70%{opacity:1;transform:rotate(5deg) scale(.94)}100%{opacity:1;transform:rotate(5deg) scale(1)}}
 @keyframes pop{to{transform:scale(1)}}
-@keyframes monte{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes apparait{from{opacity:0}to{opacity:1}}
-
-
-/* Tous nos métiers */
-.metiers{padding-bottom:10px;display:none;gap:16px}
-@media (max-width:1000px){.metiers{display:grid}}
-.metiers-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.metiers-tete p{color:var(--doux);font-size:15px}
-.metiers-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
-.metier{display:grid;align-content:start;gap:6px;text-align:left;background:#fff;border:1.5px solid var(--trait);border-radius:20px;padding:16px 14px;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,box-shadow .2s,background .3s,border-color .3s}
-.metier:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,48,135,.12)}
-.m-ico{width:44px;height:44px;border-radius:14px;background:var(--ciel);display:grid;place-items:center}
-.metier b{font:800 15px var(--titre);color:var(--bleu);line-height:1.2}
-.m-txt{font-size:13px;color:var(--doux);line-height:1.4}
-.m-etat{margin-top:4px;font-weight:700;font-size:13px;color:var(--rouge)}
-.metier.ok{background:var(--bleu);border-color:var(--bleu)}
-.metier.ok b,.metier.ok .m-txt{color:#fff}
-.metier.ok .m-etat{color:#9fe3a8}
-.metier.ok .m-ico{background:#fff}
-@media (max-width:1100px){.metiers-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:600px){.metiers-grille{grid-template-columns:repeat(2,minmax(0,1fr))}.scene{padding-bottom:30px}}
-
-/* Métiers autour de la maison */
-.appel .fil{fill:none;stroke:#e30613;stroke-width:2.5;stroke-dasharray:6 7;opacity:.55;transition:opacity .3s}
-.appel .bout{fill:#e30613}
-.appel .fondp{fill:#fff;stroke:var(--trait);stroke-width:2;filter:drop-shadow(0 10px 18px rgba(0,48,135,.14));transition:fill .3s,stroke .3s}
-.appel .ico-fond{fill:var(--ciel);transition:fill .3s}
-.appel text{font:700 18px var(--corps);fill:var(--bleu)}
-.appel .plus{fill:var(--rouge);stroke:#fff;stroke-width:2}
-.appel .plus-t{font:800 15px var(--titre);fill:#fff}
-.piece:hover .appel .fondp,.piece:focus-visible .appel .fondp{stroke:var(--rouge)}
-.piece:hover .appel .fil{opacity:1}
-.piece.ok .appel .fondp{fill:var(--bleu);stroke:var(--bleu)}
-.piece.ok .appel text{fill:#fff}
-.piece.ok .appel .ico-fond{fill:#fff}
-.piece.ok .appel .plus{fill:var(--herbe)}
-.piece.ok .appel .fil{opacity:1;stroke-dasharray:none}
-
-/* Écran étroit (téléphone, panneau latéral) : maison recadrée, métiers en tuiles dessous */
-@media (max-width:1000px){.appel{display:none}}
-/* Panneau « Ma semaine Kokoricool » */
-.panneau{background:#fff;border:1px solid var(--trait);border-radius:28px;box-shadow:0 26px 60px rgba(0,48,135,.13);padding:24px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);gap:16px 24px;align-items:start}
-.panneau>div:first-child,.vide,.liste{grid-column:1}
-.compteur,#vers-devis,.panneau .note{grid-column:2}
-.compteur{grid-row:1 / span 3}
-#vers-devis{grid-row:4}
-.panneau .note{grid-row:5}
-.liste{grid-row:3}
-.vide{grid-row:2}
-.panneau h3{font-size:22px;font-weight:900}
-.vide{display:grid;gap:10px;justify-items:start;color:var(--doux);font-size:15px;background:var(--gris);border-radius:18px;padding:16px}
-.vide b{color:var(--bleu)}
-.liste{display:grid;gap:10px;list-style:none}
-.ligne{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--gris);border-radius:16px;padding:10px 10px 10px 14px;animation:monte .35s ease-out}
-.ligne b{display:block;font:700 14.5px var(--corps);color:var(--bleu);line-height:1.2}
-.ligne small{color:var(--doux);font-size:12.5px}
-.pas{display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:3px}
-.pas button{width:30px;height:30px;border-radius:50%;border:0;background:var(--ciel);color:var(--bleu);font:800 17px var(--titre);cursor:pointer}
-.pas button:hover{background:var(--bleu);color:#fff}
-.pas output{min-width:52px;text-align:center;font:700 14px var(--corps);font-variant-numeric:tabular-nums;color:var(--bleu)}
-.demande-pt{font-size:12.5px;font-weight:600;color:var(--bleu);background:#fff;border-radius:999px;padding:6px 12px}
-.compteur{background:var(--bleu);color:#fff;border-radius:22px;padding:18px 20px;display:grid;gap:2px;position:relative;overflow:hidden}
-.compteur:after{content:"";position:absolute;right:-30px;bottom:-40px;width:150px;height:90px;border-radius:50%;border:10px solid rgba(255,255,255,.08)}
-.compteur span{font-size:13px;color:#c6d3f1;font-weight:600;letter-spacing:.4px}
-.compteur strong{font:900 46px var(--titre);line-height:1;font-variant-numeric:tabular-nums}
-.compteur strong small{font-size:18px;font-weight:700;color:#c6d3f1}
-.compteur em{font-style:normal;font-size:13.5px;color:#dfe7fa}
-.note{font-size:12.5px;color:var(--doux)}
-
+/* barre de sélection */
+.barre{position:sticky;bottom:0;z-index:40;background:var(--bleu);color:#fff;box-shadow:0 -12px 30px rgba(0,26,82,.25);padding-bottom:env(safe-area-inset-bottom,0px);animation:monte .35s ease-out}
+.barre-in{display:flex;align-items:center;gap:20px;min-height:74px;flex-wrap:wrap;padding-block:10px}
+.barre-txt{flex:1;min-width:0;display:grid}
+.barre-txt b{font:800 16px var(--titre)}
+.barre-txt span{color:#c6d3f1;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barre-temps{display:grid;text-align:right}
+.barre-temps strong{font:900 30px var(--titre);line-height:1;font-variant-numeric:tabular-nums}
+.barre-temps span{color:#c6d3f1;font-size:12.5px}
+@media (max-width:1100px){.hero-txt{margin-left:36%}}
+@media (max-width:980px){
+  .hero{min-height:0;padding-top:0}
+  .hero-photo{position:relative;width:100%;max-width:none;height:300px}
+  .hero-photo img{object-position:center 20%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+  .badge-fr{top:14px;right:12px;width:92px}
+  .hero-txt{margin:0;padding:0 0 90px}
+  .tricolore{width:100%;height:56px}
+}
+@media (max-width:600px){
+  .tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tuile:last-child{grid-column:1/-1}
+  .ctas .btn{width:100%}
+  .barre-temps{display:none}
+}
 /* ===== Bandeau valeurs ===== */
 .valeurs{background:var(--bleu-nuit);color:#fff;padding:34px 0}
 .valeurs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
@@ -272,8 +211,6 @@ footer{background:var(--bleu-nuit);color:#aebbe0;padding:44px 0 30px;font-size:1
 .legal{border-top:1px solid #213a75;margin-top:28px;padding-top:18px;display:grid;gap:6px;font-size:12.5px}
 
 @media (max-width:1000px){
-  .panneau{grid-template-columns:1fr}
-  .panneau>*{grid-column:1!important;grid-row:auto!important}
   .dev-grid,.lic-grid{grid-template-columns:1fr;gap:34px}
   .valeurs .wrap{grid-template-columns:1fr 1fr}
   .menu a:not(.btn){display:none}
@@ -303,7 +240,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   <div class="wrap nav">
     <a class="logo" href="#" aria-label="Kokoricool, accueil"><img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636"></a>
     <nav class="menu">
-      <a href="#maison">La maison</a>
+      <a href="#maison">Nos métiers</a>
       <a href="#parent">Pour un parent</a>
       <a href="#demande">Devis gratuit</a>
       <a class="btn btn-rouge" href="#licence">Ouvrir mon agence</a>
@@ -311,275 +248,30 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   </div>
 </header>
 
-<!-- ===== ACCUEIL : LA MAISON KOKORICOOL ===== -->
+<!-- ===== ACCUEIL ===== -->
 <section class="hero" id="maison">
-  <div class="wrap">
-    <div class="hero-tete">
-      <h1>À la maison, la vie est plus <span class="cool">Cool&nbsp;!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 Q150 -2 296 7" fill="none" stroke="#e30613" stroke-width="5" stroke-linecap="round"/></svg></span></h1>
-      <div><span class="consigne"><i aria-hidden="true">☝</i>Choisissez vos métiers, un pro près de chez vous s'en occupe</span></div>
-    </div>
-
-    <div class="scene">
-      <div class="maison-cadre">
-        <img class="badge-fr" src="/img/badge.webp" alt="Un réseau 100 % français" width="245" height="255">
-        <svg class="maison" viewBox="0 0 1600 810" role="group" aria-label="La maison Kokoricool : choisissez les pièces à confier">
-          <defs>
-            <clipPath id="c-repassage"><rect x="188" y="278" width="309" height="169"/></clipPath>
-            <clipPath id="c-animaux"><rect x="503" y="278" width="309" height="169"/></clipPath>
-            <clipPath id="c-courses"><rect x="188" y="453" width="309" height="184"/></clipPath>
-            <clipPath id="c-menage"><rect x="503" y="453" width="309" height="184"/></clipPath>
-            <clipPath id="c-travaux"><rect x="818" y="468" width="166" height="169"/></clipPath>
-            <clipPath id="c-moments"><rect x="1000" y="474" width="166" height="163"/></clipPath>
-            <clipPath id="c-jardin"><rect x="4" y="380" width="178" height="262"/></clipPath>
-            <linearGradient id="balai" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-            <radialGradient id="lumiere" cx=".5" cy=".2" r=".8"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
-          </defs>
-
-          <!-- Ciel et sol -->
-          <g transform="translate(210 20)">
-          <g class="exterieur">
-            
-            <path d="M60 150 q20 -26 48 -8 q22 -20 46 4 q26 0 22 22 h-118 q-14 -10 2 -18z" fill="#fff" stroke="#dfe5f0" stroke-width="2"/>
-            <rect x="0" y="640" width="1180" height="50" fill="#5bb556"/>
-            <rect x="0" y="640" width="1180" height="10" fill="#4a9c46"/>
-          </g>
-
-          <!-- Toit : le logo qui se dessine -->
-          <rect x="680" y="112" width="44" height="96" fill="#e30613"/>
-          <path class="toit-g" d="M140 282 L500 70" fill="none" stroke="#003087" stroke-width="26" stroke-linecap="round"/>
-          <path class="toit-d" d="M500 70 L860 282" fill="none" stroke="#e30613" stroke-width="26" stroke-linecap="round"/>
-          <image class="logo-maison" href="/img/logo.webp" x="345" y="132" width="310" height="147"/>
-
-          <g class="corps">
-            <!-- murs -->
-            <rect x="185" y="275" width="630" height="365" fill="#fff" stroke="#003087" stroke-width="6"/>
-            <path d="M815 465 L990 465 L990 640 L815 640" fill="#fff" stroke="#003087" stroke-width="6"/>
-            <path d="M808 462 L996 462" stroke="#e30613" stroke-width="10" stroke-linecap="round"/>
-
-            <!-- REPASSAGE : buanderie -->
-            <g class="piece" data-service="repassage" tabindex="0" role="button" aria-pressed="false" aria-label="Repassage et linge">
-              <g clip-path="url(#c-repassage)">
-                <rect class="fond" x="188" y="278" width="309" height="169" fill="#f4f6fb"/>
-                
-                <g class="bazar">
-                  <path d="M215 445 q20 -34 50 -14 q16 -26 40 -4 q24 -10 30 18z" fill="#9aa6c3"/>
-                  <path d="M240 445 q14 -18 34 -8 q10 -14 24 0z" fill="#e7a3b4"/>
-                  <path d="M262 362 h150 l-6 10 h-138z" fill="#8f9ab4"/>
-                  <path d="M300 352 q20 -16 40 0 q-6 12 -20 6 q-12 8 -20 -6z" fill="#b8c2da"/>
-                  <path d="M420 445 q10 -40 40 -36 q30 4 30 36z" fill="#a8b3cc"/>
-                  
-                </g>
-                <g class="net">
-                  <g stroke="#003087" stroke-width="2"><rect x="210" y="424" width="58" height="10" rx="3" fill="#e7a3b4"/><rect x="210" y="414" width="58" height="10" rx="3" fill="#fff"/><rect x="210" y="404" width="58" height="10" rx="3" fill="#8fb0e8"/></g>
-                  <path d="M262 362 h150 q8 0 4 8 h-150z" fill="#003087"/>
-                  <path d="M352 352 h40 q8 0 8 8 h-56z" fill="#e30613"/>
-                  <path class="vapeur" d="M362 340 q6 -8 0 -16 M376 340 q6 -8 0 -16" stroke="#8fb0e8" stroke-width="3" fill="none" stroke-linecap="round"/>
-                  <rect x="420" y="402" width="64" height="42" rx="8" fill="#fff" stroke="#003087" stroke-width="3"/>
-                  <rect x="426" y="392" width="52" height="10" rx="3" fill="#8fb0e8"/><rect x="426" y="382" width="52" height="10" rx="3" fill="#fff" stroke="#003087" stroke-width="2"/><rect x="426" y="372" width="52" height="10" rx="3" fill="#e7a3b4"/>
-                </g>
-                <path d="M290 372 l-24 72 M384 372 l24 72" stroke="#003087" stroke-width="4" stroke-linecap="round"/>
-                <rect class="voile" x="188" y="278" width="309" height="169"/>
-                <rect class="balai" x="188" y="278" width="309" height="169" fill="url(#balai)"/>
-              </g>
-              <rect class="cadre" x="188" y="278" width="309" height="169"/>
-              <g class="appel"><path class="fil" d="M-10 329.0 L200 350"/><circle class="bout" cx="200" cy="350" r="6"/><rect class="fondp" x="-200" y="290" width="190" height="78" rx="24"/><circle class="ico-fond" cx="-162" cy="329" r="26"/><svg x="-176" y="315" width="28" height="28" viewBox="0 0 24 24" class="ico-m"><path d="M3 17h15c1-5-2-9-8-9H7" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17c0-3 3-5 7-5h8M3 20h17" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><circle class="plus" cx="-142" cy="308" r="11"/><text class="plus-t" x="-142" y="314" text-anchor="middle">+</text><text x="-128" y="324">Repassage</text><text x="-128" y="346">et linge</text></g>
-            </g>
-
-            <!-- ANIMAUX : chambre -->
-            <g class="piece" data-service="animaux" tabindex="0" role="button" aria-pressed="false" aria-label="Garde d'animaux">
-              <g clip-path="url(#c-animaux)">
-                <rect class="fond" x="503" y="278" width="309" height="169" fill="#f4f6fb"/>
-                
-                <ellipse cx="640" cy="432" rx="96" ry="14" fill="#d9e2f3"/>
-                <ellipse cx="610" cy="420" rx="64" ry="20" fill="#e30613"/>
-                <g class="bazar">
-                  <path d="M560 438 l8 -6 l6 4 M590 442 l8 -6 l6 4 M700 438 l8 -6 l6 4 M730 444 l8 -6 l6 4" stroke="#8f9ab4" stroke-width="5" stroke-linecap="round" fill="none"/>
-                  <ellipse cx="740" cy="430" rx="20" ry="7" fill="#8f9ab4" transform="rotate(-25 740 430)"/>
-                  <path d="M672 414 q14 -12 26 0 q-12 6 -26 0z" fill="#b8c2da"/>
-                  <g fill="#c49a6c"><ellipse cx="612" cy="404" rx="34" ry="16"/><circle cx="582" cy="392" r="15"/><path d="M572 386 l-8 16 l12 -4z" fill="#8d6a46"/></g>
-                  <path d="M590 388 q-4 4 -8 0" stroke="#3a2a1a" stroke-width="2" fill="none"/>
-                </g>
-                <g class="net">
-                  <g fill="#e9b97f"><ellipse cx="612" cy="400" rx="36" ry="17"/><circle cx="580" cy="384" r="16"/><path d="M568 376 l-9 18 l14 -5z" fill="#b8844e"/></g>
-                  <circle cx="584" cy="381" r="3" fill="#1d2742"/><path d="M572 390 q6 6 12 0" stroke="#1d2742" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-                  <path class="queue" d="M646 396 q18 -6 24 -22" stroke="#e9b97f" stroke-width="8" fill="none" stroke-linecap="round"/>
-                  <path d="M598 352 q-6 -10 2 -14 q6 -2 8 4 q2 -6 8 -4 q8 4 2 14 l-10 9z" fill="#e30613"/>
-                  <path d="M694 432 h40 l-5 12 h-30z" fill="#003087"/><ellipse cx="714" cy="432" rx="20" ry="5" fill="#c49a6c"/>
-                </g>
-                <rect class="voile" x="503" y="278" width="309" height="169"/>
-                <rect class="balai" x="503" y="278" width="309" height="169" fill="url(#balai)"/>
-              </g>
-              <rect class="cadre" x="503" y="278" width="309" height="169"/>
-              <g class="appel"><path class="fil" d="M1195 269.0 L800 340"/><circle class="bout" cx="800" cy="340" r="6"/><rect class="fondp" x="1195" y="230" width="190" height="78" rx="24"/><circle class="ico-fond" cx="1233" cy="269" r="26"/><svg x="1219" y="255" width="28" height="28" viewBox="0 0 24 24" class="ico-m"><circle cx="7" cy="9" r="1.8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="9" r="1.8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 2s-4 0-4-2z" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><circle class="plus" cx="1253" cy="248" r="11"/><text class="plus-t" x="1253" y="254" text-anchor="middle">+</text><text x="1267" y="264">Garde</text><text x="1267" y="286">d'animaux</text></g>
-            </g>
-
-            <!-- COURSES ET REPAS : cuisine -->
-            <g class="piece" data-service="courses" tabindex="0" role="button" aria-pressed="false" aria-label="Courses et repas">
-              <g clip-path="url(#c-courses)">
-                <rect class="fond" x="188" y="453" width="309" height="184" fill="#f4f6fb"/>
-                <rect x="204" y="514" width="62" height="123" rx="8" fill="#fff" stroke="#003087" stroke-width="4"/><path d="M204 560 h62 M256 530 v18 M256 574 v22" stroke="#003087" stroke-width="4" stroke-linecap="round"/>
-                <rect x="300" y="512" width="180" height="30" rx="6" fill="#fff" stroke="#003087" stroke-width="4"/>
-                <rect x="280" y="574" width="200" height="63" fill="#fff" stroke="#003087" stroke-width="4"/><path d="M346 574 v63 M412 574 v63" stroke="#003087" stroke-width="3"/>
-                <rect x="274" y="566" width="212" height="10" rx="4" fill="#003087"/>
-                <g class="bazar">
-                  <g fill="#b8c2da" stroke="#8f9ab4" stroke-width="2"><ellipse cx="330" cy="560" rx="26" ry="6"/><ellipse cx="332" cy="552" rx="24" ry="6"/><ellipse cx="328" cy="544" rx="22" ry="6"/></g>
-                  <rect x="372" y="532" width="40" height="34" rx="4" fill="#9aa6c3"/>
-                  <path d="M430 566 l10 -24 l14 6 l-8 18z" fill="#a8b3cc"/>
-                  
-                </g>
-                <g class="net">
-                  <path d="M392 566 l6 -42 h44 l6 42z" fill="#d9a066"/>
-                  <rect x="428" y="500" width="12" height="40" rx="6" fill="#f0c27a" transform="rotate(14 434 520)"/>
-                  <circle cx="404" cy="522" r="10" fill="#4f9e4a"/><circle cx="416" cy="528" r="8" fill="#e30613"/>
-                  <path d="M300 566 h58 v-18 q0 -10 -10 -10 h-38 q-10 0 -10 10z" fill="#003087"/>
-                  <path class="vapeur" d="M316 528 q6 -8 0 -16 M332 528 q6 -8 0 -16" stroke="#8fb0e8" stroke-width="3" fill="none" stroke-linecap="round"/>
-                </g>
-                <rect class="voile" x="188" y="453" width="309" height="184"/>
-                <rect class="balai" x="188" y="453" width="309" height="184" fill="url(#balai)"/>
-              </g>
-              <rect class="cadre" x="188" y="453" width="309" height="184"/>
-              <g class="appel"><path class="fil" d="M-10 489.0 L200 520"/><circle class="bout" cx="200" cy="520" r="6"/><rect class="fondp" x="-200" y="450" width="190" height="78" rx="24"/><circle class="ico-fond" cx="-162" cy="489" r="26"/><svg x="-176" y="475" width="28" height="28" viewBox="0 0 24 24" class="ico-m"><path d="M3 4h2l2.5 11h10L20 8H6.5" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.4" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.4" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><circle class="plus" cx="-142" cy="468" r="11"/><text class="plus-t" x="-142" y="474" text-anchor="middle">+</text><text x="-128" y="484">Courses</text><text x="-128" y="506">et repas</text></g>
-            </g>
-
-            <!-- MÉNAGE : salon -->
-            <g class="piece" data-service="menage" tabindex="0" role="button" aria-pressed="false" aria-label="Ménage et entretien">
-              <g clip-path="url(#c-menage)">
-                <rect class="fond" x="503" y="453" width="309" height="184" fill="#f4f6fb"/>
-                <rect class="net" x="503" y="453" width="309" height="184" fill="url(#lumiere)"/>
-                <rect x="620" y="478" width="76" height="52" rx="4" fill="#fff" stroke="#003087" stroke-width="4"/><path d="M630 520 l16 -18 l12 12 l10 -8 l18 14z" fill="#e30613"/>
-                <path d="M772 636 v-96" stroke="#003087" stroke-width="4"/><path d="M752 540 h40 l-8 -22 h-24z" fill="#ffc531" class="lampe"/>
-                <rect x="560" y="566" width="196" height="54" rx="16" fill="#003087"/><rect x="574" y="544" width="168" height="34" rx="14" fill="#1446a8"/>
-                <rect x="560" y="618" width="10" height="18" fill="#001a52"/><rect x="746" y="618" width="10" height="18" fill="#001a52"/>
-                <path d="M528 636 v-34 h28 v34" fill="#fff" stroke="#003087" stroke-width="3"/><circle cx="542" cy="590" r="18" fill="#4f9e4a"/><circle cx="530" cy="578" r="12" fill="#5bb556"/>
-                <g class="bazar">
-                  <circle cx="600" cy="625" r="12" fill="#a7adbb" opacity=".8"/><circle cx="616" cy="630" r="8" fill="#a7adbb" opacity=".8"/><circle cx="700" cy="628" r="10" fill="#a7adbb" opacity=".8"/>
-                  <path d="M640 548 l26 -10 l6 12 l-24 8z" fill="#e7a3b4"/>
-                  <path d="M690 596 q10 -14 28 -6 l-6 14z" fill="#8f9ab4"/>
-                  <ellipse cx="660" cy="632" rx="22" ry="5" fill="#8a6d52" opacity=".55"/>
-                  <path d="M620 470 q10 10 0 20 M690 470 q-10 10 0 20" stroke="#a7adbb" stroke-width="2" fill="none"/>
-                </g>
-                <g class="net">
-                  <path d="M598 500 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z" fill="#ffc531"/>
-                  <path d="M720 586 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#fff"/>
-                  <path d="M560 470 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" fill="#ffc531"/>
-                </g>
-                <rect class="voile" x="503" y="453" width="309" height="184"/>
-                <rect class="balai" x="503" y="453" width="309" height="184" fill="url(#balai)"/>
-              </g>
-              <rect class="cadre" x="503" y="453" width="309" height="184"/>
-              <g class="appel"><path class="fil" d="M1195 389.0 L795 480"/><circle class="bout" cx="795" cy="480" r="6"/><rect class="fondp" x="1195" y="350" width="190" height="78" rx="24"/><circle class="ico-fond" cx="1233" cy="389" r="26"/><svg x="1219" y="375" width="28" height="28" viewBox="0 0 24 24" class="ico-m"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21h16" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><circle class="plus" cx="1253" cy="368" r="11"/><text class="plus-t" x="1253" y="374" text-anchor="middle">+</text><text x="1267" y="384">Ménage</text><text x="1267" y="406">et entretien</text></g>
-            </g>
-
-            <!-- PETITS TRAVAUX / DÉMÉNAGEMENT / DÉPANNAGE : garage -->
-            <g class="piece" data-service="travaux" tabindex="0" role="button" aria-pressed="false" aria-label="Petits travaux, déménagement, dépannage">
-              <g clip-path="url(#c-travaux)">
-                <rect class="fond" x="818" y="468" width="166" height="169" fill="#f4f6fb"/>
-                <rect x="836" y="524" width="130" height="16" rx="4" fill="#dfe5f0"/>
-                <g class="bazar">
-                  
-                  <rect x="836" y="586" width="54" height="44" fill="#c9a77f" transform="rotate(-14 863 608)"/>
-                  <rect x="896" y="600" width="50" height="36" fill="#b9966e" transform="rotate(10 921 618)"/>
-                  <rect x="912" y="556" width="40" height="32" fill="#c9a77f" transform="rotate(28 932 572)"/>
-                </g>
-                <g class="net">
-                  <path d="M850 526 v-8 M866 526 v-10 M884 526 l6 -10 M908 526 v-8" stroke="#003087" stroke-width="5" stroke-linecap="round"/>
-                  <rect x="840" y="590" width="60" height="46" fill="#d9a066"/><rect x="840" y="608" width="60" height="6" fill="#f3d7a6"/>
-                  <rect x="904" y="590" width="60" height="46" fill="#d9a066"/><rect x="904" y="608" width="60" height="6" fill="#f3d7a6"/>
-                  <rect x="872" y="546" width="60" height="44" fill="#c99257"/><rect x="872" y="563" width="60" height="6" fill="#f3d7a6"/>
-                </g>
-                <rect class="voile" x="818" y="468" width="166" height="169"/>
-                <rect class="balai" x="818" y="468" width="166" height="169" fill="url(#balai)"/>
-              </g>
-              <rect class="cadre" x="818" y="468" width="166" height="169"/>
-              <g class="appel"><path class="fil" d="M900.0 700 L900 637"/><circle class="bout" cx="900" cy="637" r="6"/><rect class="fondp" x="725" y="700" width="360" height="78" rx="24"/><circle class="ico-fond" cx="763" cy="739" r="26"/><svg x="749" y="725" width="28" height="28" viewBox="0 0 24 24" class="ico-m"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><circle class="plus" cx="783" cy="718" r="11"/><text class="plus-t" x="783" y="724" text-anchor="middle">+</text><text x="797" y="734">Petits travaux,</text><text x="797" y="756">déménagement, dépannage</text></g>
-            </g>
-
-
-            <!-- MOMENTS PARTAGÉS : véranda -->
-            <path d="M992 640 V470 L1172 452 V640" fill="#fff" stroke="#003087" stroke-width="5" stroke-linejoin="round"/>
-            <g class="piece" data-service="moments" tabindex="0" role="button" aria-pressed="false" aria-label="Moments partagés">
-              <g clip-path="url(#c-moments)">
-                <rect class="fond" x="1000" y="474" width="166" height="163" fill="#eef5ff"/>
-                <path d="M1055 474 V637 M1110 474 V637" stroke="#bcd0ef" stroke-width="3"/>
-                <ellipse cx="1083" cy="600" rx="54" ry="10" fill="#003087"/><rect x="1079" y="600" width="8" height="37" fill="#003087"/>
-                <g class="bazar">
-                  <rect x="1012" y="586" width="22" height="50" rx="4" fill="#9aa6c3"/><rect x="1132" y="586" width="22" height="50" rx="4" fill="#9aa6c3"/>
-                  <rect x="1064" y="584" width="38" height="14" rx="2" fill="#a8b3cc"/>
-                  <path d="M1030 520 q16 -8 30 4" stroke="#a7adbb" stroke-width="2" fill="none"/>
-                </g>
-                <g class="net">
-                  <circle cx="1030" cy="548" r="13" fill="#f2c9a5"/><path d="M1017 545 q13 -18 26 0" fill="#d9d9d9"/><path d="M1024 552 q6 5 12 0" stroke="#1d2742" stroke-width="2" fill="none" stroke-linecap="round"/>
-                  <path d="M1012 600 q0 -36 18 -36 q18 0 18 36z" fill="#e30613"/>
-                  <circle cx="1136" cy="548" r="13" fill="#e8b48f"/><path d="M1123 544 q13 -16 26 0" fill="#7a4a2a"/><path d="M1130 552 q6 5 12 0" stroke="#1d2742" stroke-width="2" fill="none" stroke-linecap="round"/>
-                  <path d="M1118 600 q0 -36 18 -36 q18 0 18 36z" fill="#1446a8"/>
-                  <g transform="rotate(-8 1072 590)"><rect x="1062" y="582" width="14" height="18" rx="2" fill="#fff" stroke="#003087" stroke-width="1.5"/></g>
-                  <g transform="rotate(10 1092 590)"><rect x="1084" y="582" width="14" height="18" rx="2" fill="#fff" stroke="#e30613" stroke-width="1.5"/></g>
-                  <circle cx="1112" cy="592" r="6" fill="#e7a3b4"/><path d="M1106 584 l14 14" stroke="#8a5a33" stroke-width="1.5"/>
-                  <path class="vapeur" d="M1052 578 q5 -7 0 -14" stroke="#8fb0e8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                  <path d="M1076 520 q-5 -8 1 -11 q5 -2 6 3 q2 -5 7 -3 q6 3 1 11 l-7 7z" fill="#e30613"/>
-                </g>
-                <rect class="voile" x="1000" y="474" width="166" height="163"/>
-                <rect class="balai" x="1000" y="474" width="166" height="163" fill="url(#balai)"/>
-              </g>
-              <rect class="cadre" x="1000" y="474" width="166" height="163"/>
-              <g class="appel"><path class="fil" d="M1195 559.0 L1162 560"/><circle class="bout" cx="1162" cy="560" r="6"/><rect class="fondp" x="1195" y="520" width="190" height="78" rx="24"/><circle class="ico-fond" cx="1233" cy="559" r="26"/><svg x="1219" y="545" width="28" height="28" viewBox="0 0 24 24" class="ico-m"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><circle class="plus" cx="1253" cy="538" r="11"/><text class="plus-t" x="1253" y="544" text-anchor="middle">+</text><text x="1267" y="554">Moments</text><text x="1267" y="576">partagés</text></g>
-            </g>
-
-            <!-- JARDIN -->
-            <g class="piece" data-service="jardin" tabindex="0" role="button" aria-pressed="false" aria-label="Entretien du jardin">
-              <g clip-path="url(#c-jardin)">
-                <rect class="fond" x="4" y="380" width="178" height="262" fill="transparent"/>
-                <rect x="82" y="520" width="16" height="120" rx="4" fill="#8a5a33"/>
-                <g class="bazar">
-                  <circle cx="90" cy="486" r="58" fill="#8ea284"/><circle cx="52" cy="512" r="34" fill="#7f9475"/><circle cx="130" cy="514" r="36" fill="#7f9475"/>
-                  <path d="M14 640 q8 -46 14 0 M34 640 q6 -56 12 0 M150 640 q8 -50 14 0 M166 640 q4 -40 10 0" fill="#7f9475"/>
-                  <path d="M20 600 q30 -30 70 -6 q40 -24 80 6 v40 h-150z" fill="#8ea284"/>
-                  <circle cx="60" cy="634" r="4" fill="#b08a5a"/><circle cx="120" cy="636" r="4" fill="#b08a5a"/><circle cx="96" cy="632" r="3" fill="#b08a5a"/>
-                </g>
-                <g class="net">
-                  <circle cx="90" cy="482" r="54" fill="#3f9a45"/><circle cx="56" cy="508" r="30" fill="#4fb054"/><circle cx="126" cy="510" r="32" fill="#4fb054"/>
-                  <circle cx="72" cy="470" r="6" fill="#e30613"/><circle cx="110" cy="460" r="6" fill="#e30613"/><circle cx="98" cy="500" r="6" fill="#e30613"/>
-                  <rect x="18" y="606" width="152" height="34" rx="16" fill="#3f9a45"/>
-                  <g fill="#fff"><circle cx="40" cy="606" r="5"/><circle cx="80" cy="604" r="5"/><circle cx="120" cy="606" r="5"/><circle cx="156" cy="604" r="5"/></g>
-                </g>
-                <rect class="balai" x="4" y="380" width="178" height="262" fill="url(#balai)"/>
-              </g>
-              <rect class="cadre" x="4" y="380" width="178" height="262" rx="18"/>
-              <g class="appel"><path class="fil" d="M-10 649.0 L30 560"/><circle class="bout" cx="30" cy="560" r="6"/><rect class="fondp" x="-200" y="610" width="190" height="78" rx="24"/><circle class="ico-fond" cx="-162" cy="649" r="26"/><svg x="-176" y="635" width="28" height="28" viewBox="0 0 24 24" class="ico-m"><path d="M12 21v-8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13c0-5 4-8 8-8 0 5-3 8-8 8zM12 15c0-4-3-6-7-6 0 4 3 6 7 6z" stroke="#4f9e4a" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><circle class="plus" cx="-142" cy="628" r="11"/><text class="plus-t" x="-142" y="634" text-anchor="middle">+</text><text x="-128" y="644">Entretien</text><text x="-128" y="666">du jardin</text></g>
-            </g>
-
-            <!-- séparations des étages -->
-            <path d="M185 450 H815 M500 275 V640" stroke="#003087" stroke-width="6"/>
-            <g id="etoiles"></g>
-          </g>
-          </g>
-        </svg>
-      </div>
-
-
-      <div class="metiers" id="metiers">
-        <div class="metiers-tete"><div class="sur">Tous nos métiers</div><p>Touchez un métier pour l'ajouter.</p></div>
-        <div class="metiers-grille"><button type="button" class="metier" data-service="menage" aria-pressed="false"><span class="m-ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21h16" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Ménage et entretien</b><span class="m-txt">Sols, poussière, vitres, salle de bain : une maison nette.</span><span class="m-etat">Ajouter +</span></button><button type="button" class="metier" data-service="repassage" aria-pressed="false"><span class="m-ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 17h15c1-5-2-9-8-9H7" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17c0-3 3-5 7-5h8M3 20h17" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Repassage et linge</b><span class="m-txt">Lavé, repassé, plié, rangé dans vos placards.</span><span class="m-etat">Ajouter +</span></button><button type="button" class="metier" data-service="courses" aria-pressed="false"><span class="m-ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 4h2l2.5 11h10L20 8H6.5" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.4" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.4" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Courses et repas</b><span class="m-txt">Vos courses livrées et vos repas préparés chez vous.</span><span class="m-etat">Ajouter +</span></button><button type="button" class="metier" data-service="animaux" aria-pressed="false"><span class="m-ico"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="7" cy="9" r="1.8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6.5" r="1.8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="9" r="1.8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 2s-4 0-4-2z" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Garde d'animaux</b><span class="m-txt">Promenades, repas et câlins pendant votre absence.</span><span class="m-etat">Ajouter +</span></button><button type="button" class="metier" data-service="jardin" aria-pressed="false"><span class="m-ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 21v-8" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13c0-5 4-8 8-8 0 5-3 8-8 8zM12 15c0-4-3-6-7-6 0 4 3 6 7 6z" stroke="#4f9e4a" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Entretien du jardin</b><span class="m-txt">Tonte, taille des haies, désherbage, feuilles.</span><span class="m-etat">Ajouter +</span></button><button type="button" class="metier" data-service="travaux" aria-pressed="false"><span class="m-ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z" stroke="#003087" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Petits travaux, déménagement, dépannage</b><span class="m-txt">Meubles, étagères, cartons, petites réparations.</span><span class="m-etat">Ajouter +</span></button><button type="button" class="metier" data-service="moments" aria-pressed="false"><span class="m-ico"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="#e30613" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Moments partagés</b><span class="m-txt">Jeux, lecture, couture, discussion : un bon moment ensemble.</span><span class="m-etat">Ajouter +</span></button></div>
-      </div>
-      <!-- Panneau : ma semaine -->
-      <aside class="panneau" aria-live="polite">
-        <div>
-          <div class="sur">Votre semaine Kokoricool</div>
-          <h3>Ce qu'on vous enlève</h3>
-        </div>
-        <div class="vide" id="vide"><b>Votre maison attend.</b>Touchez une pièce pour la confier à un pro près de chez vous. Elle passe du bazar au Cool, et votre temps libre s'affiche ici.</div>
-        <ul class="liste" id="liste"></ul>
-        <div class="compteur">
-          <span>TEMPS LIBRE RENDU</span>
-          <strong id="total">0 h<small> / semaine</small></strong>
-          <em id="annee">Choisissez une pièce pour commencer.</em>
-        </div>
-        <button class="btn btn-rouge" id="vers-devis" disabled>Recevoir mon devis gratuit</button>
-        <p class="note">Heures estimées, à ajuster avec les boutons + et −. Services éligibles : 50 % remboursés en crédit d'impôt*.</p>
-      </aside>
+  <div class="hero-photo"><img src="/img/photo.webp" alt="Une intervenante Kokoricool souriante avec une cliente" width="560" height="720"></div>
+  <img class="badge-fr" src="/img/badge.webp" alt="Un réseau 100 % français" width="245" height="255">
+  <div class="wrap hero-in">
+    <div class="hero-txt">
+      <h1 class="hero-titre"><img class="hero-logo" src="/img/logo.webp" alt="KokoriCool, services à domicile" width="1344" height="636"></h1>
+      <p class="main slogan">À la maison, la vie est plus <span class="souligne">Cool&nbsp;!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 Q150 -2 296 7" fill="none" stroke="#e30613" stroke-width="5" stroke-linecap="round"/></svg></span></p>
+      <p class="consigne">Choisissez vos métiers, un pro près de chez vous s'en occupe.</p>
+      <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><path d="M14 26h24l-3 16H17z" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 26h28" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="19" r="4" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="16" r="3" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 8l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><path d="M6 36h30c2-9-4-16-15-16h-6" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 36c0-6 6-10 13-10h17M6 41h33" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 10c3 0 3 3 6 3s3-3 6-3" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><path d="M5 8h5l5 22h20l5-15H13" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="38" r="3" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="38" r="3" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="13" cy="20" r="3.5" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="13" r="3.5" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="13" r="3.5" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="20" r="3.5" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 36c0-7 5-11 10-11s10 4 10 11c0 4-5 5-10 5s-10-1-10-5z" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><path d="M14 30h24l-3 13H17z" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 30V20" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 22c0-8 6-13 13-13 0 8-5 13-13 13zM26 24c0-7-5-11-12-11 0 7 5 11 12 11z" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><path d="M30 12a8 8 0 0 0-10 10L8 34l6 6 12-12a8 8 0 0 0 10-10l-5 5-5-1-1-5z" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 34l8 8" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><rect x="8" y="14" width="14" height="20" rx="2" transform="rotate(-10 15 24)" stroke="#003087" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="14" width="14" height="20" rx="2" transform="rotate(8 29 24)" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 12c-2-3 2-6 4-3 2-3 6 0 4 3l-4 4z" stroke="#e30613" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Moments partagés</b></button></div>
+      <div class="ctas"><a class="btn btn-rouge" href="#demande" id="cta-hero">Demander mon devis gratuit</a><a class="btn btn-contour" href="#parent">Pour un parent</a></div>
     </div>
   </div>
+  <svg class="tricolore" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 104 C300 104 600 66 900 8" fill="none" stroke="#003087" stroke-width="14"/><path d="M0 120 C320 120 620 84 900 30" fill="none" stroke="#e30613" stroke-width="14"/></svg>
 </section>
+
+<!-- Barre de sélection (apparaît dès qu'un métier est choisi) -->
+<div class="barre" id="barre" hidden>
+  <div class="wrap barre-in">
+    <div class="barre-txt"><b id="b-nb">1 métier</b><span id="b-liste"></span></div>
+    <div class="barre-temps"><strong id="total">3 h</strong><span>de temps libre par semaine</span></div>
+    <button class="btn btn-rouge" id="vers-devis">Recevoir mon devis</button>
+  </div>
+</div>
 
 <!-- ===== VALEURS ===== -->
 <div class="valeurs">
@@ -624,7 +316,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       <div class="sur">Devis gratuit</div>
       <h2>Votre maison Cool en 3 étapes</h2>
       <ol class="etapes">
-        <li><span class="n">1</span><div><b>Vous choisissez vos pièces</b><span>Dans la maison ci-dessus, ou directement dans le formulaire.</span></div></li>
+        <li><span class="n">1</span><div><b>Vous choisissez vos pièces</b><span>En haut de la page, ou directement dans le formulaire.</span></div></li>
         <li><span class="n">2</span><div><b>L'agence de votre secteur vous rappelle</b><span>Elle fait le point avec vous et vous envoie un devis clair, prix annoncé avant.</span></div></li>
         <li><span class="n">3</span><div><b>Vous profitez de votre temps</b><span>Votre intervenant vient au jour convenu. Services éligibles : la moitié vous est remboursée*.</span></div></li>
       </ol>
@@ -745,7 +437,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   <div class="wrap">
     <div class="pied">
       <a class="logo" href="#"><img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636" style="height:40px;width:auto;display:block"></a>
-      <nav><a href="#maison">La maison</a><a href="#demande">Devis gratuit</a><a href="#licence">Ouvrir mon agence</a><a href="#">Mentions légales</a></nav>
+      <nav><a href="#maison">Nos métiers</a><a href="#demande">Devis gratuit</a><a href="#licence">Ouvrir mon agence</a><a href="#">Mentions légales</a></nav>
     </div>
     <div class="legal">
       <span>© Kokoricool · Réseau 100 % français de services pour la maison. Chaque agence est une entreprise indépendante, licenciée de la marque.</span>
@@ -756,7 +448,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 
 <script>
 (function(){
-  // Les services de la maison (heures par semaine proposées par défaut, modifiables par le visiteur)
+  // Les métiers (heures par semaine proposées par défaut)
   var S={
     menage:{nom:'Ménage et entretien',h:3},
     repassage:{nom:'Repassage et linge',h:2},
@@ -766,87 +458,38 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     travaux:{nom:'Petits travaux, déménagement, dépannage',h:0,ponctuel:true},
     moments:{nom:'Moments partagés',h:2}
   };
-  var choix={},touche=false;
-  var liste=document.getElementById('liste'),vide=document.getElementById('vide'),total=document.getElementById('total'),annee=document.getElementById('annee'),cta=document.getElementById('vers-devis');
-  var etoiles=document.getElementById('etoiles'),NS='http://www.w3.org/2000/svg';
+  var choix=[],barre=document.getElementById('barre');
   var bouge=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   function fh(h){var e=Math.floor(h),m=Math.round((h-e)*60);return e+' h'+(m?' '+(m<10?'0':'')+m:'')}
 
-  function paillettes(g){
-    if(!bouge)return;
-    var r=g.querySelector('.fond').getBBox(),cx=r.x+r.width/2,cy=r.y+r.height/2;
-    for(var i=0;i<7;i++){
-      var p=document.createElementNS(NS,'path'),a=i/7*Math.PI*2;
-      p.setAttribute('d','M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z');
-      p.setAttribute('fill',i%2?'#ffc531':'#e30613');
-      p.setAttribute('transform','translate('+(cx+Math.cos(a)*r.width*.25)+' '+(cy+Math.sin(a)*r.height*.25)+')');
-      p.setAttribute('class','etoile');
-      p.style.setProperty('--dx',(Math.cos(a)*14)+'px');p.style.setProperty('--dy',(Math.sin(a)*14)+'px');
-      p.style.animationDelay=(i*40)+'ms';
-      etoiles.appendChild(p);setTimeout(function(x){x.remove()}.bind(null,p),1300);
-    }
-    g.classList.remove('anim');void g.getBBox();g.classList.add('anim');
-  }
-
-  function basculer(cle,silencieux){
-    var g=document.querySelector('.piece[data-service="'+cle+'"]'),t=document.querySelector('.metier[data-service="'+cle+'"]');
-    if(choix[cle]!==undefined){delete choix[cle];g.classList.remove('ok');g.setAttribute('aria-pressed','false');g.querySelector('.plus-t').textContent='+';t.classList.remove('ok');t.setAttribute('aria-pressed','false');t.querySelector('.m-etat').textContent='Ajouter +';}
-    else{choix[cle]=S[cle].h;g.classList.add('ok');g.setAttribute('aria-pressed','true');g.querySelector('.plus-t').textContent='✓';t.classList.add('ok');t.setAttribute('aria-pressed','true');t.querySelector('.m-etat').textContent='✓ Ajouté';if(!silencieux)paillettes(g);}
-    rendre();
-  }
-
-  var affiche=0,cible=0,raf;
-  function compter(){
-    affiche+= (cible-affiche)*.18; if(Math.abs(cible-affiche)<.02)affiche=cible;
-    total.innerHTML=fh(Math.round(affiche*2)/2)+'<small> / semaine</small>';
-    if(affiche!==cible)raf=requestAnimationFrame(compter);
-  }
-
   function rendre(){
-    var cles=Object.keys(choix);
-    liste.innerHTML='';
-    cles.forEach(function(k){
-      var li=document.createElement('li');li.className='ligne';
-      var d=S[k].ponctuel?'<span class="demande-pt">À la demande</span>':
-        '<div class="pas"><button type="button" aria-label="Moins" data-k="'+k+'" data-d="-0.5">−</button><output>'+fh(choix[k])+'</output><button type="button" aria-label="Plus" data-k="'+k+'" data-d="0.5">+</button></div>';
-      li.innerHTML='<div><b>'+S[k].nom+'</b><small>'+(S[k].ponctuel?'Quand vous en avez besoin':'par semaine')+'</small></div>'+d;
-      liste.appendChild(li);
-    });
-    vide.hidden=cles.length>0;
-    cta.disabled=cles.length===0;
-    var h=cles.reduce(function(s,k){return s+choix[k]},0);
-    cible=h;cancelAnimationFrame(raf);if(bouge)compter();else{affiche=h;total.innerHTML=fh(h)+'<small> / semaine</small>';}
-    annee.textContent=cles.length?(h?'Soit '+Math.round(h*52)+' heures rendues sur une année.':'Les petits travaux, quand vous en avez besoin.'):'Choisissez une pièce pour commencer.';
+    barre.hidden=choix.length===0;
+    document.getElementById('b-nb').textContent=choix.length+(choix.length>1?' métiers choisis':' métier choisi');
+    document.getElementById('b-liste').textContent=choix.map(function(k){return S[k].nom}).join(' · ');
+    var h=choix.reduce(function(t,k){return t+S[k].h},0);
+    document.getElementById('total').textContent=h?fh(h):'À la demande';
   }
-
-  liste.addEventListener('click',function(e){
-    var b=e.target.closest('button[data-k]');if(!b)return;
-    var k=b.dataset.k;choix[k]=Math.min(20,Math.max(.5,choix[k]+parseFloat(b.dataset.d)));rendre();
-  });
-  document.querySelectorAll('.metier').forEach(function(t){t.addEventListener('click',function(){touche=true;basculer(t.dataset.service)})});
-  document.querySelectorAll('.piece').forEach(function(g){
-    g.addEventListener('click',function(){touche=true;basculer(g.dataset.service)});
-    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();touche=true;basculer(g.dataset.service)}});
+  document.querySelectorAll('.tuile').forEach(function(t){
+    t.addEventListener('click',function(){
+      var k=t.dataset.service,i=choix.indexOf(k);
+      if(i>=0){choix.splice(i,1);t.classList.remove('ok');t.setAttribute('aria-pressed','false');}
+      else{choix.push(k);t.classList.add('ok');t.setAttribute('aria-pressed','true');}
+      rendre();
+    });
   });
 
-
-  // Sur écran étroit, on recadre la maison (les étiquettes autour laissent la place aux tuiles)
-  var svgM=document.querySelector('svg.maison'),mq=matchMedia('(max-width:1000px)');
-  function cadrer(){svgM.setAttribute('viewBox',mq.matches?'200 80 1200 640':'0 0 1600 810')}
-  cadrer();(mq.addEventListener?mq.addEventListener('change',cadrer):mq.addListener(cadrer));
-
-  // Démonstration : le salon passe au Cool tout seul si le visiteur n'a encore rien touché
-  setTimeout(function(){if(!touche&&choix.menage===undefined)basculer('menage')},document.documentElement.classList.contains('anim-on')?2300:900);
-
-  // Vers le devis : le formulaire se remplit avec les pièces choisies
-  cta.addEventListener('click',function(){
-    var cles=Object.keys(choix);if(!cles.length)return;
-    document.getElementById('d-service').value=cles.length>1?'Plusieurs services':S[cles[0]].nom;
-    document.getElementById('d-msg').value=cles.map(function(k){return '• '+S[k].nom+(S[k].ponctuel?' (à la demande)':' : '+fh(choix[k])+' par semaine')}).join('\n');
-    document.getElementById('demande').scrollIntoView({behavior:bouge?'smooth':'auto'});
+  // Vers le devis : le formulaire se remplit avec les métiers choisis
+  function remplir(){
+    if(!choix.length)return;
+    document.getElementById('d-service').value=choix.length>1?'Plusieurs services':S[choix[0]].nom;
+    document.getElementById('d-msg').value=choix.map(function(k){return '• '+S[k].nom+(S[k].ponctuel?' (à la demande)':' : environ '+fh(S[k].h)+' par semaine')}).join('\n');
+  }
+  document.getElementById('vers-devis').addEventListener('click',function(){
+    remplir();document.getElementById('demande').scrollIntoView({behavior:bouge?'smooth':'auto'});
     setTimeout(function(){document.getElementById('d-cp').focus({preventScroll:true})},600);
   });
+  document.getElementById('cta-hero').addEventListener('click',remplir);
+  var NS='http://www.w3.org/2000/svg';
 
   // Le bouton « Un devis pour mon parent » préremplit le formulaire
   document.querySelectorAll('[data-pour]').forEach(function(a){a.addEventListener('click',function(){document.getElementById('d-pour').value=a.dataset.pour})});
