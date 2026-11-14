@@ -57,7 +57,8 @@ Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage)
 ## À faire
 
 - **Concept d'accueil (14/11/2026) : « La maison Kokoricool »** : maison en coupe, chaque pièce = un métier, on la touche, elle passe du bazar au Cool ; panneau « Temps libre rendu » ; rangée « Tous nos métiers » ; section « Pour vos parents » ; carte des zones libres pour les licenciés.
-- **Avant la mise en ligne, construire le message de passage aux familles** (promis sur le site, section « Pour vos parents ») : à chaque pointage CONTROLATOR de l'intervenant chez un client, message à la famille (arrivée, tâches faites, mot de l'intervenant). Le client doit l'accepter.
+- **Avant la mise en ligne, construire l'accès famille** (promis sur le site, décrit par Karl le 14/11/2026) : le client et sa famille ont chacun un accès ; l'intervenant (salarié ou indépendant) flashe le QR code du client en arrivant et en sortant ; les tâches sont celles prévues au contrat ; s'il oublie, il le signale au licencié qui corrige ; la famille reçoit seulement « Aujourd'hui nous avons fait X h » (+ tâches) ; bouton Alerte pour signaler un problème au licencié. Base : pointage QR de CONTROLATOR.
+- **Tarif indicatif du simulateur : 28 € TTC/h** (valeur provisoire à faire valider par Karl, constante `TARIF` dans `index.html`).
 - Brancher le test « Vérifier ma zone » sur la future table des zones (aujourd'hui toutes les zones répondent « libre », ce qui est vrai au lancement).
 
 - Dépôt GitHub privé `kokoricool` à créer et y pousser ce code.
