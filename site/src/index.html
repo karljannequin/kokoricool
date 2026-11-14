@@ -48,19 +48,23 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 
 /* ===== ACCUEIL : affiche ===== */
 .hero{position:relative;overflow:hidden;background:#fff;padding:24px 0 0;min-height:640px}
-.hero-photo{position:absolute;left:0;top:0;bottom:0;width:32%;max-width:460px}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:right 20%;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 82%,transparent),linear-gradient(#000 80%,transparent);mask-composite:intersect}
+.hero-photo{position:absolute;left:0;top:0;bottom:0;width:42%;max-width:660px}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 60%,transparent),linear-gradient(#000 80%,transparent);mask-composite:intersect}
 .badge-fr{position:absolute;top:22px;right:2.5%;width:132px;height:auto;transform:rotate(5deg);mix-blend-mode:multiply;z-index:3}
 .hero-in{position:relative;z-index:2}
-.hero-txt{margin-left:34%;text-align:center;padding:6px 0 110px;display:grid;justify-items:center;gap:14px}
+.hero-txt{margin-left:39%;text-align:center;padding:6px 0 110px;display:grid;justify-items:center;gap:14px}
 .hero-titre{margin:0}
 .hero-logo{width:min(470px,100%);height:auto;display:block;mix-blend-mode:multiply}
 .slogan{font-size:clamp(26px,3vw,40px);color:var(--bleu);line-height:1.15;margin-top:-6px}
 .slogan .souligne{color:var(--rouge);position:relative;display:inline-block;white-space:nowrap}
 .slogan .souligne svg{position:absolute;left:-4%;bottom:-6px;width:108%;height:13px}
-.pour-qui{font:800 clamp(20px,2.2vw,28px) var(--titre);color:var(--bleu);min-height:1.3em}
-.pq-mot{display:inline-block;background:var(--rouge);color:#fff;border-radius:12px;padding:2px 12px;transition:opacity .3s,transform .3s}
-.pq-mot.sort{opacity:0;transform:translateY(8px)}
+.pour-qui{font:800 clamp(20px,2.2vw,28px) var(--titre);color:var(--bleu);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.pq{position:relative;display:inline-block;height:1.5em;overflow:hidden;vertical-align:middle;background:var(--rouge);color:#fff;border-radius:14px;box-shadow:0 10px 22px rgba(227,6,19,.28);transition:width .55s cubic-bezier(.65,0,.25,1),background-color .55s ease}
+.pq.bleu{background:var(--bleu);box-shadow:0 10px 22px rgba(0,48,135,.28)}
+.pq-in{position:absolute;left:0;top:0;white-space:nowrap;padding:0 16px;line-height:1.5em;will-change:transform,opacity,filter;transition:transform .55s cubic-bezier(.65,0,.25,1),opacity .45s ease,filter .45s ease}
+.pq-in.haut{transform:translateY(-110%);opacity:0;filter:blur(3px)}
+.pq-in.bas{transform:translateY(110%);opacity:0;filter:blur(3px)}
+.pq-mesure{position:absolute;visibility:hidden;white-space:nowrap;padding:0 16px;font:inherit}
 .consigne{font-weight:600;color:var(--doux);font-size:16px}
 .tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:700px}
 .tuile{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;background:#fff;border:2px solid transparent;border-radius:22px;box-shadow:0 10px 28px rgba(0,48,135,.12);padding:16px 8px 14px;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,box-shadow .2s,background .3s,border-color .3s}
@@ -103,11 +107,11 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .barre-temps{display:grid;text-align:right}
 .barre-temps strong{font:900 30px var(--titre);line-height:1;font-variant-numeric:tabular-nums}
 .barre-temps span{color:#c6d3f1;font-size:12.5px}
-@media (max-width:1100px){.hero-txt{margin-left:33%}}
+@media (max-width:1100px){.hero-txt{margin-left:36%}}
 @media (max-width:980px){
   .hero{min-height:0;padding-top:0}
-  .hero-photo{position:relative;width:100%;max-width:none;height:320px}
-  .hero-photo img{object-position:center 30%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+  .hero-photo{position:relative;width:100%;max-width:none;height:300px}
+  .hero-photo img{object-position:center 20%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
   .badge-fr{top:14px;right:12px;width:92px}
   .hero-txt{margin:0;padding:0 0 90px}
   .tricolore{width:100%;height:56px}
@@ -310,13 +314,13 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 
 <!-- ===== ACCUEIL ===== -->
 <section class="hero" id="maison">
-  <div class="hero-photo"><img src="/img/intervenante.webp" alt="Une intervenante Kokoricool souriante" width="330" height="720"></div>
+  <div class="hero-photo"><img src="/img/photo.webp" alt="Une intervenante Kokoricool souriante avec une cliente" width="560" height="720"></div>
   <img class="badge-fr" src="/img/badge.webp" alt="Un réseau 100 % français" width="245" height="255">
   <div class="wrap hero-in">
     <div class="hero-txt">
       <h1 class="hero-titre"><img class="hero-logo" src="/img/logo.webp" alt="KokoriCool, services à domicile" width="1344" height="636"></h1>
       <p class="main slogan">À la maison, la vie est plus <span class="souligne">Cool&nbsp;!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 Q150 -2 296 7" fill="none" stroke="#e30613" stroke-width="5" stroke-linecap="round"/></svg></span></p>
-      <p class="pour-qui">Pour <span class="pq-mot" id="pq">les entrepreneurs pressés</span></p>
+      <p class="pour-qui">Pour <span class="pq" id="pq" aria-live="polite"><span class="pq-in">les entrepreneurs pressés</span></span></p>
       <p class="consigne">On s'occupe de la maison, vous profitez de la vie.</p>
       <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M18 22 Q32 6 46 22" fill="none" stroke="#003087" stroke-width="3" stroke-linecap="round"/><path d="M13 30h38l-4.5 23q-.8 4-5 4H22.5q-4.2 0-5-4z" fill="#003087"/><rect x="11" y="27" width="42" height="6" rx="3" fill="#1446a8"/><circle cx="22" cy="25" r="6" fill="#fff" stroke="#003087" stroke-width="2"/><circle cx="31.5" cy="21.5" r="7.5" fill="#fff" stroke="#003087" stroke-width="2"/><circle cx="41" cy="25" r="6" fill="#fff" stroke="#003087" stroke-width="2"/><rect x="42" y="9" width="15" height="9" rx="3" fill="#ffc531" stroke="#c98a00" stroke-width="1.5" transform="rotate(18 49 13)"/><path d="M9 9l1.6 4 4 1.6-4 1.6L9 20.2l-1.6-4-4-1.6 4-1.6z" fill="#e30613"/><path d="M27 38h10M25 45h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".5"/></svg></span><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M12 9q4 4 0 8t0 8M20 7q4 4 0 8t0 8" fill="none" stroke="#8fb0e8" stroke-width="2.6" stroke-linecap="round"/><path d="M19 26q2-8 10-8h11q7 0 9 8" fill="none" stroke="#003087" stroke-width="4" stroke-linecap="round"/><path d="M8 44q3-18 25-18h12q9 0 11 18z" fill="#003087"/><circle cx="38" cy="35" r="3.2" fill="#fff"/><path d="M5 47h50q3 0 3-3H8q-3 0-3 3z" fill="#e30613"/><path d="M5 47h53" stroke="#e30613" stroke-width="3" stroke-linecap="round"/></svg></span><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M21 24q0-10 11-10t11 10" fill="none" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/><rect x="38" y="6" width="9" height="30" rx="4.5" fill="#f0c27a" stroke="#c48a3c" stroke-width="1.5" transform="rotate(16 42 21)"/><path d="M17 18c-4-6 1-11 6-8 2-5 9-4 9 2" fill="#4f9e4a"/><circle cx="27" cy="22" r="6" fill="#e30613"/><path d="M12 24h40l-3.5 32h-33z" fill="#d9a066" stroke="#8a5a33" stroke-width="2" stroke-linejoin="round"/><path d="M22 36h20" stroke="#8a5a33" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg></span><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><ellipse cx="16" cy="25" rx="7" ry="13" fill="#8d6a46" transform="rotate(20 16 25)"/><ellipse cx="48" cy="25" rx="7" ry="13" fill="#8d6a46" transform="rotate(-20 48 25)"/><circle cx="32" cy="33" r="17" fill="#e9b97f"/><ellipse cx="32" cy="41" rx="9" ry="7" fill="#f6dcb6"/><circle cx="25" cy="30" r="2.6" fill="#1d2742"/><circle cx="39" cy="30" r="2.6" fill="#1d2742"/><ellipse cx="32" cy="37" rx="3.6" ry="2.6" fill="#1d2742"/><path d="M28 42q4 3 8 0" fill="none" stroke="#1d2742" stroke-width="2" stroke-linecap="round"/><path d="M19 49q13 8 26 0" fill="none" stroke="#e30613" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="54" r="3.4" fill="#ffc531"/></svg></span><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M33 31L50 18" stroke="#003087" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="52" cy="16" rx="4" ry="6" fill="#003087" transform="rotate(40 52 16)"/><path d="M14 26q0-9 9-9" fill="none" stroke="#003087" stroke-width="3.5" stroke-linecap="round"/><rect x="8" y="26" width="27" height="24" rx="6" fill="#003087"/><path d="M13 34h17" stroke="#fff" stroke-width="2" opacity=".4" stroke-linecap="round"/><path d="M55 22v4M58 27v4M52 28v4" stroke="#8fb0e8" stroke-width="2.4" stroke-linecap="round"/><path d="M47 57V43" stroke="#4f9e4a" stroke-width="3" stroke-linecap="round"/><path d="M47 50q-6-1-7-6 6 0 7 6z" fill="#4f9e4a"/><circle cx="47" cy="38" r="4" fill="#ffc531"/><g fill="#e30613"><circle cx="47" cy="32.5" r="3.3"/><circle cx="52.3" cy="36.5" r="3.3"/><circle cx="50.5" cy="42.5" r="3.3"/><circle cx="43.5" cy="42.5" r="3.3"/><circle cx="41.7" cy="36.5" r="3.3"/></g><circle cx="47" cy="38" r="2.6" fill="#ffc531"/></svg></span><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><rect x="26" y="33" width="31" height="23" rx="2" fill="#d9a066" stroke="#8a5a33" stroke-width="2"/><path d="M26 41h31" stroke="#8a5a33" stroke-width="2"/><rect x="38" y="33" width="7" height="8" fill="#f3d7a6"/><path d="M9 34L28 15" stroke="#003087" stroke-width="5" stroke-linecap="round"/><path d="M24 10a7 7 0 1 0 9 9l-4-1-3-3z" fill="#003087"/><path d="M11 13l14 14" stroke="#9aa6c3" stroke-width="3" stroke-linecap="round"/><rect x="4" y="4" width="8" height="14" rx="3" fill="#e30613" transform="rotate(-45 8 11)"/></svg></span><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><g transform="rotate(-14 22 30)"><rect x="10" y="14" width="22" height="30" rx="3" fill="#fff" stroke="#003087" stroke-width="2.2"/><text x="21" y="34" text-anchor="middle" font-size="15" fill="#003087" font-family="Arial">♠</text></g><g transform="rotate(10 36 30)"><rect x="25" y="13" width="22" height="30" rx="3" fill="#fff" stroke="#e30613" stroke-width="2.2"/><text x="36" y="33" text-anchor="middle" font-size="15" fill="#e30613" font-family="Arial">♥</text></g><circle cx="49" cy="47" r="10" fill="#e7a3b4"/><path d="M41 43q8 2 15-2M40 49q9 3 18-2M43 54q6 1 12-3" fill="none" stroke="#c96f86" stroke-width="1.6"/><path d="M38 34l20 22M60 34L44 56" stroke="#8a5a33" stroke-width="2" stroke-linecap="round"/></svg></span><b>Moments partagés</b></button></div>
       <div class="ctas"><a class="btn btn-rouge" href="#demande" id="cta-hero">Demander mon devis gratuit</a><a class="btn btn-contour" href="#parent">Pour un parent</a></div>
@@ -630,8 +634,22 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 
 
   // « Pour … » : on montre que Kokoricool, c'est pour tout le monde
-  var MOTS=['les entrepreneurs pressés','les familles débordées','les jeunes actifs','les jeunes retraités','les grands-parents en forme','vos parents','tout le monde !'],pi=0,pq=document.getElementById('pq');
-  if(bouge)setInterval(function(){pq.classList.add('sort');setTimeout(function(){pi=(pi+1)%MOTS.length;pq.textContent=MOTS[pi];pq.classList.remove('sort')},300)},2200);
+  (function(){
+    var MOTS=['les entrepreneurs pressés','les familles débordées','les jeunes actifs','les jeunes retraités','les grands-parents en forme','vos parents','tout le monde !'];
+    var boite=document.getElementById('pq'),i=0,mes=document.createElement('span');mes.className='pq-mesure';boite.parentNode.appendChild(mes);
+    function largeur(t){mes.textContent=t;return mes.getBoundingClientRect().width}
+    function poser(){boite.style.width=largeur(boite.firstElementChild.textContent)+'px'}
+    poser();addEventListener('resize',poser);if(document.fonts)document.fonts.ready.then(poser);
+    if(!bouge)return;
+    setInterval(function(){
+      i=(i+1)%MOTS.length;
+      var ancien=boite.querySelector('.pq-in:not(.haut)'),nouveau=document.createElement('span');
+      nouveau.className='pq-in bas';nouveau.textContent=MOTS[i];boite.appendChild(nouveau);
+      boite.style.width=largeur(MOTS[i])+'px';boite.classList.toggle('bleu',i%2===1);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){nouveau.classList.remove('bas');ancien.classList.add('haut')})});
+      setTimeout(function(){ancien.remove()},650);
+    },2400);
+  })();
 
   // Vers le devis : le formulaire se remplit avec les métiers choisis
   function remplir(){
