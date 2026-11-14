@@ -4,7 +4,14 @@ import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import BADGE from "./img/badge.webp";
 import INTERVENANTE from "./img/intervenante.webp";
-const IMAGES = { "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
+import I_menage from "./img/icones/menage.webp";
+import I_repassage from "./img/icones/repassage.webp";
+import I_courses from "./img/icones/courses.webp";
+import I_animaux from "./img/icones/animaux.webp";
+import I_jardin from "./img/icones/jardin.webp";
+import I_travaux from "./img/icones/travaux.webp";
+import I_moments from "./img/icones/moments.webp";
+const IMAGES = { "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS demandes (
