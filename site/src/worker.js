@@ -3,7 +3,8 @@ import ACCUEIL from "./index.html";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import BADGE from "./img/badge.webp";
-const IMAGES = { "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE };
+import INTERVENANTE from "./img/intervenante.webp";
+const IMAGES = { "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS demandes (
