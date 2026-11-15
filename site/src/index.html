@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#003087">
 <title>Kokoricool · À la maison, la vie est plus Cool !</title>
-<meta name="description" content="Touchez une pièce de la maison, un pro Kokoricool près de chez vous s'en occupe : ménage, repassage, jardin, petits travaux, courses et repas, garde d'animaux. Réseau 100 % français.">
+<meta name="description" content="KokoriCool, le réseau français de services à domicile : ménage, repassage, jardin, petits travaux, courses, garde d'animaux. Devis gratuit, crédit d'impôt de 50 % sur les services éligibles.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="KokoriCool"><meta property="og:title" content="KokoriCool · À la maison, la vie est plus Cool !"><meta property="og:description" content="Le réseau français de services à domicile. Devis gratuit, sans engagement."><meta property="og:image" content="/img/logo.webp">
+<link rel="icon" href="/img/logo-toit.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Kalam:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -583,9 +585,8 @@ textarea{min-height:64px!important}
   .int-txt .par-liste{display:none}
   section{padding:38px 0}
 }
-}
 
-.ouvre-form,.plus-faq{display:none}
+.btn.ouvre-form,.btn.plus-faq{display:none}
 @media (max-width:700px){
   .tuiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
   .tuile{padding:10px 4px 10px;border-radius:18px}
@@ -595,13 +596,13 @@ textarea{min-height:64px!important}
   .tuiles .tuile:last-child{grid-column:auto!important}
   #s2-services,.s2-pourquoi{display:none}
   .tel{width:min(270px,100%)!important}
-  .ouvre-form{display:inline-flex;justify-self:start}
+  .btn.ouvre-form{display:inline-flex;justify-self:start}
   .carte.replie{display:none}
   .carte.replie.ouvert{display:block}
   .carte-fr svg{display:none}
   #faq details:nth-of-type(n+6){display:none}
   #faq.tout details{display:block!important}
-  .plus-faq{display:flex;margin:16px auto 0}
+  .btn.plus-faq{display:flex;margin:16px auto 0}
   #faq.tout+.plus-faq{display:none}
 }
 
@@ -665,6 +666,25 @@ h2{font-size:clamp(26px,3vw,38px)!important;letter-spacing:-.3px}
 .hero-diapo .hero-photo.on{opacity:1;transform:none}
 @media (max-width:900px){.hero-diapo{aspect-ratio:4/3}}
 @media (max-width:600px){.hero-diapo{aspect-ratio:16/11}}
+
+/* Popup de confirmation */
+.pop{position:fixed;inset:0;z-index:150;background:rgba(0,26,82,.45);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;animation:apparait .25s ease}
+.pop[hidden]{display:none}
+.pop-boite{background:#fff;border-radius:28px;padding:30px 26px 26px;max-width:420px;width:100%;text-align:center;display:grid;justify-items:center;gap:10px;box-shadow:0 30px 70px rgba(0,26,82,.3);animation:popIn .45s cubic-bezier(.3,1.5,.5,1)}
+.pop-logo{width:150px;height:auto}
+.pop-coche{width:58px;height:58px;border-radius:50%;background:var(--herbe);color:#fff;font:800 30px var(--titre);display:grid;place-items:center}
+.pop-boite p{color:var(--doux)}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes apparait{from{opacity:0}to{opacity:1}}
+
+@media (max-width:700px){
+  .comparatif{display:none}
+  .esprit-carte span:last-child{display:none}
+  .esprit-carte{grid-template-columns:36px 1fr;align-items:center}
+  .conf-carte>span{font-size:13px;line-height:1.45}
+  .notif:nth-child(3){display:none}
+  .ch-liste{gap:6px}.ch-liste li{font-size:14px}
+}
 /* ===== FAQ / pied ===== */
 .faq{max-width:840px;margin:36px auto 0;display:grid;gap:12px}
 details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
@@ -722,6 +742,15 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
       <img class="ouv-sourire" src="/img/logo-sourire.webp" alt="" width="1344" height="636">
     </div>
     <p class="ouv-slogan">À la maison, la vie est plus <span>Cool&nbsp;!</span></p>
+  </div>
+</div>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-titre" hidden>
+  <div class="pop-boite">
+    <img src="/img/logo.webp" alt="" width="1344" height="636" class="pop-logo">
+    <div class="pop-coche" aria-hidden="true">✓</div>
+    <h3 id="pop-titre">Merci, c'est bien reçu !</h3>
+    <p id="pop-txt">Nous vous rappelons très vite.</p>
+    <button type="button" class="btn btn-rouge" id="pop-ok">Parfait, merci</button>
   </div>
 </div>
 <div class="bandeau-off">
@@ -1153,7 +1182,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
   <div class="wrap">
     <div class="pied">
       <a class="logo" href="#"><img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636" style="height:40px;width:auto;display:block"></a>
-      <nav><a href="#maison">Nos métiers</a><a href="#demande">Devis gratuit</a><a href="#licence">Ouvrir mon agence</a><a href="#intervenant">Devenir intervenant</a><a href="#">Mentions légales</a></nav>
+      <nav><a href="#maison">Nos métiers</a><a href="#demande">Devis gratuit</a><a href="#licence">Ouvrir mon agence</a><a href="#intervenant">Devenir intervenant</a><a href="/mentions-legales">Mentions légales</a></nav>
     </div>
     <div class="legal">
       <span>© Kokoricool · Réseau 100 % français de services pour la maison. Chaque agence est une entreprise indépendante, licenciée de la marque.</span>
@@ -1333,10 +1362,17 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
       err.style.display='none';bt.disabled=true;bt.textContent='Envoi…';
       fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)})
         .then(function(r){return r.json()})
-        .then(function(r){if(!r.ok)throw new Error(r.erreur||'');f.style.display='none';carte.querySelector('.merci').style.display='block';})
+        .then(function(r){if(!r.ok)throw new Error(r.erreur||'');f.style.display='none';carte.querySelector('.merci').style.display='block';ouvrePop(MSG[id]);})
         .catch(function(x){err.textContent=x.message||'Un souci est survenu, merci de réessayer.';err.style.display='block';bt.disabled=false;bt.textContent='Réessayer';});
     });
   }
+  var MSG={'f-demande':"L'agence Kokoricool de votre secteur vous rappelle très vite pour votre devis.",'f-licence':"Merci pour votre intérêt ! Nous vous rappelons pour faire le point sur votre ville.",'f-intervenant':"Merci ! L'agence de votre secteur vous recontacte rapidement."};
+  var pop=document.getElementById('pop');
+  function fermePop(){pop.hidden=true}
+  function ouvrePop(t){document.getElementById('pop-txt').textContent=t;pop.hidden=false;document.getElementById('pop-ok').focus()}
+  document.getElementById('pop-ok').addEventListener('click',fermePop);
+  pop.addEventListener('click',function(e){if(e.target===pop)fermePop()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')fermePop()});
   var tel=function(t){return (t||'').replace(/\D/g,'').length>=10};
   brancher('f-demande','/api/demande',function(d){
     if(!d.service)return 'Choisissez un service.';

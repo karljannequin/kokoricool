@@ -69,6 +69,9 @@ Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage)
 
 ## À faire
 
+- **Alertes du site (Karl, 15/11/2026)** : chaque formulaire (devis, intervenant, membre fondateur) est enregistré dans D1 et envoie un e-mail d'alerte **à Karl** via Brevo (fonction `alerter` dans `worker.js`). À la mise en ligne : variable `ALERTE_EMAIL` = l'adresse de Karl (karljannequin@yahoo.fr, réglée dans Cloudflare, pas dans le code) + secret `BREVO_API_KEY` (+ `EXPEDITEUR_EMAIL` = un expéditeur validé dans Brevo). Après envoi, le visiteur voit un popup de confirmation.
+- Page `/mentions-legales` : raison sociale, adresse, SIRET et directeur de publication à compléter.
+
 - **Concept d'accueil (14/11/2026) : « La maison Kokoricool »** : maison en coupe, chaque pièce = un métier, on la touche, elle passe du bazar au Cool ; panneau « Temps libre rendu » ; rangée « Tous nos métiers » ; section « Pour vos parents » ; carte des zones libres pour les licenciés.
 - **Avant la mise en ligne, construire l'accès famille** (promis sur le site, décrit par Karl le 14/11/2026) : le client et sa famille ont chacun un accès ; l'intervenant (salarié ou indépendant) flashe le QR code du client en arrivant et en sortant ; les tâches sont celles prévues au contrat ; s'il oublie, il le signale au licencié qui corrige ; la notification de fin de passage est pour tous (le client lui-même, la famille d'un parent, le propriétaire d'une résidence secondaire) : « Aujourd'hui chez Brigitte : 2 h, tout s'est bien passé » + tâches, avec un mot de vigilance possible de l'intervenant (ex. « j'ai trouvé votre maman un peu fatiguée ») ; bouton Alerte pour signaler un problème au licencié. Base : pointage QR de CONTROLATOR.
 - **Tarif indicatif du simulateur : 28 € TTC/h** (valeur provisoire à faire valider par Karl, constante `TARIF` dans `index.html`).

@@ -12,3 +12,7 @@ rules = [
 binding = "DB"
 database_name = "kokoricool-prod"
 database_id = "A-CREER"
+
+# Adresse qui reçoit les alertes du site (demandes, candidatures). Clé Brevo : `wrangler secret put BREVO_API_KEY`.
+[vars]
+ALERTE_EMAIL = "A-RENSEIGNER-A-LA-MISE-EN-LIGNE"
