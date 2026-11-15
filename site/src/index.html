@@ -66,7 +66,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .pq-in{position:absolute;left:0;top:0;white-space:nowrap;padding:0 16px;line-height:1.5em;will-change:transform,opacity,filter;transition:transform .55s cubic-bezier(.65,0,.25,1),opacity .45s ease,filter .45s ease}
 .pq-in.haut{transform:translateY(-110%);opacity:0;filter:blur(3px)}
 .pq-in.bas{transform:translateY(110%);opacity:0;filter:blur(3px)}
-.pq-mesure{position:absolute;visibility:hidden;white-space:nowrap;padding:0 16px;font:inherit}
+.pq-mesure{position:fixed;left:-9999px;top:0;visibility:hidden;white-space:nowrap;padding:0 16px;font:inherit}
 .pour-qui{justify-content:flex-start!important}
 .consigne{color:var(--doux);font-size:17px;max-width:520px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
@@ -155,19 +155,27 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 
 
 /* Boutons d'action Kokoricool */
-.cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:12px;text-decoration:none;border-radius:20px;padding:12px 18px 12px 12px;color:#fff;box-shadow:0 14px 30px rgba(0,26,82,.22);transition:transform .2s,box-shadow .2s}
-.cta:hover{transform:translateY(-3px);box-shadow:0 20px 36px rgba(0,26,82,.28)}
-.cta-rouge{background:linear-gradient(135deg,#ff2a37,var(--rouge) 60%,#b8000d)}
-.cta-bleu{background:linear-gradient(135deg,#1446a8,var(--bleu) 60%,var(--bleu-nuit))}
-.cta-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);font-size:24px;flex:none}
-.cta-txt{display:grid;text-align:left;line-height:1.2}
-.cta-txt b{font:800 17px var(--titre)}
-.cta-txt small{font-size:12.5px;opacity:.85}
-.cta-fleche{margin-left:auto;padding-left:8px;font-size:22px;font-weight:700;transition:transform .2s}
-.cta:hover .cta-fleche{transform:translateX(4px)}
-.cta:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:reflet 4.5s ease-in-out infinite}
-.cta-bleu:after{animation-delay:2.2s}
-@keyframes reflet{0%,70%{left:-60%}100%{left:130%}}
+.cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:14px;text-decoration:none;border-radius:999px;padding:8px 10px 8px 8px;min-height:68px;color:#fff;border:0;cursor:pointer;
+  box-shadow:0 6px 0 rgba(0,0,0,.18),0 18px 30px rgba(0,26,82,.20);transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 8px 0 rgba(0,0,0,.18),0 24px 36px rgba(0,26,82,.24)}
+.cta:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,26,82,.18)}
+.cta-rouge{background:var(--rouge)}
+.cta-bleu{background:var(--bleu)}
+.cta-blanc{background:#fff;color:var(--bleu);box-shadow:0 6px 0 rgba(0,0,0,.12),0 18px 30px rgba(0,26,82,.18)}
+.cta-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.cta-ico img{width:36px;height:36px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cta:hover .cta-ico img{transform:rotate(-10deg) scale(1.12)}
+.cta-blanc .cta-ico{background:var(--ciel)}
+.cta-txt{display:grid;text-align:left;line-height:1.15;padding-right:4px}
+.cta-txt b{font:800 17px var(--titre);letter-spacing:-.2px}
+.cta-txt small{font-size:12px;opacity:.85;font-weight:500}
+.cta-fleche{margin-left:auto;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);flex:none;transition:transform .2s,background .2s}
+.cta-blanc .cta-fleche{background:var(--ciel)}
+.cta:hover .cta-fleche{transform:translateX(3px);background:rgba(255,255,255,.3)}
+.cta:after{content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:reflet 5s ease-in-out infinite;pointer-events:none}
+.cta-bleu:after{animation-delay:2.5s}
+.cta-blanc:after{display:none}
+@keyframes reflet{0%,75%{left:-60%}100%{left:130%}}
 @media (max-width:600px){.cta{width:100%}}
 /* L'esprit Kokoricool */
 .esprit{background:linear-gradient(180deg,#fff,var(--ciel))}
@@ -187,26 +195,59 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .trois b{font:800 20px var(--titre);color:var(--bleu)}
 .trois span{color:var(--doux)}
 /* Simulation */
-.sim-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:start}
-.sim-txt{display:grid;gap:14px}
-.sim-txt>p{color:var(--doux);font-size:17px}
-.sim-q{list-style:none;display:grid;gap:22px;margin-top:10px}
-.q{display:flex;justify-content:space-between;gap:10px;font:800 17px var(--titre);color:var(--bleu);margin-bottom:10px}
-.q output{color:var(--rouge);font-variant-numeric:tabular-nums}
-.puces{display:flex;flex-wrap:wrap;gap:8px}
-.puce{border:2px solid var(--trait);background:#fff;border-radius:999px;padding:9px 16px;font:600 14px var(--corps);color:var(--bleu);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
-.puce:hover{border-color:var(--rouge)}
-.puce.ok{background:var(--bleu);border-color:var(--bleu);color:#fff}
-input[type=range]{padding:0;background:none;accent-color:var(--rouge);height:28px}
-.ticket{position:sticky;top:96px;background:#fff;border:1px solid var(--trait);border-radius:28px;box-shadow:0 26px 60px rgba(0,48,135,.13);padding:26px;display:grid;gap:12px}
-.t-ligne{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--doux);padding-bottom:10px;border-bottom:1px dashed var(--trait)}
-.t-ligne b{color:var(--texte);font-variant-numeric:tabular-nums}
-.t-ligne.vert b{color:var(--herbe)}
-.t-total{display:grid;gap:2px;background:var(--bleu);color:#fff;border-radius:20px;padding:16px 18px}
-.t-total span{font-size:13px;color:#c6d3f1;font-weight:600}
-.t-total strong{font:900 44px var(--titre);line-height:1.05;font-variant-numeric:tabular-nums}
-.t-note{font-weight:600;color:var(--bleu);font-size:15px}
-.t-petit{font-size:12px;color:var(--doux)}
+.prix-sec{background:linear-gradient(180deg,#fff,var(--ciel))}
+.sim-tete{text-align:center;display:grid;gap:6px;margin-bottom:34px}
+.sim{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:28px;align-items:start}
+.sim-gauche{background:#fff;border:1px solid var(--trait);border-radius:30px;padding:26px;display:grid;gap:16px;box-shadow:0 18px 40px rgba(0,48,135,.07)}
+.etape-s{display:flex;align-items:center;gap:12px;margin-top:6px}
+.etape-s:first-child{margin-top:0}
+.pas-n{width:34px;height:34px;border-radius:50%;background:var(--bleu);color:#fff;font:900 16px var(--titre);display:grid;place-items:center;flex:none}
+.etape-s b{display:block;font:800 18px var(--titre);color:var(--bleu)}
+.etape-s small{color:var(--doux);font-size:13px}
+.sim-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.s-tuile{min-width:0;position:relative;display:grid;justify-items:center;gap:6px;border:2px solid var(--trait);background:#fff;border-radius:20px;padding:12px 6px 10px;cursor:pointer;font:inherit;transition:border-color .2s,background .2s,transform .15s}
+.s-tuile:hover{border-color:var(--rouge);transform:translateY(-2px)}
+.s-tuile img{width:44px;height:44px}
+.s-tuile b{font:700 12.5px var(--titre);color:var(--bleu);line-height:1.15;text-align:center}
+.s-tuile.ok{border-color:var(--bleu);background:#f2f6ff}
+.s-tuile.ok:after{content:"✓";position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--herbe);color:#fff;font:800 11px var(--corps);display:grid;place-items:center}
+.sim-heures{display:grid;gap:8px}
+.sim-vide{color:var(--doux);font-size:14px;background:var(--gris);border-radius:16px;padding:14px}
+.h-ligne{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;background:var(--gris);border-radius:18px;padding:8px 8px 8px 10px;animation:monte .3s ease-out}
+.h-ligne img{width:34px;height:34px}
+.h-ligne b{font:700 14.5px var(--corps);color:var(--bleu);line-height:1.2}
+.stepper{display:flex;align-items:center;background:#fff;border-radius:999px;padding:4px;gap:2px;box-shadow:0 2px 6px rgba(0,48,135,.08)}
+.stepper button{width:36px;height:36px;border-radius:50%;border:0;background:var(--ciel);color:var(--bleu);font:800 18px var(--titre);cursor:pointer;transition:background .15s,color .15s}
+.stepper button:hover{background:var(--bleu);color:#fff}
+.stepper output{min-width:64px;text-align:center;font:800 15px var(--titre);color:var(--bleu);font-variant-numeric:tabular-nums}
+.h-ponctuel{font-size:13px;font-weight:600;color:var(--doux);padding-right:10px}
+.segment{display:grid;grid-template-columns:repeat(3,1fr);background:var(--gris);border-radius:999px;padding:5px;gap:4px}
+.seg{border:0;background:transparent;border-radius:999px;padding:11px 8px;font:700 14px var(--corps);color:var(--doux);cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.seg.ok{background:#fff;color:var(--bleu);box-shadow:0 4px 12px rgba(0,48,135,.12)}
+.sim-droite{position:sticky;top:110px;background:var(--bleu);color:#fff;border-radius:30px;padding:24px;display:grid;gap:16px;box-shadow:0 30px 60px rgba(0,26,82,.28);overflow:hidden}
+.sim-droite{background-image:radial-gradient(circle at 100% 0,rgba(255,255,255,.07) 0 100px,transparent 101px)}
+.res-tete{display:flex;align-items:center;gap:10px;font:800 15px var(--titre);letter-spacing:.5px;text-transform:uppercase;color:#c6d3f1}
+.res-net{display:grid}
+.res-net span{font-size:14px;color:#dfe7fa}
+.res-net strong{font:900 clamp(48px,6vw,64px) var(--titre);line-height:1;font-variant-numeric:tabular-nums}
+.res-net em{font-style:normal;font-size:13px;color:#c6d3f1}
+.partage{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#ffd23f}
+.part-vous{display:block;height:100%;width:50%;background:#fff;transition:width .5s cubic-bezier(.65,0,.25,1)}
+.part-etat{flex:1}
+.legende{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#dfe7fa}
+.legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pt-vous{background:#fff}.pt-etat{background:#ffd23f}
+.legende b{color:#fff;font-variant-numeric:tabular-nums}
+.res-lignes{display:grid;gap:0;background:rgba(255,255,255,.07);border-radius:18px;padding:4px 14px}
+.res-lignes div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;color:#dfe7fa}
+.res-lignes div:last-child{border-bottom:0}
+.res-lignes b{color:#fff;font-variant-numeric:tabular-nums}
+.res-temps{display:flex;align-items:center;gap:10px;background:#ffd23f;color:var(--bleu-nuit);border-radius:18px;padding:10px 14px;font-size:14px}
+.res-temps b{font-weight:800}
+.sim-cta{width:100%}
+.sim-droite .t-petit{color:#9fb0d6;font-size:11.5px}
+@media (max-width:1000px){.sim{grid-template-columns:1fr}.sim-droite{position:static}}
+@media (max-width:600px){.sim-services{grid-template-columns:repeat(2,minmax(0,1fr))}.s-tuile:last-child{grid-column:1/-1}.sim-tete h2{font-size:26px}.segment{grid-template-columns:1fr;border-radius:20px}.seg{border-radius:16px}.sim-gauche{padding:18px}}
 /* Prise en charge */
 .aides{background:var(--gris)}
 .aides-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
@@ -422,8 +463,8 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       <p class="pour-qui">Pour <span class="pq" id="pq" aria-live="polite"><span class="pq-in">les entrepreneurs pressés</span></span></p>
       <p class="consigne">Le réseau national de services à domicile. On s'occupe de la maison, vous profitez de la vie.</p>
       <div class="ctas">
-        <a class="cta cta-rouge" href="#prix" id="cta-sim"><span class="cta-ico" aria-hidden="true">🧮</span><span class="cta-txt"><b>Simuler mon prix</b><small>3 minutes · gratuit</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
-        <a class="cta cta-bleu" href="#demande" id="cta-hero"><span class="cta-ico" aria-hidden="true">✉️</span><span class="cta-txt"><b>Demander mon devis</b><small>Réponse de l'agence de votre secteur</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
+        <a class="cta cta-rouge" href="#prix" id="cta-sim"><span class="cta-ico" aria-hidden="true"><img src="/img/icones/abacus.webp" alt="" width="40" height="40"></span><span class="cta-txt"><b>Simuler mon prix</b><small>3 minutes · gratuit</small></span><span class="cta-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="cta cta-bleu" href="#demande" id="cta-hero"><span class="cta-ico" aria-hidden="true"><img src="/img/icones/envelope_with_arrow.webp" alt="" width="40" height="40"></span><span class="cta-txt"><b>Demander mon devis</b><small>Gratuit, sans engagement</small></span><span class="cta-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
       <ul class="rassure"><li>Devis gratuit</li><li>Sans engagement</li><li>Crédit d'impôt de 50 %*</li></ul>
     </div>
@@ -451,37 +492,41 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 
 <!-- ===== COMBIEN ÇA COÛTE ===== -->
 <section class="prix-sec" id="prix">
-  <div class="wrap sim-grid">
-    <div class="sim-txt">
+  <div class="wrap">
+    <div class="sim-tete">
       <div class="sur">Combien ça coûte ?</div>
-      <h2>Votre simulation en 3 minutes</h2>
-      <p>Répondez à 3 questions, voyez tout de suite ce que vous payez vraiment, crédit d'impôt déduit.</p>
-      <ol class="sim-q">
-        <li>
-          <span class="q">1. Quels services ?</span>
-          <div class="puces" id="sim-services"></div>
-        </li>
-        <li>
-          <label class="q" for="sim-h">2. Combien d'heures à chaque passage ? <output id="sim-h-val">3 h</output></label>
-          <input type="range" id="sim-h" min="1" max="10" step="0.5" value="3">
-        </li>
-        <li>
-          <span class="q">3. À quel rythme ?</span>
-          <div class="puces" id="sim-rythme">
-            <button type="button" class="puce ok" data-f="4.33">Chaque semaine</button>
-            <button type="button" class="puce" data-f="2.17">Toutes les 2 semaines</button>
-            <button type="button" class="puce" data-f="1">Une fois par mois</button>
-          </div>
-        </li>
-      </ol>
+      <h2>Votre prix en 3 minutes, sans laisser vos coordonnées</h2>
     </div>
-    <div class="ticket" aria-live="polite">
-      <div class="t-ligne"><span>Prix estimé par mois</span><b id="sim-brut">0 €</b></div>
-      <div class="t-ligne vert"><span>Crédit d'impôt (50 %)*</span><b id="sim-credit">− 0 €</b></div>
-      <div class="t-total"><span>Votre coût réel par mois</span><strong id="sim-net">0 €</strong></div>
-      <p class="t-note" id="sim-note">Soit environ 0 € de l'heure après crédit d'impôt.</p>
-      <a class="btn btn-rouge" href="#demande" id="sim-cta">Recevoir mon devis exact</a>
-      <p class="t-petit">Estimation sur la base d'un tarif indicatif de <span id="sim-tarif">28</span> € TTC de l'heure. Chaque agence fixe ses prix : votre devis exact vous est envoyé avant toute intervention.</p>
+    <div class="sim">
+      <div class="sim-gauche">
+        <div class="etape-s"><span class="pas-n">1</span><div><b>Vos services</b><small>Touchez-en un ou plusieurs</small></div></div>
+        <div class="sim-services" id="sim-services"></div>
+
+        <div class="etape-s"><span class="pas-n">2</span><div><b>Vos heures à chaque passage</b><small>Ajustez service par service</small></div></div>
+        <div class="sim-heures" id="sim-heures"><p class="sim-vide">Choisissez d'abord un service.</p></div>
+
+        <div class="etape-s"><span class="pas-n">3</span><div><b>Votre rythme</b></div></div>
+        <div class="segment" id="sim-rythme" role="radiogroup" aria-label="Rythme">
+          <button type="button" class="seg ok" data-f="4.33" role="radio" aria-checked="true">Chaque semaine</button>
+          <button type="button" class="seg" data-f="2.17" role="radio" aria-checked="false">Toutes les 2 semaines</button>
+          <button type="button" class="seg" data-f="1" role="radio" aria-checked="false">Une fois par mois</button>
+        </div>
+      </div>
+
+      <div class="sim-droite" aria-live="polite">
+        <div class="res-tete"><img src="/img/icones/money_bag.webp" alt="" width="44" height="44"><span>Votre estimation</span></div>
+        <div class="res-net"><span>Vous payez vraiment</span><strong id="sim-net">0 €</strong><em>par mois, crédit d'impôt déduit*</em></div>
+        <div class="partage" aria-hidden="true"><i class="part-vous" id="part-vous"></i><i class="part-etat"></i></div>
+        <div class="legende"><span><i class="pt-vous"></i>Vous : <b id="sim-vous">0 €</b></span><span><i class="pt-etat"></i>L'État : <b id="sim-credit">0 €</b></span></div>
+        <div class="res-lignes">
+          <div><span>Prix avant crédit d'impôt</span><b id="sim-brut">0 €</b></div>
+          <div><span>Heures par mois</span><b id="sim-hmois">0 h</b></div>
+          <div><span>Soit, de l'heure</span><b id="sim-heure">0 €</b></div>
+        </div>
+        <div class="res-temps"><img src="/img/icones/alarm_clock.webp" alt="" width="36" height="36"><span><b id="sim-an">0 heures</b> de temps libre rendues sur un an</span></div>
+        <a class="cta cta-rouge sim-cta" href="#demande" id="sim-cta"><span class="cta-ico" aria-hidden="true"><img src="/img/icones/envelope_with_arrow.webp" alt="" width="40" height="40"></span><span class="cta-txt"><b>Recevoir mon devis exact</b><small>Gratuit, sans engagement</small></span><span class="cta-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <p class="t-petit">Estimation sur un tarif indicatif de <span id="sim-tarif">28</span> € TTC de l'heure. Chaque agence fixe ses prix : votre devis exact vous est envoyé avant toute intervention. Le déménagement n'ouvre pas droit au crédit d'impôt.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -624,8 +669,8 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       <p>Une seule agence par ville. Et pour les membres fondateurs, la licence est complètement gratuite pendant toute la durée du contrat (5 ans). Vraiment gratuite.</p>
       <div class="places"><span class="places-n" id="places">48</span><span>Il reste <b id="places-txt">48 places</b> de membre fondateur sur 50</span></div>
       <div class="ctas lic-ctas">
-        <a class="cta cta-rouge" href="#carte-licence"><span class="cta-ico" aria-hidden="true">🚀</span><span class="cta-txt"><b>Je deviens membre fondateur</b><small>Appel découverte de 15 minutes</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
-        <a class="cta cta-blanc" href="#zone"><span class="cta-ico" aria-hidden="true">📍</span><span class="cta-txt"><b>Vérifier ma ville</b><small>Est-elle encore libre ?</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
+        <a class="cta cta-rouge" href="#carte-licence"><span class="cta-ico" aria-hidden="true"><img src="/img/icones/rocket.webp" alt="" width="40" height="40"></span><span class="cta-txt"><b>Je deviens membre fondateur</b><small>Appel découverte de 15 minutes</small></span><span class="cta-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="cta cta-blanc" href="#zone"><span class="cta-ico" aria-hidden="true"><img src="/img/icones/round_pushpin.webp" alt="" width="40" height="40"></span><span class="cta-txt"><b>Vérifier ma ville</b><small>Est-elle encore libre ?</small></span><span class="cta-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
     </div>
 
@@ -842,44 +887,56 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 
   // ===== Simulation du prix =====
   var TARIF=28; // tarif indicatif conseillé en € TTC de l'heure, à valider par Karl
-  var simS=document.getElementById('sim-services'),simH=document.getElementById('sim-h'),freq=4.33,simChoix=['menage'];
+  var simChoix={menage:3},freq=4.33;
+  var simS=document.getElementById('sim-services'),simHrs=document.getElementById('sim-heures');
   Object.keys(S).forEach(function(k){
-    var b=document.createElement('button');b.type='button';b.className='puce'+(simChoix.indexOf(k)>=0?' ok':'');b.dataset.k=k;b.textContent=S[k].nom;
-    b.addEventListener('click',function(){var i=simChoix.indexOf(k);if(i>=0)simChoix.splice(i,1);else simChoix.push(k);b.classList.toggle('ok');calcul();});
+    var b=document.createElement('button');b.type='button';b.className='s-tuile'+(simChoix[k]!==undefined?' ok':'');b.dataset.k=k;b.setAttribute('aria-pressed',simChoix[k]!==undefined);
+    b.innerHTML='<img src="/img/icones/'+k+'.webp" alt="" width="44" height="44"><b>'+S[k].nom.replace(', déménagement, dépannage',', déménagement')+'</b>';
+    b.addEventListener('click',function(){if(simChoix[k]!==undefined)delete simChoix[k];else simChoix[k]=S[k].ponctuel?2:(S[k].h||2);majTuiles();lignes();calcul();});
     simS.appendChild(b);
   });
-  document.querySelectorAll('#sim-rythme .puce').forEach(function(b){b.addEventListener('click',function(){
-    document.querySelectorAll('#sim-rythme .puce').forEach(function(x){x.classList.remove('ok')});b.classList.add('ok');freq=parseFloat(b.dataset.f);calcul();})});
-  simH.addEventListener('input',calcul);
-  function eur(n){return Math.round(n).toLocaleString('fr-FR')+' €'}
-  function calcul(){
-    var h=parseFloat(simH.value);document.getElementById('sim-h-val').textContent=fh(h);
-    document.getElementById('sim-tarif').textContent=TARIF;
-    var brut=h*freq*TARIF;
-    // seul le déménagement n'est pas éligible : s'il est choisi seul avec les petits travaux, on reste prudent
-    var eligible=simChoix.length?brut:0, credit=eligible*.5, net=brut-credit;
-    if(!simChoix.length){brut=0;credit=0;net=0;}
-    document.getElementById('sim-brut').textContent=eur(brut);
-    document.getElementById('sim-credit').textContent='− '+eur(credit);
-    document.getElementById('sim-net').textContent=eur(net);
-    document.getElementById('sim-note').textContent=simChoix.length?'Soit environ '+(TARIF/2).toLocaleString('fr-FR')+' € de l\u2019heure après crédit d\u2019impôt.':'Choisissez au moins un service.';
+  function majTuiles(){simS.querySelectorAll('.s-tuile').forEach(function(b){var on=simChoix[b.dataset.k]!==undefined;b.classList.toggle('ok',on);b.setAttribute('aria-pressed',on)})}
+  function lignes(){
+    var cles=Object.keys(simChoix);simHrs.innerHTML='';
+    if(!cles.length){simHrs.innerHTML='<p class="sim-vide">Choisissez d\u2019abord un service.</p>';return;}
+    cles.forEach(function(k){
+      var d=document.createElement('div');d.className='h-ligne';
+      d.innerHTML='<img src="/img/icones/'+k+'.webp" alt="" width="34" height="34"><b>'+S[k].nom+'</b><div class="stepper"><button type="button" data-d="-0.5" aria-label="Moins">−</button><output>'+fh(simChoix[k])+'</output><button type="button" data-d="0.5" aria-label="Plus">+</button></div>';
+      d.querySelectorAll('button').forEach(function(bt){bt.addEventListener('click',function(){simChoix[k]=Math.max(.5,Math.min(12,simChoix[k]+parseFloat(bt.dataset.d)));d.querySelector('output').textContent=fh(simChoix[k]);calcul();})});
+      simHrs.appendChild(d);
+    });
   }
-  calcul();
+  document.querySelectorAll('#sim-rythme .seg').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('#sim-rythme .seg').forEach(function(x){x.classList.remove('ok');x.setAttribute('aria-checked','false')});b.classList.add('ok');b.setAttribute('aria-checked','true');freq=parseFloat(b.dataset.f);calcul();})});
+  function eur(n){return Math.round(n).toLocaleString('fr-FR')+' €'}
+  // le gros chiffre défile jusqu'à sa nouvelle valeur
+  var netEl=document.getElementById('sim-net'),netAff=0,netCible=0,netRaf;
+  function anime(){netAff+=(netCible-netAff)*.2;if(Math.abs(netCible-netAff)<.5)netAff=netCible;netEl.textContent=eur(netAff);if(netAff!==netCible)netRaf=requestAnimationFrame(anime)}
+  function calcul(){
+    document.getElementById('sim-tarif').textContent=TARIF;
+    var hEl=0,hNon=0;Object.keys(simChoix).forEach(function(k){if(k==='travaux'){hNon+=simChoix[k]*.5;hEl+=simChoix[k]*.5}else hEl+=simChoix[k]});
+    var hMois=(hEl+hNon)*freq,brut=hMois*TARIF,credit=hEl*freq*TARIF*.5,net=brut-credit;
+    document.getElementById('sim-brut').textContent=eur(brut);
+    document.getElementById('sim-credit').textContent=eur(credit);
+    document.getElementById('sim-vous').textContent=eur(net);
+    document.getElementById('sim-hmois').textContent=fh(Math.round(hMois*2)/2);
+    document.getElementById('sim-heure').textContent=hMois?(net/hMois).toLocaleString('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2})+' €':'0 €';
+    document.getElementById('sim-an').textContent=Math.round(hMois*12)+' heures';
+    document.getElementById('part-vous').style.width=(brut?net/brut*100:50)+'%';
+    netCible=net;cancelAnimationFrame(netRaf);if(bouge)anime();else netEl.textContent=eur(net);
+  }
+  lignes();calcul();
   // Les métiers choisis en haut de la page se retrouvent dans la simulation
   window.kkSync=function(liste){
-    simChoix=liste.slice();
-    simS.querySelectorAll('.puce').forEach(function(b){b.classList.toggle('ok',simChoix.indexOf(b.dataset.k)>=0)});
-    var h=liste.reduce(function(t,k){return t+S[k].h},0);if(h){simH.value=Math.min(10,h);}
-    calcul();
+    var n={};liste.forEach(function(k){n[k]=simChoix[k]!==undefined?simChoix[k]:(S[k].ponctuel?2:(S[k].h||2))});simChoix=n;majTuiles();lignes();calcul();
   };
   document.getElementById('sim-cta').addEventListener('click',function(){
-    if(!simChoix.length)return;
-    document.getElementById('d-service').value=simChoix.length>1?'Plusieurs services':S[simChoix[0]].nom;
-    var r=document.querySelector('#sim-rythme .puce.ok').textContent;
+    var cles=Object.keys(simChoix);if(!cles.length)return;
+    document.getElementById('d-service').value=cles.length>1?'Plusieurs services':S[cles[0]].nom;
+    var r=document.querySelector('#sim-rythme .seg.ok').textContent;
     document.getElementById('d-freq').value={'Chaque semaine':'Chaque semaine','Toutes les 2 semaines':'Toutes les deux semaines','Une fois par mois':'Une fois par mois'}[r];
-    document.getElementById('d-msg').value=simChoix.map(function(k){return '• '+S[k].nom}).join('\n')+'\n'+fh(parseFloat(simH.value))+' par passage, '+r.toLowerCase()+'.';
+    document.getElementById('d-msg').value=cles.map(function(k){return '• '+S[k].nom+' : '+fh(simChoix[k])+' par passage'}).join('\n')+'\nRythme : '+r.toLowerCase()+'.';
   });
-
 
   // Places de membre fondateur : à brancher sur la base (licences signées)
   var PLACES_TOTAL=50,PLACES_PRISES=2,reste=PLACES_TOTAL-PLACES_PRISES;

@@ -11,7 +11,13 @@ import I_animaux from "./img/icones/animaux.webp";
 import I_jardin from "./img/icones/jardin.webp";
 import I_travaux from "./img/icones/travaux.webp";
 import I_moments from "./img/icones/moments.webp";
-const IMAGES = { "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
+import X_abacus from "./img/icones/abacus.webp";
+import X_envelope_with_arrow from "./img/icones/envelope_with_arrow.webp";
+import X_rocket from "./img/icones/rocket.webp";
+import X_round_pushpin from "./img/icones/round_pushpin.webp";
+import X_money_bag from "./img/icones/money_bag.webp";
+import X_alarm_clock from "./img/icones/alarm_clock.webp";
+const IMAGES = { "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS demandes (
