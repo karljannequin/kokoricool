@@ -38,6 +38,8 @@
 - **Back-office licencié** : à construire « de dingue, simple » (clients, intervenants, plannings, pointage QR CONTROLATOR, demandes de sa ville, filleuls).
 - Page licence inspirée de « Rejoindre » de Yellow Immo : « Dans votre ville, Kokoricool, ce sera VOUS. », 4 chiffres, 8 cartes « Tout ce que vous recevez », comparatif, simulateur « Ce que vous gardez », parrainage, 5 étapes, « Notre façon de travailler ».
 
+- **Rassurance (Karl, 15/11/2026)** : section « Votre tranquillité » : contrat tripartite client / agence / intervenant, référent Kokoricool (lien entre le client et l'intervenant), contrôles qualité (pointage QR, tâches cochées, avis client). Rédaction du contrat tripartite : avocat.
+
 ## Métiers (services éligibles au crédit d'impôt)
 
 **Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13-14/11/2026). Les 7 métiers : 1) Ménage et entretien, 2) Repassage et linge, 3) Entretien du jardin, 4) Petits travaux / déménagement / dépannage (une seule case), 5) Courses et repas, 6) Garde d'animaux, 7) **Moments partagés** (jeux, lecture, couture, discussion ; pour des personnes autonomes : faire confirmer par l'avocat). Pas d'assistance, pas d'organismes (caisses de retraite, mutuelles). Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).
