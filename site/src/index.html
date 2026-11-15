@@ -221,7 +221,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .stepper button:hover{background:var(--bleu);color:#fff}
 .stepper output{min-width:64px;text-align:center;font:800 15px var(--titre);color:var(--bleu);font-variant-numeric:tabular-nums}
 .h-ponctuel{font-size:13px;font-weight:600;color:var(--doux);padding-right:10px}
-.segment{display:grid;grid-template-columns:repeat(3,1fr);background:var(--gris);border-radius:999px;padding:5px;gap:4px}
+.segment{display:grid;grid-template-columns:repeat(4,1fr);background:var(--gris);border-radius:999px;padding:5px;gap:4px}
 .seg{border:0;background:transparent;border-radius:999px;padding:11px 8px;font:700 14px var(--corps);color:var(--doux);cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
 .seg.ok{background:#fff;color:var(--bleu);box-shadow:0 4px 12px rgba(0,48,135,.12)}
 .sim-droite{position:sticky;top:110px;background:var(--bleu);color:#fff;border-radius:30px;padding:24px;display:grid;gap:16px;box-shadow:0 30px 60px rgba(0,26,82,.28);overflow:hidden}
@@ -247,7 +247,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .sim-cta{width:100%}
 .sim-droite .t-petit{color:#9fb0d6;font-size:11.5px}
 @media (max-width:1000px){.sim{grid-template-columns:1fr}.sim-droite{position:static}}
-@media (max-width:600px){.sim-services{grid-template-columns:repeat(2,minmax(0,1fr))}.s-tuile:last-child{grid-column:1/-1}.sim-tete h2{font-size:26px}.segment{grid-template-columns:1fr;border-radius:20px}.seg{border-radius:16px}.sim-gauche{padding:18px}}
+@media (max-width:600px){.segment{grid-template-columns:1fr 1fr!important}.sim-services{grid-template-columns:repeat(2,minmax(0,1fr))}.s-tuile:last-child{grid-column:1/-1}.sim-tete h2{font-size:26px}.segment{grid-template-columns:1fr;border-radius:20px}.seg{border-radius:16px}.sim-gauche{padding:18px}}
 /* Prise en charge */
 .aides{background:var(--gris)}
 .aides-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
@@ -545,11 +545,12 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
         <div class="etape-s"><span class="pas-n">2</span><div><b>Vos heures à chaque passage</b><small>Ajustez service par service</small></div></div>
         <div class="sim-heures" id="sim-heures"><p class="sim-vide">Choisissez d'abord un service.</p></div>
 
-        <div class="etape-s"><span class="pas-n">3</span><div><b>Votre rythme</b></div></div>
+        <div class="etape-s"><span class="pas-n">3</span><div><b>Votre rythme</b><small>Chaque jour, chaque semaine, chaque mois : on s'adapte.</small></div></div>
         <div class="segment" id="sim-rythme" role="radiogroup" aria-label="Rythme">
+          <button type="button" class="seg" data-f="21.7" role="radio" aria-checked="false">Chaque jour</button>
           <button type="button" class="seg ok" data-f="4.33" role="radio" aria-checked="true">Chaque semaine</button>
-          <button type="button" class="seg" data-f="2.17" role="radio" aria-checked="false">Toutes les 2 semaines</button>
-          <button type="button" class="seg" data-f="1" role="radio" aria-checked="false">Une fois par mois</button>
+          <button type="button" class="seg" data-f="1" role="radio" aria-checked="false">Chaque mois</button>
+          <button type="button" class="seg" data-f="1" data-carte="1" role="radio" aria-checked="false">On s'adapte</button>
         </div>
       </div>
 
@@ -560,10 +561,10 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
         <div class="legende"><span><i class="pt-vous"></i>Vous : <b id="sim-vous">0 €</b></span><span><i class="pt-etat"></i>L'État : <b id="sim-credit">0 €</b></span></div>
         <div class="res-lignes">
           <div><span>Prix avant crédit d'impôt</span><b id="sim-brut">0 €</b></div>
-          <div><span>Heures par mois</span><b id="sim-hmois">0 h</b></div>
+          <div><span id="lbl-h">Heures par mois</span><b id="sim-hmois">0 h</b></div>
           <div><span>Soit, de l'heure</span><b id="sim-heure">0 €</b></div>
         </div>
-        <div class="res-temps"><img src="/img/icones/alarm_clock.webp" alt="" width="36" height="36"><span><b id="sim-an">0 heures</b> de temps libre rendues sur un an</span></div>
+        <div class="res-temps"><img src="/img/icones/alarm_clock.webp" alt="" width="36" height="36"><span id="sim-temps"><b id="sim-an">0 heures</b> de temps libre rendues sur un an</span></div>
         <a class="cta cta-rouge sim-cta" href="#demande" id="sim-cta"><span class="cta-ico" aria-hidden="true"><img src="/img/icones/envelope_with_arrow.webp" alt="" width="40" height="40"></span><span class="cta-txt"><b>Recevoir mon devis exact</b><small>Gratuit, sans engagement</small></span><span class="cta-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <p class="t-petit">Estimation sur un tarif indicatif de <span id="sim-tarif">28</span> € TTC de l'heure. Chaque agence fixe ses prix : votre devis exact vous est envoyé avant toute intervention. Le déménagement n'ouvre pas droit au crédit d'impôt.</p>
       </div>
@@ -663,7 +664,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
             <select id="d-pour" name="pour_qui"><option>Pour moi</option><option>Pour un parent</option><option>Pour un autre proche</option></select></div>
           <div><label class="l" for="d-cp">Code postal</label><input id="d-cp" name="code_postal" inputmode="numeric" maxlength="5" placeholder="41000" autocomplete="postal-code" required></div>
           <div><label class="l" for="d-freq">Fréquence</label>
-            <select id="d-freq" name="frequence"><option>Chaque semaine</option><option>Toutes les deux semaines</option><option>Une fois par mois</option><option>Une seule fois</option></select></div>
+            <select id="d-freq" name="frequence"><option>Chaque semaine</option><option>Chaque jour</option><option>Chaque mois</option><option>On s'adapte (à la demande)</option></select></div>
           <div><label class="l" for="d-nom">Prénom et nom</label><input id="d-nom" name="nom" autocomplete="name" required></div>
           <div><label class="l" for="d-tel">Téléphone</label><input id="d-tel" name="telephone" type="tel" autocomplete="tel" required></div>
           <div class="plein"><label class="l" for="d-mail">E-mail</label><input id="d-mail" name="email" type="email" autocomplete="email"></div>
@@ -929,7 +930,10 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     document.getElementById('sim-vous').textContent=eur(net);
     document.getElementById('sim-hmois').textContent=fh(Math.round(hMois*2)/2);
     document.getElementById('sim-heure').textContent=hMois?(net/hMois).toLocaleString('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2})+' €':'0 €';
-    document.getElementById('sim-an').textContent=Math.round(hMois*12)+' heures';
+    var carte=!!document.querySelector('#sim-rythme .seg.ok[data-carte]');
+    document.querySelector('.res-net em').textContent=carte?'pour un passage, crédit d\u2019impôt déduit*':'par mois, crédit d\u2019impôt déduit*';
+    document.getElementById('sim-temps').innerHTML=carte?'<b>Ponctuel ou régulier</b> : votre agence s\u2019adapte à votre emploi du temps':'<b id="sim-an">'+Math.round(hMois*12)+' heures</b> de temps libre rendues sur un an';
+    document.getElementById('lbl-h').textContent=carte?'Heures pour ce passage':'Heures par mois';
     document.getElementById('part-vous').style.width=(brut?net/brut*100:50)+'%';
     netCible=net;cancelAnimationFrame(netRaf);if(bouge)anime();else netEl.textContent=eur(net);
   }
@@ -942,7 +946,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     var cles=Object.keys(simChoix);if(!cles.length)return;
     document.getElementById('d-service').value=cles.length>1?'Plusieurs services':S[cles[0]].nom;
     var r=document.querySelector('#sim-rythme .seg.ok').textContent;
-    document.getElementById('d-freq').value={'Chaque semaine':'Chaque semaine','Toutes les 2 semaines':'Toutes les deux semaines','Une fois par mois':'Une fois par mois'}[r];
+    document.getElementById('d-freq').value={'Chaque jour':'Chaque jour','Chaque semaine':'Chaque semaine','Chaque mois':'Chaque mois',"On s'adapte":"On s'adapte (à la demande)"}[r];
     document.getElementById('d-msg').value=cles.map(function(k){return '• '+S[k].nom+' : '+fh(simChoix[k])+' par passage'}).join('\n')+'\nRythme : '+r.toLowerCase()+'.';
   });
 
