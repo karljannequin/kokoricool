@@ -42,6 +42,8 @@
 
 - **Recrutement d'intervenants indépendants (15/11/2026)** : section « Devenir intervenant » + formulaire (`/api/intervenant`, table `intervenants`), transmis plus tard à l'agence du code postal. Point juridique (avocat) : statut des indépendants qui travaillent pour une agence (risque de salariat déguisé) et déclaration SAP pour le crédit d'impôt.
 
+- **La Charte Kokoricool (Karl, 15/11/2026)** : chaque intervenant signe la charte des valeurs avant d'entrer chez un client (ponctualité, discrétion, travail soigné, honnêteté, bonne humeur). S'il ne la respecte pas, il ne travaille plus avec le réseau. « Notre rôle : que la vie à la maison soit plus Cool ! » Photos des intervenants en polo Kokoricool : `img/photo-*.webp`.
+
 ## Métiers (services éligibles au crédit d'impôt)
 
 **Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13-14/11/2026). 11 métiers (15/11/2026) : Ménage et vitres (les vitres font partie du ménage), Repassage et linge, Courses et repas, Garde d'animaux, Entretien du jardin, Petits travaux / déménagement / dépannage, Moments partagés (personnes autonomes), Grand nettoyage (printemps, résidences secondaires, locations saisonnières), Garde de maison (courrier, plantes, aération), Sortie d'école et devoirs (enfants de plus de 3 ans : déclaration, pas d'agrément), Aide informatique. Pas d'assistance, pas d'organismes (caisses de retraite, mutuelles). Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).

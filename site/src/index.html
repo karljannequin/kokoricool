@@ -642,6 +642,21 @@ h2{font-size:clamp(26px,3vw,38px)!important;letter-spacing:-.3px}
 .eco{background:var(--bleu)!important;color:#fff!important}
 .cta-blanc{box-shadow:inset 0 0 0 2px var(--bleu)!important}
 .s2-h,.s2-total strong,.prix strong,.aide strong{font-weight:800!important}
+
+/* La Charte */
+.charte{background:#fff}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.ch-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ch-photos img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:22px;box-shadow:0 12px 26px rgba(0,48,135,.10)}
+.ch-photos img:nth-child(2),.ch-photos img:nth-child(4){transform:translateY(22px)}
+.ch-txt{display:grid;gap:16px}
+.ch-liste{list-style:none;display:grid;gap:10px}
+.ch-liste li{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;color:var(--doux)}
+.ch-liste b{color:var(--bleu)}
+.ch-regle{background:var(--ciel);border-left:4px solid var(--rouge);border-radius:12px;padding:12px 16px;font-weight:700;color:var(--bleu)}
+.ch-role{font-size:clamp(22px,2.4vw,30px);color:var(--bleu)}
+.ch-role span{color:var(--rouge)}
+@media (max-width:900px){.ch-grid{grid-template-columns:1fr;gap:26px}.ch-photos{grid-template-columns:repeat(4,1fr);gap:8px}.ch-photos img{border-radius:14px;transform:none!important}}
 /* ===== FAQ / pied ===== */
 .faq{max-width:840px;margin:36px auto 0;display:grid;gap:12px}
 details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
@@ -851,6 +866,25 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
         <b>Des contrôles de qualité</b>
         <span>Arrivée et départ pointés sur place, tâches cochées une par une, et votre avis demandé régulièrement. On vérifie, vous n'avez pas à le faire.</span>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LA CHARTE ===== -->
+<section class="charte" id="charte">
+  <div class="wrap ch-grid">
+    <div class="ch-photos">
+      <img src="/img/photo-repassage.webp" alt="Intervenante Kokoricool qui repasse une chemise" width="640" height="800" loading="lazy">
+      <img src="/img/photo-jardin.webp" alt="Intervenant Kokoricool qui taille une haie" width="640" height="800" loading="lazy">
+      <img src="/img/photo-chien.webp" alt="Intervenant Kokoricool qui promène un chien" width="640" height="800" loading="lazy">
+      <img src="/img/photo-bricolage.webp" alt="Intervenante Kokoricool qui règle une porte de placard" width="640" height="800" loading="lazy">
+    </div>
+    <div class="ch-txt">
+      <div class="sur">La Charte Kokoricool</div>
+      <h2>Avant d'entrer chez vous, chaque intervenant signe notre charte.</h2>
+      <ul class="ch-liste"><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span><b>Ponctuel</b> : à l'heure, comme convenu.</span></li><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span><b>Discret</b> : votre maison, votre intimité, on les respecte.</span></li><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span><b>Soigneux</b> : un travail bien fait, vérifié.</span></li><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span><b>Honnête</b> : zéro surprise, toujours la vérité.</span></li><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span><b>De bonne humeur</b> : le sourire en plus, à chaque passage.</span></li></ul>
+      <p class="ch-regle">S'il ne la respecte pas, il ne travaille plus avec nous. Ni chez vous.</p>
+      <p class="ch-role main">Notre rôle : que la vie à la maison soit plus <span>Cool&nbsp;!</span></p>
     </div>
   </div>
 </section>
@@ -1089,7 +1123,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
     <h2 style="text-align:center">Les questions que vous vous posez</h2>
     <div class="faq" id="faq">
       <details><summary>Comment fonctionne le crédit d'impôt ?</summary><p>Le ménage et les vitres, le grand nettoyage, le repassage, le jardin, les petits travaux, la préparation des repas, la garde de maison, l'aide informatique et la sortie d'école des enfants de plus de 3 ans ouvrent droit à un crédit d'impôt de 50 % des sommes dépensées, dans les limites fixées par la loi. Le déménagement n'y ouvre pas droit. Votre agence vous remet une attestation fiscale chaque année.</p></details>
-      <details><summary>Qui vient chez moi ?</summary><p>Un intervenant recruté et suivi par l'agence Kokoricool de votre secteur, qui reste votre interlocuteur unique.</p></details>
+      <details><summary>Qui vient chez moi ?</summary><p>Un intervenant recruté et suivi par l'agence Kokoricool de votre secteur. Avant sa première intervention, il signe la Charte Kokoricool : ponctualité, discrétion, travail soigné, honnêteté et bonne humeur. S'il ne la respecte pas, il ne travaille plus avec nous.</p></details>
       <details><summary>Suis-je engagé dans la durée ?</summary><p>Non. Intervention régulière ou ponctuelle, vous arrêtez quand vous voulez, selon les conditions de votre devis.</p></details>
       <details><summary>Qu'est-ce que l'avance immédiate ?</summary><p>C'est un service de l'Urssaf : le crédit d'impôt est déduit dès le paiement, au lieu d'attendre l'année suivante. Vous ne payez que la moitié. Demandez à votre agence si elle le propose.</p></details>
       <details><summary>Faut-il que je sois présent pendant l'intervention ?</summary><p>Non. Beaucoup de clients confient une clé à leur agence. Vous choisissez ce qui vous convient au moment du devis.</p></details>
