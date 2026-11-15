@@ -79,7 +79,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .services-bloc{padding-block:46px 70px}
 .services-titre{font-size:22px;margin-bottom:16px}
 .services-titre span{font:500 15px var(--corps);color:var(--doux);margin-left:8px}
-.tuiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.tuiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .tuile{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;background:#fff;border:1.5px solid var(--trait);border-radius:22px;padding:18px 8px 16px;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,box-shadow .2s,background .3s,border-color .3s}
 .tuile:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,48,135,.14);border-color:var(--rouge)}
 .tuile b{font:800 13.5px var(--titre);color:var(--bleu);line-height:1.2;text-align:center}
@@ -101,13 +101,14 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .anim-on .hero-photo{animation:zoomDoux 1.1s cubic-bezier(.2,.7,.2,1) .2s both}
 .anim-on .badge-fr{animation:tampon .55s cubic-bezier(.3,1.4,.5,1) .9s both}
 .anim-on .tuile{animation:monte .55s cubic-bezier(.2,.7,.2,1) both}
-.anim-on .tuile:nth-child(1){animation-delay:.4s}.anim-on .tuile:nth-child(2){animation-delay:.46s}.anim-on .tuile:nth-child(3){animation-delay:.52s}.anim-on .tuile:nth-child(4){animation-delay:.58s}.anim-on .tuile:nth-child(5){animation-delay:.64s}.anim-on .tuile:nth-child(6){animation-delay:.7s}.anim-on .tuile:nth-child(7){animation-delay:.76s}
+.anim-on .tuile:nth-child(1){animation-delay:.4s}.anim-on .tuile:nth-child(2){animation-delay:.46s}.anim-on .tuile:nth-child(3){animation-delay:.52s}.anim-on .tuile:nth-child(4){animation-delay:.58s}.anim-on .tuile:nth-child(5){animation-delay:.64s}.anim-on .tuile:nth-child(6){animation-delay:.7s}.anim-on .tuile:nth-child(7){animation-delay:.76s}.anim-on .tuile:nth-child(n+8){animation-delay:.82s}
 @keyframes zoomDoux{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 @keyframes monte{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes trace{to{stroke-dashoffset:0}}
 @keyframes tampon{0%{opacity:0;transform:rotate(6deg) scale(1.6)}70%{opacity:1;transform:rotate(6deg) scale(.94)}100%{opacity:1;transform:rotate(6deg) scale(1)}}
 @keyframes pop{to{transform:scale(1)}}
 @media (max-width:1100px){.tuiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tuiles .tuile:last-child{grid-column:auto!important}
 @media (max-width:900px){
   .hero{padding-top:18px}
   .hero-grille{grid-template-columns:1fr;gap:24px}
@@ -308,7 +309,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .petit{color:var(--doux);font-size:15px;margin:4px 0 18px}
 .champs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .plein{grid-column:1/-1}
-label.l{display:block;font-weight:600;font-size:13px;color:var(--bleu);margin-bottom:5px}
+label.l,span.l{display:block;font-weight:600;font-size:13px;color:var(--bleu);margin-bottom:5px}
 input,select,textarea{width:100%;font:500 16px var(--corps);color:var(--texte);background:var(--gris);border:1.5px solid transparent;border-radius:14px;padding:13px 14px;outline:none;transition:border .15s,background .15s}
 textarea{resize:vertical;min-height:90px}
 input:focus,select:focus,textarea:focus{border-color:var(--bleu);background:#fff}
@@ -556,6 +557,14 @@ textarea{min-height:64px!important}
 #s2-range::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--rouge);border:5px solid #fff;box-shadow:0 4px 12px rgba(0,26,82,.3);cursor:pointer}
 #s2-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--rouge);border:5px solid #fff;box-shadow:0 4px 12px rgba(0,26,82,.3);cursor:pointer}
 @media (max-width:600px){.s2-badge{padding:8px 12px}.s2-badge small{font-size:10.5px}.s2-haut .s2-lbl{font-size:11px}}
+
+/* Devenir intervenant */
+.interv{background:var(--gris)}
+.int-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:44px;align-items:center}
+.int-txt{display:grid;gap:16px}
+.int-txt p{color:var(--doux);font-size:17px}
+#i-services .s2-s{font-size:12.5px}
+@media (max-width:1000px){.int-grid{grid-template-columns:1fr;gap:28px}}
 /* ===== FAQ / pied ===== */
 .faq{max-width:840px;margin:36px auto 0;display:grid;gap:12px}
 details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
@@ -628,6 +637,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
       <a href="#comment">Notre esprit</a>
       <a href="#prix">Tarifs</a>
       <a href="#parent">Toujours rassuré</a>
+      <a href="#intervenant">Devenir intervenant</a>
       <a href="#demande">Devis gratuit</a>
       <a class="btn btn-rouge" href="#licence">Ouvrir mon agence</a>
     </nav>
@@ -655,7 +665,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
   </div>
   <div class="wrap services-bloc">
     <h2 class="services-titre">Nos services <span>Touchez ceux qui vous intéressent</span></h2>
-    <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/menage.webp" alt="" width="64" height="64"></span><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/repassage.webp" alt="" width="64" height="64"></span><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/courses.webp" alt="" width="64" height="64"></span><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/animaux.webp" alt="" width="64" height="64"></span><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/jardin.webp" alt="" width="64" height="64"></span><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/travaux.webp" alt="" width="64" height="64"></span><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/moments.webp" alt="" width="64" height="64"></span><b>Moments partagés</b></button></div>
+    <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/menage.webp" alt="" width="64" height="64"></span><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/repassage.webp" alt="" width="64" height="64"></span><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/courses.webp" alt="" width="64" height="64"></span><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/animaux.webp" alt="" width="64" height="64"></span><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/jardin.webp" alt="" width="64" height="64"></span><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/travaux.webp" alt="" width="64" height="64"></span><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/moments.webp" alt="" width="64" height="64"></span><b>Moments partagés</b></button><button type="button" class="tuile" data-service="grand" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/grand.webp" alt="" width="64" height="64"></span><b>Grand nettoyage</b></button><button type="button" class="tuile" data-service="vitres" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/vitres.webp" alt="" width="64" height="64"></span><b>Vitres</b></button><button type="button" class="tuile" data-service="maison" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/maison.webp" alt="" width="64" height="64"></span><b>Garde de maison</b></button><button type="button" class="tuile" data-service="enfants" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/enfants.webp" alt="" width="64" height="64"></span><b>Sortie d'école et devoirs</b></button><button type="button" class="tuile" data-service="informatique" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/informatique.webp" alt="" width="64" height="64"></span><b>Aide informatique</b></button></div>
   </div>
   <div class="ruban-fr" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
@@ -816,7 +826,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
           <div class="plein"><label class="l" for="d-service">Services souhaités</label>
             <select id="d-service" name="service" required>
               <option value="">Choisissez…</option>
-              <option>Ménage et entretien</option><option>Repassage et linge</option><option>Entretien du jardin</option><option>Petits travaux, déménagement, dépannage</option><option>Courses et repas</option><option>Garde d'animaux</option><option>Moments partagés</option><option>Plusieurs services</option>
+              <option>Ménage et entretien</option><option>Repassage et linge</option><option>Entretien du jardin</option><option>Petits travaux, déménagement, dépannage</option><option>Courses et repas</option><option>Garde d'animaux</option><option>Moments partagés</option><option>Grand nettoyage</option><option>Vitres</option><option>Garde de maison</option><option>Sortie d'école et devoirs</option><option>Aide informatique</option><option>Plusieurs services</option>
             </select></div>
           <div class="plein"><label class="l" for="d-pour">C'est pour qui ?</label>
             <select id="d-pour" name="pour_qui"><option>Pour moi</option><option>Pour un parent</option><option>Pour un autre proche</option></select></div>
@@ -837,6 +847,50 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
         <svg width="64" height="64" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <h3>Merci, c'est noté !</h3>
         <p class="petit">L'agence Kokoricool de votre secteur vous rappelle rapidement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEVENIR INTERVENANT ===== -->
+<section class="interv" id="intervenant">
+  <div class="wrap int-grid">
+    <div class="int-txt">
+      <div class="sur">Travailler avec Kokoricool</div>
+      <h2>Vous êtes indépendant ? Des clients près de chez vous vous attendent.</h2>
+      <p>Ménage, repassage, jardin, petits travaux, garde d'animaux… Vous aimez rendre service et vous voulez travailler à votre rythme ? Rejoignez l'agence Kokoricool de votre secteur.</p>
+      <ul class="par-liste">
+        <li><b>Des missions près de chez vous</b>, régulières ou ponctuelles.</li>
+        <li><b>Vous choisissez vos horaires</b> et les services que vous proposez.</li>
+        <li><b>Une application simple</b> : votre planning, vos clients, le pointage en un geste.</li>
+        <li><b>La bonne humeur Kokoricool</b> : une équipe qui vous soutient, pas un numéro.</li>
+      </ul>
+    </div>
+    <div class="carte" id="carte-intervenant">
+      <form id="f-intervenant" novalidate>
+        <h3>Je veux travailler avec Kokoricool</h3>
+        <p class="petit">L'agence de votre secteur vous recontacte.</p>
+        <div class="champs">
+          <div><label class="l" for="i-nom">Prénom et nom</label><input id="i-nom" name="nom" autocomplete="name" required></div>
+          <div><label class="l" for="i-tel">Téléphone</label><input id="i-tel" name="telephone" type="tel" autocomplete="tel" required></div>
+          <div><label class="l" for="i-mail">E-mail</label><input id="i-mail" name="email" type="email" autocomplete="email"></div>
+          <div><label class="l" for="i-cp">Code postal</label><input id="i-cp" name="code_postal" inputmode="numeric" maxlength="5" placeholder="41100" required></div>
+          <div class="plein"><span class="l">Vos services</span><div class="s2-services" id="i-services"></div></div>
+          <div><label class="l" for="i-statut">Votre statut</label>
+            <select id="i-statut" name="statut"><option>Auto-entrepreneur</option><option>Je veux le devenir</option><option>Je cherche un emploi salarié</option><option>Autre</option></select></div>
+          <div><label class="l" for="i-dispo">Disponibilité</label>
+            <select id="i-dispo" name="disponibilite"><option>Quelques heures par semaine</option><option>Mi-temps</option><option>Temps plein</option><option>Le week-end</option></select></div>
+        </div>
+        <input type="hidden" name="services" id="i-services-val">
+        <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="rgpd"><input type="checkbox" name="accord" required>J'accepte que mes coordonnées soient transmises à l'agence Kokoricool de mon secteur.</label>
+        <button class="btn btn-rouge" type="submit">Envoyer ma candidature</button>
+        <div class="erreur"></div>
+      </form>
+      <div class="merci">
+        <svg width="64" height="64" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Merci, c'est noté !</h3>
+        <p class="petit">L'agence Kokoricool de votre secteur vous recontacte.</p>
       </div>
     </div>
   </div>
@@ -955,7 +1009,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
     <div class="sur centre">FAQ</div>
     <h2 style="text-align:center">Les questions que vous vous posez</h2>
     <div class="faq">
-      <details><summary>Comment fonctionne le crédit d'impôt ?</summary><p>Le ménage, le repassage, le jardin, les petits travaux et la préparation des repas ouvrent droit à un crédit d'impôt de 50 % des sommes dépensées, dans les limites fixées par la loi. Le déménagement n'y ouvre pas droit. Votre agence vous remet une attestation fiscale chaque année.</p></details>
+      <details><summary>Comment fonctionne le crédit d'impôt ?</summary><p>Le ménage, le grand nettoyage, les vitres, le repassage, le jardin, les petits travaux, la préparation des repas, la garde de maison, l'aide informatique et la sortie d'école des enfants de plus de 3 ans ouvrent droit à un crédit d'impôt de 50 % des sommes dépensées, dans les limites fixées par la loi. Le déménagement n'y ouvre pas droit. Votre agence vous remet une attestation fiscale chaque année.</p></details>
       <details><summary>Qui vient chez moi ?</summary><p>Un intervenant recruté et suivi par l'agence Kokoricool de votre secteur, qui reste votre interlocuteur unique.</p></details>
       <details><summary>Suis-je engagé dans la durée ?</summary><p>Non. Intervention régulière ou ponctuelle, vous arrêtez quand vous voulez, selon les conditions de votre devis.</p></details>
       <details><summary>Qu'est-ce que l'avance immédiate ?</summary><p>C'est un service de l'Urssaf : le crédit d'impôt est déduit dès le paiement, au lieu d'attendre l'année suivante. Vous ne payez que la moitié. Demandez à votre agence si elle le propose.</p></details>
@@ -977,7 +1031,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
   <div class="wrap">
     <div class="pied">
       <a class="logo" href="#"><img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636" style="height:40px;width:auto;display:block"></a>
-      <nav><a href="#maison">Nos métiers</a><a href="#demande">Devis gratuit</a><a href="#licence">Ouvrir mon agence</a><a href="#">Mentions légales</a></nav>
+      <nav><a href="#maison">Nos métiers</a><a href="#demande">Devis gratuit</a><a href="#licence">Ouvrir mon agence</a><a href="#intervenant">Devenir intervenant</a><a href="#">Mentions légales</a></nav>
     </div>
     <div class="legal">
       <span>© Kokoricool · Réseau 100 % français de services pour la maison. Chaque agence est une entreprise indépendante, licenciée de la marque.</span>
@@ -997,7 +1051,12 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
     animaux:{nom:"Garde d'animaux",h:3},
     jardin:{nom:'Entretien du jardin',h:2},
     travaux:{nom:'Petits travaux, déménagement, dépannage',h:0,ponctuel:true},
-    moments:{nom:'Moments partagés',h:2}
+    moments:{nom:'Moments partagés',h:2},
+    grand:{nom:"Grand nettoyage",h:3},
+    vitres:{nom:"Vitres",h:2},
+    maison:{nom:"Garde de maison",h:1},
+    enfants:{nom:"Sortie d'école et devoirs",h:2},
+    informatique:{nom:"Aide informatique",h:1}
   };
   var choix=[],barre=document.getElementById('barre');
   var bouge=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1091,6 +1150,16 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
     document.getElementById('d-msg').value=(s2choix.length?s2choix.map(function(k){return '• '+S[k].nom}).join('\n')+'\n':'')+String(r2.value).replace('.',',')+' h par passage, '+r.toLowerCase()+'.';
   });
 
+
+  // Candidature intervenant : pastilles des services
+  var iS=document.getElementById('i-services'),iChoix=[];
+  Object.keys(S).forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.className='s2-s';b.setAttribute('aria-pressed','false');
+    b.innerHTML='<img src="/img/icones/'+k+'.webp" alt="" width="24" height="24">'+S[k].nom.replace(', déménagement, dépannage','');
+    b.addEventListener('click',function(){var i=iChoix.indexOf(k);if(i>=0)iChoix.splice(i,1);else iChoix.push(k);b.classList.toggle('ok');b.setAttribute('aria-pressed',i<0);document.getElementById('i-services-val').value=iChoix.map(function(x){return S[x].nom}).join(', ');});
+    iS.appendChild(b);
+  });
+
   // Places de membre fondateur : à brancher sur la base (licences signées)
   var PLACES_TOTAL=50,PLACES_PRISES=2,reste=PLACES_TOTAL-PLACES_PRISES;
   document.getElementById('places').textContent=reste;document.getElementById('places-txt').textContent=reste+' places';
@@ -1142,6 +1211,12 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
     if(!/^\d{5}$/.test(d.code_postal||''))return 'Indiquez votre code postal (5 chiffres).';
     if(!(d.nom||'').trim())return 'Indiquez votre nom.';
     if(!tel(d.telephone))return 'Indiquez un numéro de téléphone valide.';
+  });
+  brancher('f-intervenant','/api/intervenant',function(d){
+    if(!(d.nom||'').trim())return 'Indiquez votre nom.';
+    if(!tel(d.telephone))return 'Indiquez un numéro de téléphone valide.';
+    if(!/^\d{5}$/.test(d.code_postal||''))return 'Indiquez votre code postal (5 chiffres).';
+    if(!(d.services||'').trim())return 'Choisissez au moins un service.';
   });
   brancher('f-licence','/api/candidature',function(d){
     if(!(d.nom||'').trim())return 'Indiquez votre nom.';

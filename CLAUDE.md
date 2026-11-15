@@ -40,9 +40,11 @@
 
 - **Rassurance (Karl, 15/11/2026)** : section « Votre tranquillité » : contrat tripartite « vous ou votre proche » (le client) / « votre agence Kokoricool » / « l'intervenant du quotidien », référent Kokoricool (lien entre le client et l'intervenant), contrôles qualité (pointage QR, tâches cochées, avis client). Rédaction du contrat tripartite : avocat.
 
+- **Recrutement d'intervenants indépendants (15/11/2026)** : section « Devenir intervenant » + formulaire (`/api/intervenant`, table `intervenants`), transmis plus tard à l'agence du code postal. Point juridique (avocat) : statut des indépendants qui travaillent pour une agence (risque de salariat déguisé) et déclaration SAP pour le crédit d'impôt.
+
 ## Métiers (services éligibles au crédit d'impôt)
 
-**Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13-14/11/2026). Les 7 métiers : 1) Ménage et entretien, 2) Repassage et linge, 3) Entretien du jardin, 4) Petits travaux / déménagement / dépannage (une seule case), 5) Courses et repas, 6) Garde d'animaux, 7) **Moments partagés** (jeux, lecture, couture, discussion ; pour des personnes autonomes : faire confirmer par l'avocat). Pas d'assistance, pas d'organismes (caisses de retraite, mutuelles). Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).
+**Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13-14/11/2026). 12 métiers (15/11/2026) : Ménage et entretien, Repassage et linge, Courses et repas, Garde d'animaux, Entretien du jardin, Petits travaux / déménagement / dépannage, Moments partagés (personnes autonomes), Grand nettoyage (printemps, résidences secondaires, locations saisonnières), Vitres, Garde de maison (courrier, plantes, aération), Sortie d'école et devoirs (enfants de plus de 3 ans : déclaration, pas d'agrément), Aide informatique. Pas d'assistance, pas d'organismes (caisses de retraite, mutuelles). Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).
 
 **Positionnement (redit par Karl le 14/11/2026)** : Kokoricool n'est PAS une entreprise pour personnes dépendantes. C'est la bonne humeur à la maison, pour tous les âges et tous les services : que tout le monde se sente bien chez soi, attitude positive, les seniors ne doivent pas être tristes de nous appeler (ce n'est pas « la fin de vie »). Le réseau organise des choses pour les clients (cadeaux de fin d'année, attentions, moments) : « Le Club Kokoricool ». Ton du site : joyeux, jamais misérabiliste.
 

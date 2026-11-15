@@ -20,7 +20,12 @@ import X_alarm_clock from "./img/icones/alarm_clock.webp";
 import L_toit from "./img/logo-toit.webp";
 import L_mot from "./img/logo-mot.webp";
 import L_sourire from "./img/logo-sourire.webp";
-const IMAGES = { "/img/logo-toit.webp": L_toit, "/img/logo-mot.webp": L_mot, "/img/logo-sourire.webp": L_sourire, "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
+import N_grand from "./img/icones/grand.webp";
+import N_vitres from "./img/icones/vitres.webp";
+import N_maison from "./img/icones/maison.webp";
+import N_informatique from "./img/icones/informatique.webp";
+import N_enfants from "./img/icones/enfants.webp";
+const IMAGES = { "/img/icones/grand.webp": N_grand, "/img/icones/vitres.webp": N_vitres, "/img/icones/maison.webp": N_maison, "/img/icones/informatique.webp": N_informatique, "/img/icones/enfants.webp": N_enfants, "/img/logo-toit.webp": L_toit, "/img/logo-mot.webp": L_mot, "/img/logo-sourire.webp": L_sourire, "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS demandes (
@@ -30,6 +35,11 @@ const SCHEMA = [
     nom TEXT, telephone TEXT, email TEXT, message TEXT,
     licencie_id INTEGER, statut TEXT NOT NULL DEFAULT 'nouvelle', ip_pays TEXT)`,
   `CREATE INDEX IF NOT EXISTS demandes_cp ON demandes(code_postal)`,
+  `CREATE TABLE IF NOT EXISTS intervenants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cree_le TEXT NOT NULL DEFAULT (datetime('now')),
+    nom TEXT, telephone TEXT, email TEXT, code_postal TEXT, services TEXT, statut TEXT, disponibilite TEXT,
+    licencie_id INTEGER, statut_suivi TEXT NOT NULL DEFAULT 'nouvelle', ip_pays TEXT)`,
   `CREATE TABLE IF NOT EXISTS candidatures (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     cree_le TEXT NOT NULL DEFAULT (datetime('now')),
@@ -81,6 +91,21 @@ export default {
         `INSERT INTO demandes (service, pour_qui, code_postal, frequence, nom, telephone, email, message, ip_pays) VALUES (?,?,?,?,?,?,?,?,?)`
       ).bind(txt(d.service, 60), txt(d.pour_qui, 40), txt(d.code_postal, 5), txt(d.frequence, 60), txt(d.nom, 120), txt(d.telephone, 30),
         txt(d.email, 160), txt(d.message, 2000), request.cf?.country || null).run();
+      return json({ ok: true });
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/intervenant") {
+      const d = await lire(request);
+      if (!d) return json({ ok: false, erreur: "Demande illisible." }, 400);
+      if (d.site_web) return json({ ok: true });
+      if (!txt(d.nom) || !telOk(d.telephone) || !/^\d{5}$/.test(txt(d.code_postal)) || !txt(d.services) || !d.accord)
+        return json({ ok: false, erreur: "Merci de compléter les champs obligatoires." }, 400);
+      if (txt(d.email) && !mailOk(d.email)) return json({ ok: false, erreur: "Adresse e-mail invalide." }, 400);
+      await ensureSchema(env.DB);
+      await env.DB.prepare(
+        `INSERT INTO intervenants (nom, telephone, email, code_postal, services, statut, disponibilite, ip_pays) VALUES (?,?,?,?,?,?,?,?)`
+      ).bind(txt(d.nom, 120), txt(d.telephone, 30), txt(d.email, 160), txt(d.code_postal, 5), txt(d.services, 600),
+        txt(d.statut, 60), txt(d.disponibilite, 60), request.cf?.country || null).run();
       return json({ ok: true });
     }
 
