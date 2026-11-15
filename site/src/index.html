@@ -566,6 +566,42 @@ textarea{min-height:64px!important}
 .int-txt p{color:var(--doux);font-size:17px}
 #i-services .s2-s{font-size:12.5px}
 @media (max-width:1000px){.int-grid{grid-template-columns:1fr;gap:28px}}
+
+/* Moins de scroll : cartes en carrousel horizontal sur téléphone */
+@media (max-width:700px){
+  .esprit-grille,.conf-grille,.recus,.chiffres{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px;margin-inline:calc(-1 * max(20px,env(safe-area-inset-left,0px)));padding-inline:max(20px,env(safe-area-inset-left,0px));scrollbar-width:none}
+  .esprit-grille::-webkit-scrollbar,.conf-grille::-webkit-scrollbar,.recus::-webkit-scrollbar,.chiffres::-webkit-scrollbar{display:none}
+  .esprit-carte,.conf-carte,.recu{flex:0 0 78%;scroll-snap-align:start}
+  .chiffres div{flex:0 0 46%;scroll-snap-align:start}
+  .recu span:last-child{display:block!important}
+  .esprit-intro{font-size:15px}
+  .par-liste li{font-size:14.5px}
+  .tel{width:min(300px,100%)}
+  .garde{display:none!important}
+  .valeurs{display:none}
+  .int-txt .par-liste{display:none}
+  section{padding:38px 0}
+}
+
+.ouvre-form,.plus-faq{display:none}
+@media (max-width:700px){
+  .tuiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+  .tuile{padding:10px 4px 10px;border-radius:18px}
+  .t-ico{width:52px!important;height:52px!important;border-radius:16px}.t-ico img{width:42px!important;height:42px!important}
+  .tuile b{font-size:11.5px}
+  .t-coche{width:18px;height:18px;font-size:10px;top:5px;right:5px}
+  .tuiles .tuile:last-child{grid-column:auto!important}
+  #s2-services,.s2-pourquoi{display:none}
+  .tel{width:min(270px,100%)!important}
+  .ouvre-form{display:inline-flex;justify-self:start}
+  .carte.replie{display:none}
+  .carte.replie.ouvert{display:block}
+  .carte-fr svg{display:none}
+  #faq details:nth-of-type(n+6){display:none}
+  #faq.tout details{display:block!important}
+  .plus-faq{display:flex;margin:16px auto 0}
+  #faq.tout+.plus-faq{display:none}
+}
 /* ===== FAQ / pied ===== */
 .faq{max-width:840px;margin:36px auto 0;display:grid;gap:12px}
 details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
@@ -704,7 +740,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
         <button type="button" class="s2-r" data-f="21.7" data-txt="par mois"><b>Chaque jour</b><small>du lundi au vendredi</small></button>
         <button type="button" class="s2-r" data-f="1" data-txt="par mois"><b>Chaque mois</b><small>un passage</small></button>
       </div>
-      <div class="s2-lbl">Pour quoi ? <span>(facultatif)</span></div>
+      <div class="s2-lbl s2-pourquoi">Pour quoi ? <span>(facultatif)</span></div>
       <div class="s2-services" id="s2-services"></div>
       <div class="s2-res">
         <div>
@@ -867,7 +903,8 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
         <li><b>La bonne humeur Kokoricool</b> : une équipe qui vous soutient, pas un numéro.</li>
       </ul>
     </div>
-    <div class="carte" id="carte-intervenant">
+    <button type="button" class="btn btn-rouge ouvre-form" data-cible="carte-intervenant">Je postule</button>
+    <div class="carte replie" id="carte-intervenant">
       <form id="f-intervenant" novalidate>
         <h3>Je veux travailler avec Kokoricool</h3>
         <p class="petit">L'agence de votre secteur vous recontacte.</p>
@@ -974,7 +1011,8 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
         <div class="reponse" id="v-rep">Le réseau démarre : il reste des places de membre fondateur.</div>
       </div>
       <div class="offre">
-        <div class="carte" id="carte-licence">
+        <button type="button" class="btn btn-rouge ouvre-form" data-cible="carte-licence">Je deviens membre fondateur</button>
+        <div class="carte replie" id="carte-licence">
           <form id="f-licence" novalidate>
             <h3>Je deviens membre fondateur</h3>
             <p class="petit">Notre équipe vous rappelle pour faire le point sur votre secteur.</p>
@@ -1009,7 +1047,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
   <div class="wrap">
     <div class="sur centre">FAQ</div>
     <h2 style="text-align:center">Les questions que vous vous posez</h2>
-    <div class="faq">
+    <div class="faq" id="faq">
       <details><summary>Comment fonctionne le crédit d'impôt ?</summary><p>Le ménage et les vitres, le grand nettoyage, le repassage, le jardin, les petits travaux, la préparation des repas, la garde de maison, l'aide informatique et la sortie d'école des enfants de plus de 3 ans ouvrent droit à un crédit d'impôt de 50 % des sommes dépensées, dans les limites fixées par la loi. Le déménagement n'y ouvre pas droit. Votre agence vous remet une attestation fiscale chaque année.</p></details>
       <details><summary>Qui vient chez moi ?</summary><p>Un intervenant recruté et suivi par l'agence Kokoricool de votre secteur, qui reste votre interlocuteur unique.</p></details>
       <details><summary>Suis-je engagé dans la durée ?</summary><p>Non. Intervention régulière ou ponctuelle, vous arrêtez quand vous voulez, selon les conditions de votre devis.</p></details>
@@ -1024,6 +1062,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
       <details><summary>Licence : quelle est la durée du contrat ?</summary><p>5 ans. Pour les membres fondateurs, la licence est gratuite pendant toute cette durée.</p></details>
       <details><summary>Licence : suis-je obligé d'appliquer vos tarifs ?</summary><p>Non. Nous conseillons des tarifs et une organisation qui marchent, vous restez libre de vos prix et de votre façon de travailler.</p></details>
     </div>
+    <button type="button" class="btn btn-contour plus-faq" id="plus-faq">Voir toutes les questions</button>
   </div>
 </section>
 
@@ -1159,6 +1198,12 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
     b.addEventListener('click',function(){var i=iChoix.indexOf(k);if(i>=0)iChoix.splice(i,1);else iChoix.push(k);b.classList.toggle('ok');b.setAttribute('aria-pressed',i<0);document.getElementById('i-services-val').value=iChoix.map(function(x){return S[x].nom}).join(', ');});
     iS.appendChild(b);
   });
+
+
+  // Téléphone : formulaires et FAQ repliés
+  document.querySelectorAll('.ouvre-form').forEach(function(b){b.addEventListener('click',function(){var c=document.getElementById(b.dataset.cible);c.classList.add('ouvert');b.style.display='none';c.scrollIntoView({behavior:bouge?'smooth':'auto',block:'start'});})});
+  document.getElementById('plus-faq').addEventListener('click',function(){document.getElementById('faq').classList.add('tout')});
+  document.querySelectorAll('a[href="#carte-licence"]').forEach(function(a){a.addEventListener('click',function(){var c=document.getElementById('carte-licence');c.classList.add('ouvert');var b=document.querySelector('[data-cible="carte-licence"]');if(b)b.style.display='none';})});
 
   // Places de membre fondateur : à brancher sur la base (licences signées)
   var PLACES_TOTAL=50,PLACES_PRISES=2,reste=PLACES_TOTAL-PLACES_PRISES;
