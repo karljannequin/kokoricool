@@ -279,7 +279,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .par-liste li{position:relative;padding-left:30px;color:var(--texte)}
 .par-liste li:before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;background:var(--rouge) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/12px no-repeat}
 .par-liste b{color:var(--bleu)}
-.tel{justify-self:center;width:min(330px,100%);aspect-ratio:9/17;background:var(--bleu-nuit);border-radius:44px;padding:14px;box-shadow:0 40px 80px rgba(0,26,82,.3);max-width:100%}
+.tel{justify-self:center;width:min(350px,100%);aspect-ratio:9/15.5;background:var(--bleu-nuit);border-radius:44px;padding:14px;box-shadow:0 40px 80px rgba(0,26,82,.3);max-width:100%}
 .tel-ecran{height:100%;border-radius:32px;background:linear-gradient(160deg,#1446a8,#003087 55%,#e30613 160%);padding:46px 14px 14px;display:flex;flex-direction:column;gap:10px}
 .tel-heure{color:#fff;text-align:center;font:700 14px var(--corps);opacity:.85;margin-bottom:8px}
 .notif{background:rgba(255,255,255,.93);border-radius:18px;padding:11px 13px;display:grid;gap:2px;font-size:13px;color:var(--doux);animation:notif .6s cubic-bezier(.2,.8,.2,1) var(--d) both}
@@ -289,6 +289,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .tel-app-tete{font:800 15px var(--titre);color:var(--bleu)}
 .tel-ligne{display:flex;justify-content:space-between;font-size:13px;color:var(--doux);border-bottom:1px dashed var(--trait);padding-bottom:8px}
 .tel-ligne b{color:var(--texte)}
+.notif.vigil{border-left:4px solid #ffb020}
+.notif.vigil strong{color:#b36b00}
+.tel-ecran .tel-alerte{margin-top:auto;animation:notif .6s cubic-bezier(.2,.8,.2,1) 2.8s both}
 .tel-alerte{border:0;border-radius:999px;background:var(--rouge);color:#fff;font:700 14px var(--corps);padding:11px;cursor:default}
 @keyframes notif{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
 @media (max-width:1000px){.par-grid{grid-template-columns:1fr;gap:40px}}
@@ -589,7 +592,7 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
     <nav class="menu">
       <a href="#comment">Notre esprit</a>
       <a href="#prix">Tarifs</a>
-      <a href="#parent">Pour un parent</a>
+      <a href="#parent">Toujours rassuré</a>
       <a href="#demande">Devis gratuit</a>
       <a class="btn btn-rouge" href="#licence">Ouvrir mon agence</a>
     </nav>
@@ -738,27 +741,24 @@ document.addEventListener('click',function c(e){if(e.target.closest&&e.target.cl
 <section class="parent" id="parent">
   <div class="wrap par-grid">
     <div class="par-txt">
-      <div class="sur">Pour vos parents</div>
-      <h2>Vos parents profitent, et vous avez des nouvelles.</h2>
-      <p>Vos parents gardent leur rythme et leur bonne humeur, on s'occupe du reste. Votre parent et vous avez chacun un accès : rien de compliqué, vous savez ce qui a été fait.</p>
+      <div class="sur">Toujours rassuré</div>
+      <h2>Une notification à chaque passage, où que vous soyez.</h2>
+      <p>Pour vous, pour un parent ou pour une résidence secondaire : dès que l'intervention est terminée, vous recevez un message simple. Le temps passé, ce qui a été fait, et comment ça s'est passé.</p>
       <ul class="par-liste">
-        <li><b>L'intervenant flashe le QR code</b> de votre parent en arrivant et en partant.</li>
-        <li><b>Vous recevez un message simple</b> : « Aujourd'hui, 2 h 15 chez votre maman : ménage, courses. »</li>
-        <li><b>Un bouton Alerte</b> en cas de souci : votre agence est prévenue tout de suite.</li>
-        <li><b>Un oubli de pointage ?</b> L'intervenant le signale à l'agence, qui corrige.</li>
+        <li><b>Arrivée et départ pointés sur place</b> par l'intervenant, avec le QR code du logement.</li>
+        <li><b>Les tâches prévues au contrat</b>, cochées une par une.</li>
+        <li><b>Un mot de vigilance</b> si l'intervenant remarque quelque chose.</li>
+        <li><b>Un bouton Alerte</b> pour signaler un souci à votre agence.</li>
       </ul>
-      <a class="btn btn-rouge" href="#demande" data-pour="Pour un parent">Un devis pour mon parent</a>
+      <a class="btn btn-rouge" href="#demande">Demander mon devis</a>
     </div>
-    <div class="tel" aria-label="Exemple de ce que reçoit la famille">
+    <div class="tel" aria-label="Exemples de notifications reçues">
       <div class="tel-ecran">
         <div class="tel-heure">Mardi 14 octobre</div>
-        <div class="notif" style="--d:.2s"><span class="n-app">KOKORICOOL · 11:48</span><b>Aujourd'hui chez Maman : 2 h 15</b><span>Ménage ✓ · Courses rangées ✓</span></div>
-        <div class="tel-app">
-          <div class="tel-app-tete">Maman · Mme Martin</div>
-          <div class="tel-ligne"><span>Cette semaine</span><b>4 h 30</b></div>
-          <div class="tel-ligne"><span>Prochain passage</span><b>Jeudi 10 h</b></div>
-          <button type="button" class="tel-alerte" tabindex="-1">⚠ Signaler un problème</button>
-        </div>
+        <div class="notif" style="--d:.2s"><span class="n-app">KOKORICOOL · 10:15</span><b>Aujourd'hui chez Brigitte : 2&nbsp;h</b><span>Ménage et repassage faits. Tout s'est bien passé.</span></div>
+        <div class="notif" style="--d:1.1s"><span class="n-app">KOKORICOOL · 14:40</span><b>Votre résidence secondaire est prête</b><span>Grand nettoyage terminé, 3 h 30, dans les délais. Tout s'est bien passé.</span></div>
+        <div class="notif vigil" style="--d:2s"><span class="n-app">KOKORICOOL · 17:05</span><b>Aujourd'hui chez votre maman : 4&nbsp;h</b><span>Ménage et repassage faits.<br><strong>Vigilance :</strong> j'ai trouvé votre maman un peu fatiguée aujourd'hui.</span></div>
+        <button type="button" class="tel-alerte" tabindex="-1">⚠ Signaler un problème</button>
       </div>
     </div>
   </div>
