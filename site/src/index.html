@@ -285,6 +285,55 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);background:#fff
 .licence .carte{color:var(--texte)}
 .licence .carte h3{color:var(--bleu)}
 
+
+/* Licence façon Yellow */
+.jaune{color:#ffd23f}
+.blanc-sur{color:#ff8a90!important;margin-top:46px}
+.lic-ctas{justify-content:flex-start;margin-top:22px}
+.cta-blanc{background:#fff;color:var(--bleu)}
+.cta-blanc .cta-ico{background:var(--ciel)}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.chiffres div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px;display:grid;gap:2px;text-align:center}
+.chiffres strong{font:900 38px var(--titre);line-height:1}
+.chiffres span{color:#c6d3f1;font-size:14px}
+.recus{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.recu{background:#fff;color:var(--texte);border-radius:22px;padding:20px;display:grid;gap:6px;align-content:start}
+.recu-ico{font-size:30px;line-height:1}
+.recu b{font:800 16px var(--titre);color:var(--bleu)}
+.recu span:last-child{font-size:14px;color:var(--doux)}
+.comparatif{margin-top:46px;background:#fff;color:var(--texte);border-radius:26px;padding:26px}
+.comparatif h3{color:var(--bleu)!important;font-size:24px;margin-bottom:14px}
+.tab-scroll{overflow-x:auto}
+.comparatif table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+.comparatif th,.comparatif td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--trait)}
+.comparatif th{font:800 14px var(--titre);color:var(--doux)}
+.comparatif .kk{background:#fff4f4;color:var(--bleu);font-weight:700}
+.comparatif th.kk{color:var(--rouge)}
+.garde{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:46px;align-items:center}
+.garde-txt{display:grid;gap:12px}
+.q.blanc{color:#fff}
+.q.blanc output{color:#ffd23f}
+.garde-res{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:22px;display:grid;gap:14px}
+.barre-c{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.barre-c span{color:#dfe7fa;font-size:14px}
+.barre-c span,.barre-c .jauge{grid-column:1}
+.barre-c b{grid-column:2;grid-row:1 / span 2;font:900 22px var(--titre);font-variant-numeric:tabular-nums}
+.jauge{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.jauge i{display:block;height:100%;border-radius:99px;background:#ff8a90;transition:width .4s}
+#g-j2{background:#ffd23f}
+.eco{background:#ffd23f;color:var(--bleu-nuit);border-radius:20px;padding:16px 18px;display:grid}
+.eco span{font-weight:700;font-size:14px}
+.eco strong{font:900 40px var(--titre);line-height:1.1;font-variant-numeric:tabular-nums}
+.eco small{font-size:12.5px}
+.parrain{margin-top:46px}
+.parrain h3{font-size:26px;margin:4px 0 16px}
+.lic-grid{margin-top:46px}
+.facon{margin-top:46px;text-align:center;display:grid;gap:16px}
+.facon h3{font-size:22px}
+.pastilles-n{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pastilles-n span{background:var(--bleu-nuit);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 18px;font-weight:600}
+@media (max-width:1000px){.chiffres,.recus{grid-template-columns:1fr 1fr}.garde{grid-template-columns:1fr}}
+@media (max-width:600px){.chiffres,.recus{grid-template-columns:1fr}}
 /* ===== FAQ / pied ===== */
 .faq{max-width:840px;margin:36px auto 0;display:grid;gap:12px}
 details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
@@ -540,13 +589,70 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 <section class="licence" id="licence">
   <div class="wrap">
     <div class="lic-tete">
-      <div class="sur">Réseau Kokoricool</div>
-      <h2>Offre membres fondateurs : votre licence offerte pendant 5 ans</h2>
-      <p>Les 30 premières villes du réseau ne paient rien : ni droit d'entrée, ni redevance, ni pourcentage sur vos ventes, pendant toute la durée du contrat. Une seule agence par ville. Profitez-en.</p>
-      <div class="places"><span class="places-n" id="places">30</span><span>places de membre fondateur sur 30 encore disponibles</span></div>
+      <div class="sur">Rejoindre le réseau Kokoricool</div>
+      <h2>Dans votre ville, Kokoricool, ce sera <span class="jaune">VOUS.</span></h2>
+      <p>Une seule agence par ville. Et pour les membres fondateurs, la licence est complètement gratuite pendant toute la durée du contrat (5 ans). Vraiment gratuite.</p>
+      <div class="places"><span class="places-n" id="places">48</span><span>Il reste <b id="places-txt">48 places</b> de membre fondateur sur 50</span></div>
+      <div class="ctas lic-ctas">
+        <a class="cta cta-rouge" href="#carte-licence"><span class="cta-ico" aria-hidden="true">🚀</span><span class="cta-txt"><b>Je deviens membre fondateur</b><small>Appel découverte de 15 minutes</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
+        <a class="cta cta-blanc" href="#zone"><span class="cta-ico" aria-hidden="true">📍</span><span class="cta-txt"><b>Vérifier ma ville</b><small>Est-elle encore libre ?</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
+      </div>
     </div>
 
-    <div class="lic-grid">
+    <div class="chiffres">
+      <div><strong>0 €</strong><span>par mois pendant 5 ans</span></div>
+      <div><strong>0 €</strong><span>de droit d'entrée</span></div>
+      <div><strong>100 %</strong><span>de votre chiffre d'affaires</span></div>
+      <div><strong>1 ville</strong><span>la vôtre</span></div>
+    </div>
+
+    <div class="sur blanc-sur">Tout ce que vous recevez, gratuitement</div>
+    <div class="recus"><div class="recu"><span class="recu-ico">🏠</span><b>La marque et votre ville</b><span>Kokoricool, c'est vous dans votre ville. Une seule agence, la vôtre.</span></div><div class="recu"><span class="recu-ico">🌐</span><b>Votre page sur le site national</b><span>Votre ville, vos coordonnées, vos avis : trouvé sur Google.</span></div><div class="recu"><span class="recu-ico">🎨</span><b>Des visuels illimités</b><span>Flyers, réseaux sociaux, camionnette, tenues : tout est prêt.</span></div><div class="recu"><span class="recu-ico">📥</span><b>Les demandes de votre ville</b><span>Chaque devis de votre secteur arrive directement chez vous.</span></div><div class="recu"><span class="recu-ico">📱</span><b>Un back-office ultra simple</b><span>Clients, intervenants, plannings, pointage par QR code avec CONTROLATOR.</span></div><div class="recu"><span class="recu-ico">👨‍👩‍👧</span><b>L'accès famille et l'alerte</b><span>Le petit plus qui rassure vos clients et leurs proches.</span></div><div class="recu"><span class="recu-ico">🤝</span><b>Le parrainage</b><span>Parrainez une nouvelle agence ou un client : tout le monde y gagne.</span></div><div class="recu"><span class="recu-ico">☎️</span><b>Un interlocuteur unique</b><span>Une vraie personne qui vous connaît, pas un standard.</span></div></div>
+
+    <div class="comparatif">
+      <h3>Réseau classique ou Kokoricool ?</h3>
+      <div class="tab-scroll"><table>
+        <thead><tr><th></th><th>Réseau classique</th><th class="kk">Kokoricool fondateur</th></tr></thead>
+        <tbody>
+          <tr><td>Droit d'entrée</td><td>souvent 10 000 à 30 000 €</td><td class="kk">0 €</td></tr>
+          <tr><td>Redevance mensuelle</td><td>fixe ou variable</td><td class="kk">0 € pendant 5 ans</td></tr>
+          <tr><td>Pourcentage sur vos ventes</td><td>souvent 5 à 7 %</td><td class="kk">0 %</td></tr>
+          <tr><td>Agences de la marque dans votre ville</td><td>plusieurs, sans limite</td><td class="kk">vous seul</td></tr>
+          <tr><td>Tarifs et organisation</td><td>imposés</td><td class="kk">conseillés, jamais imposés</td></tr>
+          <tr><td>Ce que vous construisez</td><td>une activité sous contrôle</td><td class="kk">votre entreprise, qui se valorise</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="garde">
+      <div class="garde-txt">
+        <div class="sur blanc-sur">Ce que vous gardez</div>
+        <h3>Combien vous économisez par rapport à une franchise</h3>
+        <label class="q blanc" for="g-ca">Votre chiffre d'affaires par an <output id="g-ca-val">150 000 €</output></label>
+        <input type="range" id="g-ca" min="30000" max="600000" step="10000" value="150000">
+        <label class="q blanc" for="g-pct">Pourcentage d'une franchise classique <output id="g-pct-val">6 %</output></label>
+        <input type="range" id="g-pct" min="3" max="10" step="0.5" value="6">
+      </div>
+      <div class="garde-res">
+        <div class="barre-c"><span>Franchise classique (5 ans)</span><div class="jauge"><i id="g-j1"></i></div><b id="g-fr">45 000 €</b></div>
+        <div class="barre-c"><span>Kokoricool fondateur (5 ans)</span><div class="jauge"><i id="g-j2" style="width:2%"></i></div><b>0 €</b></div>
+        <div class="eco"><span>Vous gardez en plus</span><strong id="g-eco">45 000 €</strong><small>sur 5 ans, hors droit d'entrée</small></div>
+      </div>
+    </div>
+
+    <div class="parrain">
+      <div class="parrain-txt">
+        <div class="sur blanc-sur">Le parrainage Kokoricool</div>
+        <h3>Vos filleuls font grandir le réseau, et vous avec</h3>
+        <ul class="inclus">
+          <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Parrainez une nouvelle agence</b><br><span>Vous connaissez quelqu'un fait pour Kokoricool dans une autre ville ? Présentez-le : une prime de parrainage vous attend.</span></div></li>
+          <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Vos clients parrainent leurs proches</b><br><span>Un client recommande Kokoricool à un ami : vous gagnez un client, et chacun reçoit un petit cadeau.</span></div></li>
+          <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Tout est suivi dans votre back-office</b><br><span>Vos filleuls, leurs avancées et vos récompenses, en un coup d'œil.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="lic-grid" id="zone">
       <div class="carte-fr">
         <svg viewBox="0 0 400 390" aria-label="Carte de France des zones Kokoricool">
           <path d="M205 18 L236 34 L270 54 L302 74 L346 94 L338 150 L314 186 L326 214 L340 250 L356 298 L320 320 L286 332 L254 326 L216 356 L170 346 L116 330 L120 272 L110 236 L94 196 L58 166 L14 140 L54 118 L94 126 L114 90 L150 104 L160 84 L186 60 Z" fill="rgba(255,255,255,.07)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -557,26 +663,16 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
           <label class="l" for="v-cp" style="color:#fff">Votre code postal</label>
           <div class="verif"><input id="v-cp" inputmode="numeric" maxlength="5" placeholder="41000"><button class="btn btn-rouge" id="v-btn" type="button">Vérifier ma zone</button></div>
         </div>
-        <div class="reponse" id="v-rep">Le réseau démarre : les 30 places de membre fondateur sont à prendre.</div>
+        <div class="reponse" id="v-rep">Le réseau démarre : il reste des places de membre fondateur.</div>
       </div>
-
       <div class="offre">
         <ol class="etapes-lic">
-          <li><b>Vérifiez votre ville</b><span>Une seule agence par ville, 30 places de fondateur.</span></li>
-          <li><b>Un appel découverte</b><span>On fait connaissance et on regarde votre projet ensemble.</span></li>
-          <li><b>Le contrat de licence</b><span>Vous recevez le document d'information 20 jours avant de signer, comme le prévoit la loi.</span></li>
-          <li><b>Le lancement</b><span>Marque, charte, page de votre ville, espace CONTROLATOR : vous êtes prêt.</span></li>
-          <li><b>Vos premiers clients</b><span>Les demandes de votre ville arrivent directement chez vous.</span></li>
+          <li><b>Un premier appel de 15 minutes</b><span>On fait connaissance et on regarde votre projet ensemble.</span></li>
+          <li><b>Le document d'information</b><span>Vous le recevez 20 jours avant de signer, comme le prévoit la loi.</span></li>
+          <li><b>La signature du contrat</b><span>Un contrat de licence simple et lisible, 5 ans, gratuit pour les fondateurs.</span></li>
+          <li><b>Une formation rapide</b><span>Le back-office, la marque, les bonnes pratiques : en quelques heures.</span></li>
+          <li><b>Vous démarrez</b><span>Les demandes de votre ville arrivent directement chez vous.</span></li>
         </ol>
-        <div class="prix"><strong>0 €</strong><span><s>149 € HT / mois</s><br>offert aux membres fondateurs pendant 5 ans</span></div>
-        <div class="zeros"><span>0 € de droit d'entrée</span><span>0 € de redevance</span><span>0 % sur vos ventes</span></div>
-        <ul class="inclus">
-          <li><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>L'exclusivité de votre zone</b><br><span>Vous êtes le seul Kokoricool de votre secteur.</span></div></li>
-          <li><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Les demandes de clients de votre zone</b><br><span>Elles arrivent directement chez vous, avec les pièces choisies.</span></div></li>
-          <li><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Votre espace pro avec CONTROLATOR</b><br><span>Pointage par QR code, check-lists, suivi de vos intervenants.</span></div></li>
-          <li><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>La marque et sa charte</b><br><span>Enseigne, camionnette, tenues, réseaux sociaux.</span></div></li>
-          <li><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Tarifs et organisation conseillés</b><br><span>Des recommandations, jamais des obligations.</span></div></li>
-        </ul>
         <div class="carte" id="carte-licence">
           <form id="f-licence" novalidate>
             <h3>Je deviens membre fondateur</h3>
@@ -603,6 +699,11 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
         </div>
       </div>
     </div>
+
+    <div class="facon">
+      <h3>Notre façon de travailler : pas de blabla, on va à l'essentiel.</h3>
+      <div class="pastilles-n"><span>Un interlocuteur unique</span><span>Une évolution à votre rythme</span><span>Un contrat simple et lisible</span><span>La bonne humeur, toujours</span></div>
+    </div>
   </div>
 </section>
 
@@ -620,7 +721,9 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       <details><summary>Comment suis-je prévenu du passage chez mon parent ?</summary><p>Votre parent et vous avez chacun un accès. L'intervenant flashe le QR code de votre parent en arrivant et en partant, et vous recevez un message simple : le temps passé et les tâches faites. Un bouton Alerte permet de signaler un souci à l'agence.</p></details>
       <details><summary>Et si mon intervenant est absent ?</summary><p>Votre agence vous prévient et vous propose une solution : un autre intervenant ou un autre jour.</p></details>
       <details><summary>Combien ça coûte vraiment ?</summary><p>Chaque agence fixe ses prix. La simulation plus haut vous donne une estimation, et votre devis exact vous est envoyé avant toute intervention.</p></details>
-      <details><summary>Licence : qu'est-ce que je paie exactement ?</summary><p>Pour les 30 membres fondateurs : rien. La licence de marque est offerte pendant toute la durée du contrat (5 ans), sans droit d'entrée, sans redevance et sans pourcentage sur vos ventes. Ensuite, pour les villes suivantes, la licence est à 149 € HT par mois.</p></details>
+      <details><summary>Licence : qu'est-ce que je paie exactement ?</summary><p>Pour les 50 membres fondateurs : rien. La licence de marque est offerte pendant toute la durée du contrat (5 ans), sans droit d'entrée, sans redevance et sans pourcentage sur vos ventes. Ensuite, pour les villes suivantes, la licence est à 149 € HT par mois.</p></details>
+      <details><summary>Licence : comment fonctionne le parrainage ?</summary><p>Vous présentez une personne qui ouvre une agence Kokoricool dans une autre ville : vous recevez une prime de parrainage. Vos clients peuvent aussi recommander Kokoricool à leurs proches. Tout est suivi dans votre back-office.</p></details>
+      <details><summary>Licence : quelle est la durée du contrat ?</summary><p>5 ans. Pour les membres fondateurs, la licence est gratuite pendant toute cette durée.</p></details>
       <details><summary>Licence : suis-je obligé d'appliquer vos tarifs ?</summary><p>Non. Nous conseillons des tarifs et une organisation qui marchent, vous restez libre de vos prix et de votre façon de travailler.</p></details>
     </div>
   </div>
@@ -746,6 +849,20 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     document.getElementById('d-freq').value={'Chaque semaine':'Chaque semaine','Toutes les 2 semaines':'Toutes les deux semaines','Une fois par mois':'Une fois par mois'}[r];
     document.getElementById('d-msg').value=simChoix.map(function(k){return '• '+S[k].nom}).join('\n')+'\n'+fh(parseFloat(simH.value))+' par passage, '+r.toLowerCase()+'.';
   });
+
+
+  // Places de membre fondateur : à brancher sur la base (licences signées)
+  var PLACES_TOTAL=50,PLACES_PRISES=2,reste=PLACES_TOTAL-PLACES_PRISES;
+  document.getElementById('places').textContent=reste;document.getElementById('places-txt').textContent=reste+' places';
+  // Ce que vous gardez
+  var gca=document.getElementById('g-ca'),gpct=document.getElementById('g-pct');
+  function garde(){var ca=+gca.value,pc=+gpct.value,fr=ca*pc/100*5;
+    document.getElementById('g-ca-val').textContent=ca.toLocaleString('fr-FR')+' €';
+    document.getElementById('g-pct-val').textContent=pc.toLocaleString('fr-FR')+' %';
+    document.getElementById('g-fr').textContent=Math.round(fr).toLocaleString('fr-FR')+' €';
+    document.getElementById('g-eco').textContent=Math.round(fr).toLocaleString('fr-FR')+' €';
+    document.getElementById('g-j1').style.width=Math.min(100,fr/180000*100)+'%';}
+  gca.addEventListener('input',garde);gpct.addEventListener('input',garde);garde();
 
   // Le bouton « Un devis pour mon parent » préremplit le formulaire
   document.querySelectorAll('[data-pour]').forEach(function(a){a.addEventListener('click',function(){document.getElementById('d-pour').value=a.dataset.pour})});

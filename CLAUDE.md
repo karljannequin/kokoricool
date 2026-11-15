@@ -33,7 +33,10 @@
 - **Charte graphique (fournie par Karl le 13/11/2026)** : Bleu France `#003087`, Blanc `#FFFFFF`, Rouge France `#E30613`. Titres et logo : **Montserrat ExtraBold** ; textes : **Poppins** ; slogan manuscrit (Kalam). Logo : maison bleu/rouge avec cheminée + « KokoriCool® » + vague tricolore. Valeurs affichées : Proximité, Confiance, Qualité, Sérénité. Le logo actuel est une image découpée dans la charte : à faire redessiner en vectoriel avant impression.
 - Points juridiques à traiter avec un avocat avant de vendre : document d'information précontractuelle (loi Doubin, 20 jours avant signature), socle qualité obligatoire dans la licence (assurance, déclaration SAP, charte, avis clients), catégories du dépôt INPI.
 
-- **Offre membres fondateurs (Karl, 15/11/2026)** : les 30 premières villes ont la licence de marque gratuite pendant toute la durée du contrat (5 ans) : 0 droit d'entrée, 0 redevance, 0 % sur les ventes. Une seule agence par ville. Ensuite 149 € HT/mois pour les villes suivantes. Compteur de places sur le site (30/30 au lancement, à brancher sur la base).
+- **Offre membres fondateurs (Karl, 15/11/2026)** : **50 places** ; licence de marque complètement gratuite pendant toute la durée du contrat (5 ans) : 0 droit d'entrée, 0 redevance, 0 % sur les ventes. Une seule agence par ville. Ensuite 149 € HT/mois pour les suivants. Compteur sur le site : « Il reste N places sur 50 » (constantes `PLACES_TOTAL` / `PLACES_PRISES` dans `index.html`, aujourd'hui 2 prises ; le chiffre doit toujours correspondre aux places réellement réservées, à brancher sur la base).
+- **Parrainage** (même principe que Yellow) : un licencié qui présente une nouvelle agence reçoit une prime (montant à fixer par Karl) ; parrainage client à client (petit cadeau, conseillé). Suivi dans le back-office du licencié.
+- **Back-office licencié** : à construire « de dingue, simple » (clients, intervenants, plannings, pointage QR CONTROLATOR, demandes de sa ville, filleuls).
+- Page licence inspirée de « Rejoindre » de Yellow Immo : « Dans votre ville, Kokoricool, ce sera VOUS. », 4 chiffres, 8 cartes « Tout ce que vous recevez », comparatif, simulateur « Ce que vous gardez », parrainage, 5 étapes, « Notre façon de travailler ».
 
 ## Métiers (services éligibles au crédit d'impôt)
 
