@@ -82,7 +82,21 @@ async function alerter(env, sujet, lignes) {
   } catch (e) { /* l'alerte ne doit jamais bloquer l'enregistrement */ }
 }
 
-const MENTIONS = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mentions légales · KokoriCool</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:40px 20px;color:#1d2742;line-height:1.6}h1,h2{color:#003087}a{color:#e30613}</style></head><body><p><a href="/">← Retour à l'accueil</a></p><h1>Mentions légales</h1><h2>Éditeur du site</h2><p>KokoriCool, marque de services à domicile. Raison sociale, adresse, SIRET et directeur de la publication : <em>à compléter</em>.</p><h2>Hébergement</h2><p>Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis.</p><h2>Agences</h2><p>Chaque agence KokoriCool est une entreprise indépendante, licenciée de la marque.</p><h2>Données personnelles</h2><p>Les informations envoyées par les formulaires servent uniquement à vous recontacter. Elles sont transmises à l'agence KokoriCool de votre secteur et ne sont jamais revendues. Vous pouvez demander leur suppression à tout moment.</p><h2>Crédit d'impôt</h2><p>Article 199 sexdecies du Code général des impôts, pour les services éligibles, dans les conditions et limites en vigueur.</p></body></html>`;
+const MENTIONS = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mentions légales · KokoriCool</title><meta name="robots" content="index,follow"><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:40px 20px;color:#1d2742;line-height:1.6}h1,h2{color:#003087}a{color:#e30613}dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px}dt{color:#5f6b88}dd{margin:0;font-weight:600}.maj{color:#5f6b88;font-size:14px}</style></head><body><p><a href="/">← Retour à l'accueil</a></p><h1>Mentions légales</h1><p class="maj">Dernière mise à jour : 15 novembre 2026</p>
+<h2>Éditeur du site</h2><p>Le site et la marque <b>KokoriCool</b> sont édités par :</p><dl>
+<dt>Société</dt><dd>MEDDLEY, SARL au capital de 3 500 €</dd>
+<dt>Siège social</dt><dd>55 faubourg Chartrain, 41100 Vendôme, France</dd>
+<dt>RCS</dt><dd>879 091 452 R.C.S. Blois</dd>
+<dt>SIRET (siège)</dt><dd>879 091 452 00026</dd>
+<dt>N° TVA intracommunautaire</dt><dd>FR53 879 091 452</dd>
+<dt>Directeur de la publication</dt><dd>Karl Jannequin, gérant</dd>
+<dt>Contact</dt><dd>par les formulaires du site, ou par courrier au siège social</dd></dl>
+<h2>Hébergement</h2><p>Le site est hébergé par <b>Cloudflare, Inc.</b>, 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
+<h2>Le réseau KokoriCool</h2><p>Chaque agence KokoriCool est une entreprise indépendante, licenciée de la marque. Les prestations sont réalisées et facturées par l'agence de votre secteur.</p>
+<h2>Données personnelles</h2><p>Les informations envoyées par les formulaires servent uniquement à vous recontacter. Elles sont transmises à l'agence KokoriCool de votre secteur et ne sont jamais revendues. Vous pouvez demander leur consultation, correction ou suppression par courrier au siège social.</p>
+<h2>Propriété intellectuelle</h2><p>La marque KokoriCool, le logo, les textes, visuels et le code du site sont la propriété de MEDDLEY ou font l'objet d'une autorisation d'utilisation. Icônes : Fluent Emoji © Microsoft, licence MIT.</p>
+<h2>Crédit d'impôt</h2><p>Article 199 sexdecies du Code général des impôts, pour les services éligibles, dans les conditions et limites en vigueur.</p>
+<h2>Droit applicable</h2><p>Le présent site est soumis au droit français.</p></body></html>`;
 
 const json = (o, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
