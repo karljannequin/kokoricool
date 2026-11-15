@@ -46,31 +46,44 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .menu a:hover{color:var(--rouge)}
 .menu .btn{padding:10px 20px;font-size:14px;color:#fff}
 
-/* ===== ACCUEIL : affiche ===== */
-.hero{position:relative;overflow:hidden;background:#fff;padding:24px 0 0;min-height:640px}
-.hero-photo{position:absolute;left:0;top:0;bottom:0;width:42%;max-width:660px}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 60%,transparent),linear-gradient(#000 80%,transparent);mask-composite:intersect}
-.badge-fr{position:absolute;top:22px;right:2.5%;width:132px;height:auto;transform:rotate(5deg);mix-blend-mode:multiply;z-index:3}
-.hero-in{position:relative;z-index:2}
-.hero-txt{margin-left:39%;text-align:center;padding:6px 0 110px;display:grid;justify-items:center;gap:14px}
+/* ===== ACCUEIL : sobre et officiel ===== */
+.bandeau-off{background:#fff;border-bottom:1px solid var(--trait);font-size:13px;color:var(--doux)}
+.bandeau-in{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:34px}
+.bo-fr{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--bleu)}
+.drapeau{display:inline-flex;width:22px;height:15px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--trait)}
+.drapeau i{flex:1}.drapeau i:nth-child(1){background:#002395}.drapeau i:nth-child(2){background:#fff}.drapeau i:nth-child(3){background:#ed2939}
+.hero{position:relative;background:#fff;padding:34px 0 0;overflow:hidden}
+.hero-grille{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
+.hero-txt{display:grid;justify-items:start;gap:16px}
 .hero-titre{margin:0}
-.hero-logo{width:min(470px,100%);height:auto;display:block;mix-blend-mode:multiply}
-.slogan{font-size:clamp(26px,3vw,40px);color:var(--bleu);line-height:1.15;margin-top:-6px}
+.hero-logo{width:min(520px,100%);height:auto;display:block;mix-blend-mode:multiply;margin-left:-10px}
+.slogan{font-size:clamp(26px,3vw,40px);color:var(--bleu);line-height:1.15;margin-top:-8px}
 .slogan .souligne{color:var(--rouge);position:relative;display:inline-block;white-space:nowrap}
 .slogan .souligne svg{position:absolute;left:-4%;bottom:-6px;width:108%;height:13px}
-.pour-qui{font:800 clamp(20px,2.2vw,28px) var(--titre);color:var(--bleu);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.pour-qui{font:800 clamp(20px,2.2vw,28px) var(--titre);color:var(--bleu);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pq{position:relative;display:inline-block;height:1.5em;overflow:hidden;vertical-align:middle;background:var(--rouge);color:#fff;border-radius:14px;box-shadow:0 10px 22px rgba(227,6,19,.28);transition:width .55s cubic-bezier(.65,0,.25,1),background-color .55s ease}
 .pq.bleu{background:var(--bleu);box-shadow:0 10px 22px rgba(0,48,135,.28)}
 .pq-in{position:absolute;left:0;top:0;white-space:nowrap;padding:0 16px;line-height:1.5em;will-change:transform,opacity,filter;transition:transform .55s cubic-bezier(.65,0,.25,1),opacity .45s ease,filter .45s ease}
 .pq-in.haut{transform:translateY(-110%);opacity:0;filter:blur(3px)}
 .pq-in.bas{transform:translateY(110%);opacity:0;filter:blur(3px)}
 .pq-mesure{position:absolute;visibility:hidden;white-space:nowrap;padding:0 16px;font:inherit}
-.consigne{font-weight:600;color:var(--doux);font-size:16px}
-.tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:700px}
-.tuile{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;background:#fff;border:2px solid transparent;border-radius:22px;box-shadow:0 10px 28px rgba(0,48,135,.12);padding:16px 8px 14px;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,box-shadow .2s,background .3s,border-color .3s}
-.tuile:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,48,135,.18);border-color:var(--rouge)}
-.tuile b{font:800 13.5px var(--titre);color:var(--bleu);line-height:1.2}
-.t-ico{display:grid;place-items:center;width:76px;height:76px;border-radius:24px;background:var(--ciel);transition:background .3s}
+.pour-qui{justify-content:flex-start!important}
+.consigne{color:var(--doux);font-size:17px;max-width:520px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.rassure{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--bleu);font-weight:600;font-size:14px}
+.rassure li{display:flex;align-items:center;gap:6px}
+.rassure li:before{content:"✓";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--herbe);color:#fff;font-size:11px;font-weight:800}
+.hero-visuel{position:relative}
+.hero-photo{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:left top;border-radius:32px;box-shadow:0 30px 60px rgba(0,48,135,.16);display:block}
+.badge-fr{position:absolute;right:-14px;top:-18px;width:120px;height:auto;transform:rotate(6deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,.12))}
+.services-bloc{padding-block:46px 70px}
+.services-titre{font-size:22px;margin-bottom:16px}
+.services-titre span{font:500 15px var(--corps);color:var(--doux);margin-left:8px}
+.tuiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.tuile{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;background:#fff;border:1.5px solid var(--trait);border-radius:22px;padding:18px 8px 16px;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,box-shadow .2s,background .3s,border-color .3s}
+.tuile:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,48,135,.14);border-color:var(--rouge)}
+.tuile b{font:800 13.5px var(--titre);color:var(--bleu);line-height:1.2;text-align:center}
+.t-ico{display:grid;place-items:center;width:78px;height:78px;border-radius:24px;background:var(--ciel);transition:background .3s}
 .t-ico img{width:64px;height:64px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .tuile:hover .t-ico img{transform:scale(1.12) rotate(-4deg)}
 .tuile.ok .t-ico img{animation:rebond .5s cubic-bezier(.3,1.6,.5,1)}
@@ -79,27 +92,46 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .tuile.ok{background:var(--bleu);border-color:var(--bleu)}
 .tuile.ok b{color:#fff}
 .tuile.ok .t-ico{background:#fff}
-
 .tuile.ok .t-coche{background:var(--herbe);color:#fff}
-.tuile:nth-child(5){grid-column:1/span 1}
-.tuiles .tuile:nth-child(n+5){transform:none}
-.ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-.tricolore{position:absolute;right:0;bottom:0;width:60%;height:84px;z-index:1}
-.tricolore path{stroke-dasharray:1000;stroke-dashoffset:0}
+.ruban-fr{display:flex;height:6px}.ruban-fr i{flex:1}.ruban-fr i:nth-child(1){background:var(--bleu)}.ruban-fr i:nth-child(2){background:#fff}.ruban-fr i:nth-child(3){background:var(--rouge)}
 /* animation d'arrivée */
-.anim-on .hero-photo img{animation:zoomDoux 1.3s cubic-bezier(.2,.7,.2,1) both}
-.anim-on .hero-logo{animation:monte .8s cubic-bezier(.2,.7,.2,1) .2s both}
-.anim-on .slogan{animation:monte .8s cubic-bezier(.2,.7,.2,1) .35s both}
-.anim-on .slogan .souligne path{stroke-dasharray:320;stroke-dashoffset:320;animation:trace .6s ease-out 1s forwards}
+.anim-on .hero-logo{animation:monte .8s cubic-bezier(.2,.7,.2,1) .1s both}
+.anim-on .slogan{animation:monte .8s cubic-bezier(.2,.7,.2,1) .25s both}
+.anim-on .slogan .souligne path{stroke-dasharray:320;stroke-dashoffset:320;animation:trace .6s ease-out .9s forwards}
+.anim-on .hero-photo{animation:zoomDoux 1.1s cubic-bezier(.2,.7,.2,1) .2s both}
+.anim-on .badge-fr{animation:tampon .55s cubic-bezier(.3,1.4,.5,1) .9s both}
 .anim-on .tuile{animation:monte .55s cubic-bezier(.2,.7,.2,1) both}
-.anim-on .tuile:nth-child(1){animation-delay:.5s}.anim-on .tuile:nth-child(2){animation-delay:.56s}.anim-on .tuile:nth-child(3){animation-delay:.62s}.anim-on .tuile:nth-child(4){animation-delay:.68s}.anim-on .tuile:nth-child(5){animation-delay:.74s}.anim-on .tuile:nth-child(6){animation-delay:.8s}.anim-on .tuile:nth-child(7){animation-delay:.86s}
-.anim-on .badge-fr{animation:tampon .55s cubic-bezier(.3,1.4,.5,1) 1s both}
-.anim-on .tricolore path{stroke-dashoffset:1000;animation:trace 1.2s cubic-bezier(.6,0,.2,1) .6s forwards}
-@keyframes zoomDoux{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.anim-on .tuile:nth-child(1){animation-delay:.4s}.anim-on .tuile:nth-child(2){animation-delay:.46s}.anim-on .tuile:nth-child(3){animation-delay:.52s}.anim-on .tuile:nth-child(4){animation-delay:.58s}.anim-on .tuile:nth-child(5){animation-delay:.64s}.anim-on .tuile:nth-child(6){animation-delay:.7s}.anim-on .tuile:nth-child(7){animation-delay:.76s}
+@keyframes zoomDoux{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 @keyframes monte{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes trace{to{stroke-dashoffset:0}}
-@keyframes tampon{0%{opacity:0;transform:rotate(5deg) scale(1.6)}70%{opacity:1;transform:rotate(5deg) scale(.94)}100%{opacity:1;transform:rotate(5deg) scale(1)}}
+@keyframes tampon{0%{opacity:0;transform:rotate(6deg) scale(1.6)}70%{opacity:1;transform:rotate(6deg) scale(.94)}100%{opacity:1;transform:rotate(6deg) scale(1)}}
 @keyframes pop{to{transform:scale(1)}}
+@media (max-width:1100px){.tuiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){
+  .hero{padding-top:18px}
+  .hero-grille{grid-template-columns:1fr;gap:24px}
+  .hero-txt{justify-items:center;text-align:center}
+  .hero-logo{margin:0 auto;width:min(380px,92%)}
+  .pour-qui{justify-content:center!important}
+  .ctas,.rassure{justify-content:center}
+  .hero-visuel{max-width:420px;margin:0 auto;width:100%}
+  .hero-photo{aspect-ratio:4/3;object-position:center 20%}
+  .badge-fr{width:88px;right:-6px;top:-12px}
+  .services-bloc{padding-block:34px 50px}
+  .services-titre{text-align:center}
+  .services-titre span{display:block}
+}
+@media (max-width:600px){
+  .bo-reseau{display:none}
+  .bandeau-in{justify-content:flex-end}
+  .tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tuile:last-child{grid-column:1/-1}
+  .t-ico{width:70px;height:70px}.t-ico img{width:56px;height:56px}
+  .consigne{font-size:15px}
+  .slogan{font-size:25px}
+  .pour-qui{font-size:19px}
+}
 /* barre de sélection */
 .barre{position:sticky;bottom:0;z-index:40;background:var(--bleu);color:#fff;box-shadow:0 -12px 30px rgba(0,26,82,.25);padding-bottom:env(safe-area-inset-bottom,0px);animation:monte .35s ease-out}
 .barre-in{display:flex;align-items:center;gap:20px;min-height:74px;flex-wrap:wrap;padding-block:10px}
@@ -109,21 +141,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .barre-temps{display:grid;text-align:right}
 .barre-temps strong{font:900 30px var(--titre);line-height:1;font-variant-numeric:tabular-nums}
 .barre-temps span{color:#c6d3f1;font-size:12.5px}
-@media (max-width:1100px){.hero-txt{margin-left:36%}}
-@media (max-width:980px){
-  .hero{min-height:0;padding-top:0}
-  .hero-photo{position:relative;width:100%;max-width:none;height:300px}
-  .hero-photo img{object-position:center 20%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
-  .badge-fr{top:14px;right:12px;width:92px}
-  .hero-txt{margin:0;padding:0 0 90px}
-  .tricolore{width:100%;height:56px}
-}
-@media (max-width:600px){
-  .tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tuile:last-child{grid-column:1/-1}
-  .ctas .btn{width:100%}
-  .barre-temps{display:none}
-}
+@media (max-width:600px){.barre-temps{display:none}}
 /* ===== Bandeau valeurs ===== */
 .valeurs{background:var(--bleu-nuit);color:#fff;padding:34px 0}
 .valeurs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
@@ -145,7 +163,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 .cta-txt{display:grid;text-align:left;line-height:1.2}
 .cta-txt b{font:800 17px var(--titre)}
 .cta-txt small{font-size:12.5px;opacity:.85}
-.cta-fleche{font-size:22px;font-weight:700;transition:transform .2s}
+.cta-fleche{margin-left:auto;padding-left:8px;font-size:22px;font-weight:700;transition:transform .2s}
 .cta:hover .cta-fleche{transform:translateX(4px)}
 .cta:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:reflet 4.5s ease-in-out infinite}
 .cta-bleu:after{animation-delay:2.2s}
@@ -376,6 +394,12 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 </head>
 <body>
 
+<div class="bandeau-off">
+  <div class="wrap bandeau-in">
+    <span class="bo-reseau">Réseau national de services à domicile</span>
+    <span class="bo-fr"><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span>Entreprise française</span>
+  </div>
+</div>
 <header>
   <div class="wrap nav">
     <a class="logo" href="#" aria-label="Kokoricool, accueil"><img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636"></a>
@@ -391,22 +415,28 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 
 <!-- ===== ACCUEIL ===== -->
 <section class="hero" id="maison">
-  <div class="hero-photo"><img src="/img/photo.webp" alt="Une intervenante Kokoricool souriante avec une cliente" width="560" height="720"></div>
-  <img class="badge-fr" src="/img/badge.webp" alt="Un réseau 100 % français" width="245" height="255">
-  <div class="wrap hero-in">
+  <div class="wrap hero-grille">
     <div class="hero-txt">
       <h1 class="hero-titre"><img class="hero-logo" src="/img/logo.webp" alt="KokoriCool, services à domicile" width="1344" height="636"></h1>
       <p class="main slogan">À la maison, la vie est plus <span class="souligne">Cool&nbsp;!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 Q150 -2 296 7" fill="none" stroke="#e30613" stroke-width="5" stroke-linecap="round"/></svg></span></p>
       <p class="pour-qui">Pour <span class="pq" id="pq" aria-live="polite"><span class="pq-in">les entrepreneurs pressés</span></span></p>
-      <p class="consigne">On s'occupe de la maison, vous profitez de la vie.</p>
-      <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/menage.webp" alt="" width="64" height="64"></span><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/repassage.webp" alt="" width="64" height="64"></span><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/courses.webp" alt="" width="64" height="64"></span><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/animaux.webp" alt="" width="64" height="64"></span><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/jardin.webp" alt="" width="64" height="64"></span><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/travaux.webp" alt="" width="64" height="64"></span><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/moments.webp" alt="" width="64" height="64"></span><b>Moments partagés</b></button></div>
+      <p class="consigne">Le réseau national de services à domicile. On s'occupe de la maison, vous profitez de la vie.</p>
       <div class="ctas">
         <a class="cta cta-rouge" href="#prix" id="cta-sim"><span class="cta-ico" aria-hidden="true">🧮</span><span class="cta-txt"><b>Simuler mon prix</b><small>3 minutes · gratuit</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
         <a class="cta cta-bleu" href="#demande" id="cta-hero"><span class="cta-ico" aria-hidden="true">✉️</span><span class="cta-txt"><b>Demander mon devis</b><small>Réponse de l'agence de votre secteur</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
       </div>
+      <ul class="rassure"><li>Devis gratuit</li><li>Sans engagement</li><li>Crédit d'impôt de 50 %*</li></ul>
+    </div>
+    <div class="hero-visuel">
+      <img class="hero-photo" src="/img/photo.webp" alt="Une intervenante Kokoricool souriante avec une cliente" width="560" height="720">
+      <img class="badge-fr" src="/img/badge.webp" alt="Un réseau 100 % français" width="245" height="255">
     </div>
   </div>
-  <svg class="tricolore" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 104 C300 104 600 66 900 8" fill="none" stroke="#003087" stroke-width="14"/><path d="M0 120 C320 120 620 84 900 30" fill="none" stroke="#e30613" stroke-width="14"/></svg>
+  <div class="wrap services-bloc">
+    <h2 class="services-titre">Nos services <span>Touchez ceux qui vous intéressent</span></h2>
+    <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/menage.webp" alt="" width="64" height="64"></span><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/repassage.webp" alt="" width="64" height="64"></span><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/courses.webp" alt="" width="64" height="64"></span><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/animaux.webp" alt="" width="64" height="64"></span><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/jardin.webp" alt="" width="64" height="64"></span><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/travaux.webp" alt="" width="64" height="64"></span><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/moments.webp" alt="" width="64" height="64"></span><b>Moments partagés</b></button></div>
+  </div>
+  <div class="ruban-fr" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 
 <!-- Barre de sélection (apparaît dès qu'un métier est choisi) -->
