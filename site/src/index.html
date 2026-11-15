@@ -393,6 +393,46 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);background:#fff
 .pastilles-n span{background:var(--bleu-nuit);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 18px;font-weight:600}
 @media (max-width:1000px){.chiffres,.recus{grid-template-columns:1fr 1fr}.garde{grid-template-columns:1fr}}
 @media (max-width:600px){.chiffres,.recus{grid-template-columns:1fr}}
+
+/* Compactage */
+section{padding:60px 0}
+.services-bloc{padding-block:30px 46px!important}
+.aides-mini{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.aides-mini span{background:#fff;border:1px solid var(--trait);border-radius:999px;padding:9px 16px;font-size:14px;color:var(--doux)}
+.aides-mini b{color:var(--rouge);font-family:var(--titre)}
+.trois-mini{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:22px 0 4px}
+.trois-mini li{display:flex;align-items:center;gap:10px;color:var(--doux)}
+.trois-mini b{color:var(--bleu)}
+.trois-mini .n{width:30px;height:30px;border-radius:50%;background:var(--rouge);color:#fff;font:900 14px var(--titre);display:grid;place-items:center}
+.esprit-grille{margin-top:26px!important}
+.esprit-carte{padding:20px!important}
+.blanc-sur{margin-top:34px!important}
+.chiffres,.comparatif,.garde,.lic-grid{margin-top:30px!important}
+.valeurs{padding:24px 0!important}
+.faq{margin-top:24px!important}
+@media (max-width:600px){section{padding:44px 0}.recus{grid-template-columns:1fr 1fr!important}.recu{padding:14px!important}.recu span:last-child{display:none}.chiffres{grid-template-columns:1fr 1fr!important}}
+
+.etapes-lic.ligne5{grid-template-columns:repeat(5,1fr);margin-top:30px}
+.etapes-lic.ligne5 li{grid-template-columns:1fr;row-gap:6px}
+.etapes-lic.ligne5 li:before{grid-row:auto}
+.faq{max-width:none!important;grid-template-columns:1fr 1fr;align-items:start}
+textarea{min-height:64px!important}
+.devis .dev-grid{gap:36px}
+@media (max-width:1000px){.etapes-lic.ligne5{grid-template-columns:1fr}.etapes-lic.ligne5 li{grid-template-columns:34px 1fr}.faq{grid-template-columns:1fr}}
+
+@media (max-width:600px){
+  .comparatif table{min-width:0;font-size:13px}
+  .comparatif th,.comparatif td{padding:8px 6px}
+  .carte-fr svg{max-width:220px}
+  .etapes-lic.ligne5 li span{display:none}
+  .etapes-lic.ligne5{gap:8px;padding:14px}
+  .garde-txt h3{font-size:19px}
+  .esprit-carte span:last-child{font-size:14px}
+  .valeur span{display:none}
+  .valeurs .wrap{grid-template-columns:1fr 1fr!important;gap:14px}
+  .trois-mini{flex-direction:column;align-items:flex-start;max-width:280px;margin-inline:auto}
+  .sim-gauche{gap:12px}
+}
 /* ===== FAQ / pied ===== */
 .faq{max-width:840px;margin:36px auto 0;display:grid;gap:12px}
 details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
@@ -445,7 +485,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   <div class="wrap nav">
     <a class="logo" href="#" aria-label="Kokoricool, accueil"><img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636"></a>
     <nav class="menu">
-      <a href="#comment">Comment ça marche</a>
+      <a href="#comment">Notre esprit</a>
       <a href="#prix">Tarifs</a>
       <a href="#parent">Pour un parent</a>
       <a href="#demande">Devis gratuit</a>
@@ -528,6 +568,11 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
         <p class="t-petit">Estimation sur un tarif indicatif de <span id="sim-tarif">28</span> € TTC de l'heure. Chaque agence fixe ses prix : votre devis exact vous est envoyé avant toute intervention. Le déménagement n'ouvre pas droit au crédit d'impôt.</p>
       </div>
     </div>
+    <div class="aides-mini">
+      <span><b>50 %</b> de crédit d'impôt*</span>
+      <span><b>0 €</b> d'avance avec l'avance immédiate</span>
+      <span><b>CESU</b> acceptés</span>
+    </div>
   </div>
 </section>
 
@@ -545,41 +590,19 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
 <!-- ===== L'ESPRIT KOKORICOOL ===== -->
 <section class="esprit" id="esprit">
   <div class="wrap">
-    <div class="sur centre">L'esprit Kokoricool</div>
+    <div class="sur centre" id="comment">L'esprit Kokoricool</div>
     <h2 class="centre">Chez vous, on apporte aussi la bonne humeur</h2>
     <p class="esprit-intro">Notre métier, c'est que tout le monde se sente bien à la maison. Faire appel à Kokoricool, ce n'est pas « se faire aider » : c'est se faire plaisir, gagner du temps et garder le sourire.</p>
+    <ol class="trois-mini">
+      <li><span class="n">1</span><b>Vous choisissez</b> vos services</li>
+      <li><span class="n">2</span><b>Votre agence</b> vous rappelle</li>
+      <li><span class="n">3</span><b>Vous profitez</b>, on s'occupe du reste</li>
+    </ol>
     <div class="esprit-grille">
       <div class="esprit-carte"><span class="e-ico">🏠</span><b>Pour tous les âges</b><span>Jeunes actifs, familles, jeunes retraités, grands-parents en pleine forme : chacun choisit ce qui lui simplifie la vie.</span></div>
       <div class="esprit-carte"><span class="e-ico">😊</span><b>Le sourire en plus</b><span>Une partie de cartes, un café, une discussion : nos intervenants viennent faire le travail, et mettre de l'ambiance.</span></div>
       <div class="esprit-carte"><span class="e-ico">🎁</span><b>Le Club Kokoricool</b><span>Cadeaux de fin d'année, petites attentions et moments organisés pour nos clients. Parce qu'on aime faire plaisir.</span></div>
     </div>
-  </div>
-</section>
-
-<!-- ===== COMMENT ÇA MARCHE ===== -->
-<section class="comment" id="comment">
-  <div class="wrap">
-    <div class="sur centre">Comment ça marche</div>
-    <h2 class="centre">Simple comme bonjour</h2>
-    <ol class="trois">
-      <li><span class="n">1</span><b>Vous choisissez</b><span>Vos métiers et votre rythme, en 2 minutes sur ce site.</span></li>
-      <li><span class="n">2</span><b>Votre agence vous rappelle</b><span>L'agence Kokoricool de votre secteur fait le point avec vous et vous envoie un devis clair.</span></li>
-      <li><span class="n">3</span><b>Vous profitez</b><span>Votre intervenant vient au jour convenu. Vous payez moins grâce au crédit d'impôt*.</span></li>
-    </ol>
-  </div>
-</section>
-
-<!-- ===== PRISE EN CHARGE ===== -->
-<section class="aides" id="aides">
-  <div class="wrap">
-    <div class="sur centre">Prise en charge possible</div>
-    <h2 class="centre">Payez moins, et parfois rien d'avance</h2>
-    <div class="aides-grille">
-      <div class="aide"><strong>50 %</strong><b>Crédit d'impôt</b><span>La moitié de vos dépenses de services éligibles vous est rendue par l'État, même si vous ne payez pas d'impôt.</span></div>
-      <div class="aide"><strong>0 €</strong><b>d'avance avec l'avance immédiate</b><span>Si votre agence propose l'avance immédiate de l'Urssaf, le crédit d'impôt est déduit tout de suite : vous ne payez que la moitié.</span></div>
-      <div class="aide"><strong>CESU</strong><b>Chèques emploi service</b><span>Votre employeur ou votre comité d'entreprise vous offre des CESU préfinancés ? Ils sont acceptés.</span></div>
-    </div>
-    <p class="aides-note">* Crédit d'impôt selon l'article 199 sexdecies du Code général des impôts, pour les services éligibles, dans les conditions et limites en vigueur. Le déménagement n'y ouvre pas droit.</p>
   </div>
 </section>
 
@@ -715,18 +738,14 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       </div>
     </div>
 
-    <div class="parrain">
-      <div class="parrain-txt">
-        <div class="sur blanc-sur">Le parrainage Kokoricool</div>
-        <h3>Vos filleuls font grandir le réseau, et vous avec</h3>
-        <ul class="inclus">
-          <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Parrainez une nouvelle agence</b><br><span>Vous connaissez quelqu'un fait pour Kokoricool dans une autre ville ? Présentez-le : une prime de parrainage vous attend.</span></div></li>
-          <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Vos clients parrainent leurs proches</b><br><span>Un client recommande Kokoricool à un ami : vous gagnez un client, et chacun reçoit un petit cadeau.</span></div></li>
-          <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Tout est suivi dans votre back-office</b><br><span>Vos filleuls, leurs avancées et vos récompenses, en un coup d'œil.</span></div></li>
-        </ul>
-      </div>
-    </div>
 
+        <ol class="etapes-lic ligne5">
+          <li><b>Un premier appel de 15 minutes</b><span>On fait connaissance et on regarde votre projet ensemble.</span></li>
+          <li><b>Le document d'information</b><span>Vous le recevez 20 jours avant de signer, comme le prévoit la loi.</span></li>
+          <li><b>La signature du contrat</b><span>Un contrat de licence simple et lisible, 5 ans, gratuit pour les fondateurs.</span></li>
+          <li><b>Une formation rapide</b><span>Le back-office, la marque, les bonnes pratiques : en quelques heures.</span></li>
+          <li><b>Vous démarrez</b><span>Les demandes de votre ville arrivent directement chez vous.</span></li>
+        </ol>
     <div class="lic-grid" id="zone">
       <div class="carte-fr">
         <svg viewBox="0 0 400 390" aria-label="Carte de France des zones Kokoricool">
@@ -741,13 +760,6 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
         <div class="reponse" id="v-rep">Le réseau démarre : il reste des places de membre fondateur.</div>
       </div>
       <div class="offre">
-        <ol class="etapes-lic">
-          <li><b>Un premier appel de 15 minutes</b><span>On fait connaissance et on regarde votre projet ensemble.</span></li>
-          <li><b>Le document d'information</b><span>Vous le recevez 20 jours avant de signer, comme le prévoit la loi.</span></li>
-          <li><b>La signature du contrat</b><span>Un contrat de licence simple et lisible, 5 ans, gratuit pour les fondateurs.</span></li>
-          <li><b>Une formation rapide</b><span>Le back-office, la marque, les bonnes pratiques : en quelques heures.</span></li>
-          <li><b>Vous démarrez</b><span>Les demandes de votre ville arrivent directement chez vous.</span></li>
-        </ol>
         <div class="carte" id="carte-licence">
           <form id="f-licence" novalidate>
             <h3>Je deviens membre fondateur</h3>
@@ -775,10 +787,6 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       </div>
     </div>
 
-    <div class="facon">
-      <h3>Notre façon de travailler : pas de blabla, on va à l'essentiel.</h3>
-      <div class="pastilles-n"><span>Un interlocuteur unique</span><span>Une évolution à votre rythme</span><span>Un contrat simple et lisible</span><span>La bonne humeur, toujours</span></div>
-    </div>
   </div>
 </section>
 
