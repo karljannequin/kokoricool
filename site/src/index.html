@@ -567,20 +567,22 @@ textarea{min-height:64px!important}
 #i-services .s2-s{font-size:12.5px}
 @media (max-width:1000px){.int-grid{grid-template-columns:1fr;gap:28px}}
 
-/* Moins de scroll : cartes en carrousel horizontal sur téléphone */
+/* Téléphone : cartes compactes, sans carrousel */
 @media (max-width:700px){
-  .esprit-grille,.conf-grille,.recus,.chiffres{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px;margin-inline:calc(-1 * max(20px,env(safe-area-inset-left,0px)));padding-inline:max(20px,env(safe-area-inset-left,0px));scrollbar-width:none}
-  .esprit-grille::-webkit-scrollbar,.conf-grille::-webkit-scrollbar,.recus::-webkit-scrollbar,.chiffres::-webkit-scrollbar{display:none}
-  .esprit-carte,.conf-carte,.recu{flex:0 0 78%;scroll-snap-align:start}
-  .chiffres div{flex:0 0 46%;scroll-snap-align:start}
-  .recu span:last-child{display:block!important}
+  .esprit-grille,.conf-grille{grid-template-columns:1fr!important;gap:10px}
+  .esprit-carte,.conf-carte{padding:14px 16px!important;gap:4px}
+  .esprit-carte span:last-child,.conf-carte>span{font-size:13.5px}
+  .e-ico{font-size:26px}.conf-ico{width:40px;height:40px;font-size:20px}
+  .recus{grid-template-columns:1fr 1fr!important;gap:8px}
+  .recu{padding:12px!important}.recu-ico{font-size:22px}.recu b{font-size:13.5px}.recu span:last-child{display:none}
+  .chiffres{grid-template-columns:1fr 1fr!important;gap:8px}.chiffres div{padding:12px}.chiffres strong{font-size:26px}
   .esprit-intro{font-size:15px}
-  .par-liste li{font-size:14.5px}
   .tel{width:min(300px,100%)}
   .garde{display:none!important}
   .valeurs{display:none}
   .int-txt .par-liste{display:none}
   section{padding:38px 0}
+}
 }
 
 .ouvre-form,.plus-faq{display:none}
@@ -602,6 +604,44 @@ textarea{min-height:64px!important}
   .plus-faq{display:flex;margin:16px auto 0}
   #faq.tout+.plus-faq{display:none}
 }
+
+/* Téléphone de démonstration : la hauteur suit le contenu (pas de chevauchement) */
+.tel{aspect-ratio:auto!important;height:auto}
+.tel-ecran{height:auto;min-height:440px}
+@media (max-width:700px){.tel-ecran{min-height:0}}
+
+/* Charte allégée */
+h1,h2,h3{font-weight:800}
+h2{font-size:clamp(26px,3vw,38px)!important;letter-spacing:-.3px}
+.licence{background:var(--ciel)!important;color:var(--texte)}
+.licence h2,.licence h3{color:var(--bleu)!important}
+.licence .sur,.blanc-sur{color:var(--rouge)!important}
+.lic-tete p{color:var(--doux)!important}
+.jaune{color:var(--rouge)!important}
+.places{background:#fff!important;border:1px solid var(--trait)!important}
+.places span:last-child{color:var(--texte)!important}
+.places-n{color:#fff}
+.chiffres div{background:#fff!important;border:1px solid var(--trait)!important}
+.chiffres strong{color:var(--bleu);font-weight:800}
+.chiffres span{color:var(--doux)!important}
+.recu{border:1px solid var(--trait)}
+.etapes-lic{background:#fff!important;border:1px solid var(--trait)!important}
+.etapes-lic b{color:var(--bleu)!important}
+.etapes-lic span{color:var(--doux)!important}
+.etapes-lic li:before{background:var(--bleu)!important;color:#fff!important}
+.carte-fr{background:#fff!important;border:1px solid var(--trait)!important}
+.carte-fr label.l{color:var(--bleu)!important}
+.verif input{background:var(--gris)!important}
+.reponse{color:var(--texte)!important}.reponse b{color:var(--bleu)!important}
+.carte-fr .point{fill:var(--bleu)}
+.carte-fr svg path,.carte-fr svg ellipse{stroke:var(--bleu)!important;fill:rgba(0,48,135,.05)!important}
+.q.blanc{color:var(--bleu)!important}.q.blanc output{color:var(--rouge)!important}
+.garde-res{background:#fff!important;border:1px solid var(--trait)!important}
+.barre-c span{color:var(--doux)!important}.barre-c b{color:var(--bleu)}
+.jauge{background:var(--gris)!important}
+.eco{background:var(--bleu)!important;color:#fff!important}
+.cta-blanc{box-shadow:inset 0 0 0 2px var(--bleu)!important}
+.s2-h,.s2-total strong,.prix strong,.aide strong{font-weight:800!important}
 /* ===== FAQ / pied ===== */
 .faq{max-width:840px;margin:36px auto 0;display:grid;gap:12px}
 details{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:18px 22px}
