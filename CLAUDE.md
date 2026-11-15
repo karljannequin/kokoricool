@@ -38,7 +38,7 @@
 - **Back-office licencié** : à construire « de dingue, simple » (clients, intervenants, plannings, pointage QR CONTROLATOR, demandes de sa ville, filleuls).
 - Page licence inspirée de « Rejoindre » de Yellow Immo : « Dans votre ville, Kokoricool, ce sera VOUS. », 4 chiffres, 8 cartes « Tout ce que vous recevez », comparatif, simulateur « Ce que vous gardez », parrainage, 5 étapes, « Notre façon de travailler ».
 
-- **Rassurance (Karl, 15/11/2026)** : section « Votre tranquillité » : contrat tripartite client / agence / intervenant, référent Kokoricool (lien entre le client et l'intervenant), contrôles qualité (pointage QR, tâches cochées, avis client). Rédaction du contrat tripartite : avocat.
+- **Rassurance (Karl, 15/11/2026)** : section « Votre tranquillité » : contrat tripartite « vous ou votre proche » (le client) / « votre agence Kokoricool » / « l'intervenant du quotidien », référent Kokoricool (lien entre le client et l'intervenant), contrôles qualité (pointage QR, tâches cochées, avis client). Rédaction du contrat tripartite : avocat.
 
 ## Métiers (services éligibles au crédit d'impôt)
 
