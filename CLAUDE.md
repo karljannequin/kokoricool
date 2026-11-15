@@ -33,6 +33,8 @@
 - **Charte graphique (fournie par Karl le 13/11/2026)** : Bleu France `#003087`, Blanc `#FFFFFF`, Rouge France `#E30613`. Titres et logo : **Montserrat ExtraBold** ; textes : **Poppins** ; slogan manuscrit (Kalam). Logo : maison bleu/rouge avec cheminée + « KokoriCool® » + vague tricolore. Valeurs affichées : Proximité, Confiance, Qualité, Sérénité. Le logo actuel est une image découpée dans la charte : à faire redessiner en vectoriel avant impression.
 - Points juridiques à traiter avec un avocat avant de vendre : document d'information précontractuelle (loi Doubin, 20 jours avant signature), socle qualité obligatoire dans la licence (assurance, déclaration SAP, charte, avis clients), catégories du dépôt INPI.
 
+- **Offre membres fondateurs (Karl, 15/11/2026)** : les 30 premières villes ont la licence de marque gratuite pendant toute la durée du contrat (5 ans) : 0 droit d'entrée, 0 redevance, 0 % sur les ventes. Une seule agence par ville. Ensuite 149 € HT/mois pour les villes suivantes. Compteur de places sur le site (30/30 au lancement, à brancher sur la base).
+
 ## Métiers (services éligibles au crédit d'impôt)
 
 **Services simples uniquement, rien qui demande un agrément** (décidé par Karl le 13-14/11/2026). Les 7 métiers : 1) Ménage et entretien, 2) Repassage et linge, 3) Entretien du jardin, 4) Petits travaux / déménagement / dépannage (une seule case), 5) Courses et repas, 6) Garde d'animaux, 7) **Moments partagés** (jeux, lecture, couture, discussion ; pour des personnes autonomes : faire confirmer par l'avocat). Pas d'assistance, pas d'organismes (caisses de retraite, mutuelles). Crédit d'impôt annoncé seulement « pour les services éligibles » (le déménagement n'y a pas droit).

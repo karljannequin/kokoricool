@@ -135,6 +135,22 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdro
 
 
 
+
+/* Boutons d'action Kokoricool */
+.cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:12px;text-decoration:none;border-radius:20px;padding:12px 18px 12px 12px;color:#fff;box-shadow:0 14px 30px rgba(0,26,82,.22);transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-3px);box-shadow:0 20px 36px rgba(0,26,82,.28)}
+.cta-rouge{background:linear-gradient(135deg,#ff2a37,var(--rouge) 60%,#b8000d)}
+.cta-bleu{background:linear-gradient(135deg,#1446a8,var(--bleu) 60%,var(--bleu-nuit))}
+.cta-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);font-size:24px;flex:none}
+.cta-txt{display:grid;text-align:left;line-height:1.2}
+.cta-txt b{font:800 17px var(--titre)}
+.cta-txt small{font-size:12.5px;opacity:.85}
+.cta-fleche{font-size:22px;font-weight:700;transition:transform .2s}
+.cta:hover .cta-fleche{transform:translateX(4px)}
+.cta:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:reflet 4.5s ease-in-out infinite}
+.cta-bleu:after{animation-delay:2.2s}
+@keyframes reflet{0%,70%{left:-60%}100%{left:130%}}
+@media (max-width:600px){.cta{width:100%}}
 /* L'esprit Kokoricool */
 .esprit{background:linear-gradient(180deg,#fff,var(--ciel))}
 .esprit-intro{max-width:720px;margin:14px auto 0;text-align:center;color:var(--doux);font-size:18px}
@@ -248,6 +264,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--bleu);background:#fff
 .reponse b{color:#fff}
 .reponse .oui{display:inline-flex;align-items:center;gap:8px;background:#0f8a47;color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;margin-bottom:6px}
 .offre{display:grid;gap:18px}
+.places{display:inline-flex;align-items:center;gap:14px;margin-top:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 18px 10px 10px}
+.places-n{display:grid;place-items:center;min-width:58px;height:58px;border-radius:16px;background:var(--rouge);font:900 30px var(--titre)}
+.places span:last-child{color:#dfe7fa;font-weight:600}
+.prix s{opacity:.7}
+.etapes-lic{list-style:none;counter-reset:l;display:grid;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px}
+.etapes-lic li{counter-increment:l;display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:start}
+.etapes-lic li:before{content:counter(l);grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--bleu);font:900 16px var(--titre);display:grid;place-items:center}
+.etapes-lic b{color:#fff}
+.etapes-lic span{color:#c6d3f1;font-size:14px}
+
 .prix{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .prix strong{font:900 64px var(--titre);line-height:.9}
 .prix span{color:#c6d3f1;font-weight:600}
@@ -325,7 +351,10 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       <p class="pour-qui">Pour <span class="pq" id="pq" aria-live="polite"><span class="pq-in">les entrepreneurs pressés</span></span></p>
       <p class="consigne">On s'occupe de la maison, vous profitez de la vie.</p>
       <div class="tuiles"><button type="button" class="tuile" data-service="menage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/menage.webp" alt="" width="64" height="64"></span><b>Ménage et entretien</b></button><button type="button" class="tuile" data-service="repassage" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/repassage.webp" alt="" width="64" height="64"></span><b>Repassage et linge</b></button><button type="button" class="tuile" data-service="courses" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/courses.webp" alt="" width="64" height="64"></span><b>Courses et repas</b></button><button type="button" class="tuile" data-service="animaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/animaux.webp" alt="" width="64" height="64"></span><b>Garde d'animaux</b></button><button type="button" class="tuile" data-service="jardin" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/jardin.webp" alt="" width="64" height="64"></span><b>Entretien du jardin</b></button><button type="button" class="tuile" data-service="travaux" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/travaux.webp" alt="" width="64" height="64"></span><b>Petits travaux, déménagement, dépannage</b></button><button type="button" class="tuile" data-service="moments" aria-pressed="false"><span class="t-coche" aria-hidden="true">✓</span><span class="t-ico"><img src="/img/icones/moments.webp" alt="" width="64" height="64"></span><b>Moments partagés</b></button></div>
-      <div class="ctas"><a class="btn btn-rouge" href="#demande" id="cta-hero">Demander mon devis gratuit</a><a class="btn btn-contour" href="#parent">Pour un parent</a></div>
+      <div class="ctas">
+        <a class="cta cta-rouge" href="#prix" id="cta-sim"><span class="cta-ico" aria-hidden="true">🧮</span><span class="cta-txt"><b>Simuler mon prix</b><small>3 minutes · gratuit</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
+        <a class="cta cta-bleu" href="#demande" id="cta-hero"><span class="cta-ico" aria-hidden="true">✉️</span><span class="cta-txt"><b>Demander mon devis</b><small>Réponse de l'agence de votre secteur</small></span><span class="cta-fleche" aria-hidden="true">→</span></a>
+      </div>
     </div>
   </div>
   <svg class="tricolore" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 104 C300 104 600 66 900 8" fill="none" stroke="#003087" stroke-width="14"/><path d="M0 120 C320 120 620 84 900 30" fill="none" stroke="#e30613" stroke-width="14"/></svg>
@@ -336,9 +365,47 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   <div class="wrap barre-in">
     <div class="barre-txt"><b id="b-nb">1 métier</b><span id="b-liste"></span></div>
     <div class="barre-temps"><strong id="total">3 h</strong><span>de temps libre par semaine</span></div>
+    <div class="barre-temps"><strong id="b-prix">0 €</strong><span>par mois, crédit d'impôt déduit*</span></div>
     <button class="btn btn-rouge" id="vers-devis">Recevoir mon devis</button>
   </div>
 </div>
+
+<!-- ===== COMBIEN ÇA COÛTE ===== -->
+<section class="prix-sec" id="prix">
+  <div class="wrap sim-grid">
+    <div class="sim-txt">
+      <div class="sur">Combien ça coûte ?</div>
+      <h2>Votre simulation en 3 minutes</h2>
+      <p>Répondez à 3 questions, voyez tout de suite ce que vous payez vraiment, crédit d'impôt déduit.</p>
+      <ol class="sim-q">
+        <li>
+          <span class="q">1. Quels services ?</span>
+          <div class="puces" id="sim-services"></div>
+        </li>
+        <li>
+          <label class="q" for="sim-h">2. Combien d'heures à chaque passage ? <output id="sim-h-val">3 h</output></label>
+          <input type="range" id="sim-h" min="1" max="10" step="0.5" value="3">
+        </li>
+        <li>
+          <span class="q">3. À quel rythme ?</span>
+          <div class="puces" id="sim-rythme">
+            <button type="button" class="puce ok" data-f="4.33">Chaque semaine</button>
+            <button type="button" class="puce" data-f="2.17">Toutes les 2 semaines</button>
+            <button type="button" class="puce" data-f="1">Une fois par mois</button>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <div class="ticket" aria-live="polite">
+      <div class="t-ligne"><span>Prix estimé par mois</span><b id="sim-brut">0 €</b></div>
+      <div class="t-ligne vert"><span>Crédit d'impôt (50 %)*</span><b id="sim-credit">− 0 €</b></div>
+      <div class="t-total"><span>Votre coût réel par mois</span><strong id="sim-net">0 €</strong></div>
+      <p class="t-note" id="sim-note">Soit environ 0 € de l'heure après crédit d'impôt.</p>
+      <a class="btn btn-rouge" href="#demande" id="sim-cta">Recevoir mon devis exact</a>
+      <p class="t-petit">Estimation sur la base d'un tarif indicatif de <span id="sim-tarif">28</span> € TTC de l'heure. Chaque agence fixe ses prix : votre devis exact vous est envoyé avant toute intervention.</p>
+    </div>
+  </div>
+</section>
 
 <!-- ===== VALEURS ===== -->
 <div class="valeurs">
@@ -375,43 +442,6 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       <li><span class="n">2</span><b>Votre agence vous rappelle</b><span>L'agence Kokoricool de votre secteur fait le point avec vous et vous envoie un devis clair.</span></li>
       <li><span class="n">3</span><b>Vous profitez</b><span>Votre intervenant vient au jour convenu. Vous payez moins grâce au crédit d'impôt*.</span></li>
     </ol>
-  </div>
-</section>
-
-<!-- ===== COMBIEN ÇA COÛTE ===== -->
-<section class="prix-sec" id="prix">
-  <div class="wrap sim-grid">
-    <div class="sim-txt">
-      <div class="sur">Combien ça coûte ?</div>
-      <h2>Votre simulation en 3 minutes</h2>
-      <p>Répondez à 3 questions, voyez tout de suite ce que vous payez vraiment, crédit d'impôt déduit.</p>
-      <ol class="sim-q">
-        <li>
-          <span class="q">1. Quels services ?</span>
-          <div class="puces" id="sim-services"></div>
-        </li>
-        <li>
-          <label class="q" for="sim-h">2. Combien d'heures à chaque passage ? <output id="sim-h-val">3 h</output></label>
-          <input type="range" id="sim-h" min="1" max="10" step="0.5" value="3">
-        </li>
-        <li>
-          <span class="q">3. À quel rythme ?</span>
-          <div class="puces" id="sim-rythme">
-            <button type="button" class="puce ok" data-f="4.33">Chaque semaine</button>
-            <button type="button" class="puce" data-f="2.17">Toutes les 2 semaines</button>
-            <button type="button" class="puce" data-f="1">Une fois par mois</button>
-          </div>
-        </li>
-      </ol>
-    </div>
-    <div class="ticket" aria-live="polite">
-      <div class="t-ligne"><span>Prix estimé par mois</span><b id="sim-brut">0 €</b></div>
-      <div class="t-ligne vert"><span>Crédit d'impôt (50 %)*</span><b id="sim-credit">− 0 €</b></div>
-      <div class="t-total"><span>Votre coût réel par mois</span><strong id="sim-net">0 €</strong></div>
-      <p class="t-note" id="sim-note">Soit environ 0 € de l'heure après crédit d'impôt.</p>
-      <a class="btn btn-rouge" href="#demande" id="sim-cta">Recevoir mon devis exact</a>
-      <p class="t-petit">Estimation sur la base d'un tarif indicatif de <span id="sim-tarif">28</span> € TTC de l'heure. Chaque agence fixe ses prix : votre devis exact vous est envoyé avant toute intervention.</p>
-    </div>
   </div>
 </section>
 
@@ -511,8 +541,9 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   <div class="wrap">
     <div class="lic-tete">
       <div class="sur">Réseau Kokoricool</div>
-      <h2>Une seule agence par zone. La vôtre est-elle encore libre ?</h2>
-      <p>Devenez le référent Kokoricool de votre secteur : la marque, les clients qui arrivent et les outils. Vous restez le patron.</p>
+      <h2>Offre membres fondateurs : votre licence offerte pendant 5 ans</h2>
+      <p>Les 30 premières villes du réseau ne paient rien : ni droit d'entrée, ni redevance, ni pourcentage sur vos ventes, pendant toute la durée du contrat. Une seule agence par ville. Profitez-en.</p>
+      <div class="places"><span class="places-n" id="places">30</span><span>places de membre fondateur sur 30 encore disponibles</span></div>
     </div>
 
     <div class="lic-grid">
@@ -526,12 +557,19 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
           <label class="l" for="v-cp" style="color:#fff">Votre code postal</label>
           <div class="verif"><input id="v-cp" inputmode="numeric" maxlength="5" placeholder="41000"><button class="btn btn-rouge" id="v-btn" type="button">Vérifier ma zone</button></div>
         </div>
-        <div class="reponse" id="v-rep">Le réseau démarre : les toutes premières zones sont à prendre.</div>
+        <div class="reponse" id="v-rep">Le réseau démarre : les 30 places de membre fondateur sont à prendre.</div>
       </div>
 
       <div class="offre">
-        <div class="prix"><strong>149 €</strong><span>HT par mois<br>pour la licence de marque</span></div>
-        <div class="zeros"><span>0 € de droit d'entrée</span><span>0 % de royalties</span></div>
+        <ol class="etapes-lic">
+          <li><b>Vérifiez votre ville</b><span>Une seule agence par ville, 30 places de fondateur.</span></li>
+          <li><b>Un appel découverte</b><span>On fait connaissance et on regarde votre projet ensemble.</span></li>
+          <li><b>Le contrat de licence</b><span>Vous recevez le document d'information 20 jours avant de signer, comme le prévoit la loi.</span></li>
+          <li><b>Le lancement</b><span>Marque, charte, page de votre ville, espace CONTROLATOR : vous êtes prêt.</span></li>
+          <li><b>Vos premiers clients</b><span>Les demandes de votre ville arrivent directement chez vous.</span></li>
+        </ol>
+        <div class="prix"><strong>0 €</strong><span><s>149 € HT / mois</s><br>offert aux membres fondateurs pendant 5 ans</span></div>
+        <div class="zeros"><span>0 € de droit d'entrée</span><span>0 € de redevance</span><span>0 % sur vos ventes</span></div>
         <ul class="inclus">
           <li><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>L'exclusivité de votre zone</b><br><span>Vous êtes le seul Kokoricool de votre secteur.</span></div></li>
           <li><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e30613"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Les demandes de clients de votre zone</b><br><span>Elles arrivent directement chez vous, avec les pièces choisies.</span></div></li>
@@ -541,7 +579,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
         </ul>
         <div class="carte" id="carte-licence">
           <form id="f-licence" novalidate>
-            <h3>Je veux ma zone</h3>
+            <h3>Je deviens membre fondateur</h3>
             <p class="petit">Notre équipe vous rappelle pour faire le point sur votre secteur.</p>
             <div class="champs">
               <div><label class="l" for="c-nom">Prénom et nom</label><input id="c-nom" name="nom" autocomplete="name" required></div>
@@ -554,7 +592,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
             </div>
             <input class="piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
             <label class="rgpd"><input type="checkbox" name="accord" required>J'accepte d'être recontacté au sujet de la licence Kokoricool.</label>
-            <button class="btn btn-rouge" type="submit">Réserver un appel</button>
+            <button class="btn btn-rouge" type="submit">Réserver ma ville</button>
             <div class="erreur"></div>
           </form>
           <div class="merci">
@@ -582,7 +620,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
       <details><summary>Comment suis-je prévenu du passage chez mon parent ?</summary><p>Votre parent et vous avez chacun un accès. L'intervenant flashe le QR code de votre parent en arrivant et en partant, et vous recevez un message simple : le temps passé et les tâches faites. Un bouton Alerte permet de signaler un souci à l'agence.</p></details>
       <details><summary>Et si mon intervenant est absent ?</summary><p>Votre agence vous prévient et vous propose une solution : un autre intervenant ou un autre jour.</p></details>
       <details><summary>Combien ça coûte vraiment ?</summary><p>Chaque agence fixe ses prix. La simulation plus haut vous donne une estimation, et votre devis exact vous est envoyé avant toute intervention.</p></details>
-      <details><summary>Licence : qu'est-ce que je paie exactement ?</summary><p>149 € HT par mois pour la licence de marque, et c'est tout : pas de droit d'entrée, pas de pourcentage sur votre chiffre d'affaires.</p></details>
+      <details><summary>Licence : qu'est-ce que je paie exactement ?</summary><p>Pour les 30 membres fondateurs : rien. La licence de marque est offerte pendant toute la durée du contrat (5 ans), sans droit d'entrée, sans redevance et sans pourcentage sur vos ventes. Ensuite, pour les villes suivantes, la licence est à 149 € HT par mois.</p></details>
       <details><summary>Licence : suis-je obligé d'appliquer vos tarifs ?</summary><p>Non. Nous conseillons des tarifs et une organisation qui marchent, vous restez libre de vos prix et de votre façon de travailler.</p></details>
     </div>
   </div>
@@ -625,13 +663,14 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     document.getElementById('b-liste').textContent=choix.map(function(k){return S[k].nom}).join(' · ');
     var h=choix.reduce(function(t,k){return t+S[k].h},0);
     document.getElementById('total').textContent=h?fh(h):'À la demande';
+    document.getElementById('b-prix').textContent=h?Math.round(h*4.33*28/2).toLocaleString('fr-FR')+' €':'Sur devis';
   }
   document.querySelectorAll('.tuile').forEach(function(t){
     t.addEventListener('click',function(){
       var k=t.dataset.service,i=choix.indexOf(k);
       if(i>=0){choix.splice(i,1);t.classList.remove('ok');t.setAttribute('aria-pressed','false');}
       else{choix.push(k);t.classList.add('ok');t.setAttribute('aria-pressed','true');}
-      rendre();
+      rendre();if(window.kkSync)window.kkSync(choix);
     });
   });
 
@@ -693,6 +732,13 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
     document.getElementById('sim-note').textContent=simChoix.length?'Soit environ '+(TARIF/2).toLocaleString('fr-FR')+' € de l\u2019heure après crédit d\u2019impôt.':'Choisissez au moins un service.';
   }
   calcul();
+  // Les métiers choisis en haut de la page se retrouvent dans la simulation
+  window.kkSync=function(liste){
+    simChoix=liste.slice();
+    simS.querySelectorAll('.puce').forEach(function(b){b.classList.toggle('ok',simChoix.indexOf(b.dataset.k)>=0)});
+    var h=liste.reduce(function(t,k){return t+S[k].h},0);if(h){simH.value=Math.min(10,h);}
+    calcul();
+  };
   document.getElementById('sim-cta').addEventListener('click',function(){
     if(!simChoix.length)return;
     document.getElementById('d-service').value=simChoix.length>1?'Plusieurs services':S[simChoix[0]].nom;
@@ -715,7 +761,7 @@ if(!vu&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documen
   document.getElementById('v-btn').addEventListener('click',function(){
     var cp=document.getElementById('v-cp').value.trim(),rep=document.getElementById('v-rep');
     if(!/^\d{5}$/.test(cp)){rep.innerHTML='Indiquez un code postal à 5 chiffres.';return;}
-    rep.innerHTML='<span class="oui">✓ Zone libre</span><br>Bonne nouvelle : <b>le secteur '+cp+' est disponible</b>. Réservez-le avant qu\'un autre ne le prenne.';
+    rep.innerHTML='<span class="oui">✓ Zone libre</span><br>Bonne nouvelle : <b>le secteur '+cp+' est disponible</b>, et la licence y est offerte 5 ans aux membres fondateurs. Réservez-le avant qu\'un autre ne le prenne.';
     document.getElementById('c-zone').value=cp;
   });
 
