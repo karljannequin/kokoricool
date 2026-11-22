@@ -1,0 +1,189 @@
+// Back-office Kokoricool : connexion par lien envoyé par e-mail, tableau de bord par ville.
+// Adresses autorisées : variable Cloudflare ADMIN_EMAILS (séparées par des virgules). Jamais dans le code.
+// Signature des sessions : secret Cloudflare SESSION_SECRET.
+
+export const SCHEMA_ADMIN = [
+  `CREATE TABLE IF NOT EXISTS villes (
+    slug TEXT PRIMARY KEY, nom TEXT NOT NULL, cree_le TEXT NOT NULL DEFAULT (datetime('now')),
+    fb_page_url TEXT, fb_groupe_url TEXT, fb_connecte INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS vues (ville TEXT NOT NULL, jour TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ville, jour))`,
+  `CREATE TABLE IF NOT EXISTS publications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, canal TEXT NOT NULL, titre TEXT,
+    publie_le TEXT NOT NULL DEFAULT (datetime('now')), ok INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS jetons (jeton TEXT PRIMARY KEY, email TEXT NOT NULL, expire INTEGER NOT NULL)`,
+];
+
+const enc = new TextEncoder();
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function signer(env, texte) {
+  const cle = await crypto.subtle.importKey("raw", enc.encode(env.SESSION_SECRET || "dev-local"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64(await crypto.subtle.sign("HMAC", cle, enc.encode(texte)));
+}
+const html = (corps, statut = 200, entetes = {}) => new Response(corps, { status: statut, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...entetes } });
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const autorises = (env) => String(env.ADMIN_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+const estLocal = (url) => ["localhost", "127.0.0.1"].includes(url.hostname);
+
+export async function compterVue(env, ville) {
+  try {
+    const jour = new Date().toISOString().slice(0, 10);
+    await env.DB.prepare("INSERT INTO vues (ville, jour, n) VALUES (?, ?, 1) ON CONFLICT(ville, jour) DO UPDATE SET n = n + 1").bind(ville, jour).run();
+  } catch (e) { /* le compteur ne doit jamais bloquer la page */ }
+}
+
+async function session(request, env) {
+  const c = (request.headers.get("cookie") || "").match(/(?:^|;\s*)kk_admin=([^;]+)/);
+  if (!c) return null;
+  const [email64, exp, sig] = decodeURIComponent(c[1]).split(".");
+  if (!email64 || !exp || !sig || Date.now() > Number(exp)) return null;
+  const email = atob(email64);
+  if ((await signer(env, email + "." + exp)) !== sig) return null;
+  return autorises(env).includes(email) ? email : null;
+}
+
+const PAGE = (titre, corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titre} · Kokoricool admin</title>
+<link rel="icon" href="/img/logo-toit.webp"><style>
+:root{--bleu:#003087;--rouge:#e30613;--gris:#f3f5fa;--trait:#dfe5f0;--texte:#1d2742;--doux:#5f6b88;--vert:#3f9a45;--orange:#d98200}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,-apple-system,sans-serif;background:var(--gris);color:var(--texte);line-height:1.5}
+.top{background:#fff;border-bottom:1px solid var(--trait)}.top div{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top img{height:40px}.wrap{max-width:1100px;margin:0 auto;padding:24px 20px;display:grid;gap:18px}
+h1{color:var(--bleu);font-size:24px}h2{color:var(--bleu);font-size:17px}
+.carte{background:#fff;border:1px solid var(--trait);border-radius:20px;padding:20px;display:grid;gap:12px}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.chiffres div{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:16px}
+.chiffres b{display:block;font-size:30px;color:var(--bleu);font-variant-numeric:tabular-nums}.chiffres span{color:var(--doux);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui;cursor:pointer;background:var(--bleu);color:#fff;text-decoration:none}
+.btn.rouge{background:var(--rouge)}.btn.clair{background:#fff;color:var(--bleu);box-shadow:inset 0 0 0 1.5px var(--trait)}
+input,select{font:500 15px system-ui;border:1.5px solid var(--trait);border-radius:12px;padding:10px 12px;background:#fff;width:100%}
+form.ligne{display:flex;gap:8px;flex-wrap:wrap}form.ligne input{flex:1;min-width:160px}
+.pastille{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px}
+.ok{background:#e3f4e4;color:var(--vert)}.attente{background:#fff2dc;color:var(--orange)}.non{background:#fde4e5;color:var(--rouge)}
+.graph{overflow-x:auto}.graph svg{display:block;min-width:600px;width:100%;height:auto}
+.villes{display:flex;gap:8px;flex-wrap:wrap}.villes a{padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--trait);color:var(--bleu);font-weight:600;text-decoration:none}
+.villes a.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.note{color:var(--doux);font-size:13px}.msg{background:#e9f0ff;border-radius:14px;padding:12px 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--trait)}
+@media (max-width:700px){.chiffres{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="top"><div><a href="/admin"><img src="/img/logo.webp" alt="KokoriCool"></a><span class="note">Espace admin · Kokoricool Média</span></div></div><main class="wrap">${corps}</main></body></html>`;
+
+async function envoyerLien(env, email, lien) {
+  if (!env.BREVO_API_KEY) return false;
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: "Kokoricool", email: env.EXPEDITEUR_EMAIL || email },
+      to: [{ email }],
+      subject: "Votre lien de connexion Kokoricool",
+      htmlContent: `<div style="font-family:Arial,sans-serif"><p>Bonjour,</p><p>Voici votre lien pour entrer dans l'espace admin Kokoricool (valable 15 minutes) :</p><p><a href="${lien}" style="background:#e30613;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Me connecter</a></p><p style="color:#5f6b88;font-size:12px">Si vous n'avez rien demandé, ignorez ce message.</p></div>`,
+    }),
+  });
+  return r.ok;
+}
+
+function graphe(jours) {
+  const W = 760, H = 220, g = 40, max = Math.max(5, ...jours.map((j) => j.n));
+  const pas = (W - g - 10) / jours.length, bw = Math.max(4, pas * 0.7);
+  const echelle = (v) => H - 30 - (v / max) * (H - 50);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vues par jour sur 30 jours">`;
+  for (const v of [0, Math.round(max / 2), max]) s += `<line x1="${g}" x2="${W - 10}" y1="${echelle(v)}" y2="${echelle(v)}" stroke="#dfe5f0"/><text x="${g - 6}" y="${echelle(v) + 4}" text-anchor="end" font-size="11" fill="#5f6b88">${v}</text>`;
+  jours.forEach((j, i) => {
+    const x = g + i * pas + (pas - bw) / 2, y = echelle(j.n);
+    s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - 30 - y).toFixed(1)}" rx="3" fill="${i === jours.length - 1 ? "#e30613" : "#003087"}"><title>${j.jour} : ${j.n} vue(s)</title></rect>`;
+    if (i % 5 === 0 || i === jours.length - 1) s += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#5f6b88">${j.jour.slice(8, 10)}/${j.jour.slice(5, 7)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+export async function routeAdmin(request, env, url, ensureSchema) {
+  await ensureSchema(env.DB);
+  const p = url.pathname;
+
+  // Connexion : demande du lien
+  if (p === "/admin/connexion" && request.method === "POST") {
+    const f = await request.formData();
+    const email = String(f.get("email") || "").trim().toLowerCase();
+    let msg = "Si cette adresse est autorisée, un lien de connexion vient de lui être envoyé. Pensez aux indésirables.";
+    if (autorises(env).includes(email)) {
+      const jeton = b64(crypto.getRandomValues(new Uint8Array(24)));
+      await env.DB.prepare("INSERT INTO jetons (jeton, email, expire) VALUES (?,?,?)").bind(jeton, email, Date.now() + 15 * 60 * 1000).run();
+      const lien = `${url.origin}/admin/entrer?j=${jeton}`;
+      const envoye = await envoyerLien(env, email, lien);
+      if (!envoye && estLocal(url)) msg = `Mode test (pas de clé Brevo) : <a href="${lien}">cliquez ici pour entrer</a>.`;
+    }
+    return html(PAGE("Connexion", `<div class="carte" style="max-width:460px;margin:40px auto"><h1>Vérifiez vos e-mails</h1><p class="msg">${msg}</p><a class="btn clair" href="/admin">Retour</a></div>`));
+  }
+  // Connexion : clic sur le lien
+  if (p === "/admin/entrer") {
+    const j = url.searchParams.get("j") || "";
+    const row = await env.DB.prepare("SELECT email, expire FROM jetons WHERE jeton = ?").bind(j).first();
+    await env.DB.prepare("DELETE FROM jetons WHERE jeton = ? OR expire < ?").bind(j, Date.now()).run();
+    if (!row || row.expire < Date.now() || !autorises(env).includes(row.email)) return html(PAGE("Lien expiré", `<div class="carte" style="max-width:460px;margin:40px auto"><h1>Lien expiré</h1><p>Ce lien n'est plus valable. Demandez-en un nouveau.</p><a class="btn" href="/admin">Recevoir un nouveau lien</a></div>`), 403);
+    const exp = Date.now() + 30 * 24 * 3600 * 1000;
+    const val = btoa(row.email) + "." + exp + "." + (await signer(env, row.email + "." + exp));
+    return new Response(null, { status: 302, headers: { location: "/admin", "set-cookie": `kk_admin=${encodeURIComponent(val)}; Path=/admin; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000` } });
+  }
+  if (p === "/admin/sortir") return new Response(null, { status: 302, headers: { location: "/admin", "set-cookie": "kk_admin=; Path=/admin; Max-Age=0" } });
+
+  const email = await session(request, env);
+  if (!email) {
+    return html(PAGE("Connexion", `<div class="carte" style="max-width:460px;margin:40px auto"><h1>Espace admin</h1><p class="note">Entrez votre adresse : vous recevez un lien de connexion par e-mail. Pas de mot de passe.</p>
+      <form method="post" action="/admin/connexion" style="display:grid;gap:10px"><label for="em" class="note">Votre e-mail</label><input id="em" name="email" type="email" required autocomplete="email"><button class="btn rouge">Recevoir mon lien</button></form></div>`));
+  }
+
+  // Ajouter / régler une ville
+  if (p === "/admin/ville" && request.method === "POST") {
+    const f = await request.formData();
+    const nom = String(f.get("nom") || "").trim().slice(0, 80);
+    const slug = (String(f.get("slug") || "") || nom).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+    if (nom && slug) await env.DB.prepare(`INSERT INTO villes (slug, nom, fb_page_url, fb_groupe_url) VALUES (?,?,?,?)
+      ON CONFLICT(slug) DO UPDATE SET nom=excluded.nom, fb_page_url=excluded.fb_page_url, fb_groupe_url=excluded.fb_groupe_url`)
+      .bind(slug, nom, String(f.get("fb_page_url") || "").trim().slice(0, 300) || null, String(f.get("fb_groupe_url") || "").trim().slice(0, 300) || null).run();
+    return new Response(null, { status: 303, headers: { location: "/admin?ville=" + slug } });
+  }
+
+  // Tableau de bord
+  const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
+  const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
+  let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
+  corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
+
+  if (!choix) {
+    corps += `<div class="carte"><h2>Aucune ville pour l'instant</h2><p class="note">Ajoutez votre première ville ci-dessous (par exemple Vendôme, adresse « vendome »).</p></div>`;
+  } else {
+    const auj = new Date();
+    const jours = [];
+    for (let i = 29; i >= 0; i--) jours.push({ jour: new Date(auj.getTime() - i * 864e5).toISOString().slice(0, 10), n: 0 });
+    const vues = (await env.DB.prepare("SELECT jour, n FROM vues WHERE ville = ? AND jour >= ?").bind(choix.slug, jours[0].jour).all()).results;
+    for (const v of vues) { const j = jours.find((x) => x.jour === v.jour); if (j) j.n = v.n; }
+    const total = jours.reduce((a, j) => a + j.n, 0), aujN = jours[29].n, hier = jours[28].n;
+    const semaine = jours.slice(23).reduce((a, j) => a + j.n, 0);
+    const derFb = await env.DB.prepare("SELECT publie_le, titre, ok FROM publications WHERE ville = ? AND canal LIKE 'facebook%' ORDER BY publie_le DESC LIMIT 1").bind(choix.slug).first();
+    const nbFb7 = (await env.DB.prepare("SELECT COUNT(*) n FROM publications WHERE ville = ? AND canal LIKE 'facebook%' AND publie_le >= datetime('now','-7 days')").bind(choix.slug).first()).n;
+    const tokenOk = !!(env.FB_PAGE_TOKEN || choix.fb_connecte);
+    let etatFb, detailFb;
+    if (!choix.fb_page_url) { etatFb = `<span class="pastille non">● Non relié</span>`; detailFb = "Ajoutez l'adresse de la Page Facebook de la ville ci-dessous."; }
+    else if (!tokenOk) { etatFb = `<span class="pastille attente">● Page renseignée, publication automatique pas encore branchée</span>`; detailFb = "La publication automatique sera branchée à la mise en ligne (autorisation de la Page)."; }
+    else if (!derFb) { etatFb = `<span class="pastille attente">● Branché, aucune publication encore</span>`; detailFb = "Rien n'a encore été publié."; }
+    else {
+      const h = (Date.now() - new Date(derFb.publie_le + "Z").getTime()) / 36e5;
+      etatFb = h < 48 && derFb.ok ? `<span class="pastille ok">● Branché et alimenté</span>` : `<span class="pastille non">● Pas de publication depuis ${Math.round(h / 24)} jour(s)</span>`;
+      detailFb = `Dernière publication : « ${esc(derFb.titre || "")} » le ${esc(derFb.publie_le)} (UTC).`;
+    }
+    corps += `<div class="chiffres"><div><b>${aujN}</b><span>vues aujourd'hui</span></div><div><b>${hier}</b><span>vues hier</span></div><div><b>${semaine}</b><span>vues sur 7 jours</span></div><div><b>${total}</b><span>vues sur 30 jours</span></div></div>`;
+    corps += `<div class="carte"><h2>Vues par jour · page ${esc(choix.nom)} <a class="note" href="/${choix.slug}" target="_blank">(voir la page)</a></h2><div class="graph">${graphe(jours)}</div><p class="note">Une vue = un affichage de la page de la ville (robots exclus quand ils se déclarent).</p></div>`;
+    corps += `<div class="carte"><h2>Facebook</h2><p>${etatFb}</p><p class="note">${detailFb}</p>
+      <table><tr><th>Page</th><td>${choix.fb_page_url ? `<a href="${esc(choix.fb_page_url)}" target="_blank" rel="noopener">${esc(choix.fb_page_url)}</a>` : "—"}</td></tr>
+      <tr><th>Groupe</th><td>${choix.fb_groupe_url ? `<a href="${esc(choix.fb_groupe_url)}" target="_blank" rel="noopener">${esc(choix.fb_groupe_url)}</a>` : "—"}</td></tr>
+      <tr><th>Publications Facebook (7 jours)</th><td>${nbFb7}</td></tr></table>
+      <p class="note">Le groupe ne peut pas être alimenté automatiquement (Meta l'interdit) : on y partage les articles à la main.</p></div>`;
+  }
+  corps += `<div class="carte"><h2>${choix ? "Régler cette ville ou en ajouter une" : "Ajouter une ville"}</h2>
+    <form method="post" action="/admin/ville" style="display:grid;gap:10px;grid-template-columns:1fr 1fr">
+      <div><label class="note" for="v-nom">Nom de la ville</label><input id="v-nom" name="nom" required value="${esc(choix?.nom || "")}" placeholder="Vendôme"></div>
+      <div><label class="note" for="v-slug">Adresse de la page</label><input id="v-slug" name="slug" value="${esc(choix?.slug || "")}" placeholder="vendome"></div>
+      <div><label class="note" for="v-page">Page Facebook (adresse)</label><input id="v-page" name="fb_page_url" type="url" value="${esc(choix?.fb_page_url || "")}" placeholder="https://www.facebook.com/…"></div>
+      <div><label class="note" for="v-grp">Groupe Facebook (adresse)</label><input id="v-grp" name="fb_groupe_url" type="url" value="${esc(choix?.fb_groupe_url || "")}" placeholder="https://www.facebook.com/groups/…"></div>
+      <div style="grid-column:1/-1"><button class="btn">Enregistrer</button> <span class="note">Changer le nom crée une nouvelle ville si l'adresse change.</span></div>
+    </form></div>`;
+  return html(PAGE("Tableau de bord", corps));
+}

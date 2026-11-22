@@ -9,7 +9,7 @@
 <link rel="icon" href="/img/logo-toit.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Kokoricool Média : même charte que le site, ton journal léger. */
 :root{--bleu:#003087;--bleu-nuit:#001a52;--rouge:#e30613;--ciel:#eef3fc;--gris:#f3f5fa;--trait:#dfe5f0;--texte:#1d2742;--doux:#5f6b88;--jaune:#ffc531;--herbe:#3f9a45;
@@ -123,6 +123,36 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 .news{display:flex;gap:8px;flex-wrap:wrap}
 .news input{flex:1;min-width:180px;border:1.5px solid var(--trait);border-radius:999px;padding:11px 16px;font:500 15px var(--corps)}
 
+
+/* Qui se cache derrière (modèle ZeBooster, couleurs Kokoricool) */
+.kq-sec{padding:20px max(20px,env(safe-area-inset-left,0px)) 50px}
+.zbq{--acc:#e30613;--fluo:#ffd23f;--encre:#001a52;--gris:#5f6b88;--papier:#fffdf4;--papier-b:#f0e6c4;max-width:820px;margin:0 auto;display:grid;gap:18px;background:#fff;border-radius:28px;padding:clamp(22px,4vw,40px);border:1px solid var(--trait);box-shadow:0 20px 50px rgba(0,48,135,.08)}
+.zbq-et{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);font-weight:700;display:inline-flex;align-items:center;gap:8px}.zbq-et::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.zbq h2{margin:0;font-size:clamp(26px,3.2vw,40px)}
+.zbq h2 span{background:linear-gradient(transparent 60%,var(--fluo) 60%,var(--fluo) 92%,transparent 92%)}
+.zbq-tete{display:flex;align-items:center;gap:24px;margin-top:6px}
+.zbq-pol{margin:0;flex:none;position:relative;background:#fff;padding:9px 9px 30px;box-shadow:0 14px 28px -12px rgba(0,26,82,.45);transform:rotate(-4deg)}
+.zbq-pol img{display:block;width:140px;height:140px;object-fit:cover}
+.zbq-pol figcaption{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-family:Caveat,cursive;font-weight:700;font-size:22px;color:var(--encre)}
+.zbq-scotch{position:absolute;left:50%;top:-12px;width:74px;height:24px;transform:translateX(-50%) rotate(3deg);background:var(--fluo);opacity:.9}
+.zbq-qui{display:grid;gap:2px}.zbq-qui small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);font-weight:700}
+.zbq-qui b{font-family:var(--titre);font-size:clamp(22px,2.4vw,28px);color:var(--encre)}.zbq-qui span{color:var(--gris);font-size:16px}
+.zbq-papier{position:relative;background:var(--papier);border:1px solid var(--papier-b);border-radius:20px;padding:clamp(20px,3vw,30px)}
+.zbq-plume{font-family:Caveat,cursive;font-size:25px;line-height:1.4;display:grid;gap:12px;color:var(--encre)}.zbq-plume p{margin:0}
+.zbq-plume .l{opacity:0;transition:opacity .18s}.zbq-plume .l.vu{opacity:1}
+.zbq-signe{margin:10px 0 0;text-align:right;font-family:Caveat,cursive;font-weight:700;font-size:38px;line-height:1;opacity:0;transition:opacity .5s;color:var(--encre)}
+.zbq-signe::after{content:"";display:block;margin:2px 0 0 auto;width:64px;height:6px;border-radius:4px;background:var(--acc)}
+.zbq.fini .zbq-signe{opacity:1}
+.zbq-stylo{position:absolute;width:40px;height:40px;left:0;top:0;pointer-events:none;opacity:0;transition:transform .03s linear,opacity .3s;z-index:3;filter:drop-shadow(2px 6px 6px rgba(0,0,0,.25))}
+.zbq.ecrit .zbq-stylo{opacity:1}
+.zbq-act{display:flex;flex-wrap:wrap;gap:10px}
+.zbq-btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;padding:13px 22px;border-radius:999px;cursor:pointer}
+.zbq-b1{background:var(--acc);color:#fff}.zbq-b2{background:#fff;color:var(--encre);box-shadow:inset 0 0 0 1.5px var(--trait)}
+@media (max-width:620px){.zbq-pol img{width:92px;height:92px}.zbq-plume{font-size:22px}.zbq-tete{gap:18px}.zbq-act .zbq-btn{flex:1 1 100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.zbq-plume .l{opacity:1}.zbq-signe{opacity:1}.zbq-stylo{display:none}}
+/* Pied de page : nos sites */
+.nos-sites{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid #213a75;padding-top:14px}
+.nos-sites span{color:#8fa0c8;font-weight:600}
 footer{background:var(--bleu-nuit);color:#aebbe0;padding:30px 0;font-size:13.5px}
 footer .wrap{display:grid;gap:10px}
 footer nav{display:flex;gap:16px;flex-wrap:wrap}
@@ -138,7 +168,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <div class="offert">
   <div class="wrap">
     <span><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span>Ce média vous est offert par <b>Kokoricool, services à domicile</b>, un réseau dans toute la France</span>
-    <span class="offert-liens"><a href="/#maison">Nos services</a><a class="rouge" href="/#licence">Ouvrir mon agence</a></span>
+    <span class="offert-liens"><a href="/maison">Nos services</a><a class="rouge" href="/maison#licence">Ouvrir mon agence</a></span>
   </div>
 </div>
 
@@ -181,7 +211,7 @@ footer a{color:#e3e9f8;font-weight:600}
   <!-- Encart services : sur chaque page du média -->
   <div class="coup">
     <div class="coup-txt"><img src="/img/logo.webp" alt="" width="1344" height="636"><div><b>Besoin d'un coup de main à la maison ?</b><span>Ménage, repassage, jardin, petits travaux, courses : l'agence Kokoricool de votre secteur s'en occupe. Crédit d'impôt de 50 %*.</span></div></div>
-    <div class="coup-btns"><a class="btn btn-rouge" href="/#prix">Simuler mon prix</a><a class="btn btn-contour" href="/#demande">Demander un devis</a></div>
+    <div class="coup-btns"><a class="btn btn-rouge" href="/maison#prix">Simuler mon prix</a><a class="btn btn-contour" href="/maison#demande">Demander un devis</a></div>
   </div>
 
   <section class="bloc" id="agenda">
@@ -228,6 +258,7 @@ footer a{color:#e3e9f8;font-weight:600}
     </div>
   </section>
 
+  <div class="coup" id="proposer" style="background:#fff;border:1.5px dashed var(--trait)"><div class="coup-txt"><div><b>Une info, un événement, une bonne nouvelle ?</b><span>Association, commerçant, habitant : proposez-la, on la publie après vérification.</span></div></div><div class="coup-btns"><a class="btn btn-bleu" href="#">Proposer une info</a></div></div>
   <div class="duo">
     <div class="box fb">
       <h3>Rejoignez la communauté de Vendôme</h3>
@@ -239,15 +270,37 @@ footer a{color:#e3e9f8;font-weight:600}
       <span class="sur" style="color:#ff8a90">Kokoricool dans votre ville</span>
       <h3>Ouvrez votre agence Kokoricool, avec le média de votre ville offert</h3>
       <p>Licence offerte 5 ans aux 50 membres fondateurs. Votre agence de services à domicile, et un média local qui vous fait connaître gratuitement.</p>
-      <a class="btn btn-rouge" href="/#licence" style="justify-self:start">Devenir licencié</a>
+      <a class="btn btn-rouge" href="/maison#licence" style="justify-self:start">Devenir licencié</a>
     </div>
   </div>
 </div>
+<!-- Qui se cache derrière Kokoricool ? (modèle commun à tous nos sites, repris de ZeBooster) -->
+<section class="kq-sec" id="qui">
+<div class="zbq">
+<span class="zbq-et">Qui sommes-nous</span>
+<h2>Qui se cache derrière <span>Kokoricool&nbsp;?</span></h2>
+<div class="zbq-tete"><figure class="zbq-pol"><span class="zbq-scotch" aria-hidden="true"></span><img src="/img/karl.webp" alt="Karl Jannequin" width="200" height="200" loading="lazy"><figcaption>Karl</figcaption></figure>
+<div class="zbq-qui"><small>Vendômois, votre contact</small><b>Karl Jannequin</b><span>Fondateur de Kokoricool</span></div></div>
+<div class="zbq-papier"><div class="zbq-plume" id="zbq-plume">
+<p>Commerçant à Vendôme, je vois chaque jour tout ce qui se passe de bien dans nos villes&nbsp;: des commerces qui ouvrent, des associations qui bougent, des sorties pour tous les âges.</p>
+<p>Mais ces bonnes nouvelles sont éparpillées, ou noyées au milieu des faits divers. J'ai donc créé Kokoricool&nbsp;: un média local, gratuit, qui rassemble tout ce qu'il faut savoir et qui donne le sourire.</p>
+<p>Au plaisir de vous faire découvrir le meilleur de votre ville.</p>
+</div><p class="zbq-signe">Karl</p>
+<svg class="zbq-stylo" id="zbq-stylo" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 56l6-18L44 8a5 5 0 0 1 7 0l5 5a5 5 0 0 1 0 7L26 50z" fill="#001a52"/><path d="M44 8l12 12" stroke="#ffffff" stroke-width="5"/><path d="M8 56l6-18 12 12z" fill="#e30613"/><path d="M8 56l3-8 5 5z" fill="#001a52"/></svg></div>
+<div class="zbq-act"><a class="zbq-btn zbq-b1" href="#proposer">Proposer une info →</a><a class="zbq-btn zbq-b2" href="#commerces">🏪 Inscrire mon commerce</a></div>
+</div>
+</section>
 </main>
 
+<script>(function(){var q=document.getElementById('zbq-plume');if(!q)return;var st=document.getElementById('zbq-stylo'),bloc=q.closest('.zbq'),papier=q.closest('.zbq-papier'),et=[];var red=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+q.querySelectorAll('p').forEach(function(p){var t=p.textContent;p.textContent='';t.split(/(\s+)/).forEach(function(m){if(!m)return;if(/^\s+$/.test(m)){p.appendChild(document.createTextNode(' '));return}var w=document.createElement('span');w.style.whiteSpace='nowrap';Array.from(m).forEach(function(c){var l=document.createElement('span');l.className='l';l.textContent=c;w.appendChild(l);et.push({l:l,pause:0})});p.appendChild(w)});if(et.length)et[et.length-1].pause=260});
+if(red){et.forEach(function(e){e.l.classList.add('vu')});bloc.classList.add('fini');return}var go=false;
+function ecrire(){if(go)return;go=true;bloc.classList.add('ecrit');var i=0;(function n(){if(i>=et.length){bloc.classList.remove('ecrit');bloc.classList.add('fini');return}var e=et[i++];e.l.classList.add('vu');var r=e.l.getBoundingClientRect(),b=papier.getBoundingClientRect();st.style.transform='translate('+(r.right-b.left-4)+'px,'+(r.top-b.top-26)+'px)';setTimeout(n,28+e.pause)})()}
+if(!('IntersectionObserver' in window)){setTimeout(ecrire,500);return}var o=new IntersectionObserver(function(en){if(en[0].isIntersecting){setTimeout(ecrire,500);o.disconnect()}},{threshold:.35});o.observe(papier)})();</script>
 <footer>
   <div class="wrap">
-    <nav><a href="/">Kokoricool services à domicile</a><a href="/#licence">Ouvrir mon agence</a><a href="/mentions-legales">Mentions légales</a></nav>
+    <nav><a href="/">Kokoricool, le média</a><a href="/maison">Kokoricool Maison</a><a href="/admin">Espace admin</a><a href="/mentions-legales">Mentions légales</a></nav>
+    <nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">CONTROLATOR</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowimmo.fr/">Yellow Immo</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
     <span>© 2026 KokoriCool · une marque Meddley · Kokoricool Vendôme, le média qui rend la vie plus cool. * Crédit d'impôt pour les services éligibles.</span>
   </div>
 </footer>

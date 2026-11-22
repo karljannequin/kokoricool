@@ -1,6 +1,8 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import ACCUEIL from "./index.html";
 import VENDOME from "./vendome.html";
+import KARL from "./img/karl.webp";
+import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import BADGE from "./img/badge.webp";
@@ -34,9 +36,9 @@ import Q_demenagement from "./img/photo-demenagement.webp";
 import Q_repas from "./img/photo-repas.webp";
 import Q_vitres from "./img/photo-vitres.webp";
 import Q_menage from "./img/photo-menage.webp";
-const IMAGES = { "/img/photo-demenagement.webp": Q_demenagement, "/img/photo-repas.webp": Q_repas, "/img/photo-vitres.webp": Q_vitres, "/img/photo-menage.webp": Q_menage, "/img/photo-chien.webp": P_chien, "/img/photo-repassage.webp": P_repassage, "/img/photo-jardin.webp": P_jardin, "/img/photo-bricolage.webp": P_bricolage, "/img/icones/grand.webp": N_grand, "/img/icones/vitres.webp": N_vitres, "/img/icones/maison.webp": N_maison, "/img/icones/informatique.webp": N_informatique, "/img/icones/enfants.webp": N_enfants, "/img/logo-toit.webp": L_toit, "/img/logo-mot.webp": L_mot, "/img/logo-sourire.webp": L_sourire, "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
+const IMAGES = { "/img/karl.webp": KARL, "/img/photo-demenagement.webp": Q_demenagement, "/img/photo-repas.webp": Q_repas, "/img/photo-vitres.webp": Q_vitres, "/img/photo-menage.webp": Q_menage, "/img/photo-chien.webp": P_chien, "/img/photo-repassage.webp": P_repassage, "/img/photo-jardin.webp": P_jardin, "/img/photo-bricolage.webp": P_bricolage, "/img/icones/grand.webp": N_grand, "/img/icones/vitres.webp": N_vitres, "/img/icones/maison.webp": N_maison, "/img/icones/informatique.webp": N_informatique, "/img/icones/enfants.webp": N_enfants, "/img/logo-toit.webp": L_toit, "/img/logo-mot.webp": L_mot, "/img/logo-sourire.webp": L_sourire, "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
 
-const SCHEMA = [
+const SCHEMA_BASE = [
   `CREATE TABLE IF NOT EXISTS demandes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     cree_le TEXT NOT NULL DEFAULT (datetime('now')),
@@ -55,6 +57,7 @@ const SCHEMA = [
     nom TEXT, telephone TEXT, email TEXT, zone TEXT, situation TEXT, message TEXT,
     statut TEXT NOT NULL DEFAULT 'nouvelle', ip_pays TEXT)`,
 ];
+const SCHEMA = [...SCHEMA_BASE, ...SCHEMA_ADMIN];
 let schemaOk = false;
 async function ensureSchema(db) {
   if (schemaOk) return;
@@ -113,7 +116,15 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+    // Le média est l'accueil ; l'aide à domicile est sur /maison
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema);
+
+    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/vendome" || url.pathname === "/vendome/")) {
+      if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(ensureSchema(env.DB).then(() => compterVue(env, "vendome")));
+      return new Response(VENDOME, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+    }
+
+    if (request.method === "GET" && (url.pathname === "/maison" || url.pathname === "/maison/")) {
       return new Response(ACCUEIL, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" },
       });
@@ -125,9 +136,6 @@ export default {
       });
     }
 
-    if (request.method === "GET" && (url.pathname === "/vendome" || url.pathname === "/vendome/")) {
-      return new Response(VENDOME, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
-    }
 
     if (request.method === "GET" && url.pathname === "/mentions-legales") {
       return new Response(MENTIONS, { headers: { "content-type": "text/html; charset=utf-8" } });

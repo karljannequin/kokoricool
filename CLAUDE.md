@@ -59,13 +59,14 @@
 - **Neutralité politique totale** : on informe sur la mairie et les élus, on ne prend jamais parti.
 - **Rien d'inventé** : pas de faux chiffres d'audience, pas de faux avis, pas de fausses actualités. Toute info non vérifiée attend la validation humaine.
 - **Contenu payant toujours signalé « Partenaire »**, y compris pour les sociétés de Karl (Speedy Pizz, Hébergements insolites…).
-- Pas de faits divers sordides, pas d'accidents, pas de drames : ce n'est pas notre ton.
+- **On traite toute l'actualité utile** (accident, route coupée, coupure, conseil municipal, fermeture…) pour ne pas perdre le trafic, mais **sobrement, en info pratique** : ce qui est interdit, c'est le ton sensationnaliste, le voyeurisme, les détails sordides et les titres pièges à clics, pas les sujets (décidé avec Karl le 22/11/2026).
+- **La NR** : pas de reprise systématique de leurs infos (risque de parasitisme / concurrence déloyale, même sans copier le texte). Pour un sujet important : aller à la source d'origine (mairie, préfecture, organisateur) et écrire notre article. Sinon, bloc « À lire aussi chez nos confrères » avec une ligne à nous + lien.
 - Données des commerçants et des lecteurs : jamais revendues, suppression sur simple demande.
 - Claude n'envoie jamais de mail lui-même (règle commune).
 
 ## Ton et mots à proscrire
 - Ton : **positif, chaleureux, simple, local**. On parle des gens, des commerces, des sorties, des réussites.
-- **Mots et formules à proscrire** : « drame », « tragédie », « horreur », « choc », « scandale », « polémique », « clash », « faits divers », « victime », « agression », « mortel », « effroyable », « catastrophe », « inquiétant », « alerte » (sauf info pratique officielle), « buzz », « incroyable mais vrai », « vous n'allez pas le croire », les titres pièges à clics en général, « je positive » (slogan Carrefour), « truc », « rapido ».
+- **Mots et formules à proscrire dans nos titres et textes** (le ton, pas les sujets) : « drame », « tragédie », « horreur », « choc », « scandale », « polémique », « clash », « faits divers », « victime », « agression », « mortel », « effroyable », « catastrophe », « inquiétant », « alerte » (sauf info pratique officielle), « buzz », « incroyable mais vrai », « vous n'allez pas le croire », les titres pièges à clics en général, « je positive » (slogan Carrefour), « truc », « rapido ».
 - **Pas de « personnes âgées dépendantes », « fin de vie », « grabataire »** : on parle de seniors en forme, de grands-parents, de jeunes retraités.
 
 # KOKORICOOL — réseau de services à domicile sous licence de marque (MIS DE CÔTÉ, voir ci-dessus)
@@ -106,7 +107,12 @@ Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage)
 3. **Intervenants** (salariés des licenciés) : uniquement par le QR Équipe CONTROLATOR du licencié.
 4. **Clients** : pas de compte au départ, uniquement le formulaire de demande.
 
-## Organisation du code
+## Organisation du code (média, 22/11/2026)
+- `/` et `/vendome` : la page média de Vendôme (`site/src/vendome.html`, avec le bloc « Qui se cache derrière Kokoricool ? » repris de ZeBooster : polaroïd, texte manuscrit Caveat, stylo animé, signature ; et le pied de page « Nos sites »). `/maison` : l'aide à domicile (`site/src/index.html`).
+- `/admin` : back-office (`site/src/admin.js`) : connexion par lien envoyé par e-mail (Brevo), adresses autorisées dans la variable Cloudflare `ADMIN_EMAILS` (jamais dans le code), sessions signées avec le secret `SESSION_SECRET`. Tableau de bord par ville : vues par jour (table `vues`, robots exclus), état Facebook (Page renseignée / publication branchée / dernière publication, table `publications`), réglages de la ville (table `villes`). En local, `.dev.vars` (non commité) et lien de connexion affiché à l'écran.
+- Pied de page « Nos sites » : ZeBooster, CONTROLATOR, Speedy Pizz & Co, Hébergements insolites à Vendôme, Yellow Immo, Meddley (Yellow Travaux à ajouter quand son adresse sera connue).
+
+## Organisation du code (aide à domicile)
 
 - `site/` : site public + formulaires (Worker `kokoricool-site`). `site/src/index.html` = page d'accueil, `site/src/worker.js` = pages et enregistrement des formulaires.
 - Données : base D1 `kokoricool-prod` (binding `DB`), schéma créé automatiquement par `ensureSchema` dans `worker.js` (tables `demandes`, `candidatures`).
