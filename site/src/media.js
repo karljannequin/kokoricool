@@ -13,9 +13,9 @@ export const SCHEMA_MEDIA = [
   `CREATE TABLE IF NOT EXISTS cache (cle TEXT PRIMARY KEY, valeur TEXT, expire INTEGER)`,
 ];
 
-export const RUBRIQUES = { actu: "Actualité", sorties: "Sorties", bonnes: "Bonnes nouvelles", commerces: "Commerces", pratique: "Infos pratiques", sport: "Assos et sport", emploi: "Emploi" };
-const COULEURS = { actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune" };
-const EMOJI = { actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼" };
+export const RUBRIQUES = { actu: "Actualités locales", commerces: "Commerces & entreprises", sorties: "Sorties & événements", emploi: "Emploi & immobilier", bonsplans: "Bons plans", pratique: "Vie quotidienne", politique: "Vie politique", sport: "Assos et sport", bonnes: "Bonnes nouvelles" };
+const COULEURS = { bonsplans: "jaune", politique: "bleu", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune" };
+const EMOJI = { bonsplans: "💰", politique: "🏛️", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼" };
 export const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const slugify = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "article";
 
@@ -69,7 +69,7 @@ export async function meteo(env, lat, lon) {
 // Aide à la rédaction : l'IA gratuite de Cloudflare reformule une info brute en brève positive et sobre
 export async function rediger(env, brut) {
   if (!env.AI) return null;
-  const consigne = "Tu es rédacteur pour Kokoricool, média local positif. À partir de l'information fournie (et uniquement elle, n'invente rien), écris une brève en français : un titre court et factuel (sans point d'exclamation, sans mot sensationnaliste comme drame, choc, scandale, horreur, polémique), un chapô d'une phrase, puis un texte de 2 à 4 phrases simples. Ton chaleureux mais sobre. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|sorties|bonnes|commerces|pratique|sport|emploi\"}";
+  const consigne = "Tu es rédacteur pour Kokoricool, média local positif. À partir de l'information fournie (et uniquement elle, n'invente rien), écris une brève en français : un titre court et factuel (sans point d'exclamation, sans mot sensationnaliste comme drame, choc, scandale, horreur, polémique), un chapô d'une phrase, puis un texte de 2 à 4 phrases simples. Ton chaleureux mais sobre. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|politique|sport|bonnes\"}";
   try {
     const r = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: consigne }, { role: "user", content: String(brut).slice(0, 4000) }], max_tokens: 500 });
     const m = String(r.response || "").match(/\{[\s\S]*\}/);
@@ -119,7 +119,7 @@ export async function blocOuvertures(env, ville) {
   const r = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? ORDER BY date_annonce DESC LIMIT 8").bind(ville).all()).results;
   if (!r.length) return "";
   const d = (s) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-  return `<section class="bloc" id="ouvertures"><div class="bloc-tete"><h2>Ça ouvre, ça change à ${ville === "vendome" ? "Vendôme" : esc(ville)}</h2><a href="/${ville}/nouvelles-entreprises">Tout voir →</a></div>
+  return `<section class="bloc" id="ouvertures"><div class="bloc-tete"><h2>Commerces &amp; entreprises : ça ouvre à ${ville === "vendome" ? "Vendôme" : esc(ville)}</h2><a href="/${ville}/nouvelles-entreprises">Tout voir →</a></div>
     <div class="ouv-grid">${r.map((e) => `<div class="ouv"><span class="ouv-type ${e.type}">${e.type === "reprise" ? "🔄 Reprise" : "🎉 Nouveau"}</span><b>${esc(e.nom)}</b><span>${esc(e.activite || "")}</span><small>${e.rue ? esc(e.rue) + " · " : ""}${d(e.date_annonce)}</small></div>`).join("")}</div>
     <p class="note-src">Source : annonces légales officielles (BODACC). <a href="/${ville}/nouvelles-entreprises">Vous êtes concerné ? Complétez votre fiche gratuitement.</a></p></section>`;
 }
