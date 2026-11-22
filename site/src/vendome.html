@@ -102,7 +102,7 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 
 /* Commerçants */
 .commerces{background:var(--gris);border-radius:28px;padding:26px}
-.com-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.com-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
 .com{background:#fff;border-radius:18px;padding:16px;display:grid;gap:6px;border:1px solid var(--trait);position:relative}
 .com.part{border:2px solid var(--jaune)}
 .com .badge{position:absolute;top:10px;right:10px;background:var(--jaune);color:#5a3d00;border-radius:999px;padding:2px 9px;font:700 11px var(--corps)}
@@ -159,6 +159,16 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 .ouv-type{justify-self:start;border-radius:999px;padding:2px 10px;font:700 11.5px var(--corps);background:#e3f4e4;color:#2c7a31}.ouv-type.reprise,.ouv-type.cession{background:#e9f0ff;color:var(--bleu)}.ouv-type.fermeture,.ouv-type.liquidation{background:#fde4e5;color:#b0000a}.ouv-type.redressement,.ouv-type.sauvegarde{background:#fff2dc;color:#8a5a00}
 .note-src{font-size:12.5px;color:var(--doux);margin-top:10px}.note-src a{text-decoration:underline}
 @media (max-width:1000px){.ouv-grid{grid-template-columns:1fr 1fr}}@media (max-width:600px){.ouv-grid{grid-template-columns:1fr}}
+.parts{border-bottom:1px solid var(--trait);background:linear-gradient(90deg,#fff,var(--ciel),#fff)}
+.parts .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.parts-titre{font:700 12.5px var(--corps);color:var(--doux);line-height:1.3}.parts-titre b{display:block;color:var(--bleu);font-size:13.5px}
+.parts-liste{display:flex;gap:10px;flex-wrap:wrap;flex:1}
+.part{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--trait);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;color:var(--bleu);font-size:14px;transition:transform .15s,border-color .15s}
+.part:hover{transform:translateY(-1px);border-color:var(--rouge)}
+.part i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ciel);font-style:normal;font-size:16px}
+.part small{display:block;font:500 11.5px var(--corps);color:var(--doux)}
+.part.vide{border-style:dashed;color:var(--doux);font-weight:600}
+@media (max-width:600px){.parts-liste{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.part{flex:none}}
 /* Pied de page : nos sites */
 .nos-sites{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid #213a75;padding-top:14px}
 .nos-sites span{color:#8fa0c8;font-weight:600}
@@ -168,7 +178,7 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap}
 footer a{color:#e3e9f8;font-weight:600}
 
 @media (max-width:1000px){.une-grid,.duo{grid-template-columns:minmax(0,1fr)}.grille,.com-grid{grid-template-columns:1fr 1fr}.agenda{grid-template-columns:1fr}}
-@media (max-width:600px){.date{display:none}.marque img{height:42px}.marque-txt b{font-size:18px}.grille,.com-grid{grid-template-columns:1fr 1fr;gap:10px}.carte p{display:none}.mini{grid-template-columns:84px 1fr}.coup-txt img{display:none}.offert .wrap{justify-content:center;text-align:center}}
+@media (max-width:600px){.date{display:none}.marque img{height:42px}.marque-txt b{font-size:18px}.grille,.com-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.com b,.com span{overflow-wrap:anywhere}.carte p{display:none}.mini{grid-template-columns:84px 1fr}.coup-txt img{display:none}.offert .wrap{justify-content:center;text-align:center}}
 </style>
 </head>
 <body>
@@ -193,11 +203,12 @@ footer a{color:#e3e9f8;font-weight:600}
 
 <nav class="rubriques" aria-label="Rubriques">
   <div class="wrap">
-    <a class="ok" href="#une">À la une</a><a href="#une">📰 Actualités locales</a><a href="#ouvertures">🛍️ Commerces &amp; entreprises</a><a href="#agenda">🎉 Sorties &amp; événements</a><a href="#emploi">💼 Emploi &amp; immobilier</a><a href="#bonsplans">💰 Bons plans</a><a href="#mairie">🏡 Vie quotidienne</a><a href="#parler">🔥 Ça fait parler !</a><a href="#savoir">👀 Vous ne le saviez pas !</a>
+    <a class="ok" href="#une">🚨 À la une</a><a href="#agenda">🎉 Sorties &amp; événements</a><a href="#mairie">🏡 Vie quotidienne</a><a href="#parler">🔥 Ça fait parler !</a><a href="#ouvertures">🛍️ Commerces &amp; entreprises</a><a href="#bonsplans">💰 Bons plans</a><a href="#sport">⚽ Sport local</a><a href="#emploi">💼 Emploi &amp; immobilier</a><a href="#carnet">💐 Carnet</a><a href="#savoir">👀 Vous ne le saviez pas !</a>
   </div>
 </nav>
 
 <main>
+<!--PARTENAIRES-->
 <!--UNE-->
 <section class="une wrap" id="une">
   <p style="margin-bottom:14px"><span class="exemple">Maquette : articles d'exemple, pas de vraies informations</span></p>

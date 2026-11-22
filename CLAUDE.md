@@ -48,6 +48,10 @@
 - Sources nationales automatiques à brancher : DATAtourisme (agenda, clé gratuite à créer par Karl), France Travail (emploi, compte gratuit à créer par Karl), Open-Meteo, annuaire service-public (testé, fonctionne sans clé), répertoire national des élus, RappelConso (rappels de produits), prix des carburants, vigilance Météo-France.
 - Alertes nationales (BFM, LCI…) : jamais leurs contenus ; seulement les sources officielles d'origine.
 
+- **Menu (ordre de lecture, d'après le Digital News Report 2025 montré par Karl)** : 🚨 À la une (faits divers, urgences, événements importants ; sources officielles, sobre, jamais de nom de suspect ni de mineur) · 🎉 Sorties & événements · 🏡 Vie quotidienne (dont « On est mal les amis » : galères du quotidien) · 🔥 Ça fait parler ! · 🛍️ Commerces & entreprises (Ils ouvrent, ils ferment ; Les champions de chez nous = entreprises locales et leurs chiffres publics, jamais la fortune des particuliers) · 💰 Bons plans · ⚽ Sport local · 💼 Emploi & immobilier · 💐 Carnet (avis déposés par les familles, option payante) · 👀 Vous ne le saviez pas !
+- **Bandeau « Ils nous aident à vous informer · Allez chez eux, merci ! »** en haut de chaque page ville : 6 places de partenaires payants (table `partenaires`, géré dans `/admin/partenaires`, lien `rel="sponsored"`), case « Votre commerce ici · N places libres ». Paiement Stripe à brancher.
+- **Idée phare de Karl (22/11/2026) : les sujets nationaux déclinés localement avec de vraies données de chaque ville** (ex. hausse de l'électricité → « Quelles aides pour réduire sa facture à Vendôme ? »), pour toute l'actualité nationale qui s'y prête.
+
 ## Facebook
 - Une **Page par ville** (articles publiés automatiquement) + un **groupe par ville** (communauté, tout le monde peut publier, assistant d'administration Facebook pour filtrer). La Page administre le groupe.
 - Pages et groupes détenus par un **compte professionnel Meta « Kokoricool »**, **2 administrateurs minimum**, double authentification partout.

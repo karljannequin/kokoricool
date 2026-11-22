@@ -161,6 +161,31 @@ export async function routeAdmin(request, env, url, ensureSchema) {
     c += `<div class="carte"><h2>Articles</h2>${arts.length ? `<table><tr><th>Titre</th><th>Rubrique</th><th>État</th><th></th></tr>${arts.map((a) => `<tr><td>${a.statut === "publie" ? `<a href="/${ville}/${a.slug}" target="_blank">${escM(a.titre)}</a>` : escM(a.titre)}</td><td>${escM(RUBRIQUES[a.rubrique] || "")}</td><td>${a.statut === "publie" ? `<span class="pastille ok">En ligne</span>` : `<span class="pastille attente">Brouillon</span>`}</td><td><form method="post" action="/admin/articles/etat"><input type="hidden" name="id" value="${a.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="statut" value="${a.statut === "publie" ? "a_valider" : "publie"}">${a.statut === "publie" ? "Retirer" : "Publier"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucun article. La page de la ville affiche la maquette tant qu'il n'y a pas d'article publié.</p>`}</div>`;
     return html(PAGE("Articles", c));
   }
+  if (p === "/admin/partenaires") {
+    const ville = (url.searchParams.get("ville") || "vendome").replace(/[^a-z0-9-]/g, "");
+    const r = (await env.DB.prepare("SELECT * FROM partenaires WHERE ville = ? ORDER BY actif DESC, ordre, id").bind(ville).all()).results;
+    let c = `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>Bandeau « Ils nous aident à vous informer » · ${escM(ville)}</h1>
+      <div class="carte"><p class="note">6 places par ville, en haut de la page. Plus tard : paiement en ligne par Stripe et retrait automatique à la fin de la période.</p>
+      ${r.length ? `<table><tr><th>Partenaire</th><th>Jusqu'au</th><th>État</th><th></th></tr>${r.map((x) => `<tr><td>${escM(x.emoji || "🏪")} <b>${escM(x.nom)}</b><br><span class="note">${escM(x.activite || "")} ${x.url ? "· " + escM(x.url) : ""}</span></td><td>${escM(x.jusqu_au || "—")}</td><td>${x.actif ? '<span class="pastille ok">Affiché</span>' : '<span class="pastille attente">Masqué</span>'}</td><td><form method="post" action="/admin/partenaires/etat"><input type="hidden" name="id" value="${x.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${x.actif ? 0 : 1}">${x.actif ? "Masquer" : "Afficher"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucun partenaire : le bandeau affiche « Votre commerce ici ».</p>`}</div>
+      <div class="carte"><h2>Ajouter un partenaire</h2><form method="post" action="/admin/partenaires/ajouter" style="display:grid;gap:8px;grid-template-columns:1fr 1fr"><input type="hidden" name="ville" value="${ville}">
+      <div><label class="note" for="pa-n">Nom</label><input id="pa-n" name="nom" required maxlength="60"></div>
+      <div><label class="note" for="pa-a">Activité (courte)</label><input id="pa-a" name="activite" maxlength="40" placeholder="Pizzeria"></div>
+      <div><label class="note" for="pa-e">Émoji</label><input id="pa-e" name="emoji" maxlength="4" placeholder="🍕"></div>
+      <div><label class="note" for="pa-u">Lien</label><input id="pa-u" name="url" type="url" placeholder="https://…"></div>
+      <div><label class="note" for="pa-j">Affiché jusqu'au</label><input id="pa-j" name="jusqu_au" type="date"></div>
+      <div style="align-self:end"><button class="btn">Ajouter</button></div></form></div>`;
+    return html(PAGE("Partenaires", c));
+  }
+  if (p === "/admin/partenaires/ajouter" && request.method === "POST") {
+    const f = await request.formData(), g = (k, n) => String(f.get(k) || "").trim().slice(0, n), ville = g("ville", 40).replace(/[^a-z0-9-]/g, "");
+    if (g("nom", 60)) await env.DB.prepare("INSERT INTO partenaires (ville, nom, activite, emoji, url, jusqu_au) VALUES (?,?,?,?,?,?)").bind(ville, g("nom", 60), g("activite", 40), g("emoji", 4), g("url", 300), g("jusqu_au", 10) || null).run();
+    return new Response(null, { status: 303, headers: { location: "/admin/partenaires?ville=" + ville } });
+  }
+  if (p === "/admin/partenaires/etat" && request.method === "POST") {
+    const f = await request.formData(), ville = String(f.get("ville") || "").replace(/[^a-z0-9-]/g, "");
+    await env.DB.prepare("UPDATE partenaires SET actif = ? WHERE id = ?").bind(f.get("actif") === "1" ? 1 : 0, Number(f.get("id"))).run();
+    return new Response(null, { status: 303, headers: { location: "/admin/partenaires?ville=" + ville } });
+  }
   if (p === "/admin/articles/enregistrer" && request.method === "POST") {
     const f = await request.formData(), g = (k, n) => String(f.get(k) || "").trim().slice(0, n);
     const ville = g("ville", 40).replace(/[^a-z0-9-]/g, ""), titre = g("titre", 140), statut = g("statut", 10) === "publie" ? "publie" : "a_valider";
@@ -197,7 +222,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
-  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a></p>`;
+  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a></p>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 
   if (!choix) {

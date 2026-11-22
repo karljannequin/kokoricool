@@ -13,9 +13,9 @@ export const SCHEMA_MEDIA = [
   `CREATE TABLE IF NOT EXISTS cache (cle TEXT PRIMARY KEY, valeur TEXT, expire INTEGER)`,
 ];
 
-export const RUBRIQUES = { actu: "Actualités locales", commerces: "Commerces & entreprises", sorties: "Sorties & événements", emploi: "Emploi & immobilier", bonsplans: "Bons plans", pratique: "Vie quotidienne", parler: "Ça fait parler !", savoir: "Vous ne le saviez pas !", sport: "Assos et sport", bonnes: "Bonnes nouvelles" };
-const COULEURS = { bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune" };
-const EMOJI = { bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼" };
+export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Carnet", savoir: "Vous ne le saviez pas !", actu: "Actualités locales", bonnes: "Bonnes nouvelles" };
+const COULEURS = { faitsdivers: "rouge", carnet: "bleu", bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune" };
+const EMOJI = { faitsdivers: "🚨", carnet: "💐", bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼" };
 export const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const slugify = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "article";
 
@@ -69,7 +69,7 @@ export async function meteo(env, lat, lon) {
 // Aide à la rédaction : l'IA gratuite de Cloudflare reformule une info brute en brève positive et sobre
 export async function rediger(env, brut) {
   if (!env.AI) return null;
-  const consigne = "Tu es rédacteur pour Kokoricool, média local positif. À partir de l'information fournie (et uniquement elle, n'invente rien), écris une brève en français : un titre court et factuel (sans point d'exclamation, sans mot sensationnaliste comme drame, choc, scandale, horreur, polémique), un chapô d'une phrase, puis un texte de 2 à 4 phrases simples. Ton chaleureux mais sobre. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|savoir|sport|bonnes\"}";
+  const consigne = "Tu es rédacteur pour Kokoricool, média local positif. À partir de l'information fournie (et uniquement elle, n'invente rien), écris une brève en français : un titre court et factuel (sans point d'exclamation, sans mot sensationnaliste comme drame, choc, scandale, horreur, polémique), un chapô d'une phrase, puis un texte de 2 à 4 phrases simples. Ton chaleureux mais sobre. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|savoir|sport|faitsdivers|carnet|bonnes\"}";
   try {
     const r = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: consigne }, { role: "user", content: String(brut).slice(0, 4000) }], max_tokens: 500 });
     const m = String(r.response || "").match(/\{[\s\S]*\}/);
@@ -146,4 +146,17 @@ export async function pageEntreprises(env, ville, gabarit) {
     <div class="ouv-grid" style="margin-top:18px">${r.map((e) => `<div class="ouv"><span class="ouv-type ${e.type}">${ETIQ[e.type] || e.type}</span><b>${esc(e.nom)}</b><span>${esc(e.activite || "")}</span><small>${e.rue ? esc(e.rue) + " · " : ""}${d(e.date_annonce)}</small></div>`).join("") || "<p>Rien pour l'instant.</p>"}</div>
     <p class="note-src" style="margin-top:16px">Source : BODACC (Bulletin officiel des annonces civiles et commerciales), données publiques. Nous ne publions ni le nom des entrepreneurs individuels, ni leur adresse précise. Une erreur, une demande de retrait ? Écrivez-nous via « Proposer une info ».</p></section>`;
   return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, "<title>Nouvelles entreprises à Vendôme · Kokoricool</title>");
+}
+
+// ===== Bandeau « Ils nous aident à vous informer » (partenaires payants de la ville) =====
+SCHEMA_MEDIA.push(`CREATE TABLE IF NOT EXISTS partenaires (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, nom TEXT NOT NULL, activite TEXT, emoji TEXT, url TEXT,
+  actif INTEGER NOT NULL DEFAULT 1, jusqu_au TEXT, ordre INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`);
+export const PLACES_PARTENAIRES = 6;
+export async function blocPartenaires(env, ville) {
+  const r = (await env.DB.prepare("SELECT * FROM partenaires WHERE ville = ? AND actif = 1 AND (jusqu_au IS NULL OR jusqu_au >= date('now')) ORDER BY ordre, id LIMIT ?").bind(ville, PLACES_PARTENAIRES).all()).results;
+  const libres = PLACES_PARTENAIRES - r.length;
+  return `<div class="parts" aria-label="Partenaires"><div class="wrap"><span class="parts-titre"><b>Ils nous aident à vous informer</b>Allez chez eux, merci !</span>
+    <div class="parts-liste">${r.map((p) => `<a class="part" href="${esc(p.url || "#")}" ${p.url ? 'target="_blank" rel="noopener sponsored"' : ""}><i>${esc(p.emoji || "🏪")}</i><span>${esc(p.nom)}${p.activite ? `<small>${esc(p.activite)}</small>` : ""}</span></a>`).join("")}
+    ${libres > 0 ? `<a class="part vide" href="#commerces"><i>＋</i><span>Votre commerce ici<small>${libres} place${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}</small></span></a>` : ""}</div></div></div>`;
 }

@@ -3,7 +3,7 @@ import ACCUEIL from "./index.html";
 import VENDOME from "./vendome.html";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
-import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises } from "./media.js";
+import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import BADGE from "./img/badge.webp";
@@ -126,19 +126,19 @@ export default {
       const une = await blocUne(env, "vendome");
       let page = VENDOME.replace("<!--METEO-->", await meteo(env, 47.79, 1.07));
       if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
-      page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, "vendome"));
+      page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, "vendome")).replace("<!--PARTENAIRES-->", await blocPartenaires(env, "vendome"));
       return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
     }
 
     if (request.method === "GET" && url.pathname === "/vendome/nouvelles-entreprises") {
       await ensureSchema(env.DB);
-      return new Response(await pageEntreprises(env, "vendome", VENDOME.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "")), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+      return new Response(await pageEntreprises(env, "vendome", VENDOME.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--PARTENAIRES-->", await blocPartenaires(env, "vendome"))), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
     }
 
     const mArt = url.pathname.match(/^\/(vendome)\/([a-z0-9-]{1,90})$/);
     if (request.method === "GET" && mArt) {
       await ensureSchema(env.DB);
-      const page = await pageArticle(env, mArt[1], mArt[2], VENDOME.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", ""));
+      const page = await pageArticle(env, mArt[1], mArt[2], VENDOME.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--PARTENAIRES-->", await blocPartenaires(env, mArt[1])));
       if (page) { ctx.waitUntil(compterVue(env, mArt[1])); return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } }); }
     }
 
