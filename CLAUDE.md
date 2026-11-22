@@ -21,7 +21,54 @@
 - **Claude n'envoie JAMAIS de mail**, ni à Émilie ni à personne. Il prépare le texte, Karl l'envoie.
 - Valeurs : **honnêteté, transparence, bienveillance**. Prix annoncés avant, jamais de surprise après. Ne jamais inventer de chiffres (nombre de licenciés, clients, avis…).
 
-# KOKORICOOL — réseau de services à domicile sous licence de marque
+# KOKORICOOL MÉDIA — nouvelle priorité (décidé par Karl le 22/11/2026)
+
+**Kokoricool devient d'abord un média local : « Kokoricool, le média qui rend la vie plus cool ».** Un seul site (kokoricool.fr), une page par ville (kokoricool.fr/vendome…). L'aide à domicile (Kokoricool Maison, tout ce qui est décrit plus bas) est mise de côté et ne sera lancée que si le besoin se présente.
+
+## Objectifs
+- **Objectif personnel de Karl : 5 000 € par mois de revenu, toutes activités confondues** (CONTROLATOR, ZeBooster, Yellow, Kokoricool…). Le média n'a pas à tout porter.
+- **Objectif du média : environ 150 € par mois et par ville**, par les commerçants, sans démarchage. Viser d'abord une dizaine de villes autour de Vendôme (Vendôme, Châteaudun, puis d'autres).
+- **Le média sert aussi les autres activités** : faire connaître ZeBooster aux commerçants, Speedy Pizz, Hébergements insolites, CONTROLATOR.
+- **Test de 3 mois à Vendôme**, objectifs : 1 000 membres dans le groupe Facebook, 3 000 visites par mois sur le site, 50 commerçants inscrits gratuitement. Si c'est atteint : mises en avant payantes, puis Châteaudun.
+- **Rester gratuit au maximum. Demander à Karl avant toute dépense.**
+
+## Le contenu (par ordre d'importance)
+1. « Que faire à Vendôme aujourd'hui et ce week-end ? » : l'agenda (robot DATAtourisme + sites mairie / agglo / office de tourisme + ajouts gratuits des associations et commerçants).
+2. Nouveaux commerces et bonnes nouvelles locales.
+3. Infos pratiques qui changent (travaux, routes, fêtes) et services (mairie, élus, déchets, transports ; pharmacies de garde = simple lien vers 3237.fr).
+4. Météo (gratuite) et lettre « Les bonnes nouvelles du vendredi » (Brevo).
+- Formulaire « Proposez une info » : le robot ne trouve qu'environ la moitié des sujets.
+- Brèves rédigées par l'IA gratuite de Cloudflare, **environ 5 minutes par jour de validation humaine** avant publication.
+
+## Facebook
+- Une **Page par ville** (articles publiés automatiquement) + un **groupe par ville** (communauté, tout le monde peut publier, assistant d'administration Facebook pour filtrer). La Page administre le groupe.
+- Pages et groupes détenus par un **compte professionnel Meta « Kokoricool »**, **2 administrateurs minimum**, double authentification partout.
+- Créer les Pages une par une, quelques semaines d'écart ; une Page par bassin de vie, pas par commune ; 2 à 4 publications par jour maximum ; jamais le même texte sur plusieurs Pages.
+- Règles du groupe : bienveillance, pas de politique, commerçants = une publication par semaine (« Vendredi des commerçants »), pas d'arnaques.
+- **Ne jamais dépendre de Facebook** : le site et la liste d'e-mails sont la base.
+
+## Modèle économique (sans démarchage)
+- **Gratuit pour tous** : fiche dans l'annuaire, article d'ouverture, événements dans l'agenda. C'est ce qui fait la référence.
+- **Payant en ligne (Stripe)** : fiche mise en avant (19-29 €/mois, places limitées), article sponsorisé marqué « Partenaire » (49-79 €), sponsor de la lettre du vendredi, mise en avant d'événement, offres d'emploi.
+- **E-mail mensuel automatique aux commerçants inscrits** avec leurs vraies statistiques et un bouton de paiement (modèles validés par Karl avant mise en route).
+- Mise en avant offerte aux clients ZeBooster. AdSense = petit bonus seulement. YouTube / Instagram / TikTok = vitrines, pas source de revenus.
+
+## Garde-fous (barrières)
+- **La NR et les autres journaux : jamais leurs textes ni leurs photos**, même reformulés. Écrire à partir des sources d'origine, toujours citer la source. Autorisé : une ligne à nous + lien « À lire sur La NR ».
+- **Pas de lecture automatique de Facebook** (interdit par Meta) ; pas d'achat de groupes ni de Pages (interdit par Meta).
+- **Neutralité politique totale** : on informe sur la mairie et les élus, on ne prend jamais parti.
+- **Rien d'inventé** : pas de faux chiffres d'audience, pas de faux avis, pas de fausses actualités. Toute info non vérifiée attend la validation humaine.
+- **Contenu payant toujours signalé « Partenaire »**, y compris pour les sociétés de Karl (Speedy Pizz, Hébergements insolites…).
+- Pas de faits divers sordides, pas d'accidents, pas de drames : ce n'est pas notre ton.
+- Données des commerçants et des lecteurs : jamais revendues, suppression sur simple demande.
+- Claude n'envoie jamais de mail lui-même (règle commune).
+
+## Ton et mots à proscrire
+- Ton : **positif, chaleureux, simple, local**. On parle des gens, des commerces, des sorties, des réussites.
+- **Mots et formules à proscrire** : « drame », « tragédie », « horreur », « choc », « scandale », « polémique », « clash », « faits divers », « victime », « agression », « mortel », « effroyable », « catastrophe », « inquiétant », « alerte » (sauf info pratique officielle), « buzz », « incroyable mais vrai », « vous n'allez pas le croire », les titres pièges à clics en général, « je positive » (slogan Carrefour), « truc », « rapido ».
+- **Pas de « personnes âgées dépendantes », « fin de vie », « grabataire »** : on parle de seniors en forme, de grands-parents, de jeunes retraités.
+
+# KOKORICOOL — réseau de services à domicile sous licence de marque (MIS DE CÔTÉ, voir ci-dessus)
 
 ## Le modèle (décidé par Karl le 13/11/2026)
 
