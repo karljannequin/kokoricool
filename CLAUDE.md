@@ -40,6 +40,13 @@
 - Formulaire « Proposez une info » : le robot ne trouve qu'environ la moitié des sujets.
 - Brèves rédigées par l'IA gratuite de Cloudflare, **environ 5 minutes par jour de validation humaine** avant publication.
 
+## Rubriques et robots (22/11/2026)
+- 6 rubriques par ville : Ça ouvre, ça ferme · Sorties et agenda · Bons plans · Fabriqué ici 🇫🇷 · Emploi · Sécurité, routes et infos pratiques. Signature : « 🇫🇷 Média français et local ».
+- **Robot « Ça ouvre » (en place)** : annonces légales BODACC (opendatasoft, gratuit, sans clé), créations et reprises de la ville, chaque jour (tâche planifiée). **Vie privée** : jamais le nom d'un entrepreneur individuel, ni son numéro de rue, ni sa nationalité ; seulement nom commercial / dénomination, activité, rue. On écarte SCI, holdings, gestion de patrimoine. Page `/vendome/nouvelles-entreprises`.
+- Le site de la mairie de Vendôme et celui de l'agglo bloquent les robots (réponse 418) : leur actu se colle à la main dans le back-office ou via un flux demandé à la mairie.
+- Sources nationales automatiques à brancher : DATAtourisme (agenda, clé gratuite à créer par Karl), France Travail (emploi, compte gratuit à créer par Karl), Open-Meteo, annuaire service-public (testé, fonctionne sans clé), répertoire national des élus, RappelConso (rappels de produits), prix des carburants, vigilance Météo-France.
+- Alertes nationales (BFM, LCI…) : jamais leurs contenus ; seulement les sources officielles d'origine.
+
 ## Facebook
 - Une **Page par ville** (articles publiés automatiquement) + un **groupe par ville** (communauté, tout le monde peut publier, assistant d'administration Facebook pour filtrer). La Page administre le groupe.
 - Pages et groupes détenus par un **compte professionnel Meta « Kokoricool »**, **2 administrateurs minimum**, double authentification partout.

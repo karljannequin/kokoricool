@@ -45,6 +45,7 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 .marque-txt{display:grid;line-height:1.1}
 .marque-txt b{font:800 22px var(--titre);color:var(--bleu)}
 .marque-txt b span{color:var(--rouge)}
+.marque-txt .fr{font:600 11.5px var(--corps);font-style:normal;color:var(--doux);letter-spacing:.3px}
 .marque-txt small{font:700 16px var(--main);color:var(--doux)}
 .date{font-size:13.5px;color:var(--doux);text-align:right}
 .rubriques{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--trait)}
@@ -152,6 +153,12 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 @media (prefers-reduced-motion:reduce){.zbq-plume .l{opacity:1}.zbq-signe{opacity:1}.zbq-stylo{display:none}}
 .prop{display:grid;gap:8px;flex:1;min-width:260px;max-width:520px}.prop textarea,.prop input{border:1.5px solid var(--trait);border-radius:14px;padding:10px 12px;font:500 15px var(--corps);width:100%}.prop textarea{min-height:70px;resize:vertical}.prop .btn{justify-self:start}#p-msg{font-weight:600;color:var(--bleu);font-size:14px}.sr{position:absolute;left:-9999px}
 .meteo{display:inline-flex;align-items:center;gap:6px;margin-left:10px;background:var(--ciel);border-radius:999px;padding:3px 10px;color:var(--bleu);font-weight:600}
+.ouv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ouv{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:14px;display:grid;gap:4px;align-content:start}
+.ouv b{font:800 15.5px var(--titre);color:var(--bleu)}.ouv span:not(.ouv-type){font-size:13.5px;color:var(--texte)}.ouv small{color:var(--doux);font-size:12.5px}
+.ouv-type{justify-self:start;border-radius:999px;padding:2px 10px;font:700 11.5px var(--corps);background:#e3f4e4;color:#2c7a31}.ouv-type.reprise{background:#e9f0ff;color:var(--bleu)}
+.note-src{font-size:12.5px;color:var(--doux);margin-top:10px}.note-src a{text-decoration:underline}
+@media (max-width:1000px){.ouv-grid{grid-template-columns:1fr 1fr}}@media (max-width:600px){.ouv-grid{grid-template-columns:1fr}}
 /* Pied de page : nos sites */
 .nos-sites{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid #213a75;padding-top:14px}
 .nos-sites span{color:#8fa0c8;font-weight:600}
@@ -178,7 +185,7 @@ footer a{color:#e3e9f8;font-weight:600}
   <div class="wrap">
     <a class="marque" href="/vendome">
       <img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636">
-      <span class="marque-txt"><b>Média · <span>Vendôme</span></b><small>L'actu et les bons plans de ta ville, 100 % gratuits</small></span>
+      <span class="marque-txt"><b>Kokoricool <span>Vendôme</span></b><small>L'actu et les bons plans de ta ville, 100 % gratuits</small><em class="fr">🇫🇷 Média français et local</em></span>
     </a>
     <div class="date"><span id="date">Vendôme et alentours</span><!--METEO--></div>
   </div>
@@ -186,7 +193,7 @@ footer a{color:#e3e9f8;font-weight:600}
 
 <nav class="rubriques" aria-label="Rubriques">
   <div class="wrap">
-    <a class="ok" href="#une">À la une</a><a href="#agenda">Agenda</a><a href="#bonsplans">Bons plans</a><a href="#bonnes">Bonnes nouvelles</a><a href="#commerces">Commerçants</a><a href="#mairie">Mairie et services</a><a href="#assos">Assos et sport</a>
+    <a class="ok" href="#une">À la une</a><a href="#ouvertures">Ça ouvre, ça ferme</a><a href="#agenda">Sorties et agenda</a><a href="#bonsplans">Bons plans</a><a href="#commerces">Fabriqué ici 🇫🇷</a><a href="#emploi">Emploi</a><a href="#mairie">Sécurité, routes et infos pratiques</a>
   </div>
 </nav>
 
@@ -218,6 +225,7 @@ footer a{color:#e3e9f8;font-weight:600}
     <div class="coup-btns"><a class="btn btn-rouge" href="/maison#prix">Simuler mon prix</a><a class="btn btn-contour" href="/maison#demande">Demander un devis</a></div>
   </div>
 
+  <!--OUVERTURES-->
   <section class="bloc" id="agenda">
     <div class="bloc-tete"><h2>L'agenda de la semaine</h2><a href="#">Tout l'agenda →</a></div>
     <div class="agenda">

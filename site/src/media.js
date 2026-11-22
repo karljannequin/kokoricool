@@ -76,3 +76,61 @@ export async function rediger(env, brut) {
     return m ? JSON.parse(m[0]) : null;
   } catch (e) { return null; }
 }
+
+// ===== Robot « Ça ouvre » : annonces légales officielles (BODACC, données ouvertes, gratuit, sans clé) =====
+// Vie privée : jamais le nom d'une personne physique, ni son numéro de rue, ni sa nationalité.
+SCHEMA_MEDIA.push(`CREATE TABLE IF NOT EXISTS entreprises (
+  id TEXT PRIMARY KEY, ville TEXT NOT NULL, type TEXT NOT NULL, nom TEXT NOT NULL, activite TEXT, rue TEXT,
+  date_annonce TEXT NOT NULL, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`);
+SCHEMA_MEDIA.push(`CREATE INDEX IF NOT EXISTS entreprises_ville ON entreprises(ville, date_annonce)`);
+
+const J = (v) => { try { return typeof v === "string" ? JSON.parse(v) : v || {}; } catch (e) { return {}; } };
+const propre = (t) => String(t || "").replace(/\s+/g, " ").trim();
+const courte = (t) => { t = propre(t).split(/ ?[:;(] ?| - | \. /)[0]; t = t.length > 90 ? t.slice(0, 88).replace(/\s\S*$/, "") + "…" : t; return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t; };
+const majuscule = (t) => { t = propre(t); return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t; };
+
+export async function robotBodacc(env, ville, nomOfficiel) {
+  const ou = encodeURIComponent(`ville="${nomOfficiel}" and familleavis in ("creation","vente") and dateparution >= "${new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)}"`);
+  const r = await fetch(`https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records?where=${ou}&order_by=dateparution%20desc&limit=100`);
+  if (!r.ok) return { ok: false, statut: r.status };
+  const d = await r.json();
+  let ajout = 0;
+  for (const a of d.results || []) {
+    const pers = J(a.listepersonnes).personne || {};
+    const etab = (() => { const e = J(a.listeetablissements).etablissement; return Array.isArray(e) ? e[0] || {} : e || {}; })();
+    const pm = pers.typePersonne === "pm";
+    // Nom affichable : dénomination de la société, ou nom commercial ; sinon on ne publie pas (entrepreneur individuel sans enseigne)
+    const nom = propre(pm ? pers.denomination || pers.nomCommercial || etab.enseigne : pers.nomCommercial || etab.enseigne);
+    if (!nom) continue;
+    // « Ça ouvre » = commerces et activités utiles aux habitants : on écarte sociétés civiles, holdings et gestion de patrimoine
+    if (/^(sci|sc |holding|sas holding)\b/i.test(nom) || /acquisition|holding|prise de participation|gestion de patrimoine|propri[ée]t[ée] de tous biens|location de biens immobiliers/i.test(etab.activite || "")) continue;
+    const ad = etab.adresse || {};
+    const rue = propre([ad.typeVoie, ad.nomVoie].filter(Boolean).join(" "));
+    const type = a.familleavis === "vente" ? "reprise" : "ouverture";
+    const res = await env.DB.prepare("INSERT OR IGNORE INTO entreprises (id, ville, type, nom, activite, rue, date_annonce) VALUES (?,?,?,?,?,?,?)")
+      .bind(String(a.id), ville, type, nom.slice(0, 120), courte(etab.activite), rue.slice(0, 120), a.dateparution).run();
+    ajout += res.meta?.changes || 0;
+  }
+  return { ok: true, lus: (d.results || []).length, ajout };
+}
+
+// Bloc « Ça ouvre, ça change » sur la page de la ville
+export async function blocOuvertures(env, ville) {
+  const r = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? ORDER BY date_annonce DESC LIMIT 8").bind(ville).all()).results;
+  if (!r.length) return "";
+  const d = (s) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return `<section class="bloc" id="ouvertures"><div class="bloc-tete"><h2>Ça ouvre, ça change à ${ville === "vendome" ? "Vendôme" : esc(ville)}</h2><a href="/${ville}/nouvelles-entreprises">Tout voir →</a></div>
+    <div class="ouv-grid">${r.map((e) => `<div class="ouv"><span class="ouv-type ${e.type}">${e.type === "reprise" ? "🔄 Reprise" : "🎉 Nouveau"}</span><b>${esc(e.nom)}</b><span>${esc(e.activite || "")}</span><small>${e.rue ? esc(e.rue) + " · " : ""}${d(e.date_annonce)}</small></div>`).join("")}</div>
+    <p class="note-src">Source : annonces légales officielles (BODACC). <a href="/${ville}/nouvelles-entreprises">Vous êtes concerné ? Complétez votre fiche gratuitement.</a></p></section>`;
+}
+
+export async function pageEntreprises(env, ville, gabarit) {
+  const r = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? ORDER BY date_annonce DESC LIMIT 100").bind(ville).all()).results;
+  const d = (s) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const corps = `<section class="wrap" style="padding-block:28px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité</a></p>
+    <h1 style="font-size:clamp(26px,3.4vw,38px);margin:10px 0">Les nouvelles entreprises de Vendôme</h1>
+    <p class="chapo">Créations et reprises d'entreprises, d'après les annonces légales officielles, mises à jour chaque jour.</p>
+    <div class="ouv-grid" style="margin-top:18px">${r.map((e) => `<div class="ouv"><span class="ouv-type ${e.type}">${e.type === "reprise" ? "🔄 Reprise" : "🎉 Nouveau"}</span><b>${esc(e.nom)}</b><span>${esc(e.activite || "")}</span><small>${e.rue ? esc(e.rue) + " · " : ""}${d(e.date_annonce)}</small></div>`).join("") || "<p>Rien pour l'instant.</p>"}</div>
+    <p class="note-src" style="margin-top:16px">Source : BODACC (Bulletin officiel des annonces civiles et commerciales), données publiques. Nous ne publions ni le nom des entrepreneurs individuels, ni leur adresse précise. Une erreur, une demande de retrait ? Écrivez-nous via « Proposer une info ».</p></section>`;
+  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, "<title>Nouvelles entreprises à Vendôme · Kokoricool</title>");
+}

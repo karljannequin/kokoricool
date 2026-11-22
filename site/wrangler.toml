@@ -9,6 +9,10 @@ rules = [
 
 # Base créée à la première mise en ligne : remplacer l'identifiant.
 # IA gratuite de Cloudflare (Workers AI, quota gratuit quotidien) pour proposer des brèves
+# Robots du média : chaque jour à 6 h 17 (UTC)
+[triggers]
+crons = ["17 6 * * *"]
+
 [ai]
 binding = "AI"
 
