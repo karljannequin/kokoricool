@@ -13,9 +13,9 @@ export const SCHEMA_MEDIA = [
   `CREATE TABLE IF NOT EXISTS cache (cle TEXT PRIMARY KEY, valeur TEXT, expire INTEGER)`,
 ];
 
-export const RUBRIQUES = { actu: "Actualités locales", commerces: "Commerces & entreprises", sorties: "Sorties & événements", emploi: "Emploi & immobilier", bonsplans: "Bons plans", pratique: "Vie quotidienne", parler: "Ça fait parler !", sport: "Assos et sport", bonnes: "Bonnes nouvelles" };
-const COULEURS = { bonsplans: "jaune", parler: "rouge", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune" };
-const EMOJI = { bonsplans: "💰", parler: "🔥", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼" };
+export const RUBRIQUES = { actu: "Actualités locales", commerces: "Commerces & entreprises", sorties: "Sorties & événements", emploi: "Emploi & immobilier", bonsplans: "Bons plans", pratique: "Vie quotidienne", parler: "Ça fait parler !", savoir: "Vous ne le saviez pas !", sport: "Assos et sport", bonnes: "Bonnes nouvelles" };
+const COULEURS = { bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune" };
+const EMOJI = { bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼" };
 export const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const slugify = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "article";
 
@@ -69,7 +69,7 @@ export async function meteo(env, lat, lon) {
 // Aide à la rédaction : l'IA gratuite de Cloudflare reformule une info brute en brève positive et sobre
 export async function rediger(env, brut) {
   if (!env.AI) return null;
-  const consigne = "Tu es rédacteur pour Kokoricool, média local positif. À partir de l'information fournie (et uniquement elle, n'invente rien), écris une brève en français : un titre court et factuel (sans point d'exclamation, sans mot sensationnaliste comme drame, choc, scandale, horreur, polémique), un chapô d'une phrase, puis un texte de 2 à 4 phrases simples. Ton chaleureux mais sobre. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|sport|bonnes\"}";
+  const consigne = "Tu es rédacteur pour Kokoricool, média local positif. À partir de l'information fournie (et uniquement elle, n'invente rien), écris une brève en français : un titre court et factuel (sans point d'exclamation, sans mot sensationnaliste comme drame, choc, scandale, horreur, polémique), un chapô d'une phrase, puis un texte de 2 à 4 phrases simples. Ton chaleureux mais sobre. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|savoir|sport|bonnes\"}";
   try {
     const r = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: consigne }, { role: "user", content: String(brut).slice(0, 4000) }], max_tokens: 500 });
     const m = String(r.response || "").match(/\{[\s\S]*\}/);
