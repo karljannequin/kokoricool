@@ -150,6 +150,8 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 .zbq-b1{background:var(--acc);color:#fff}.zbq-b2{background:#fff;color:var(--encre);box-shadow:inset 0 0 0 1.5px var(--trait)}
 @media (max-width:620px){.zbq-pol img{width:92px;height:92px}.zbq-plume{font-size:22px}.zbq-tete{gap:18px}.zbq-act .zbq-btn{flex:1 1 100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.zbq-plume .l{opacity:1}.zbq-signe{opacity:1}.zbq-stylo{display:none}}
+.prop{display:grid;gap:8px;flex:1;min-width:260px;max-width:520px}.prop textarea,.prop input{border:1.5px solid var(--trait);border-radius:14px;padding:10px 12px;font:500 15px var(--corps);width:100%}.prop textarea{min-height:70px;resize:vertical}.prop .btn{justify-self:start}#p-msg{font-weight:600;color:var(--bleu);font-size:14px}.sr{position:absolute;left:-9999px}
+.meteo{display:inline-flex;align-items:center;gap:6px;margin-left:10px;background:var(--ciel);border-radius:999px;padding:3px 10px;color:var(--bleu);font-weight:600}
 /* Pied de page : nos sites */
 .nos-sites{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid #213a75;padding-top:14px}
 .nos-sites span{color:#8fa0c8;font-weight:600}
@@ -178,7 +180,7 @@ footer a{color:#e3e9f8;font-weight:600}
       <img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636">
       <span class="marque-txt"><b>Média · <span>Vendôme</span></b><small>Le média qui rend la vie plus cool</small></span>
     </a>
-    <div class="date" id="date">Vendôme et alentours</div>
+    <div class="date"><span id="date">Vendôme et alentours</span><!--METEO--></div>
   </div>
 </div>
 
@@ -189,6 +191,7 @@ footer a{color:#e3e9f8;font-weight:600}
 </nav>
 
 <main>
+<!--UNE-->
 <section class="une wrap" id="une">
   <p style="margin-bottom:14px"><span class="exemple">Maquette : articles d'exemple, pas de vraies informations</span></p>
   <div class="une-grid">
@@ -206,6 +209,7 @@ footer a{color:#e3e9f8;font-weight:600}
     </div>
   </div>
 </section>
+<!--/UNE-->
 
 <div class="wrap">
   <!-- Encart services : sur chaque page du média -->
@@ -258,7 +262,7 @@ footer a{color:#e3e9f8;font-weight:600}
     </div>
   </section>
 
-  <div class="coup" id="proposer" style="background:#fff;border:1.5px dashed var(--trait)"><div class="coup-txt"><div><b>Une info, un événement, une bonne nouvelle ?</b><span>Association, commerçant, habitant : proposez-la, on la publie après vérification.</span></div></div><div class="coup-btns"><a class="btn btn-bleu" href="#">Proposer une info</a></div></div>
+  <div class="coup" id="proposer" style="background:#fff;border:1.5px dashed var(--trait)"><div class="coup-txt"><div><b>Une info, un événement, une bonne nouvelle ?</b><span>Association, commerçant, habitant : proposez-la, on la publie après vérification.</span></div></div><form class="prop" id="f-prop"><label class="sr" for="p-txt">Votre info</label><textarea id="p-txt" name="texte" required minlength="15" placeholder="Votre info : quoi, où, quand ?"></textarea><label class="sr" for="p-contact">Contact</label><input id="p-contact" name="contact" placeholder="Votre e-mail ou téléphone (facultatif)"><input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="btn btn-bleu">Envoyer mon info</button><span id="p-msg" role="status"></span></form></div>
   <div class="duo">
     <div class="box fb">
       <h3>Rejoignez la communauté de Vendôme</h3>
@@ -297,6 +301,7 @@ q.querySelectorAll('p').forEach(function(p){var t=p.textContent;p.textContent=''
 if(red){et.forEach(function(e){e.l.classList.add('vu')});bloc.classList.add('fini');return}var go=false;
 function ecrire(){if(go)return;go=true;bloc.classList.add('ecrit');var i=0;(function n(){if(i>=et.length){bloc.classList.remove('ecrit');bloc.classList.add('fini');return}var e=et[i++];e.l.classList.add('vu');var r=e.l.getBoundingClientRect(),b=papier.getBoundingClientRect();st.style.transform='translate('+(r.right-b.left-4)+'px,'+(r.top-b.top-26)+'px)';setTimeout(n,28+e.pause)})()}
 if(!('IntersectionObserver' in window)){setTimeout(ecrire,500);return}var o=new IntersectionObserver(function(en){if(en[0].isIntersecting){setTimeout(ecrire,500);o.disconnect()}},{threshold:.35});o.observe(papier)})();</script>
+<script>(function(){var f=document.getElementById('f-prop');if(!f)return;var m=document.getElementById('p-msg');f.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEntries(new FormData(f));d.ville='vendome';m.textContent='Envoi…';fetch('/api/info',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(r){if(!r.ok)throw new Error(r.erreur||'');f.reset();m.textContent='Merci ! Votre info sera vérifiée puis publiée.'}).catch(function(x){m.textContent=x.message||'Un souci est survenu, réessayez.'})})})();</script>
 <footer>
   <div class="wrap">
     <nav><a href="/">Kokoricool, le média</a><a href="/maison">Kokoricool Maison</a><a href="/admin">Espace admin</a><a href="/mentions-legales">Mentions légales</a></nav>

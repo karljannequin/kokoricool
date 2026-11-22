@@ -3,6 +3,7 @@ import ACCUEIL from "./index.html";
 import VENDOME from "./vendome.html";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
+import { SCHEMA_MEDIA, blocUne, pageArticle, meteo } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import BADGE from "./img/badge.webp";
@@ -57,7 +58,7 @@ const SCHEMA_BASE = [
     nom TEXT, telephone TEXT, email TEXT, zone TEXT, situation TEXT, message TEXT,
     statut TEXT NOT NULL DEFAULT 'nouvelle', ip_pays TEXT)`,
 ];
-const SCHEMA = [...SCHEMA_BASE, ...SCHEMA_ADMIN];
+const SCHEMA = [...SCHEMA_BASE, ...SCHEMA_ADMIN, ...SCHEMA_MEDIA];
 let schemaOk = false;
 async function ensureSchema(db) {
   if (schemaOk) return;
@@ -120,8 +121,30 @@ export default {
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema);
 
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/vendome" || url.pathname === "/vendome/")) {
-      if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(ensureSchema(env.DB).then(() => compterVue(env, "vendome")));
-      return new Response(VENDOME, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+      await ensureSchema(env.DB);
+      if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, "vendome"));
+      const une = await blocUne(env, "vendome");
+      let page = VENDOME.replace("<!--METEO-->", await meteo(env, 47.79, 1.07));
+      if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
+      return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
+    }
+
+    const mArt = url.pathname.match(/^\/(vendome)\/([a-z0-9-]{1,90})$/);
+    if (request.method === "GET" && mArt) {
+      await ensureSchema(env.DB);
+      const page = await pageArticle(env, mArt[1], mArt[2], VENDOME.replace("<!--METEO-->", ""));
+      if (page) { ctx.waitUntil(compterVue(env, mArt[1])); return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } }); }
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/info") {
+      const d = await lire(request);
+      if (!d) return json({ ok: false, erreur: "Demande illisible." }, 400);
+      if (d.site_web) return json({ ok: true });
+      if (txt(d.texte, 2000).length < 15) return json({ ok: false, erreur: "Décrivez votre info en quelques mots (quoi, où, quand)." }, 400);
+      await ensureSchema(env.DB);
+      await env.DB.prepare("INSERT INTO infos_proposees (ville, texte, contact) VALUES (?,?,?)").bind(txt(d.ville, 40).replace(/[^a-z0-9-]/g, "") || "vendome", txt(d.texte, 2000), txt(d.contact, 160)).run();
+      ctx.waitUntil(alerter(env, "Nouvelle info proposée · " + txt(d.ville, 40), [["Info", d.texte], ["Contact", d.contact]]));
+      return json({ ok: true });
     }
 
     if (request.method === "GET" && (url.pathname === "/maison" || url.pathname === "/maison/")) {

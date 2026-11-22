@@ -8,6 +8,10 @@ rules = [
 ]
 
 # Base créée à la première mise en ligne : remplacer l'identifiant.
+# IA gratuite de Cloudflare (Workers AI, quota gratuit quotidien) pour proposer des brèves
+[ai]
+binding = "AI"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "kokoricool-prod"
