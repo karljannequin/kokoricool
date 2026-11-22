@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003087">
+<title>Kokoricool Vendôme · Le média qui rend la vie plus cool</title>
+<meta name="description" content="Kokoricool Vendôme : les bonnes nouvelles, les sorties, l'agenda et les commerçants de Vendôme et alentours. Un média offert par les agences Kokoricool de services à domicile.">
+<link rel="icon" href="/img/logo-toit.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Kokoricool Média : même charte que le site, ton journal léger. */
+:root{--bleu:#003087;--bleu-nuit:#001a52;--rouge:#e30613;--ciel:#eef3fc;--gris:#f3f5fa;--trait:#dfe5f0;--texte:#1d2742;--doux:#5f6b88;--jaune:#ffc531;--herbe:#3f9a45;
+--titre:Montserrat,"Arial Black",system-ui,sans-serif;--corps:Poppins,system-ui,sans-serif;--main:Kalam,cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--corps);color:var(--texte);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight:800;text-wrap:balance}
+.sur{font:700 12px var(--titre);letter-spacing:2px;text-transform:uppercase;color:var(--rouge)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:700 14.5px var(--corps);border-radius:999px;padding:11px 20px;transition:transform .15s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-rouge{background:var(--rouge);color:#fff}
+.btn-bleu{background:var(--bleu);color:#fff}
+.btn-contour{background:#fff;color:var(--bleu);box-shadow:inset 0 0 0 2px var(--bleu)}
+.exemple{display:inline-block;background:#fff4d6;color:#8a5a00;border-radius:999px;padding:2px 9px;font:700 11px var(--corps)}
+
+/* Bandeau « offert par » */
+.offert{background:var(--bleu);color:#fff;font-size:13.5px}
+.offert .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;flex-wrap:wrap;padding-block:6px}
+.offert b{color:#fff}
+.offert-liens{display:flex;gap:8px;flex-wrap:wrap}
+.offert-liens a{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;font-weight:600}
+.offert-liens a.rouge{background:var(--rouge)}
+.drapeau{display:inline-flex;width:20px;height:13px;border-radius:2px;overflow:hidden;vertical-align:middle;margin-right:6px}
+.drapeau i{flex:1}.drapeau i:nth-child(1){background:#002395}.drapeau i:nth-child(2){background:#fff}.drapeau i:nth-child(3){background:#ed2939}
+
+/* En-tête du média */
+.tete{border-bottom:1px solid var(--trait);background:#fff}
+.tete .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap}
+.marque{display:flex;align-items:center;gap:14px}
+.marque img{height:54px;width:auto}
+.marque-txt{display:grid;line-height:1.1}
+.marque-txt b{font:800 22px var(--titre);color:var(--bleu)}
+.marque-txt b span{color:var(--rouge)}
+.marque-txt small{font:700 16px var(--main);color:var(--doux)}
+.date{font-size:13.5px;color:var(--doux);text-align:right}
+.rubriques{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--trait)}
+.rubriques .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
+.rubriques a{white-space:nowrap;font-weight:600;font-size:14.5px;color:var(--bleu);padding:8px 14px;border-radius:999px}
+.rubriques a:hover,.rubriques a.ok{background:var(--ciel)}
+
+/* À la une */
+.une{padding-block:28px}
+.une-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:22px}
+.visuel{border-radius:20px;display:grid;place-items:center;font-size:64px;position:relative;overflow:hidden}
+.visuel.bleu{background:linear-gradient(135deg,#dbe6fb,#c4d5f6)}
+.visuel.rouge{background:linear-gradient(135deg,#fde2e3,#f9c9cc)}
+.visuel.vert{background:linear-gradient(135deg,#dcf0dc,#c6e6c6)}
+.visuel.jaune{background:linear-gradient(135deg,#fff1cc,#ffe39a)}
+.tag{position:absolute;top:12px;left:12px;background:#fff;color:var(--bleu);border-radius:999px;padding:4px 11px;font:700 12px var(--corps)}
+.article-big .visuel{aspect-ratio:16/9}
+.article-big h1{font-size:clamp(24px,3vw,34px);margin:14px 0 8px}
+.chapo{color:var(--doux);font-size:16.5px}
+.meta{font-size:13px;color:var(--doux);margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lire{color:var(--rouge);font-weight:700}
+.cote{display:grid;gap:16px;align-content:start}
+.mini{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start}
+.mini .visuel{aspect-ratio:1;font-size:34px;border-radius:14px}
+.mini h3{font-size:16px}
+.mini p{font-size:13px;color:var(--doux)}
+
+/* Encart services */
+.coup{background:var(--ciel);border-radius:24px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-block:10px 34px}
+.coup-txt{display:flex;align-items:center;gap:16px}
+.coup-txt img{width:120px;height:auto}
+.coup-txt b{display:block;font:800 19px var(--titre);color:var(--bleu)}
+.coup-txt span{color:var(--doux);font-size:14.5px}
+.coup-btns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Grilles */
+.bloc{padding-block:10px 34px}
+.bloc-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.bloc-tete h2{font-size:24px}
+.bloc-tete a{color:var(--rouge);font-weight:700;font-size:14px}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.carte .visuel{aspect-ratio:4/3;font-size:44px}
+.carte h3{font-size:16px;margin:10px 0 4px}
+.carte p{font-size:13.5px;color:var(--doux)}
+
+/* Agenda */
+.agenda{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.evt{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;border:1px solid var(--trait);border-radius:18px;padding:12px}
+.jour{background:var(--bleu);color:#fff;border-radius:14px;text-align:center;padding:8px 0;line-height:1.05}
+.jour b{display:block;font:800 24px var(--titre)}
+.jour small{font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.evt h3{font-size:15.5px}
+.evt p{font-size:13px;color:var(--doux)}
+
+/* Commerçants */
+.commerces{background:var(--gris);border-radius:28px;padding:26px}
+.com-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.com{background:#fff;border-radius:18px;padding:16px;display:grid;gap:6px;border:1px solid var(--trait);position:relative}
+.com.part{border:2px solid var(--jaune)}
+.com .badge{position:absolute;top:10px;right:10px;background:var(--jaune);color:#5a3d00;border-radius:999px;padding:2px 9px;font:700 11px var(--corps)}
+.com-ico{font-size:30px}
+.com b{color:var(--bleu);font-family:var(--titre)}
+.com span{font-size:13px;color:var(--doux)}
+.com.vide{border:2px dashed var(--trait);place-items:center;text-align:center;color:var(--doux)}
+.com-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* Communauté + licence */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-block:10px 34px}
+.news .btn{white-space:normal;text-align:center}
+.box{border-radius:24px;padding:24px;display:grid;gap:10px;align-content:start}
+.box.fb{background:#e9f0ff}
+.box.lic{background:var(--bleu);color:#fff}
+.box.lic h3{color:#fff}
+.box.lic p{color:#c6d3f1}
+.box h3{font-size:21px}
+.news{display:flex;gap:8px;flex-wrap:wrap}
+.news input{flex:1;min-width:180px;border:1.5px solid var(--trait);border-radius:999px;padding:11px 16px;font:500 15px var(--corps)}
+
+footer{background:var(--bleu-nuit);color:#aebbe0;padding:30px 0;font-size:13.5px}
+footer .wrap{display:grid;gap:10px}
+footer nav{display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:#e3e9f8;font-weight:600}
+
+@media (max-width:1000px){.une-grid,.duo{grid-template-columns:minmax(0,1fr)}.grille,.com-grid{grid-template-columns:1fr 1fr}.agenda{grid-template-columns:1fr}}
+@media (max-width:600px){.date{display:none}.marque img{height:42px}.marque-txt b{font-size:18px}.grille,.com-grid{grid-template-columns:1fr 1fr;gap:10px}.carte p{display:none}.mini{grid-template-columns:84px 1fr}.coup-txt img{display:none}.offert .wrap{justify-content:center;text-align:center}}
+</style>
+</head>
+<body>
+
+<!-- Toujours en haut : le réseau de services -->
+<div class="offert">
+  <div class="wrap">
+    <span><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span>Ce média vous est offert par <b>Kokoricool, services à domicile</b>, un réseau dans toute la France</span>
+    <span class="offert-liens"><a href="/#maison">Nos services</a><a class="rouge" href="/#licence">Ouvrir mon agence</a></span>
+  </div>
+</div>
+
+<div class="tete">
+  <div class="wrap">
+    <a class="marque" href="/vendome">
+      <img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636">
+      <span class="marque-txt"><b>Média · <span>Vendôme</span></b><small>Le média qui rend la vie plus cool</small></span>
+    </a>
+    <div class="date" id="date">Vendôme et alentours</div>
+  </div>
+</div>
+
+<nav class="rubriques" aria-label="Rubriques">
+  <div class="wrap">
+    <a class="ok" href="#une">À la une</a><a href="#agenda">Agenda</a><a href="#bonsplans">Bons plans</a><a href="#bonnes">Bonnes nouvelles</a><a href="#commerces">Commerçants</a><a href="#mairie">Mairie et services</a><a href="#assos">Assos et sport</a>
+  </div>
+</nav>
+
+<main>
+<section class="une wrap" id="une">
+  <p style="margin-bottom:14px"><span class="exemple">Maquette : articles d'exemple, pas de vraies informations</span></p>
+  <div class="une-grid">
+    <a class="article-big" href="#">
+      <div class="visuel bleu"><span class="tag">Bonnes nouvelles</span>🎄</div>
+      <h1>Exemple : le marché de Noël s'installe en centre-ville ce week-end</h1>
+      <p class="chapo">Chalets, producteurs locaux et animations pour les enfants : voici ce qui vous attend, avec les horaires et les bons plans pour se garer.</p>
+      <div class="meta"><span>Source : site de la mairie</span><span>·</span><span>Il y a 2 h</span><span class="lire">Lire la suite →</span></div>
+    </a>
+    <div class="cote">
+      <a class="mini" href="#"><div class="visuel vert">⚽</div><div><h3>Exemple : le club de foot local qualifié pour le tour suivant</h3><p>Assos et sport · il y a 4 h</p></div></a>
+      <a class="mini" href="#"><div class="visuel jaune">🥐</div><div><h3>Exemple : une nouvelle boulangerie ouvre ses portes</h3><p>Commerces · il y a 6 h</p></div></a>
+      <a class="mini" href="#"><div class="visuel rouge">🎭</div><div><h3>Exemple : trois spectacles à ne pas manquer ce mois-ci</h3><p>Sorties · hier</p></div></a>
+      <a class="mini" href="#"><div class="visuel bleu">🚌</div><div><h3>Exemple : les nouveaux horaires des bus scolaires</h3><p>Mairie et services · hier</p></div></a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <!-- Encart services : sur chaque page du média -->
+  <div class="coup">
+    <div class="coup-txt"><img src="/img/logo.webp" alt="" width="1344" height="636"><div><b>Besoin d'un coup de main à la maison ?</b><span>Ménage, repassage, jardin, petits travaux, courses : l'agence Kokoricool de votre secteur s'en occupe. Crédit d'impôt de 50 %*.</span></div></div>
+    <div class="coup-btns"><a class="btn btn-rouge" href="/#prix">Simuler mon prix</a><a class="btn btn-contour" href="/#demande">Demander un devis</a></div>
+  </div>
+
+  <section class="bloc" id="agenda">
+    <div class="bloc-tete"><h2>L'agenda de la semaine</h2><a href="#">Tout l'agenda →</a></div>
+    <div class="agenda">
+      <a class="evt" href="#"><div class="jour"><b>06</b><small>déc.</small></div><div><h3>Exemple : marché des producteurs</h3><p>Samedi, 8 h - 13 h · centre-ville</p></div></a>
+      <a class="evt" href="#"><div class="jour"><b>07</b><small>déc.</small></div><div><h3>Exemple : concert de la chorale</h3><p>Dimanche, 16 h · église · gratuit</p></div></a>
+      <a class="evt" href="#"><div class="jour"><b>10</b><small>déc.</small></div><div><h3>Exemple : atelier numérique pour les seniors</h3><p>Mercredi, 14 h · médiathèque</p></div></a>
+      <a class="evt" href="#"><div class="jour"><b>13</b><small>déc.</small></div><div><h3>Exemple : course de Noël des enfants</h3><p>Samedi, 10 h · parc</p></div></a>
+    </div>
+  </section>
+
+  <section class="bloc" id="bonsplans">
+    <div class="bloc-tete"><h2>Bons plans et bonnes nouvelles</h2><a href="#">Voir tout →</a></div>
+    <div class="grille">
+      <a class="carte" href="#"><div class="visuel jaune">🛍️</div><h3>Exemple : les soldes chez les commerçants du centre</h3><p>Bons plans</p></a>
+      <a class="carte" href="#"><div class="visuel vert">🌳</div><h3>Exemple : un nouveau parc pour les familles</h3><p>Bonnes nouvelles</p></a>
+      <a class="carte" href="#"><div class="visuel bleu">👵</div><h3>Exemple : une centenaire fêtée par toute la ville</h3><p>Bonnes nouvelles</p></a>
+      <a class="carte" href="#"><div class="visuel rouge">🍕</div><h3>Exemple : la recette du chef du mois</h3><p>Bons plans</p></a>
+    </div>
+  </section>
+
+  <section class="bloc" id="commerces">
+    <div class="commerces">
+      <div class="bloc-tete" style="margin-bottom:4px"><h2>Les commerçants de Vendôme</h2><a href="#">L'annuaire complet →</a></div>
+      <p style="color:var(--doux)">Tous les commerces de la ville, référencés gratuitement. Les partenaires sont mis en avant.</p>
+      <div class="com-grid">
+        <a class="com part" href="https://www.speedypizz.fr/"><span class="badge">Partenaire</span><span class="com-ico">🍕</span><b>Speedy Pizz</b><span>Pizzeria · livraison</span></a>
+        <a class="com part" href="https://hebergements-insolites-vendome.fr/"><span class="badge">Partenaire</span><span class="com-ico">🌲</span><b>Hébergements insolites</b><span>Séjours nature</span></a>
+        <a class="com" href="#"><span class="com-ico">💇</span><b>Exemple : salon de coiffure</b><span>Beauté · centre-ville</span></a>
+        <a class="com vide" href="#"><span class="com-ico">＋</span><b>Votre commerce ici</b><span>Inscription gratuite</span></a>
+      </div>
+      <div class="com-btns"><a class="btn btn-bleu" href="#">Inscrire mon commerce gratuitement</a><a class="btn btn-contour" href="#">Être mis en avant (payant)</a></div>
+    </div>
+  </section>
+
+  <section class="bloc" id="mairie">
+    <div class="bloc-tete"><h2>Mairie et services pratiques</h2><a href="#">Tout voir →</a></div>
+    <div class="grille">
+      <a class="carte" href="#"><div class="visuel bleu">🏛️</div><h3>La mairie : horaires, élus, contacts</h3><p>Informations publiques</p></a>
+      <a class="carte" href="#"><div class="visuel vert">♻️</div><h3>Collecte des déchets et déchetterie</h3><p>Services</p></a>
+      <a class="carte" href="#"><div class="visuel jaune">🩺</div><h3>Pharmacies et médecins de garde</h3><p>Santé</p></a>
+      <a class="carte" href="#"><div class="visuel rouge">🚆</div><h3>Transports et horaires</h3><p>Services</p></a>
+    </div>
+  </section>
+
+  <div class="duo">
+    <div class="box fb">
+      <h3>Rejoignez la communauté de Vendôme</h3>
+      <p style="color:var(--doux)">Bons plans, entraide et bonnes nouvelles entre habitants, dans la bonne humeur.</p>
+      <a class="btn btn-bleu" href="#" style="justify-self:start">Rejoindre le groupe Facebook</a>
+      <form class="news" onsubmit="event.preventDefault();this.innerHTML='<b>Merci ! Vous recevrez les bonnes nouvelles chaque semaine.</b>'"><label for="nl" style="position:absolute;left:-9999px">Votre e-mail</label><input id="nl" type="email" placeholder="Votre e-mail" required><button class="btn btn-rouge">Les bonnes nouvelles chaque semaine</button></form>
+    </div>
+    <div class="box lic">
+      <span class="sur" style="color:#ff8a90">Kokoricool dans votre ville</span>
+      <h3>Ouvrez votre agence Kokoricool, avec le média de votre ville offert</h3>
+      <p>Licence offerte 5 ans aux 50 membres fondateurs. Votre agence de services à domicile, et un média local qui vous fait connaître gratuitement.</p>
+      <a class="btn btn-rouge" href="/#licence" style="justify-self:start">Devenir licencié</a>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav><a href="/">Kokoricool services à domicile</a><a href="/#licence">Ouvrir mon agence</a><a href="/mentions-legales">Mentions légales</a></nav>
+    <span>© 2026 KokoriCool · une marque Meddley · Kokoricool Vendôme, le média qui rend la vie plus cool. * Crédit d'impôt pour les services éligibles.</span>
+  </div>
+</footer>
+<script>
+try{document.getElementById('date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Vendôme et alentours'}catch(e){}
+</script>
+</body>
+</html>
