@@ -27,15 +27,15 @@ function depuis(d) {
 
 // La une de la page ville, construite depuis les articles publiés (si aucun : la maquette reste)
 export async function blocUne(env, ville) {
-  const r = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 5").bind(ville).all()).results;
+  const r = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 16").bind(ville).all()).results;
   if (!r.length) return null;
-  const [g, ...p] = r;
-  const vis = (a, cls = "") => `<div class="visuel ${COULEURS[a.rubrique] || "bleu"} ${cls}">${cls ? "" : `<span class="tag">${esc(RUBRIQUES[a.rubrique] || "Actualité")}</span>`}${esc(a.emoji || EMOJI[a.rubrique] || "📰")}</div>`;
+  const [g, ...reste] = r, cote = reste.slice(0, 6), fil = reste.slice(6);
+  const lab = (a) => `<span class="lab ${COULEURS[a.rubrique] || "bleu"}">${esc(EMOJI[a.rubrique] || "📰")} ${esc((RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0])}</span>`;
   return `<section class="une wrap" id="une"><div class="une-grid">
-    <a class="article-big" href="/${ville}/${g.slug}">${vis(g)}<h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
+    <a class="article-big" href="/${ville}/${g.slug}"><div class="visuel ${COULEURS[g.rubrique] || "bleu"}"><span class="tag">${esc((RUBRIQUES[g.rubrique] || "Actualité").split(" · ")[0])}</span>${esc(g.emoji || EMOJI[g.rubrique] || "📰")}</div><h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
-    <div class="cote">${p.map((a) => `<a class="mini" href="/${ville}/${a.slug}">${vis(a, "x")}<div><h3>${esc(a.titre)}</h3><p>${esc(RUBRIQUES[a.rubrique] || "")} · ${depuis(a.publie_le)}</p></div></a>`).join("")}</div>
-  </div></section>`;
+    <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}"><span class="heure">${depuis(a.publie_le)}</span><div>${lab(a)}<h3>${esc(a.titre)}</h3></div></a>`).join("")}</div>
+  </div>${fil.length ? `<div class="fil"><h2>Toute l'actu de la ville</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}</section>`;
 }
 
 // Page d'un article
