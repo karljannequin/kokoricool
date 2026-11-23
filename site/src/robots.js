@@ -11,6 +11,7 @@ export const SCHEMA_ROBOTS = [
   `CREATE TABLE IF NOT EXISTS robot_vus (cle TEXT PRIMARY KEY, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS patrimoine (merimee TEXT NOT NULL, ville TEXT NOT NULL, nom TEXT NOT NULL, statut TEXT, date_protection TEXT, wiki TEXT, utilise TEXT, PRIMARY KEY (ville, merimee, date_protection))`,
   `CREATE TABLE IF NOT EXISTS robot_journal (robot TEXT NOT NULL, ville TEXT NOT NULL, ok INTEGER NOT NULL, detail TEXT, quand TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (robot, ville))`,
+  `CREATE TABLE IF NOT EXISTS photos (fichier TEXT NOT NULL, ville TEXT NOT NULL, url TEXT NOT NULL, credit TEXT NOT NULL, mots TEXT, utilise INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ville, fichier))`,
   `CREATE TABLE IF NOT EXISTS veille (id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, media TEXT NOT NULL, titre TEXT NOT NULL, lien TEXT NOT NULL, date TEXT, local INTEGER NOT NULL DEFAULT 0, statut TEXT NOT NULL DEFAULT 'nouveau', cree_le TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (ville, lien))`,
 ];
 
@@ -294,6 +295,80 @@ export async function robotVisuels(env, max = 4) {
     await env.IMAGES.put(cle, img, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
     await env.DB.prepare("UPDATE articles SET image = ? WHERE id = ?").bind(cle, a.id).run();
     n++;
+  }
+  return n;
+}
+
+
+// ===== De VRAIES photos (Karl, 23/11/2026) : photos libres de droits de la ville sur Wikimedia Commons =====
+// Licences acceptées : CC0, domaine public, CC BY, CC BY-SA. Crédit du photographe TOUJOURS affiché (obligation légale).
+// Plus aucune image générée par l'IA.
+const UA_WM = { "user-agent": "KokoricoolBot/1.0 (https://kokoricool.fr ; media local)" };
+const VIDES = new Set("de du des la le les un une et a à au aux en sur pour par dans avec est sont ce cette ces qui que quoi vous nous on son sa ses plus pas ne y d l s c n qu jpg jpeg png file fichier img dsc p1 photo vue".split(" "));
+const motsDe = (t) => sansAcc(t).replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((m) => m.length > 2 && !VIDES.has(m) && !/^\d+$/.test(m));
+async function commons(params) {
+  const r = await fetch("https://commons.wikimedia.org/w/api.php?format=json&" + new URLSearchParams(params), { headers: UA_WM });
+  if (!r.ok) throw new Error("Commons HTTP " + r.status);
+  return r.json();
+}
+export async function robotStockPhotos(env, v) {
+  const nom = v.nom_officiel || v.nom;
+  const cats = ["Category:" + nom];
+  try {
+    const sc = await commons({ action: "query", list: "categorymembers", cmtitle: "Category:" + nom, cmtype: "subcat", cmlimit: "40" });
+    for (const c of sc.query?.categorymembers || []) cats.push(c.title);
+  } catch (e) {}
+  let n = 0;
+  for (const cat of cats.slice(0, 25)) {
+    let d;
+    try { d = await commons({ action: "query", generator: "categorymembers", gcmtitle: cat, gcmtype: "file", gcmlimit: "60", prop: "imageinfo", iiprop: "url|extmetadata|size|mime", iiurlwidth: "1280" }); } catch (e) { continue; }
+    for (const pg of Object.values(d.query?.pages || {})) {
+      const ii = pg.imageinfo?.[0]; if (!ii || !/jpeg|png/.test(ii.mime || "") || (ii.width || 0) < 900) continue;
+      const m = ii.extmetadata || {}, lic = String(m.LicenseShortName?.value || "");
+      // Que de vraies vues de la ville : pas d'objets de musée, de médailles, de cartes, de portraits, de guerre ni de vues aériennes militaires
+      const tout = sansAcc(pg.title + " " + cat + " " + (m.ImageDescription?.value || "") + " " + (m.Categories?.value || ""));
+      if (/medaill|medal|coin|monnaie|jeton|sceau|seal|carte|map\b|plan |blason|coat of arms|armoiries|portrait|soldat|soldier|army|patton|guerre|war\b|194[0-5]|bombard|aerial|aerienne|a320|ba279|musee|museum|oiseau|bird|taxiderm|gravure|engraving|dessin|drawing|tableau|painting|affiche|poster|signature|logo|tombe|grave|cimetiere|cemetery|interieur du musee|vitrail detail|statue de|buste|bust/.test(tout)) continue;
+      const annee = Number(String(m.DateTimeOriginal?.value || m.DateTime?.value || "").match(/(19|20)\d{2}/)?.[0] || 0);
+      if (annee && annee < 1990) continue;
+      if ((ii.width || 0) < 1200) continue;
+      if (/budget|fanion|remise|prix|zeiller|merian|lithograph|1[5-8]\d\d |carte postale|postcard|document|affiche|programme|maillot|equipe|team|match/.test(tout)) continue;
+      // Liste blanche : uniquement des vues de lieux de la ville
+      if (!/chateau|vue|panorama|rue|place|loir|eglise|centre|ville|pont|quai|maison|facade|hotel|halle|marche|fontaine|tour|chapelle|abbaye|madeleine|jardin|parc|riviere|moulin|porte|remparts|street|church|view|castle|square|river/.test(tout)) continue;
+      if (!/^(CC0|Public domain|CC BY(-SA)? \d|CC BY(-SA)?$)/i.test(lic)) continue;
+      const auteur = String(m.Artist?.value || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Wikimedia Commons";
+      const credit = `Photo : ${auteur} · ${lic} · Wikimedia Commons`;
+      const mots = [...new Set([...motsDe(pg.title), ...motsDe(cat.replace("Category:", ""))])].join(" ");
+      await env.DB.prepare("INSERT OR IGNORE INTO photos (fichier, ville, url, credit, mots) VALUES (?,?,?,?,?)").bind(pg.title, v.slug, ii.thumburl || ii.url, credit, mots).run();
+      n++;
+    }
+  }
+  return n;
+}
+// Choisit la photo la plus proche du sujet (mots du titre), sinon une belle vue de la ville peu utilisée.
+export async function robotPhotos(env, max = 8) {
+  if (!env.IMAGES) return 0;
+  const arts = (await env.DB.prepare("SELECT id, ville, titre, rubrique FROM articles WHERE image IS NULL OR image NOT LIKE 'photo/%' ORDER BY (statut = 'publie') DESC, id DESC LIMIT ?").bind(max).all()).results;
+  let n = 0;
+  for (const a of arts) {
+    const ph = (await env.DB.prepare("SELECT * FROM photos WHERE ville = ?").bind(a.ville).all()).results;
+    if (!ph.length) continue;
+    const mt = new Set(motsDe(a.titre).filter((m) => m !== sansAcc(a.ville).replace(/-/g, "")));
+    const VUE = /chateau|vue|panorama|rue|place|loir|eglise|centre|ville|pont|quai|maison|facade|hotel|halle|marche|fontaine|tour/;
+    let best = null, score = -1e9;
+    for (const p of ph) {
+      const commun = p.mots.split(" ").filter((m) => mt.has(m)).length;
+      const s = commun * 100 + (VUE.test(p.mots) ? 10 : -50) - p.utilise * 3;
+      if (s > score) { score = s; best = p; }
+    }
+    try {
+      const r = await fetch(best.url, { headers: UA_WM });
+      if (!r.ok) continue;
+      const cle = `photo/${a.id}-${Date.now().toString(36)}.jpg`;
+      await env.IMAGES.put(cle, await r.arrayBuffer(), { httpMetadata: { contentType: r.headers.get("content-type") || "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+      await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, best.credit, a.id).run();
+      await env.DB.prepare("UPDATE photos SET utilise = utilise + 1 WHERE ville = ? AND fichier = ?").bind(a.ville, best.fichier).run();
+      n++;
+    } catch (e) { console.log("photo : " + e); }
   }
   return n;
 }

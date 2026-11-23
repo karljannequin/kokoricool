@@ -26,7 +26,7 @@ function depuis(d) {
 }
 
 // La une de la page ville, construite depuis les articles publiés (si aucun : la maquette reste)
-const vignette = (a, cls = "") => a.image ? `<div class="visuel img ${cls}"><img src="/visuel/${esc(a.image)}" alt="" loading="lazy"><span class="illu">Illustration</span></div>` : `<div class="visuel ${COULEURS[a.rubrique] || "bleu"} ${cls}">${esc(a.emoji || EMOJI[a.rubrique] || "📰")}</div>`;
+const vignette = (a, cls = "") => a.image ? `<div class="visuel img ${cls}"><img src="/visuel/${esc(a.image)}" alt="" loading="lazy"><span class="illu">${a.image_credit ? "📷 " + esc(a.image_credit.replace(/^Photo : /, "").split(" · ")[0].slice(0, 40)) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[a.rubrique] || "bleu"} ${cls}">${esc(a.emoji || EMOJI[a.rubrique] || "📰")}</div>`;
 export async function blocUne(env, ville) {
   const r = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 16").bind(ville).all()).results;
   if (!r.length) return null;
@@ -41,9 +41,9 @@ export async function blocUne(env, ville) {
   const nomR = (a) => (RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0];
   const lab = (a) => `<span class="lab ${COULEURS[a.rubrique] || "bleu"}">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span>`;
   return `<section class="une wrap" id="une"><div class="une-grid">
-    <a class="article-big" href="/${ville}/${g.slug}">${g.image ? `<div class="visuel img"><img src="/visuel/${esc(g.image)}" alt="" fetchpriority="high"><span class="tag">${esc(nomR(g))}</span><span class="illu">Illustration</span></div>` : `<div class="visuel ${COULEURS[g.rubrique] || "bleu"}"><span class="tag">${esc(nomR(g))}</span>${esc(g.emoji || EMOJI[g.rubrique] || "📰")}</div>`}<h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
+    <a class="article-big" href="/${ville}/${g.slug}">${g.image ? `<div class="visuel img"><img src="/visuel/${esc(g.image)}" alt="" fetchpriority="high"><span class="tag">${esc(nomR(g))}</span><span class="illu">${g.image_credit ? esc(g.image_credit.replace(/ · Wikimedia Commons$/, "")) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[g.rubrique] || "bleu"}"><span class="tag">${esc(nomR(g))}</span>${esc(g.emoji || EMOJI[g.rubrique] || "📰")}</div>`}<h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
-    <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}">${a.image ? `<img class="mini-img" src="/visuel/${esc(a.image)}" alt="" loading="lazy">` : `<span class="heure">${depuis(a.publie_le)}</span>`}<div>${lab(a)}<h3>${esc(a.titre)}</h3>${a.image ? `<span class="heure2">${depuis(a.publie_le)}</span>` : ""}</div></a>`).join("")}</div>
+    <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}">${a.image ? `<img class="mini-img" src="/visuel/${esc(a.image)}" alt="" title="${esc(a.image_credit || "")}" loading="lazy">` : `<span class="heure">${depuis(a.publie_le)}</span>`}<div>${lab(a)}<h3>${esc(a.titre)}</h3>${a.image ? `<span class="heure2">${depuis(a.publie_le)}</span>` : ""}</div></a>`).join("")}</div>
   </div>${fil.length ? `<div class="fil"><h2>À ne pas manquer</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}
   ${rangs.map(([f, ar]) => `<div class="famille"><div class="famille-tete"><h2>${esc(EMOJI[f] || "📰")} ${esc((RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>`).join("")}</section>`;
 }
@@ -55,7 +55,7 @@ export async function pageArticle(env, ville, slug, gabarit) {
   const liees = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville = ? AND statut = 'publie' AND slug != ? ORDER BY (rubrique = ?) DESC, publie_le DESC LIMIT 4").bind(ville, slug, a.rubrique).all()).results;
   const corps = `<section class="wrap" style="padding-block:28px;max-width:820px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité</a></p>
     <p class="sur" style="margin-top:14px"><a href="/${ville}/rubrique-${esc(a.rubrique)}">${esc((RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0])}</a></p><h1 style="font-size:clamp(28px,3.6vw,42px);margin:8px 0 12px">${esc(a.titre)}</h1>
-    ${a.image ? `<figure class="art-img"><img src="/visuel/${esc(a.image)}" alt="${esc(a.titre)}"><figcaption>Image d'illustration</figcaption></figure>` : ""}
+    ${a.image ? `<figure class="art-img"><img src="/visuel/${esc(a.image)}" alt="${esc(a.titre)}"><figcaption>${a.image_credit ? esc(a.image_credit) : "Image d'illustration"}</figcaption></figure>` : ""}
     ${a.chapo ? `<p class="chapo" style="font-weight:600">${esc(a.chapo)}</p>` : ""}
     <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${String(a.texte || "").split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
     <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p>

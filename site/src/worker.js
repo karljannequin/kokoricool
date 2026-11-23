@@ -2,7 +2,7 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotVisuels, blocPratique } from "./robots.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, routeCommu, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
@@ -71,6 +71,7 @@ async function ensureSchema(db) {
   for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT", "site_ville TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
   try { await db.prepare("ALTER TABLE articles ADD COLUMN fb_texte TEXT").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE articles ADD COLUMN image TEXT").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE articles ADD COLUMN image_credit TEXT").run(); } catch (e) {}
   schemaOk = true;
 }
 
@@ -170,10 +171,10 @@ export default {
     }
 
     // ===== Visuels des articles (réserve d'images R2) =====
-    if (url.pathname.startsWith("/visuel/art/") && env.IMAGES) {
+    if ((url.pathname.startsWith("/visuel/art/") || url.pathname.startsWith("/visuel/photo/")) && env.IMAGES) {
       const o = await env.IMAGES.get(url.pathname.slice(8));
       if (!o) return new Response("", { status: 404 });
-      return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+      return new Response(o.body, { headers: { "content-type": o.httpMetadata?.contentType || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
     }
 
     // ===== Le média des gens : entraide, signalements, avis (modérés automatiquement) =====
@@ -360,6 +361,7 @@ async function lancerRobots(env, ctx) {
       attendre(tache("carburant", () => robotCarburant(env, v)));
       attendre(tache("veille", () => robotVeille(env, v)));
       attendre(tache("assos", () => robotAssos(env, v)));
+      if (!(await env.DB.prepare("SELECT 1 FROM photos WHERE ville = ? LIMIT 1").bind(v.slug).first()) || new Date().getUTCDate() === 15) attendre(tache("photos", () => robotStockPhotos(env, v)));
       attendre(tache("marches", () => robotMarches(env, v)));
       attendre(tache("histoire", async () => { if (!(await env.DB.prepare("SELECT 1 FROM patrimoine WHERE ville = ? LIMIT 1").bind(v.slug).first())) await robotPatrimoine(env, v); return robotHistoire(env, v); }));
       if (!(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ? AND expire > ?").bind("sante:" + v.slug, Date.now()).first())) attendre(tache("sante", () => robotSante(env, v)));
@@ -367,5 +369,5 @@ async function lancerRobots(env, ctx) {
     }
   }
   await Promise.all(taches);
-  try { const n = await robotVisuels(env, 4); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('visuels','toutes',1,?)").bind(n + " illustrations").run(); return n; } catch (e) { console.log("robot visuels : " + e); }
+  try { const n = await robotPhotos(env, 10); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('visuels','toutes',1,?)").bind(n + " photos posées").run(); return n; } catch (e) { console.log("robot photos : " + e); }
 }
