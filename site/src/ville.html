@@ -57,7 +57,8 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .date{font-size:13.5px;color:var(--doux);text-align:right}
 .rubriques{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--trait)}
 .rubriques .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
-.rubriques a{white-space:nowrap;font-weight:600;font-size:14.5px;color:var(--bleu);padding:8px 14px;border-radius:999px}
+@media (min-width:1000px){.rubriques .wrap{flex-wrap:wrap;justify-content:center;overflow:visible}.rubriques a{padding:7px 12px}}
+.rubriques a{white-space:nowrap;font-weight:600;font-size:14px;color:var(--bleu);padding:8px 14px;border-radius:999px}
 .rubriques a:hover,.rubriques a.ok{background:var(--ciel)}
 
 /* À la une */
@@ -125,6 +126,7 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .prat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .prat{background:#fff;border:1.5px solid var(--trait);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start}
 .prat h3{font-size:21px}.prat p{font-size:14.5px;line-height:1.35}.prat p span{color:var(--doux);font-size:13px}.prat a{color:var(--bleu)}.prat small{color:var(--doux);font-size:12px}
+.bouge-t{font:800 24px var(--titre);color:var(--bleu)}
 .prat-liens{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.prat-liens a{background:#eef3fc;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;color:var(--bleu)}
 @media (max-width:1000px){.prat-grid{grid-template-columns:minmax(0,1fr)}}
 .bloc-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
@@ -246,7 +248,7 @@ footer a{color:#e3e9f8;font-weight:600}
 
 <nav class="rubriques" aria-label="Rubriques">
   <div class="wrap">
-    <a class="ok" href="#une">🚨 À la une</a><a href="#une">🎉 Sorties &amp; événements</a><a href="#pratique">🏡 Vie quotidienne</a><a href="#parler">🔥 Ça fait parler !</a><a href="#maires">🎙️ Les élus ont la parole</a><a href="#ouvertures">🛍️ Commerces &amp; entreprises</a><a href="#bonsplans">💰 Bons plans</a><a href="#sport">⚽ Sport local</a><a href="#emploi">💼 Emploi &amp; immobilier</a><a href="#tribunal">⚖️ Au tribunal</a><a href="#agri">🌾 Terres de chez nous</a><a href="#quiz">❓ Le quiz</a><a href="#savoir">👀 Vous ne le saviez pas !</a>
+    <a class="ok" href="/{{SLUG}}">🚨 À la une</a><a href="/{{SLUG}}/rubrique-sorties">🎉 Sorties &amp; événements</a><a href="/{{SLUG}}/rubrique-pratique">🏡 Vie quotidienne</a><a href="/{{SLUG}}/rubrique-parler">🔥 Ça fait parler !</a><a href="/{{SLUG}}/rubrique-maires">🎙️ Les élus ont la parole</a><a href="/{{SLUG}}/rubrique-commerces">🛍️ Commerces &amp; entreprises</a><a href="/{{SLUG}}/rubrique-bonsplans">💰 Bons plans</a><a href="/{{SLUG}}/rubrique-sport">⚽ Sport local</a><a href="/{{SLUG}}/rubrique-emploi">💼 Emploi &amp; immobilier</a><a href="/{{SLUG}}/rubrique-tribunal">⚖️ Au tribunal</a><a href="/{{SLUG}}/rubrique-agri">🌾 Terres de chez nous</a><a href="/{{SLUG}}/rubrique-quiz">❓ Le quiz</a><a href="/{{SLUG}}/rubrique-savoir">👀 Vous ne le saviez pas !</a>
   </div>
 </nav>
 

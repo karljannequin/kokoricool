@@ -165,9 +165,34 @@ export async function robotSante(env, v, f = fetch) {
   return out;
 }
 
+// Nouvelles associations de la ville (Journal officiel, annonces de création), une fois par jour
+const sansAcc = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export async function robotAssos(env, v, f = fetch) {
+  const nom = v.nom_officiel || v.nom;
+  const ou = encodeURIComponent(`commune_actuelle = "${nom}" and typeavis = "Création" and dateparution >= "${new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10)}"`);
+  const r = await f(`https://journal-officiel-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/jo_associations/records?where=${ou}&order_by=dateparution%20desc&limit=12`);
+  if (!r.ok) return null;
+  const out = ((await r.json()).results || []).map((x) => ({ titre: x.titre, objet: x.objet, date: x.dateparution }));
+  await cacheEcrire(env, "assos:" + v.slug, out, 30);
+  return out;
+}
+
+// Ce que la ville et l'intercommunalité préparent : leurs appels d'offres publics (BOAMP), une fois par jour
+export async function robotMarches(env, v, f = fetch) {
+  const nom = v.nom_officiel || v.nom;
+  const ou = encodeURIComponent(`search("${nom}") and dateparution >= "${new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)}"`);
+  const r = await f(`https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records?where=${ou}&order_by=dateparution%20desc&limit=50`);
+  if (!r.ok) return null;
+  const n = sansAcc(nom);
+  const out = ((await r.json()).results || []).filter((x) => sansAcc(x.nomacheteur).includes(n)).slice(0, 8)
+    .map((x) => ({ acheteur: x.nomacheteur, objet: x.objet, date: x.dateparution, id: x.idweb }));
+  await cacheEcrire(env, "marches:" + v.slug, out, 30);
+  return out;
+}
+
 // Le bloc « Vie pratique » de la page ville : uniquement des données officielles, à jour
 export async function blocPratique(env, v) {
-  const [carb, rappels, immo, sante] = await Promise.all([cacheLire(env, "carb:" + v.slug), cacheLire(env, "rappels"), cacheLire(env, "immo:" + v.slug), cacheLire(env, "sante:" + v.slug)]);
+  const [carb, rappels, immo, sante, assos, marches] = await Promise.all([cacheLire(env, "carb:" + v.slug), cacheLire(env, "rappels"), cacheLire(env, "immo:" + v.slug), cacheLire(env, "sante:" + v.slug), cacheLire(env, "assos:" + v.slug), cacheLire(env, "marches:" + v.slug)]);
   const euro = (n) => Number(n).toFixed(3).replace(".", ",") + " €";
   const mille = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const maj = (t) => { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
@@ -176,9 +201,14 @@ export async function blocPratique(env, v) {
   if (carb && Object.keys(carb).length) cartes.push(`<div class="prat"><h3>⛽ Le plein le moins cher</h3>${Object.values(carb).map((c) => `<p><b>${esc(c.nom)} : ${euro(c.prix)}</b><br><span>${esc(c.adresse)}, ${esc(c.ville)}</span></p>`).join("")}<small>Prix officiels, ${Object.values(carb)[0].n} stations à 15 km</small></div>`);
   if (rappels && rappels.length) cartes.push(`<div class="prat"><h3>⚠️ Rappels de produits</h3>${rappels.slice(0, 3).map((r) => `<p><a href="${esc(r.lien)}" target="_blank" rel="noopener"><b>${esc(maj(r.produit))}</b></a><br><span>${esc(maj(r.marque || ""))} · ${esc(court(r.motif, 90))}</span></p>`).join("")}<small>Source : RappelConso (officiel)</small></div>`);
   if (immo) cartes.push(`<div class="prat"><h3>🏠 Combien ça vaut à ${esc(v.nom)} ?</h3>${immo.maison ? `<p><b>Maison : ${mille(immo.maison)} €/m²</b><br><span>prix médian, ${immo.nbMaison} ventes</span></p>` : ""}${immo.appart ? `<p><b>Appartement : ${mille(immo.appart)} €/m²</b><br><span>prix médian, ${immo.nbAppart} ventes</span></p>` : ""}<small>Ventes réelles ${immo.annee} (DVF, État)</small></div>`);
+  const dateC = (d) => { try { return new Date(d + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (e) { return d; } };
+  const bouge = [];
+  if (marches && marches.length) bouge.push(`<div class="prat"><h3>🏗️ Ce qui se prépare (avant tout le monde)</h3>${marches.slice(0, 4).map((x) => `<p><a href="https://www.boamp.fr/pages/avis/?q=idweb:${encodeURIComponent(x.id)}" target="_blank" rel="noopener"><b>${esc(court(maj(x.objet), 110))}</b></a><br><span>${esc(maj(String(x.acheteur).toLowerCase()))} · ${esc(dateC(x.date))}</span></p>`).join("")}<small>Appels d'offres publics (BOAMP)</small></div>`);
+  if (assos && assos.length) bouge.push(`<div class="prat"><h3>🤝 Nouvelles associations</h3>${assos.slice(0, 4).map((x) => `<p><b>${esc(maj(String(x.titre).toLowerCase()))}</b><br><span>${esc(court(maj(x.objet), 120))}</span></p>`).join("")}<small>Créations publiées au Journal officiel · Bienvenue à elles !</small></div>`);
+  const blocBouge = bouge.length ? `<h2 style="margin:26px 0 12px" class="bouge-t">Ça bouge à ${esc(v.nom)}</h2><div class="prat-grid">${bouge.join("")}</div>` : "";
   const blocSante = sante && sante.length ? `<details class="sante"><summary><span><b>🩺 Se soigner à ${esc(v.nom)}</b><small>Pharmacies, hôpital, maison de santé… Un rhume ? Pas de panique, voici les pros du coin (et non, les forums internet n'en font pas partie 😉)</small></span><em>Voir les ${sante.length} adresses</em></summary><div class="sante-grid">${sante.map((x) => `<div><b>${x.ico} ${esc(x.nom)}</b>${x.adresse ? `<span>${esc(x.adresse)}</span>` : ""}${x.tel ? `<a href="tel:${esc(x.tel.replace(/\s/g, ""))}">📞 ${esc(x.tel)}</a>` : ""}</div>`).join("")}</div><p class="note-sante">La nuit, le dimanche ou un jour férié : la pharmacie de garde au <a href="tel:3237">32 37</a>. Urgence vitale : le <a href="tel:15">15</a>. Source : répertoire officiel FINESS.</p></details>` : "";
   const liens = [v.site_ville ? `<a href="${esc(v.site_ville)}" target="_blank" rel="noopener">🏛️ Site officiel de la mairie</a>` : "", `<a href="https://www.3237.fr/" target="_blank" rel="noopener">🩺 Pharmacie de garde : 32 37</a>`, `<a href="https://www.service-public.fr/" target="_blank" rel="noopener">📄 Démarches : service-public.fr</a>`].filter(Boolean).join("");
-  return `<section class="bloc" id="pratique"><div class="bloc-tete"><h2>Vie pratique à ${esc(v.nom)}</h2></div>${cartes.length ? `<div class="prat-grid">${cartes.join("")}</div>` : ""}${blocSante}<div class="prat-liens">${liens}</div></section>`;
+  return `<section class="bloc" id="pratique"><div class="bloc-tete"><h2>Vie pratique à ${esc(v.nom)}</h2></div>${cartes.length ? `<div class="prat-grid">${cartes.join("")}</div>` : ""}${blocBouge}${blocSante}<div class="prat-liens">${liens}</div></section>`;
 }
 
 

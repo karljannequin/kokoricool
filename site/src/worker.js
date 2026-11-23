@@ -2,9 +2,9 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, blocPratique } from "./robots.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, blocPratique } from "./robots.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
-import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail } from "./media.js";
+import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import LOGO_MEDIA from "./img/logo-media.webp";
@@ -194,6 +194,7 @@ export default {
           }
           const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "");
           if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
+          if (m[2].startsWith("rubrique-")) { const pr = await pageRubrique(env, v.slug, m[2].slice(9), nu, v.nom); if (pr) return new Response(pr, { headers: h }); }
           const page = await pageArticle(env, v.slug, m[2], nu);
           if (page) return new Response(page.replaceAll("__URL__", encodeURIComponent(url.origin + url.pathname)), { headers: h });
         }
@@ -298,6 +299,8 @@ async function lancerRobots(env, ctx) {
       attendre(tache("fils", () => robotFils(env, v.slug)));
       attendre(tache("carburant", () => robotCarburant(env, v)));
       attendre(tache("veille", () => robotVeille(env, v)));
+      attendre(tache("assos", () => robotAssos(env, v)));
+      attendre(tache("marches", () => robotMarches(env, v)));
       attendre(tache("histoire", async () => { if (!(await env.DB.prepare("SELECT 1 FROM patrimoine WHERE ville = ? LIMIT 1").bind(v.slug).first())) await robotPatrimoine(env, v); return robotHistoire(env, v); }));
       if (!(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ? AND expire > ?").bind("sante:" + v.slug, Date.now()).first())) attendre(tache("sante", () => robotSante(env, v)));
       if (new Date().getUTCDate() === 1 || !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("immo:" + v.slug).first())) attendre(tache("immo", () => robotImmo(env, v)));

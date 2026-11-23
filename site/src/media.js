@@ -250,3 +250,18 @@ export async function logoDetail(env, ville) {
   return DETAILS.hautparleur;
 }
 export const LOGO_DETAILS = DETAILS;
+
+
+// ===== Page d'une rubrique : tous les articles publiés de cette famille =====
+const VIDE = { sport: "Les crampons sont prêts, les premiers résultats arrivent très vite.", tribunal: "Pas d'audience racontée pour l'instant. Et c'est peut-être bon signe.", quiz: "Le premier quiz « Connais-tu vraiment ta ville ? » arrive bientôt. Révisez !", agri: "Les premières nouvelles des champs arrivent très vite.", maires: "Les élus n'ont pas encore pris la plume. Ça ne saurait tarder.", sorties: "L'agenda arrive très vite. En attendant, le château est ouvert !", emploi: "Les offres d'emploi arrivent très vite." };
+export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
+  if (!RUBRIQUES[rub]) return null;
+  const r = (await env.DB.prepare("SELECT slug, titre, chapo, rubrique, publie_le FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 60").bind(ville, rub).all()).results;
+  const nom = RUBRIQUES[rub].split(" · ")[0];
+  const corps = `<section class="wrap" style="padding-block:28px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité de ${esc(nomVille)}</a></p>
+    <h1 style="font-size:clamp(30px,4vw,44px);margin:12px 0 18px">${esc(EMOJI[rub] || "📰")} ${esc(nom)}</h1>
+    ${rub === "commerces" ? `<p style="margin-bottom:16px"><a class="btn btn-bleu" href="/${ville}/nouvelles-entreprises">Voir toutes les ouvertures et fermetures</a></p>` : ""}
+    ${r.length ? `<div class="fil-grid">${r.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}"><h3>${esc(a.titre)}</h3>${a.chapo ? `<p style="color:var(--doux);font-size:14px">${esc(a.chapo)}</p>` : ""}<p>${depuis(a.publie_le)}</p></a>`).join("")}</div>`
+      : `<div class="carte" style="padding:24px;text-align:center"><p style="font-size:17px">${esc(VIDE[rub] || "Les premiers articles de cette rubrique arrivent très vite.")}</p></div>`}</section>`;
+  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(nom)} à ${esc(nomVille)} · Kokoricool</title>`);
+}
