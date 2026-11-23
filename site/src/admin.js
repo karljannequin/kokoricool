@@ -7,7 +7,7 @@ export const SCHEMA_ADMIN = [
   `CREATE TABLE IF NOT EXISTS villes (
     slug TEXT PRIMARY KEY, nom TEXT NOT NULL, cree_le TEXT NOT NULL DEFAULT (datetime('now')),
     fb_page_url TEXT, fb_groupe_url TEXT, fb_connecte INTEGER NOT NULL DEFAULT 0,
-    nom_officiel TEXT, lat REAL, lon REAL, code_insee TEXT, gentile TEXT)`,
+    nom_officiel TEXT, lat REAL, lon REAL, code_insee TEXT, gentile TEXT, site_ville TEXT)`,
   `CREATE TABLE IF NOT EXISTS vues (ville TEXT NOT NULL, jour TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ville, jour))`,
   `CREATE TABLE IF NOT EXISTS publications (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, canal TEXT NOT NULL, titre TEXT,
@@ -161,6 +161,30 @@ export async function routeAdmin(request, env, url, ensureSchema) {
     return Response.redirect(url.origin + "/admin/maires?ville=" + ville, 303);
   }
 
+  // ===== Sources lues par les robots (fils RSS des mairies, intercommunalités, préfectures…) =====
+  if (p === "/admin/sources") {
+    const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
+    const ville = (url.searchParams.get("ville") || villes[0]?.slug || "").replace(/[^a-z0-9-]/g, "");
+    const r = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? ORDER BY actif DESC, nom").bind(ville).all()).results;
+    return html(PAGE("Sources", `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>📡 Les sources lues chaque matin</h1>
+      <p class="note">Chaque nouvel article de ces sites officiels devient un brouillon rédigé par l'IA, à publier d'un clic dans « Articles ». Les journaux (NR, Écho…) ne s'ajoutent jamais ici.</p>
+      <p>${villes.map((v) => `<a class="btn ${v.slug === ville ? "rouge" : "clair"}" href="/admin/sources?ville=${v.slug}">${escM(v.nom)}</a>`).join(" ")}</p>
+      <div class="carte">${r.length ? `<table><tr><th>Source</th><th>Adresse du fil</th><th></th></tr>${r.map((x) => `<tr><td><b>${escM(x.nom)}</b></td><td class="note">${escM(x.url)}</td><td><form method="post" action="/admin/sources/etat"><input type="hidden" name="id" value="${x.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${x.actif ? 0 : 1}">${x.actif ? "Couper" : "Remettre"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucune source.</p>`}</div>
+      <div class="carte"><h2>Ajouter une source</h2><form method="post" action="/admin/sources/ajouter" style="display:grid;gap:8px;grid-template-columns:1fr 2fr auto"><input type="hidden" name="ville" value="${ville}">
+        <input name="nom" required placeholder="Ville de Châteaudun"><input name="url" required placeholder="https://…/feed/"><button class="btn rouge">Ajouter</button></form></div>`));
+  }
+  if (p === "/admin/sources/ajouter" && request.method === "POST") {
+    const f = await request.formData(), g = (k, n) => String(f.get(k) || "").trim().slice(0, n);
+    const ville = g("ville", 40).replace(/[^a-z0-9-]/g, "");
+    if (ville && g("nom", 80) && /^https?:\/\//.test(g("url", 400))) await env.DB.prepare("INSERT OR IGNORE INTO sources (ville, nom, url) VALUES (?,?,?)").bind(ville, g("nom", 80), g("url", 400)).run();
+    return Response.redirect(url.origin + "/admin/sources?ville=" + ville, 303);
+  }
+  if (p === "/admin/sources/etat" && request.method === "POST") {
+    const f = await request.formData(), ville = String(f.get("ville") || "").replace(/[^a-z0-9-]/g, "");
+    await env.DB.prepare("UPDATE sources SET actif = ? WHERE id = ?").bind(f.get("actif") === "1" ? 1 : 0, Number(f.get("id"))).run();
+    return Response.redirect(url.origin + "/admin/sources?ville=" + ville, 303);
+  }
+
   // ===== Articles =====
   if (p === "/admin/articles") {
     const ville = (url.searchParams.get("ville") || "vendome").replace(/[^a-z0-9-]/g, "");
@@ -253,10 +277,10 @@ export async function routeAdmin(request, env, url, ensureSchema) {
         if (c) { lat = c.centre.coordinates[1]; lon = c.centre.coordinates[0]; insee = c.code; off = c.nom; }
       } catch (e) {}
     }
-    if (nom && slug) await env.DB.prepare(`INSERT INTO villes (slug, nom, fb_page_url, fb_groupe_url, nom_officiel, lat, lon, code_insee, gentile) VALUES (?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(slug) DO UPDATE SET nom=excluded.nom, fb_page_url=excluded.fb_page_url, fb_groupe_url=excluded.fb_groupe_url, nom_officiel=excluded.nom_officiel, gentile=excluded.gentile,
+    if (nom && slug) await env.DB.prepare(`INSERT INTO villes (slug, nom, fb_page_url, fb_groupe_url, nom_officiel, lat, lon, code_insee, gentile, site_ville) VALUES (?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(slug) DO UPDATE SET nom=excluded.nom, fb_page_url=excluded.fb_page_url, fb_groupe_url=excluded.fb_groupe_url, nom_officiel=excluded.nom_officiel, gentile=excluded.gentile, site_ville=excluded.site_ville,
       lat=COALESCE(excluded.lat, villes.lat), lon=COALESCE(excluded.lon, villes.lon), code_insee=COALESCE(excluded.code_insee, villes.code_insee)`)
-      .bind(slug, nom, String(f.get("fb_page_url") || "").trim().slice(0, 300) || null, String(f.get("fb_groupe_url") || "").trim().slice(0, 300) || null, off, lat, lon, insee, String(f.get("gentile") || "").trim().slice(0, 40).toLowerCase() || null).run();
+      .bind(slug, nom, String(f.get("fb_page_url") || "").trim().slice(0, 300) || null, String(f.get("fb_groupe_url") || "").trim().slice(0, 300) || null, off, lat, lon, insee, String(f.get("gentile") || "").trim().slice(0, 40).toLowerCase() || null, /^https?:\/\//.test(String(f.get("site_ville") || "")) ? String(f.get("site_ville")).trim().slice(0, 300) : null).run();
     return new Response(null, { status: 303, headers: { location: "/admin?ville=" + slug } });
   }
 
@@ -264,7 +288,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
-  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a></p>`;
+  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a></p>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 
   if (!choix) {
@@ -303,6 +327,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
       <div><label class="note" for="v-slug">Adresse de la page</label><input id="v-slug" name="slug" value="${esc(choix?.slug || "")}" placeholder="vendome"></div>
       <div><label class="note" for="v-page">Page Facebook (adresse)</label><input id="v-page" name="fb_page_url" type="url" value="${esc(choix?.fb_page_url || "")}" placeholder="https://www.facebook.com/…"></div>
       <div><label class="note" for="v-grp">Groupe Facebook (adresse)</label><input id="v-grp" name="fb_groupe_url" type="url" value="${esc(choix?.fb_groupe_url || "")}" placeholder="https://www.facebook.com/groups/…"></div>
+      <div><label class="note" for="v-site">Site officiel de la mairie</label><input id="v-site" name="site_ville" value="${esc(choix?.site_ville || "")}" placeholder="https://…"></div>
       <div><label class="note" for="v-off">Nom officiel (annonces légales)</label><input id="v-off" name="nom_officiel" value="${esc(choix?.nom_officiel || "")}" placeholder="Châteaudun"></div>
       <div><label class="note" for="v-geo">Latitude, longitude (météo)</label><input id="v-geo" name="geo" value="${choix?.lat ? esc(choix.lat + ", " + choix.lon) : ""}" placeholder="trouvé automatiquement"></div>
       <div style="grid-column:1/-1"><button class="btn">Enregistrer</button> <span class="note">Changer le nom crée une nouvelle ville si l'adresse change.</span></div>

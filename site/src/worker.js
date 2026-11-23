@@ -2,6 +2,7 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, blocPratique } from "./robots.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail } from "./media.js";
 import PHOTO from "./img/photo.webp";
@@ -61,12 +62,12 @@ const SCHEMA_BASE = [
     nom TEXT, telephone TEXT, email TEXT, zone TEXT, situation TEXT, message TEXT,
     statut TEXT NOT NULL DEFAULT 'nouvelle', ip_pays TEXT)`,
 ];
-const SCHEMA = [...SCHEMA_BASE, ...SCHEMA_ADMIN, ...SCHEMA_MEDIA];
+const SCHEMA = [...SCHEMA_BASE, ...SCHEMA_ADMIN, ...SCHEMA_MEDIA, ...SCHEMA_ROBOTS];
 let schemaOk = false;
 async function ensureSchema(db) {
   if (schemaOk) return;
   await db.batch(SCHEMA.map((q) => db.prepare(q)));
-  for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
+  for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT", "site_ville TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
   try { await db.prepare("ALTER TABLE articles ADD COLUMN fb_texte TEXT").run(); } catch (e) {}
   schemaOk = true;
 }
@@ -166,10 +167,10 @@ export default {
             let page = gab.replace("<!--METEO-->", v.lat ? await meteo(env, v.lat, v.lon) : "");
             const une = await blocUne(env, v.slug);
             if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
-            page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom)).replace("<!--MAIRES-->", await blocMaires(env, v.slug, v.nom));
+            page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom)).replace("<!--MAIRES-->", await blocMaires(env, v.slug, v.nom)).replace("<!--PRATIQUE-->", await blocPratique(env, v));
             return new Response(page, { headers: h });
           }
-          const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "");
+          const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "");
           if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
           const page = await pageArticle(env, v.slug, m[2], nu);
           if (page) return new Response(page, { headers: h });
@@ -258,7 +259,15 @@ export default {
   // Tâche planifiée (chaque jour) : les robots du média
   async scheduled(event, env, ctx) {
     await ensureSchema(env.DB);
-    const villes = (await env.DB.prepare("SELECT slug, nom, nom_officiel FROM villes").all()).results;
-    for (const v of villes) ctx.waitUntil(robotBodacc(env, v.slug, v.nom_officiel || v.nom));
+    await ensureSchema(env.DB);
+    const villes = (await env.DB.prepare("SELECT * FROM villes").all()).results;
+    const tache = async (nom, fn) => { try { return await fn(); } catch (e) { console.log("robot " + nom + " : " + e); } };
+    ctx.waitUntil(tache("rappels", () => robotRappels(env)));
+    for (const v of villes) {
+      ctx.waitUntil(tache("bodacc", () => robotBodacc(env, v.slug, v.nom_officiel || v.nom)));
+      ctx.waitUntil(tache("fils", () => robotFils(env, v.slug)));
+      ctx.waitUntil(tache("carburant", () => robotCarburant(env, v)));
+      if (new Date().getUTCDate() === 1 || !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("immo:" + v.slug).first())) ctx.waitUntil(tache("immo", () => robotImmo(env, v)));
+    }
   },
 };

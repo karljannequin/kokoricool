@@ -102,6 +102,11 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 
 /* Grilles */
 .bloc{padding-block:10px 34px}
+.prat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.prat{background:#fff;border:1.5px solid var(--trait);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.prat h3{font-size:21px}.prat p{font-size:14.5px;line-height:1.35}.prat p span{color:var(--doux);font-size:13px}.prat a{color:var(--bleu)}.prat small{color:var(--doux);font-size:12px}
+.prat-liens{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.prat-liens a{background:#eef3fc;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;color:var(--bleu)}
+@media (max-width:1000px){.prat-grid{grid-template-columns:minmax(0,1fr)}}
 .bloc-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
 .bloc-tete h2{font-size:24px}
 .bloc-tete a{color:var(--rouge);font-weight:700;font-size:14px}
@@ -221,7 +226,7 @@ footer a{color:#e3e9f8;font-weight:600}
 
 <nav class="rubriques" aria-label="Rubriques">
   <div class="wrap">
-    <a class="ok" href="#une">🚨 À la une</a><a href="#agenda">🎉 Sorties &amp; événements</a><a href="#mairie">🏡 Vie quotidienne</a><a href="#parler">🔥 Ça fait parler !</a><a href="#maires">🎙️ Les élus ont la parole</a><a href="#ouvertures">🛍️ Commerces &amp; entreprises</a><a href="#bonsplans">💰 Bons plans</a><a href="#sport">⚽ Sport local</a><a href="#emploi">💼 Emploi &amp; immobilier</a><a href="#tribunal">⚖️ Au tribunal</a><a href="#agri">🌾 Terres de chez nous</a><a href="#quiz">❓ Le quiz</a><a href="#savoir">👀 Vous ne le saviez pas !</a>
+    <a class="ok" href="#une">🚨 À la une</a><a href="#une">🎉 Sorties &amp; événements</a><a href="#pratique">🏡 Vie quotidienne</a><a href="#parler">🔥 Ça fait parler !</a><a href="#maires">🎙️ Les élus ont la parole</a><a href="#ouvertures">🛍️ Commerces &amp; entreprises</a><a href="#bonsplans">💰 Bons plans</a><a href="#sport">⚽ Sport local</a><a href="#emploi">💼 Emploi &amp; immobilier</a><a href="#tribunal">⚖️ Au tribunal</a><a href="#agri">🌾 Terres de chez nous</a><a href="#quiz">❓ Le quiz</a><a href="#savoir">👀 Vous ne le saviez pas !</a>
   </div>
 </nav>
 
@@ -250,49 +255,21 @@ footer a{color:#e3e9f8;font-weight:600}
 <div class="wrap">
 
   <!--OUVERTURES-->
-  <section class="bloc" id="agenda">
-    <div class="bloc-tete"><h2>L'agenda de la semaine</h2><a href="#">Tout l'agenda →</a></div>
-    <div class="agenda">
-      <a class="evt" href="#"><div class="jour"><b>06</b><small>déc.</small></div><div><h3>Exemple : marché des producteurs</h3><p>Samedi, 8 h - 13 h · centre-ville</p></div></a>
-      <a class="evt" href="#"><div class="jour"><b>07</b><small>déc.</small></div><div><h3>Exemple : concert de la chorale</h3><p>Dimanche, 16 h · église · gratuit</p></div></a>
-      <a class="evt" href="#"><div class="jour"><b>10</b><small>déc.</small></div><div><h3>Exemple : atelier numérique pour les seniors</h3><p>Mercredi, 14 h · médiathèque</p></div></a>
-      <a class="evt" href="#"><div class="jour"><b>13</b><small>déc.</small></div><div><h3>Exemple : course de Noël des enfants</h3><p>Samedi, 10 h · parc</p></div></a>
-    </div>
-  </section>
-
-  <section class="bloc" id="bonsplans">
-    <div class="bloc-tete"><h2>Bons plans et bonnes nouvelles</h2><a href="#">Voir tout →</a></div>
-    <div class="grille">
-      <a class="carte" href="#"><div class="visuel jaune">🛍️</div><h3>Exemple : les soldes chez les commerçants du centre</h3><p>Bons plans</p></a>
-      <a class="carte" href="#"><div class="visuel vert">🌳</div><h3>Exemple : un nouveau parc pour les familles</h3><p>Bonnes nouvelles</p></a>
-      <a class="carte" href="#"><div class="visuel bleu">👵</div><h3>Exemple : une centenaire fêtée par toute la ville</h3><p>Bonnes nouvelles</p></a>
-      <a class="carte" href="#"><div class="visuel rouge">🍕</div><h3>Exemple : la recette du chef du mois</h3><p>Bons plans</p></a>
-    </div>
-  </section>
+  <!--PRATIQUE-->
 
   <section class="bloc" id="commerces">
     <div class="commerces">
-      <div class="bloc-tete" style="margin-bottom:4px"><h2>Les commerçants de {{VILLE}}</h2><a href="#">L'annuaire complet →</a></div>
+      <div class="bloc-tete" style="margin-bottom:4px"><h2>Les commerçants de {{VILLE}}</h2></div>
       <p style="color:var(--doux)">Tous les commerces de la ville, référencés gratuitement. Les partenaires sont mis en avant.</p>
       <div class="com-grid">
-        <a class="com part" href="#"><span class="badge">Partenaire</span><span class="com-ico">🥖</span><b>Exemple : boulangerie</b><span>Mis en avant</span></a>
-        <a class="com" href="#"><span class="com-ico">💇</span><b>Exemple : salon de coiffure</b><span>Beauté · centre-ville</span></a>
-        <a class="com vide" href="#"><span class="com-ico">＋</span><b>Votre commerce ici</b><span>Inscription gratuite</span></a>
+        <a class="com vide" href="#proposer"><span class="com-ico">＋</span><b>Votre commerce ici</b><span>Inscription gratuite</span></a>
       </div>
       <div class="com-btns"><a class="btn btn-bleu" href="#">Inscrire mon commerce gratuitement</a><a class="btn btn-contour" href="#">Être mis en avant (payant)</a></div>
     </div>
   </section>
 
   <!--MAIRES-->
-  <section class="bloc" id="mairie">
-    <div class="bloc-tete"><h2>Mairie et services pratiques</h2><a href="#">Tout voir →</a></div>
-    <div class="grille">
-      <a class="carte" href="#"><div class="visuel bleu">🏛️</div><h3>La mairie : horaires, élus, contacts</h3><p>Informations publiques</p></a>
-      <a class="carte" href="#"><div class="visuel vert">♻️</div><h3>Collecte des déchets et déchetterie</h3><p>Services</p></a>
-      <a class="carte" href="#"><div class="visuel jaune">🩺</div><h3>Pharmacies et médecins de garde</h3><p>Santé</p></a>
-      <a class="carte" href="#"><div class="visuel rouge">🚆</div><h3>Transports et horaires</h3><p>Services</p></a>
-    </div>
-  </section>
+
 
   <div class="coup" id="proposer" style="background:#fff;border:1.5px dashed var(--trait)"><div class="coup-txt"><div><b>Une info, un événement, une bonne nouvelle ?</b><span>Association, commerçant, habitant : proposez-la, on la publie après vérification.</span></div></div><form class="prop" id="f-prop"><label class="sr" for="p-txt">Votre info</label><textarea id="p-txt" name="texte" required minlength="15" placeholder="Votre info : quoi, où, quand ?"></textarea><label class="sr" for="p-contact">Contact</label><input id="p-contact" name="contact" placeholder="Votre e-mail ou téléphone (facultatif)"><input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="btn btn-bleu">Envoyer mon info</button><span id="p-msg" role="status"></span></form></div>
   <div class="duo">
