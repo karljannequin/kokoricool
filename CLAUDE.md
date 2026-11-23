@@ -78,8 +78,9 @@
 - Claude n'envoie jamais de mail lui-même (règle commune).
 
 ## Ton et mots à proscrire
+- **Titres à réaction (décidé par Karl le 23/11/2026)** : chaque article cherche la réaction, le partage et le débat. Le titre pose une question au lecteur (« Mur effondré rue X : aurait-on pu l'éviter ? », « Fallait-il vraiment… ? », « Vous en pensez quoi ? ») et le texte finit par « Et vous, qu'en pensez-vous ? Dites-le en commentaire. ». **Garde-fous qui restent** (la loi s'applique aussi aux questions) : uniquement des faits vérifiés et sourcés ; jamais d'accusation ni de sous-entendu contre une personne ou une entreprise nommée ; on donne la parole à la mairie ou au responsable ; jamais de détails sur les blessés ou victimes ; pas de fausse info. Le débat se fait dans les commentaires (Facebook), modérés.
 - Ton : **positif, chaleureux, simple, local**. On parle des gens, des commerces, des sorties, des réussites.
-- **Mots et formules à proscrire dans nos titres et textes** (le ton, pas les sujets) : « drame », « tragédie », « horreur », « choc », « scandale », « polémique », « clash », « faits divers », « victime », « agression », « mortel », « effroyable », « catastrophe », « inquiétant », « alerte » (sauf info pratique officielle), « buzz », « incroyable mais vrai », « vous n'allez pas le croire », les titres pièges à clics en général, « je positive » (slogan Carrefour), « truc », « rapido ».
+- **Mots et formules à proscrire dans nos titres et textes** (le ton, pas les sujets) : « drame », « tragédie », « horreur », « choc », « scandale », « clash », « faits divers », « victime », « agression », « mortel », « effroyable », « catastrophe », « inquiétant », « alerte » (sauf info pratique officielle), « buzz », « incroyable mais vrai », « vous n'allez pas le croire », les titres mensongers (le titre doit toujours correspondre au contenu), « je positive » (slogan Carrefour), « truc », « rapido ».
 - **Pas de « personnes âgées dépendantes », « fin de vie », « grabataire »** : on parle de seniors en forme, de grands-parents, de jeunes retraités.
 
 # KOKORICOOL — réseau de services à domicile sous licence de marque (MIS DE CÔTÉ, voir ci-dessus)
