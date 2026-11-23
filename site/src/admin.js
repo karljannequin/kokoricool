@@ -302,7 +302,6 @@ export async function routeAdmin(request, env, url, ensureSchema) {
       <div><label class="note" for="v-slug">Adresse de la page</label><input id="v-slug" name="slug" value="${esc(choix?.slug || "")}" placeholder="vendome"></div>
       <div><label class="note" for="v-page">Page Facebook (adresse)</label><input id="v-page" name="fb_page_url" type="url" value="${esc(choix?.fb_page_url || "")}" placeholder="https://www.facebook.com/…"></div>
       <div><label class="note" for="v-grp">Groupe Facebook (adresse)</label><input id="v-grp" name="fb_groupe_url" type="url" value="${esc(choix?.fb_groupe_url || "")}" placeholder="https://www.facebook.com/groups/…"></div>
-      <div><label class="note" for="v-gen">Habitants (signature « 100 % … »)</label><input id="v-gen" name="gentile" value="${esc(choix?.gentile || "")}" placeholder="dunois, vendômois…"></div>
       <div><label class="note" for="v-off">Nom officiel (annonces légales)</label><input id="v-off" name="nom_officiel" value="${esc(choix?.nom_officiel || "")}" placeholder="Châteaudun"></div>
       <div><label class="note" for="v-geo">Latitude, longitude (météo)</label><input id="v-geo" name="geo" value="${choix?.lat ? esc(choix.lat + ", " + choix.lon) : ""}" placeholder="trouvé automatiquement"></div>
       <div style="grid-column:1/-1"><button class="btn">Enregistrer</button> <span class="note">Changer le nom crée une nouvelle ville si l'adresse change.</span></div>
