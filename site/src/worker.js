@@ -3,7 +3,7 @@ import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
-import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires } from "./media.js";
+import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import BADGE from "./img/badge.webp";
@@ -130,10 +130,23 @@ export default {
     // Le média est l'accueil ; l'aide à domicile est sur /maison
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema);
 
+    // ===== Espace personnel d'un maire (lien envoyé par Karl) =====
+    const mm = url.pathname.match(/^\/maire\/([A-Za-z0-9_-]{16,40})$/);
+    if (mm) {
+      await ensureSchema(env.DB);
+      let envoye = false;
+      if (request.method === "POST") {
+        const r = await recevoirMaire(env, mm[1], await request.formData());
+        if (r?.ok) { envoye = true; ctx.waitUntil(alerter(env, "🎙️ Texte d'un maire à publier · " + r.m.commune, [["Maire", r.m.nom + ", " + r.m.commune], ["Titre", r.titre]])); }
+      }
+      const page = await pageMaire(env, mm[1], envoye);
+      return new Response(page || "Lien non valable.", { status: page ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
+
     // ===== Le média : une page par ville (villes enregistrées dans la base, jamais dans le code) =====
     if (request.method === "GET") {
       const m = url.pathname.match(/^\/(?:([a-z0-9-]{2,40})(?:\/([a-z0-9-]{1,90}))?\/?)?$/);
-      if (m && !["maison", "admin", "api", "img", "mentions-legales"].includes(m[1] || "")) {
+      if (m && !["maison", "admin", "api", "img", "mentions-legales", "maire"].includes(m[1] || "")) {
         await ensureSchema(env.DB);
         const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
         if (!m[1]) {
@@ -149,10 +162,10 @@ export default {
             let page = gab.replace("<!--METEO-->", v.lat ? await meteo(env, v.lat, v.lon) : "");
             const une = await blocUne(env, v.slug);
             if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
-            page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom));
+            page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom)).replace("<!--MAIRES-->", await blocMaires(env, v.slug, v.nom));
             return new Response(page, { headers: h });
           }
-          const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "");
+          const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "");
           if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
           const page = await pageArticle(env, v.slug, m[2], nu);
           if (page) return new Response(page, { headers: h });

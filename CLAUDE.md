@@ -78,6 +78,8 @@
 - Données des commerçants et des lecteurs : jamais revendues, suppression sur simple demande.
 - Claude n'envoie jamais de mail lui-même (règle commune).
 
+- **🎙️ Les maires ont la parole (rubrique importante, Karl, 23/11/2026), en place** : chaque maire du secteur a un **lien personnel** (`/maire/<jeton>`, créé dans le back-office « Les maires ont la parole », que **Karl envoie lui-même**). Le maire écrit quand il veut ; Kokoricool lui offre **la primeur** et publie son texte tel quel, sous son nom. Le texte arrive en brouillon et Karl le publie d'un clic (il est directeur de la publication, donc responsable). Bloc sur la page de la ville + entrée dans le menu. En période électorale (6 mois avant un scrutin), pas de texte de promotion de l'action municipale (code électoral, art. L52-1) et égalité entre candidats.
+
 ## Ton et mots à proscrire
 - **Titres à réaction (décidé par Karl le 23/11/2026)** : chaque article cherche la réaction, le partage et le débat. Le titre pose une question au lecteur (« Mur effondré rue X : aurait-on pu l'éviter ? », « Fallait-il vraiment… ? », « Vous en pensez quoi ? ») et le texte finit par « Et vous, qu'en pensez-vous ? Dites-le en commentaire. ». **Garde-fous qui restent** (la loi s'applique aussi aux questions) : uniquement des faits vérifiés et sourcés ; jamais d'accusation ni de sous-entendu contre une personne ou une entreprise nommée ; on donne la parole à la mairie ou au responsable ; jamais de détails sur les blessés ou victimes ; pas de fausse info. Le débat se fait dans les commentaires (Facebook), modérés.
 - Ton : **positif, chaleureux, simple, local**. On parle des gens, des commerces, des sorties, des réussites.

@@ -13,9 +13,9 @@ export const SCHEMA_MEDIA = [
   `CREATE TABLE IF NOT EXISTS cache (cle TEXT PRIMARY KEY, valeur TEXT, expire INTEGER)`,
 ];
 
-export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Carnet", savoir: "Vous ne le saviez pas !", actu: "Actualités locales", bonnes: "Bonnes nouvelles" };
-const COULEURS = { faitsdivers: "rouge", carnet: "bleu", bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune" };
-const EMOJI = { faitsdivers: "🚨", carnet: "💐", bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼" };
+export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Carnet", savoir: "Vous ne le saviez pas !", actu: "Actualités locales", bonnes: "Bonnes nouvelles", maires: "Les maires ont la parole" };
+const COULEURS = { faitsdivers: "rouge", carnet: "bleu", bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune", maires: "bleu" };
+const EMOJI = { faitsdivers: "🚨", carnet: "💐", bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼", maires: "🎙️" };
 export const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const slugify = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "article";
 
@@ -69,7 +69,7 @@ export async function meteo(env, lat, lon) {
 // Aide à la rédaction : l'IA gratuite de Cloudflare reformule une info brute en brève positive et sobre
 export async function rediger(env, brut) {
   if (!env.AI) return null;
-  const consigne = "Tu es rédacteur pour Kokoricool, le média local qui fait réagir. À partir de l'information fournie (et uniquement elle, n'invente rien), écris un article en français. TITRE À RÉACTION : une question courte qui donne envie de donner son avis et de partager, du type « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? », « Et si c'était chez vous ? », « Vous en pensez quoi ? » (exemple : « Mur effondré rue X : aurait-on pu l'éviter ? »). Règles absolues : le titre et le texte reposent uniquement sur les faits fournis ; jamais d'accusation ni de sous-entendu contre une personne nommée ; pas de mots comme drame, horreur, choc, scandale ; pas de détails sur des blessés ou des victimes. Puis un chapô d'une phrase avec les faits, un texte de 3 à 5 phrases simples qui donne les faits, la question qui se pose et, si l'info le permet, la position de la mairie ou du responsable, et termine le texte par une question aux lecteurs (« Et vous, qu'en pensez-vous ? Dites-le en commentaire. »). Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|savoir|sport|faitsdivers|carnet|bonnes\"}";
+  const consigne = "Tu es rédacteur pour Kokoricool, le média local qui fait réagir. À partir de l'information fournie (et uniquement elle, n'invente rien), écris un article en français. TITRE À RÉACTION : une question courte qui donne envie de donner son avis et de partager, du type « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? », « Et si c'était chez vous ? », « Vous en pensez quoi ? » (exemple : « Mur effondré rue X : aurait-on pu l'éviter ? »). Règles absolues : le titre et le texte reposent uniquement sur les faits fournis ; jamais d'accusation ni de sous-entendu contre une personne nommée ; pas de mots comme drame, horreur, choc, scandale ; pas de détails sur des blessés ou des victimes. Puis un chapô d'une phrase avec les faits, un texte de 3 à 5 phrases simples qui donne les faits, la question qui se pose et, si l'info le permet, la position de la mairie ou du responsable, et termine le texte par une question aux lecteurs (« Et vous, qu'en pensez-vous ? Dites-le en commentaire. »). Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|savoir|sport|faitsdivers|carnet|bonnes|maires\"}";
   try {
     const r = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: consigne }, { role: "user", content: String(brut).slice(0, 4000) }], max_tokens: 500 });
     const m = String(r.response || "").match(/\{[\s\S]*\}/);
@@ -159,4 +159,54 @@ export async function blocPartenaires(env, ville) {
   return `<div class="parts" aria-label="Partenaires"><div class="wrap"><span class="parts-titre"><b>Ils nous aident à vous informer</b>Allez chez eux, merci !</span>
     <div class="parts-liste">${r.map((p) => `<a class="part" href="${esc(p.url || "#")}" ${p.url ? 'target="_blank" rel="noopener sponsored"' : ""}><i>${esc(p.emoji || "🏪")}</i><span>${esc(p.nom)}${p.activite ? `<small>${esc(p.activite)}</small>` : ""}</span></a>`).join("")}
     ${libres > 0 ? `<a class="part vide" href="#commerces"><i>＋</i><span>Votre commerce ici<small>${libres} place${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}</small></span></a>` : ""}</div></div></div>`;
+}
+
+
+// ===== « Les maires ont la parole » : chaque maire a un lien personnel, il s'exprime quand il veut =====
+// Le texte arrive en brouillon : Karl (directeur de la publication) le publie d'un clic. Rien n'est modifié sans l'accord du maire.
+SCHEMA_MEDIA.push(`CREATE TABLE IF NOT EXISTS maires (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, commune TEXT NOT NULL, nom TEXT NOT NULL,
+  fonction TEXT NOT NULL DEFAULT 'Maire', jeton TEXT NOT NULL UNIQUE, actif INTEGER NOT NULL DEFAULT 1,
+  cree_le TEXT NOT NULL DEFAULT (datetime('now')))`);
+
+export async function blocMaires(env, ville, nomVille) {
+  const r = (await env.DB.prepare("SELECT slug, titre, chapo, source_nom, publie_le FROM articles WHERE ville = ? AND rubrique = 'maires' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").bind(ville).all()).results;
+  const cartes = r.length ? r.map((a) => `<a class="carte" href="/${ville}/${a.slug}"><div class="visuel bleu">🎙️</div><h3>${esc(a.titre)}</h3><p>${esc(a.source_nom || "")} · ${depuis(a.publie_le)}</p></a>`).join("")
+    : `<div class="carte" style="grid-column:1/-1;padding:18px"><h3>🎙️ La parole est aux maires de ${esc(nomVille)} et des environs</h3><p>Chaque maire du secteur dispose ici d'un espace pour s'adresser directement aux habitants : projets, travaux, annonces, coups de cœur. Kokoricool leur offre la primeur.</p></div>`;
+  return `<section class="bloc" id="maires"><div class="bloc-tete"><h2>🎙️ Les maires ont la parole</h2></div><div class="grille">${cartes}</div></section>`;
+}
+
+const PAGE_MAIRE = (titre, corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titre)} · Kokoricool</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#eef3fc;color:#1d2742}.w{max-width:720px;margin:0 auto;padding:28px 16px}.c{background:#fff;border-radius:22px;padding:22px;margin-bottom:16px}h1{color:#003087;font-size:26px;margin:0 0 6px}h2{font-size:18px;color:#003087}.n{color:#5f6b88;font-size:14.5px}
+label{display:block;font-weight:700;margin:12px 0 6px}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #dfe5f0;border-radius:14px;padding:12px;font:inherit}textarea{min-height:220px}button{margin-top:14px;background:#e30613;color:#fff;border:0;border-radius:999px;padding:13px 24px;font-weight:800;font-size:16px;cursor:pointer}
+.ok{background:#e8f7ee;color:#17693a;border-radius:14px;padding:14px;font-weight:700}li{margin:6px 0}.p{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;background:#fff4d6;color:#8a6200}.p.e{background:#e8f7ee;color:#17693a}</style></head><body><div class="w">${corps}</div></body></html>`;
+
+export async function pageMaire(env, jeton, envoye) {
+  const m = await env.DB.prepare("SELECT * FROM maires WHERE jeton = ? AND actif = 1").bind(jeton).first();
+  if (!m) return null;
+  const v = await env.DB.prepare("SELECT nom FROM villes WHERE slug = ?").bind(m.ville).first();
+  const deja = (await env.DB.prepare("SELECT titre, statut, slug, cree_le FROM articles WHERE ville = ? AND origine = ? ORDER BY cree_le DESC LIMIT 10").bind(m.ville, "maire:" + m.id).all()).results;
+  return PAGE_MAIRE("Les maires ont la parole", `<div class="c"><p class="n">🇫🇷 Kokoricool ${esc(v?.nom || "")} · Les maires ont la parole</p><h1>Bonjour ${esc(m.nom)}</h1>
+    <p>Cet espace est le vôtre, ${esc(m.fonction.toLowerCase())} de ${esc(m.commune)}. Écrivez aux habitants quand vous le souhaitez : projets, travaux, événements, annonces, remerciements. <b>Kokoricool vous offre la primeur</b> et publie votre texte tel quel, sous votre nom.</p>
+    <p class="n">Ce lien est personnel : ne le transmettez pas. Gardez-le dans vos favoris.</p></div>
+    ${envoye ? `<div class="c ok">Merci ! Votre texte est bien reçu. Il sera publié après une relecture rapide (sous 24 h).</div>` : ""}
+    <div class="c"><h2>Nouveau message aux habitants</h2><form method="post">
+      <label for="t">Titre</label><input id="t" name="titre" maxlength="140" required placeholder="Ex. : Les travaux de la place reprennent lundi">
+      <label for="x">Votre texte</label><textarea id="x" name="texte" maxlength="4000" required placeholder="Votre message aux habitants…"></textarea>
+      <p class="n">Pas de propos visant une personne nommée. En période électorale, les textes de promotion de votre action ne peuvent pas être publiés (code électoral).</p>
+      <button>Envoyer mon texte</button></form></div>
+    ${deja.length ? `<div class="c"><h2>Vos textes</h2><ul>${deja.map((a) => `<li>${a.statut === "publie" ? `<span class="p e">En ligne</span> <a href="/${m.ville}/${a.slug}">${esc(a.titre)}</a>` : `<span class="p">En relecture</span> ${esc(a.titre)}`}</li>`).join("")}</ul></div>` : ""}`);
+}
+
+export async function recevoirMaire(env, jeton, f) {
+  const m = await env.DB.prepare("SELECT * FROM maires WHERE jeton = ? AND actif = 1").bind(jeton).first();
+  if (!m) return null;
+  const titre = String(f.get("titre") || "").trim().slice(0, 140), texte = String(f.get("texte") || "").trim().slice(0, 4000);
+  if (!titre || !texte) return { m, ok: false };
+  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE origine = ? AND cree_le > datetime('now', '-1 hour')").bind("maire:" + m.id).first();
+  if (recent.n >= 3) return { m, ok: false };
+  let slug = slugify(titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(m.ville, slug).first()) slug += "-" + Date.now().toString(36);
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    .bind(m.ville, slug, "maires", titre, `${m.fonction} de ${m.commune}, ${m.nom} s'adresse aux habitants.`, texte, `${m.nom}, ${m.fonction.toLowerCase()} de ${m.commune}`, "🎙️", "a_valider", "maire:" + m.id).run();
+  return { m, ok: true, titre };
 }
