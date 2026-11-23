@@ -138,8 +138,23 @@ export default {
     // ===== Lancer les robots à la demande (clé secrète rangée dans Cloudflare) =====
     if (url.pathname === "/robots/lancer" && request.method === "POST") {
       if (!env.ROBOTS_CLE || request.headers.get("x-cle") !== env.ROBOTS_CLE) return new Response("Non", { status: 403 });
-      ctx.waitUntil(lancerRobots(env, ctx));
-      return new Response("Robots lancés");
+      await lancerRobots(env, ctx);
+      return new Response("Robots passés");
+    }
+
+    // ===== Import d'articles préparés par la rédaction (même clé secrète) =====
+    if (url.pathname === "/robots/import" && request.method === "POST") {
+      if (!env.ROBOTS_CLE || request.headers.get("x-cle") !== env.ROBOTS_CLE) return new Response("Non", { status: 403 });
+      await ensureSchema(env.DB);
+      const d = await request.json(), ville = String(d.ville || "").replace(/[^a-z0-9-]/g, "");
+      if (d.supprimer_origines) for (const o of d.supprimer_origines) await env.DB.prepare("DELETE FROM articles WHERE ville = ? AND origine = ?").bind(ville, String(o)).run();
+      let n = 0;
+      for (const a of d.articles || []) {
+        await env.DB.prepare("INSERT OR REPLACE INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, datetime('now', ?))")
+          .bind(ville, a.slug, a.rub, a.titre, a.chapo || null, a.texte || null, a.source || null, a.url || null, a.emoji || null, a.statut === "a_valider" ? "a_valider" : "publie", a.origine || "redaction", a.fb || null, `-${Math.round((a.h || 0) * 60)} minutes`).run();
+        n++;
+      }
+      return new Response(n + " articles");
     }
 
     // ===== Espace personnel d'un maire (lien envoyé par Karl) =====
@@ -271,19 +286,22 @@ export default {
 
 // Les robots du média (chaque matin, ou à la demande depuis le back-office)
 async function lancerRobots(env, ctx) {
+  const taches = [];
+  const attendre = (p) => { taches.push(p); ctx.waitUntil(p); };
   {
     await ensureSchema(env.DB);
     const villes = (await env.DB.prepare("SELECT * FROM villes").all()).results;
     const tache = async (nom, fn) => { try { return await fn(); } catch (e) { console.log("robot " + nom + " : " + e); } };
-    ctx.waitUntil(tache("rappels", () => robotRappels(env)));
+    attendre(tache("rappels", () => robotRappels(env)));
     for (const v of villes) {
-      ctx.waitUntil(tache("bodacc", () => robotBodacc(env, v.slug, v.nom_officiel || v.nom)));
-      ctx.waitUntil(tache("fils", () => robotFils(env, v.slug)));
-      ctx.waitUntil(tache("carburant", () => robotCarburant(env, v)));
-      ctx.waitUntil(tache("veille", () => robotVeille(env, v)));
-      ctx.waitUntil(tache("histoire", async () => { if (!(await env.DB.prepare("SELECT 1 FROM patrimoine WHERE ville = ? LIMIT 1").bind(v.slug).first())) await robotPatrimoine(env, v); return robotHistoire(env, v); }));
-      if (!(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ? AND expire > ?").bind("sante:" + v.slug, Date.now()).first())) ctx.waitUntil(tache("sante", () => robotSante(env, v)));
-      if (new Date().getUTCDate() === 1 || !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("immo:" + v.slug).first())) ctx.waitUntil(tache("immo", () => robotImmo(env, v)));
+      attendre(tache("bodacc", () => robotBodacc(env, v.slug, v.nom_officiel || v.nom)));
+      attendre(tache("fils", () => robotFils(env, v.slug)));
+      attendre(tache("carburant", () => robotCarburant(env, v)));
+      attendre(tache("veille", () => robotVeille(env, v)));
+      attendre(tache("histoire", async () => { if (!(await env.DB.prepare("SELECT 1 FROM patrimoine WHERE ville = ? LIMIT 1").bind(v.slug).first())) await robotPatrimoine(env, v); return robotHistoire(env, v); }));
+      if (!(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ? AND expire > ?").bind("sante:" + v.slug, Date.now()).first())) attendre(tache("sante", () => robotSante(env, v)));
+      if (new Date().getUTCDate() === 1 || !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("immo:" + v.slug).first())) attendre(tache("immo", () => robotImmo(env, v)));
     }
   }
+  return Promise.all(taches);
 }
