@@ -63,8 +63,20 @@
 ### 📢 Petites annonces
 - Déposées par les habitants (gratuit), contrôlées avant publication
 
-### 💐 Carnet
-- Uniquement les avis envoyés par les familles (option payante). Jamais de fichier de décès.
+### 🎂 Les petits bonheurs (ex-Carnet)
+- Naissances, mariages, anniversaires, réussites (bac, permis, médailles), envoyés par les familles. **Pas d'avis de décès** (décision de Karl, 23/11/2026 : « Kokoricool, c'est pas cool ça »).
+
+### ⚖️ Au tribunal
+- Audiences publiques du tribunal judiciaire (Chartres pour l'Eure-et-Loir), communiqués du parquet. **Jamais le nom de la personne jugée**, pas de détails sordides ; présomption d'innocence.
+
+### 🌾 Terres de chez nous (agriculture, Beauce)
+- Chambre d'agriculture d'Eure-et-Loir, Agreste (statistiques agricoles), Météo-France, foires et comices, coopératives, marchés.
+
+### ❓ Le quiz de la semaine
+- « Connais-tu vraiment Châteaudun ? » : 10 questions préparées par l'IA à partir de la réserve d'histoire (rues, monuments, dates). À construire.
+
+### 📸 Vos photos
+- Les lecteurs envoient leurs photos de la ville ; la plus belle de la semaine passe à la une. À construire (stockage photos Cloudflare R2, offre gratuite).
 
 ### 👀 Vous ne le saviez pas ! (histoire, monuments, chaque rue, dates)
 - **Toutes les rues** : Base Adresse Nationale (liste officielle) → pour chaque rue : qui était la personne, pourquoi ce nom, ce qu'il s'y est passé
