@@ -6,6 +6,9 @@ import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
+import LOGO_MEDIA from "./img/logo-media.webp";
+import LOGO_MEDIA_C from "./img/logo-media-complet.webp";
+import PIN from "./img/pin.webp";
 import BADGE from "./img/badge.webp";
 import INTERVENANTE from "./img/intervenante.webp";
 import I_menage from "./img/icones/menage.webp";
@@ -37,7 +40,7 @@ import Q_demenagement from "./img/photo-demenagement.webp";
 import Q_repas from "./img/photo-repas.webp";
 import Q_vitres from "./img/photo-vitres.webp";
 import Q_menage from "./img/photo-menage.webp";
-const IMAGES = { "/img/karl.webp": KARL, "/img/photo-demenagement.webp": Q_demenagement, "/img/photo-repas.webp": Q_repas, "/img/photo-vitres.webp": Q_vitres, "/img/photo-menage.webp": Q_menage, "/img/photo-chien.webp": P_chien, "/img/photo-repassage.webp": P_repassage, "/img/photo-jardin.webp": P_jardin, "/img/photo-bricolage.webp": P_bricolage, "/img/icones/grand.webp": N_grand, "/img/icones/vitres.webp": N_vitres, "/img/icones/maison.webp": N_maison, "/img/icones/informatique.webp": N_informatique, "/img/icones/enfants.webp": N_enfants, "/img/logo-toit.webp": L_toit, "/img/logo-mot.webp": L_mot, "/img/logo-sourire.webp": L_sourire, "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
+const IMAGES = { "/img/karl.webp": KARL, "/img/photo-demenagement.webp": Q_demenagement, "/img/photo-repas.webp": Q_repas, "/img/photo-vitres.webp": Q_vitres, "/img/photo-menage.webp": Q_menage, "/img/photo-chien.webp": P_chien, "/img/photo-repassage.webp": P_repassage, "/img/photo-jardin.webp": P_jardin, "/img/photo-bricolage.webp": P_bricolage, "/img/icones/grand.webp": N_grand, "/img/icones/vitres.webp": N_vitres, "/img/icones/maison.webp": N_maison, "/img/icones/informatique.webp": N_informatique, "/img/icones/enfants.webp": N_enfants, "/img/logo-toit.webp": L_toit, "/img/logo-mot.webp": L_mot, "/img/logo-sourire.webp": L_sourire, "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/logo-media.webp": LOGO_MEDIA, "/img/logo-media-complet.webp": LOGO_MEDIA_C, "/img/pin.webp": PIN, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
 
 const SCHEMA_BASE = [
   `CREATE TABLE IF NOT EXISTS demandes (
@@ -107,10 +110,10 @@ const MENTIONS = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><me
 
 const escH = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function pageAccueil(villes) {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kokoricool · 100 % français, gratuit, libre et local</title><meta name="description" content="Kokoricool, 100 % français, gratuit, libre et local : l'actu et les bons plans de votre ville."><link rel="icon" href="/img/logo-toit.webp">
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kokoricool · 100 % français, gratuit, libre et local</title><meta name="description" content="Kokoricool, 100 % français, gratuit, libre et local : l'actu et les bons plans de votre ville."><link rel="icon" href="/img/pin.webp">
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#eef3fc;color:#1d2742}.w{max-width:760px;margin:0 auto;padding:50px 20px;text-align:center}img{height:90px}h1{color:#003087;font-size:clamp(24px,4vw,34px)}p{color:#5f6b88}
 .v{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}.v a{background:#fff;border:1.5px solid #dfe5f0;border-radius:999px;padding:12px 20px;color:#003087;font-weight:700;text-decoration:none}.v a:hover{border-color:#e30613}</style></head>
-<body><div class="w"><img src="/img/logo.webp" alt="KokoriCool"><h1>🇫🇷 100 % français, gratuit, libre et local</h1><p>L'actu et les bons plans de votre ville. Choisissez la vôtre :</p>
+<body><div class="w"><img src="/img/logo-media-complet.webp" alt="Kokoricool, le média 100 % français, gratuit, libre et local" style="height:auto;width:min(560px,100%)"><h1 style="position:absolute;left:-9999px">Kokoricool</h1><p>L'actu et les bons plans de votre ville. Choisissez la vôtre :</p>
 <div class="v">${villes.map((v) => `<a href="/${v.slug}">${escH(v.nom)}</a>`).join("") || "<p>Bientôt en ligne.</p>"}</div></div></body></html>`;
 }
 

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#003087">
 <title>Kokoricool {{VILLE}} · 100 % français, gratuit, libre et surtout 100 % {{VILLE}}</title>
 <meta name="description" content="Kokoricool {{VILLE}}, le média français de proximité 100 % gratuit : faits divers, sorties, vie quotidienne, commerces qui ouvrent et ferment, bons plans, emploi, sport, tribunal, agriculture et quiz de {{VILLE}} et alentours.">
-<link rel="icon" href="/img/logo-toit.webp">
+<link rel="icon" href="/img/pin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,6 +42,9 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 .tete .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap}
 .marque{display:flex;align-items:center;gap:14px}
 .marque img{height:54px;width:auto}
+.logo-ville{display:grid;gap:6px;justify-items:start}.logo-ville img{height:62px;width:auto}
+.lv-base{font:800 13.5px var(--titre);text-transform:uppercase;letter-spacing:.9px;color:#00309a}.lv-base b{color:var(--rouge);font-weight:900}
+@media (max-width:600px){.logo-ville img{height:34px}.lv-base{font-size:10.5px;letter-spacing:.4px}}
 .marque-txt{display:grid;line-height:1.1}
 .marque-txt b{font:800 22px var(--titre);color:var(--bleu)}
 .marque-txt b span{color:var(--rouge)}
@@ -199,7 +202,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <!-- Toujours en haut : le réseau de services -->
 <div class="offert">
   <div class="wrap">
-    <span><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span><b>Kokoricool</b> · 100 % français, gratuit, libre et surtout 100 % {{VILLE}}</span>
+    <span><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span><b>Kokoricool {{VILLE}}</b> · l'actu de ta ville en direct</span>
     <span class="offert-liens"><a href="#proposer">Proposer une info</a><a class="rouge" href="#commerces">Inscrire mon commerce</a></span>
   </div>
 </div>
@@ -207,8 +210,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <div class="tete">
   <div class="wrap">
     <a class="marque" href="/{{SLUG}}">
-      <img src="/img/logo.webp" alt="KokoriCool" width="1344" height="636">
-      <span class="marque-txt"><b>Kokoricool <span>{{VILLE}}</span></b><small>100 % français, gratuit, libre et surtout 100 % {{VILLE}}</small></span>
+      <span class="logo-ville"><img src="/img/logo-media.webp" alt="Kokoricool {{VILLE}}" width="1000" height="181"><span class="lv-base">Le média 100 % français, gratuit, libre et surtout <b>100 % {{VILLE}}</b></span></span>
     </a>
     <div class="date"><span id="date">{{VILLE}} et alentours</span><!--METEO--></div>
   </div>
