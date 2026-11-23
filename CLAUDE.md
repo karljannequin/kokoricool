@@ -27,7 +27,7 @@
 
 ## Objectifs
 - **Pas de ligne éditoriale affichée (Karl, 23/11/2026)** : Kokoricool est « libre » et suit les tendances du moment (ce qui fait parler, ce qui se partage). Seuls les garde-fous juridiques restent fixes (faits sourcés, pas d'accusation, vie privée, deux camps en politique).
-- **Signature (Karl, 23/11/2026)** : « 100 % français, gratuit, libre et dunois » (le nom des habitants change avec chaque ville : vendômois à Vendôme… ; champ « Habitants » de la fiche ville).
+- **Signature (Karl, 23/11/2026)** : générale « 100 % français, gratuit, libre et local » (accueil, Facebook national, présentations) ; par ville, « local » devient le nom des habitants : « 100 % français, gratuit, libre et dunois » (le nom des habitants change avec chaque ville : vendômois à Vendôme… ; champ « Habitants » de la fiche ville).
 - **Ordre des objectifs (Karl, 23/11/2026)** : 1) **créer du trafic à fond** ; 2) **vendre des encarts** aux commerçants ensuite ; 3) **être LE média de la ville**, celui que tout le monde lit en premier.
 - **Objectif personnel de Karl : 5 000 € par mois de revenu, toutes activités confondues** (CONTROLATOR, ZeBooster, Yellow, Kokoricool…). Le média n'a pas à tout porter.
 - **Objectif du média : environ 150 € par mois et par ville**, par les commerçants, sans démarchage. Viser d'abord une dizaine de villes autour de Vendôme (Vendôme, Châteaudun, puis d'autres).

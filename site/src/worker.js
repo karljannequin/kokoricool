@@ -106,10 +106,10 @@ const MENTIONS = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><me
 
 const escH = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function pageAccueil(villes) {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kokoricool · Le média français de proximité 100 % gratuit</title><meta name="description" content="Kokoricool, le média français de proximité 100 % gratuit : l'actu et les bons plans de votre ville."><link rel="icon" href="/img/logo-toit.webp">
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kokoricool · 100 % français, gratuit, libre et local</title><meta name="description" content="Kokoricool, 100 % français, gratuit, libre et local : l'actu et les bons plans de votre ville."><link rel="icon" href="/img/logo-toit.webp">
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#eef3fc;color:#1d2742}.w{max-width:760px;margin:0 auto;padding:50px 20px;text-align:center}img{height:90px}h1{color:#003087;font-size:clamp(24px,4vw,34px)}p{color:#5f6b88}
 .v{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}.v a{background:#fff;border:1.5px solid #dfe5f0;border-radius:999px;padding:12px 20px;color:#003087;font-weight:700;text-decoration:none}.v a:hover{border-color:#e30613}</style></head>
-<body><div class="w"><img src="/img/logo.webp" alt="KokoriCool"><h1>🇫🇷 Le média français de proximité 100 % gratuit</h1><p>L'actu et les bons plans de votre ville. Choisissez la vôtre :</p>
+<body><div class="w"><img src="/img/logo.webp" alt="KokoriCool"><h1>🇫🇷 100 % français, gratuit, libre et local</h1><p>L'actu et les bons plans de votre ville. Choisissez la vôtre :</p>
 <div class="v">${villes.map((v) => `<a href="/${v.slug}">${escH(v.nom)}</a>`).join("") || "<p>Bientôt en ligne.</p>"}</div></div></body></html>`;
 }
 
@@ -155,7 +155,7 @@ export default {
         }
         const v = villes.find((x) => x.slug === m[1]);
         if (v) {
-          const gab = GABARIT.replaceAll("{{VILLE}}", escH(v.nom)).replaceAll("{{SLUG}}", v.slug).replaceAll("{{GENTILE}}", escH(v.gentile || v.nom)).replace("<!--PARTENAIRES-->", await blocPartenaires(env, v.slug));
+          const gab = GABARIT.replaceAll("{{VILLE}}", escH(v.nom)).replaceAll("{{SLUG}}", v.slug).replaceAll("{{GENTILE}}", escH(v.gentile || "local")).replace("<!--PARTENAIRES-->", await blocPartenaires(env, v.slug));
           const h = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" };
           if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, v.slug));
           if (!m[2]) {
