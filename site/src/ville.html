@@ -9,16 +9,16 @@
 <link rel="icon" href="/img/pin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Figtree:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Figtree:wght@900&display=swap" rel="stylesheet">
 <style>
 /* Kokoricool Média : même charte que le site, ton journal léger. */
 :root{--bleu:#003087;--bleu-nuit:#001a52;--rouge:#e30613;--ciel:#eef3fc;--gris:#f3f5fa;--trait:#dfe5f0;--texte:#1d2742;--doux:#5f6b88;--jaune:#ffc531;--herbe:#3f9a45;
---titre:Montserrat,"Arial Black",system-ui,sans-serif;--corps:Inter,system-ui,sans-serif;--journal:"Source Serif 4",Georgia,serif;--main:Kalam,cursive}
+--titre:Montserrat,"Arial Black",system-ui,sans-serif;--corps:Inter,system-ui,sans-serif;--journal:"Barlow Condensed","Arial Narrow",sans-serif;--main:Kalam,cursive}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--corps);color:var(--texte);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.18;font-weight:700;text-wrap:balance;letter-spacing:-.2px}
+h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:700;text-wrap:balance;letter-spacing:0}
 .bloc-tete h2,.fil h2{font-family:var(--titre);font-weight:800;color:var(--bleu);letter-spacing:0}
 .sur{font:700 12px var(--titre);letter-spacing:2px;text-transform:uppercase;color:var(--rouge)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:700 14.5px var(--corps);border-radius:999px;padding:11px 20px;transition:transform .15s,background .2s}
@@ -70,7 +70,7 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.18;font-weight:7
 .visuel.jaune{background:linear-gradient(135deg,#fff1cc,#ffe39a)}
 .tag{position:absolute;top:12px;left:12px;background:#fff;color:var(--bleu);border-radius:999px;padding:4px 11px;font:700 12px var(--corps)}
 .article-big .visuel{aspect-ratio:2/1}
-.article-big h1{font-size:clamp(24px,3vw,34px);margin:14px 0 8px}
+.article-big h1{font-size:clamp(30px,3.6vw,44px);margin:14px 0 8px}
 .chapo{color:var(--doux);font-size:16.5px}
 .meta{font-size:13px;color:var(--doux);margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .lire{color:var(--rouge);font-weight:700}
@@ -78,14 +78,14 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.18;font-weight:7
 .cote-tit{font:800 15px var(--titre);color:var(--rouge);text-transform:uppercase;letter-spacing:.6px;padding:12px 0 6px}
 .ligne-info{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--trait)}
 .ligne-info .heure{font:700 12.5px var(--corps);color:var(--rouge);padding-top:3px}
-.ligne-info h3{font-size:16px;line-height:1.3;margin-top:4px}
+.ligne-info h3{font-size:20px;line-height:1.15;margin-top:4px}
 .ligne-info:hover h3,.fil-item:hover h3{color:var(--rouge)}
 .lab{display:inline-block;font:700 11.5px var(--corps);border-radius:999px;padding:2px 9px;background:#eef3fc;color:var(--bleu)}
 .lab.rouge{background:#fde8ea;color:#b0040f}.lab.jaune{background:#fff4d6;color:#8a6200}.lab.vert{background:#e3f5ea;color:#17693a}
 .fil{margin-top:30px}.fil h2{font-size:24px;margin-bottom:14px}
 .fil-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .fil-item{background:#fff;border:1.5px solid var(--trait);border-radius:18px;padding:16px 18px;display:grid;gap:6px;align-content:start}
-.fil-item .lab{justify-self:start}.fil-item h3{font-size:17px;line-height:1.3}.fil-item p{font-size:13px;color:var(--doux)}
+.fil-item .lab{justify-self:start}.fil-item h3{font-size:21px;line-height:1.15}.fil-item p{font-size:13px;color:var(--doux)}
 @media (max-width:1000px){.fil-grid{grid-template-columns:minmax(0,1fr)}}
 .mini{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start}
 .mini .visuel{aspect-ratio:1;font-size:34px;border-radius:14px}
