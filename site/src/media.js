@@ -215,7 +215,7 @@ export async function recevoirMaire(env, jeton, f) {
 // ===== Le logo qui vit avec l'actu : le détail sur le « i » change selon la une (Karl, 23/11/2026) =====
 const DETAILS = {
   pin: `<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1a10 10 0 0 0-10 10c0 7 10 18 10 18s10-11 10-18A10 10 0 0 0 12 1z" fill="#e30613"/><circle cx="12" cy="11" r="4" fill="#fff"/></svg>`,
-  hautparleur: `<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 9h5l14-7v22L8 17H3z" fill="#e30613"/><rect x="5" y="17" width="4" height="7" rx="1.5" fill="#e30613"/><path d="M25 8c2 1.5 2 8.5 0 10M28 5c4 3 4 13 0 16" stroke="#e30613" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+  hautparleur: `<svg viewBox="0 0 34 30" aria-hidden="true"><g transform="rotate(-22 17 15)"><rect x="3" y="11" width="6" height="9" rx="1.5" fill="#e30613"/><path d="M9 11l13-7v23l-13-7z" fill="#e30613"/><path d="M25.5 11c1.6 1.4 1.6 7.6 0 9M28.5 8c3.4 3 3.4 12 0 15" stroke="#e30613" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg>`,
   guillemets: `<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M3 2h24a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H13l-7 5v-5H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#e30613"/><circle cx="9" cy="11" r="2.2" fill="#fff"/><circle cx="15" cy="11" r="2.2" fill="#fff"/><circle cx="21" cy="11" r="2.2" fill="#fff"/></svg>`,
   ballon: `<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="#e30613" stroke-width="2.4"/><path d="M13 7.5l5 3.6-1.9 5.9H9.9L8 11.1z" fill="#e30613"/><path d="M13 7.5V2M18 11.1l5-1.6M16.1 17l3.2 4.4M9.9 17l-3.2 4.4M8 11.1l-5-1.6" stroke="#e30613" stroke-width="1.8"/></svg>`,
   epi: `<svg viewBox="0 0 22 30" aria-hidden="true"><path d="M11 29V10" stroke="#e30613" stroke-width="2.2" stroke-linecap="round"/><g fill="#e30613"><ellipse cx="11" cy="5" rx="3" ry="4.5"/><ellipse cx="6.5" cy="11" rx="2.6" ry="4" transform="rotate(-30 6.5 11)"/><ellipse cx="15.5" cy="11" rx="2.6" ry="4" transform="rotate(30 15.5 11)"/><ellipse cx="6.5" cy="18" rx="2.6" ry="4" transform="rotate(-30 6.5 18)"/><ellipse cx="15.5" cy="18" rx="2.6" ry="4" transform="rotate(30 15.5 18)"/></g></svg>`,
@@ -229,6 +229,6 @@ export async function logoDetail(env, ville) {
   if (une && DETAIL_PAR_RUBRIQUE[une.rubrique] && Date.now() - new Date(une.publie_le + "Z").getTime() < 6 * 36e5) return DETAILS[DETAIL_PAR_RUBRIQUE[une.rubrique]];
   const m = new Date(), j = m.getUTCDate();
   if (m.getUTCMonth() === 11 && j <= 26) return DETAILS.sapin;
-  return DETAILS.pin;
+  return DETAILS.hautparleur;
 }
 export const LOGO_DETAILS = DETAILS;
