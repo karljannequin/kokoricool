@@ -1,6 +1,6 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import ACCUEIL from "./index.html";
-import VENDOME from "./vendome.html";
+import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires } from "./media.js";
@@ -63,6 +63,7 @@ let schemaOk = false;
 async function ensureSchema(db) {
   if (schemaOk) return;
   await db.batch(SCHEMA.map((q) => db.prepare(q)));
+  for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
   schemaOk = true;
 }
 
@@ -103,6 +104,15 @@ const MENTIONS = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><me
 <h2>Crédit d'impôt</h2><p>Article 199 sexdecies du Code général des impôts, pour les services éligibles, dans les conditions et limites en vigueur.</p>
 <h2>Droit applicable</h2><p>Le présent site est soumis au droit français.</p></body></html>`;
 
+const escH = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function pageAccueil(villes) {
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kokoricool · Le média français de proximité 100 % gratuit</title><meta name="description" content="Kokoricool, le média français de proximité 100 % gratuit : l'actu et les bons plans de votre ville."><link rel="icon" href="/img/logo-toit.webp">
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#eef3fc;color:#1d2742}.w{max-width:760px;margin:0 auto;padding:50px 20px;text-align:center}img{height:90px}h1{color:#003087;font-size:clamp(24px,4vw,34px)}p{color:#5f6b88}
+.v{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}.v a{background:#fff;border:1.5px solid #dfe5f0;border-radius:999px;padding:12px 20px;color:#003087;font-weight:700;text-decoration:none}.v a:hover{border-color:#e30613}</style></head>
+<body><div class="w"><img src="/img/logo.webp" alt="KokoriCool"><h1>🇫🇷 Le média français de proximité 100 % gratuit</h1><p>L'actu et les bons plans de votre ville. Choisissez la vôtre :</p>
+<div class="v">${villes.map((v) => `<a href="/${v.slug}">${escH(v.nom)}</a>`).join("") || "<p>Bientôt en ligne.</p>"}</div></div></body></html>`;
+}
+
 const json = (o, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 const txt = (v, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -120,26 +130,34 @@ export default {
     // Le média est l'accueil ; l'aide à domicile est sur /maison
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema);
 
-    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/vendome" || url.pathname === "/vendome/")) {
-      await ensureSchema(env.DB);
-      if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, "vendome"));
-      const une = await blocUne(env, "vendome");
-      let page = VENDOME.replace("<!--METEO-->", await meteo(env, 47.79, 1.07));
-      if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
-      page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, "vendome")).replace("<!--PARTENAIRES-->", await blocPartenaires(env, "vendome"));
-      return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } });
-    }
-
-    if (request.method === "GET" && url.pathname === "/vendome/nouvelles-entreprises") {
-      await ensureSchema(env.DB);
-      return new Response(await pageEntreprises(env, "vendome", VENDOME.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--PARTENAIRES-->", await blocPartenaires(env, "vendome"))), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
-    }
-
-    const mArt = url.pathname.match(/^\/(vendome)\/([a-z0-9-]{1,90})$/);
-    if (request.method === "GET" && mArt) {
-      await ensureSchema(env.DB);
-      const page = await pageArticle(env, mArt[1], mArt[2], VENDOME.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--PARTENAIRES-->", await blocPartenaires(env, mArt[1])));
-      if (page) { ctx.waitUntil(compterVue(env, mArt[1])); return new Response(page, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" } }); }
+    // ===== Le média : une page par ville (villes enregistrées dans la base, jamais dans le code) =====
+    if (request.method === "GET") {
+      const m = url.pathname.match(/^\/(?:([a-z0-9-]{2,40})(?:\/([a-z0-9-]{1,90}))?\/?)?$/);
+      if (m && !["maison", "admin", "api", "img", "mentions-legales"].includes(m[1] || "")) {
+        await ensureSchema(env.DB);
+        const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
+        if (!m[1]) {
+          if (villes.length === 1) return Response.redirect(url.origin + "/" + villes[0].slug, 302);
+          return new Response(pageAccueil(villes), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+        }
+        const v = villes.find((x) => x.slug === m[1]);
+        if (v) {
+          const gab = GABARIT.replaceAll("{{VILLE}}", escH(v.nom)).replaceAll("{{SLUG}}", v.slug).replace("<!--PARTENAIRES-->", await blocPartenaires(env, v.slug));
+          const h = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" };
+          if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, v.slug));
+          if (!m[2]) {
+            let page = gab.replace("<!--METEO-->", v.lat ? await meteo(env, v.lat, v.lon) : "");
+            const une = await blocUne(env, v.slug);
+            if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
+            page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom));
+            return new Response(page, { headers: h });
+          }
+          const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "");
+          if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
+          const page = await pageArticle(env, v.slug, m[2], nu);
+          if (page) return new Response(page, { headers: h });
+        }
+      }
     }
 
     if (request.method === "POST" && url.pathname === "/api/info") {
@@ -223,6 +241,7 @@ export default {
   // Tâche planifiée (chaque jour) : les robots du média
   async scheduled(event, env, ctx) {
     await ensureSchema(env.DB);
-    ctx.waitUntil(robotBodacc(env, "vendome", "Vendôme"));
+    const villes = (await env.DB.prepare("SELECT slug, nom, nom_officiel FROM villes").all()).results;
+    for (const v of villes) ctx.waitUntil(robotBodacc(env, v.slug, v.nom_officiel || v.nom));
   },
 };

@@ -47,7 +47,7 @@ export async function pageArticle(env, ville, slug, gabarit) {
     ${a.chapo ? `<p class="chapo" style="font-weight:600">${esc(a.chapo)}</p>` : ""}
     <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${String(a.texte || "").split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
     <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p></section>`;
-  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(a.titre)} · Kokoricool Vendôme</title>`);
+  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(a.titre)} · Kokoricool</title>`);
 }
 
 // Météo du jour (Open-Meteo, gratuit, sans clé), mise en cache 3 h
@@ -128,24 +128,24 @@ export async function robotBodacc(env, ville, nomOfficiel) {
 
 // Bloc « Ça ouvre, ça change » sur la page de la ville
 const ETIQ = { ouverture: "🎉 Nouveau", reprise: "🔄 Reprise", fermeture: "👋 Fermeture", liquidation: "⚠️ Liquidation judiciaire", redressement: "🛠️ Redressement judiciaire · l'activité continue", sauvegarde: "🛟 Procédure de sauvegarde · l'activité continue", cession: "🔄 Cession décidée par le tribunal" };
-export async function blocOuvertures(env, ville) {
+export async function blocOuvertures(env, ville, nomVille) {
   const r = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? ORDER BY date_annonce DESC LIMIT 8").bind(ville).all()).results;
   if (!r.length) return "";
   const d = (s) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-  return `<section class="bloc" id="ouvertures"><div class="bloc-tete"><h2>Ils ouvrent, ils ferment à ${ville === "vendome" ? "Vendôme" : esc(ville)}</h2><a href="/${ville}/nouvelles-entreprises">Tout voir →</a></div>
+  return `<section class="bloc" id="ouvertures"><div class="bloc-tete"><h2>Ils ouvrent, ils ferment à ${esc(nomVille || ville)}</h2><a href="/${ville}/nouvelles-entreprises">Tout voir →</a></div>
     <div class="ouv-grid">${r.map((e) => `<div class="ouv"><span class="ouv-type ${e.type}">${ETIQ[e.type] || e.type}</span><b>${esc(e.nom)}</b><span>${esc(e.activite || "")}</span><small>${e.rue ? esc(e.rue) + " · " : ""}${d(e.date_annonce)}</small></div>`).join("")}</div>
     <p class="note-src">Source : annonces légales officielles (BODACC). <a href="/${ville}/nouvelles-entreprises">Vous êtes concerné ? Complétez votre fiche gratuitement.</a></p></section>`;
 }
 
-export async function pageEntreprises(env, ville, gabarit) {
+export async function pageEntreprises(env, ville, gabarit, nomVille) {
   const r = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? ORDER BY date_annonce DESC LIMIT 100").bind(ville).all()).results;
   const d = (s) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const corps = `<section class="wrap" style="padding-block:28px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité</a></p>
-    <h1 style="font-size:clamp(26px,3.4vw,38px);margin:10px 0">Ils ouvrent, ils ferment à Vendôme</h1>
+    <h1 style="font-size:clamp(26px,3.4vw,38px);margin:10px 0">Ils ouvrent, ils ferment à ${esc(nomVille)}</h1>
     <p class="chapo">Créations, reprises, fermetures et procédures judiciaires des entreprises, d'après les annonces légales officielles, mises à jour chaque jour. Un redressement ou une sauvegarde ne signifie pas une fermeture : l'activité continue.</p>
     <div class="ouv-grid" style="margin-top:18px">${r.map((e) => `<div class="ouv"><span class="ouv-type ${e.type}">${ETIQ[e.type] || e.type}</span><b>${esc(e.nom)}</b><span>${esc(e.activite || "")}</span><small>${e.rue ? esc(e.rue) + " · " : ""}${d(e.date_annonce)}</small></div>`).join("") || "<p>Rien pour l'instant.</p>"}</div>
     <p class="note-src" style="margin-top:16px">Source : BODACC (Bulletin officiel des annonces civiles et commerciales), données publiques. Nous ne publions ni le nom des entrepreneurs individuels, ni leur adresse précise. Une erreur, une demande de retrait ? Écrivez-nous via « Proposer une info ».</p></section>`;
-  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, "<title>Nouvelles entreprises à Vendôme · Kokoricool</title>");
+  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>Nouvelles entreprises à ${esc(nomVille)} · Kokoricool</title>`);
 }
 
 // ===== Bandeau « Ils nous aident à vous informer » (partenaires payants de la ville) =====

@@ -6,7 +6,8 @@ import { RUBRIQUES, esc as escM, slugify, rediger } from "./media.js";
 export const SCHEMA_ADMIN = [
   `CREATE TABLE IF NOT EXISTS villes (
     slug TEXT PRIMARY KEY, nom TEXT NOT NULL, cree_le TEXT NOT NULL DEFAULT (datetime('now')),
-    fb_page_url TEXT, fb_groupe_url TEXT, fb_connecte INTEGER NOT NULL DEFAULT 0)`,
+    fb_page_url TEXT, fb_groupe_url TEXT, fb_connecte INTEGER NOT NULL DEFAULT 0,
+    nom_officiel TEXT, lat REAL, lon REAL, code_insee TEXT)`,
   `CREATE TABLE IF NOT EXISTS vues (ville TEXT NOT NULL, jour TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ville, jour))`,
   `CREATE TABLE IF NOT EXISTS publications (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, canal TEXT NOT NULL, titre TEXT,
@@ -154,7 +155,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
       <label class="note" for="a-c">Chapô (une phrase)</label><input id="a-c" name="chapo" maxlength="300" value="${escM(pre.chapo)}">
       <label class="note" for="a-x">Texte</label><textarea id="a-x" name="texte" rows="6" style="font:500 15px system-ui;border:1.5px solid var(--trait);border-radius:12px;padding:10px">${escM(pre.texte)}</textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label class="note" for="a-r">Rubrique</label><select id="a-r" name="rubrique">${opts}</select></div>
-      <div><label class="note" for="a-sn">Source (nom)</label><input id="a-sn" name="source_nom" placeholder="Mairie de Vendôme"></div>
+      <div><label class="note" for="a-sn">Source (nom)</label><input id="a-sn" name="source_nom" placeholder="Mairie"></div>
       <div><label class="note" for="a-su">Source (lien)</label><input id="a-su" name="source_url" type="url" placeholder="https://…"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn rouge" name="statut" value="publie">Publier</button><button class="btn clair" name="statut" value="a_valider">Garder en brouillon</button></div></form></div>`;
     c += `<div class="carte"><h2>Infos proposées par les lecteurs (${infos.length})</h2>${infos.length ? `<table>${infos.map((i) => `<tr><td>${escM(i.texte)}<br><span class="note">${escM(i.contact || "sans contact")} · ${escM(i.cree_le)}</span></td><td style="white-space:nowrap"><a class="btn clair" href="/admin/articles?ville=${ville}&ia=1&brut=${encodeURIComponent(i.texte)}">Rédiger</a> <form method="post" action="/admin/info/ignorer" style="display:inline"><input type="hidden" name="id" value="${i.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair">Ignorer</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucune pour l'instant.</p>`}</div>`;
@@ -212,9 +213,21 @@ export async function routeAdmin(request, env, url, ensureSchema) {
     const f = await request.formData();
     const nom = String(f.get("nom") || "").trim().slice(0, 80);
     const slug = (String(f.get("slug") || "") || nom).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
-    if (nom && slug) await env.DB.prepare(`INSERT INTO villes (slug, nom, fb_page_url, fb_groupe_url) VALUES (?,?,?,?)
-      ON CONFLICT(slug) DO UPDATE SET nom=excluded.nom, fb_page_url=excluded.fb_page_url, fb_groupe_url=excluded.fb_groupe_url`)
-      .bind(slug, nom, String(f.get("fb_page_url") || "").trim().slice(0, 300) || null, String(f.get("fb_groupe_url") || "").trim().slice(0, 300) || null).run();
+    let off = String(f.get("nom_officiel") || "").trim().slice(0, 80) || nom, lat = null, lon = null, insee = null;
+    const geo = String(f.get("geo") || "").match(/(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)/);
+    if (geo) { lat = Number(geo[1]); lon = Number(geo[2]); }
+    else {
+      // Coordonnées et code INSEE trouvés automatiquement (API Géo de l'État, gratuite)
+      try {
+        const r = await fetch(`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(off)}&fields=nom,code,centre,population&boost=population&limit=1`);
+        const c = (await r.json())[0];
+        if (c) { lat = c.centre.coordinates[1]; lon = c.centre.coordinates[0]; insee = c.code; off = c.nom; }
+      } catch (e) {}
+    }
+    if (nom && slug) await env.DB.prepare(`INSERT INTO villes (slug, nom, fb_page_url, fb_groupe_url, nom_officiel, lat, lon, code_insee) VALUES (?,?,?,?,?,?,?,?)
+      ON CONFLICT(slug) DO UPDATE SET nom=excluded.nom, fb_page_url=excluded.fb_page_url, fb_groupe_url=excluded.fb_groupe_url, nom_officiel=excluded.nom_officiel,
+      lat=COALESCE(excluded.lat, villes.lat), lon=COALESCE(excluded.lon, villes.lon), code_insee=COALESCE(excluded.code_insee, villes.code_insee)`)
+      .bind(slug, nom, String(f.get("fb_page_url") || "").trim().slice(0, 300) || null, String(f.get("fb_groupe_url") || "").trim().slice(0, 300) || null, off, lat, lon, insee).run();
     return new Response(null, { status: 303, headers: { location: "/admin?ville=" + slug } });
   }
 
@@ -261,6 +274,8 @@ export async function routeAdmin(request, env, url, ensureSchema) {
       <div><label class="note" for="v-slug">Adresse de la page</label><input id="v-slug" name="slug" value="${esc(choix?.slug || "")}" placeholder="vendome"></div>
       <div><label class="note" for="v-page">Page Facebook (adresse)</label><input id="v-page" name="fb_page_url" type="url" value="${esc(choix?.fb_page_url || "")}" placeholder="https://www.facebook.com/…"></div>
       <div><label class="note" for="v-grp">Groupe Facebook (adresse)</label><input id="v-grp" name="fb_groupe_url" type="url" value="${esc(choix?.fb_groupe_url || "")}" placeholder="https://www.facebook.com/groups/…"></div>
+      <div><label class="note" for="v-off">Nom officiel (annonces légales)</label><input id="v-off" name="nom_officiel" value="${esc(choix?.nom_officiel || "")}" placeholder="Châteaudun"></div>
+      <div><label class="note" for="v-geo">Latitude, longitude (météo)</label><input id="v-geo" name="geo" value="${choix?.lat ? esc(choix.lat + ", " + choix.lon) : ""}" placeholder="trouvé automatiquement"></div>
       <div style="grid-column:1/-1"><button class="btn">Enregistrer</button> <span class="note">Changer le nom crée une nouvelle ville si l'adresse change.</span></div>
     </form></div>`;
   return html(PAGE("Tableau de bord", corps));

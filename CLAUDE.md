@@ -29,7 +29,7 @@
 - **Objectif personnel de Karl : 5 000 € par mois de revenu, toutes activités confondues** (CONTROLATOR, ZeBooster, Yellow, Kokoricool…). Le média n'a pas à tout porter.
 - **Objectif du média : environ 150 € par mois et par ville**, par les commerçants, sans démarchage. Viser d'abord une dizaine de villes autour de Vendôme (Vendôme, Châteaudun, puis d'autres).
 - **Le média sert aussi les autres activités** : faire connaître ZeBooster aux commerçants, Speedy Pizz, Hébergements insolites, CONTROLATOR.
-- **Test de 3 mois à Vendôme**, objectifs : 1 000 membres dans le groupe Facebook, 3 000 visites par mois sur le site, 50 commerçants inscrits gratuitement. Si c'est atteint : mises en avant payantes, puis Châteaudun.
+- **Lancement (décidé par Karl le 23/11/2026) : Châteaudun en premier, Vendôme en deuxième.** Objectifs chiffrés, barrières, trame de la journée et process : `docs/trame-et-process.md`. Le site gère déjà plusieurs villes (`/chateaudun`, `/vendome`) : une ville = une ligne de la table `villes`, ajoutée dans le back-office, jamais dans le code.
 - **Rester gratuit au maximum. Demander à Karl avant toute dépense.**
 
 ## Le contenu (par ordre d'importance)
