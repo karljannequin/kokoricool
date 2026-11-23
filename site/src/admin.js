@@ -182,6 +182,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
       <label class="note" for="a-t">Titre</label><input id="a-t" name="titre" required maxlength="140" value="${escM(pre.titre)}">
       <label class="note" for="a-c">Chapô (une phrase)</label><input id="a-c" name="chapo" maxlength="300" value="${escM(pre.chapo)}">
       <label class="note" for="a-x">Texte</label><textarea id="a-x" name="texte" rows="6" style="font:500 15px system-ui;border:1.5px solid var(--trait);border-radius:12px;padding:10px">${escM(pre.texte)}</textarea>
+      <label class="note" for="a-fb">Message Facebook (ton franc-parler, à copier sur la Page)</label><textarea id="a-fb" name="fb_texte" rows="3" style="font:500 15px system-ui;border:1.5px solid var(--trait);border-radius:12px;padding:10px">${escM(pre.facebook || "")}</textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label class="note" for="a-r">Rubrique</label><select id="a-r" name="rubrique">${opts}</select></div>
       <div><label class="note" for="a-sn">Source (nom)</label><input id="a-sn" name="source_nom" placeholder="Mairie"></div>
       <div><label class="note" for="a-su">Source (lien)</label><input id="a-su" name="source_url" type="url" placeholder="https://…"></div></div>
@@ -222,8 +223,8 @@ export async function routeAdmin(request, env, url, ensureSchema) {
     let slug = slugify(titre); const ex = await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(ville, slug).first();
     if (ex) slug += "-" + Date.now().toString(36).slice(-4);
     const rub = Object.keys(RUBRIQUES).includes(g("rubrique", 20)) ? g("rubrique", 20) : "actu";
-    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-      .bind(ville, slug, rub, titre, g("chapo", 300), g("texte", 6000), g("source_nom", 120), g("source_url", 400), statut, "saisie", statut === "publie" ? new Date().toISOString().slice(0, 19).replace("T", " ") : null).run();
+    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(ville, slug, rub, titre, g("chapo", 300), g("texte", 6000), g("source_nom", 120), g("source_url", 400), statut, "saisie", g("fb_texte", 1000) || null, statut === "publie" ? new Date().toISOString().slice(0, 19).replace("T", " ") : null).run();
     return new Response(null, { status: 303, headers: { location: "/admin/articles?ville=" + ville } });
   }
   if (p === "/admin/articles/etat" && request.method === "POST") {

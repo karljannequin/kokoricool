@@ -64,6 +64,7 @@ async function ensureSchema(db) {
   if (schemaOk) return;
   await db.batch(SCHEMA.map((q) => db.prepare(q)));
   for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
+  try { await db.prepare("ALTER TABLE articles ADD COLUMN fb_texte TEXT").run(); } catch (e) {}
   schemaOk = true;
 }
 
