@@ -42,13 +42,21 @@ async function dejaVu(env, cle) {
 // le back-office les montre avec la consigne « aller à la source officielle ».
 export async function robotVeille(env, v, f = fetch) {
   const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'veille'").bind(v.slug).all()).results;
+  // Google Actualités : tous les médias qui parlent de la ville (presse locale, radios…), pour toutes les villes de France, sans réglage
+  const nomV = v.nom_officiel || v.nom;
+  sources.push({ nom: "Google Actualités", url: `https://news.google.com/rss/search?q=${encodeURIComponent('"' + nomV + '"')}&hl=fr&gl=FR&ceid=FR:fr` });
+  const ailleurs = new RegExp(`(rue|boulevard|bd|avenue|place|gare|quai|square|impasse|allée) (de |du )?${nomV.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|avis d'obsèques|avis de décès|nécrologie`, "i");
   const local = new RegExp((v.nom_officiel || v.nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/gi, ".?"), "i");
   for (const s of sources) {
     try {
       const r = await f(s.url, { headers: UA }); if (!r.ok) continue;
-      for (const it of lireFil(await r.text()).slice(0, 30)) {
+      for (const it of lireFil(await r.text()).slice(0, 40)) {
+        if (ailleurs.test(it.titre)) continue;
+        if (it.date && Date.now() - it.date.getTime() > 7 * 864e5) continue;
+        const media = s.nom === "Google Actualités" ? (it.titre.match(/ - ([^-]+)$/) || [])[1] || s.nom : s.nom;
+        it.titre = s.nom === "Google Actualités" ? it.titre.replace(/ - [^-]+$/, "") : it.titre;
         const sansAccent = (it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local) VALUES (?,?,?,?,?,?)").bind(v.slug, s.nom, it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0).run();
+        await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local) VALUES (?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0).run();
       }
     } catch (e) {}
   }

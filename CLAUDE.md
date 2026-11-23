@@ -60,6 +60,7 @@
 - **Idée phare de Karl (22/11/2026) : les sujets nationaux déclinés localement avec de vraies données de chaque ville** (ex. hausse de l'électricité → « Quelles aides pour réduire sa facture à Vendôme ? »), pour toute l'actualité nationale qui s'y prête.
 
 ## Facebook
+- **Groupes Facebook (Karl, 23/11/2026)** : Karl a l'accord des admins pour les lire, mais aucun robot ne les lit (accès supprimé par Facebook en 2024, risque de blocage des comptes). Pour la France entière, la veille automatique passe par **Google Actualités** (un fil par ville, sans réglage : presse locale, radios…) + les données publiques ; un post intéressant peut être collé à la main dans « Rédiger avec l'IA ». Toujours vérifier dans une source officielle avant d'écrire.
 - Une **Page par ville** (articles publiés automatiquement) + un **groupe par ville** (communauté, tout le monde peut publier, assistant d'administration Facebook pour filtrer). La Page administre le groupe.
 - Pages et groupes détenus par un **compte professionnel Meta « Kokoricool »**, **2 administrateurs minimum**, double authentification partout.
 - Créer les Pages une par une, quelques semaines d'écart ; une Page par bassin de vie, pas par commune ; 2 à 4 publications par jour maximum ; jamais le même texte sur plusieurs Pages.
