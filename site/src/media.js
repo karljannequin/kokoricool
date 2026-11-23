@@ -257,11 +257,8 @@ const DETAILS = {
 };
 const DETAIL_PAR_RUBRIQUE = { faitsdivers: "hautparleur", parler: "guillemets", maires: "guillemets", sport: "ballon", agri: "epi" };
 
+// Logo FIXE (décision de Karl, 23/11/2026) : toujours le haut-parleur. Ne jamais changer la marque sans son accord.
 export async function logoDetail(env, ville) {
-  const une = await env.DB.prepare("SELECT rubrique, publie_le FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 1").bind(ville).first();
-  if (une && DETAIL_PAR_RUBRIQUE[une.rubrique] && Date.now() - new Date(une.publie_le + "Z").getTime() < 6 * 36e5) return DETAILS[DETAIL_PAR_RUBRIQUE[une.rubrique]];
-  const m = new Date(), j = m.getUTCDate();
-  if (m.getUTCMonth() === 11 && j <= 26) return DETAILS.sapin;
   return DETAILS.hautparleur;
 }
 export const LOGO_DETAILS = DETAILS;
