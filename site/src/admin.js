@@ -133,19 +133,19 @@ export async function routeAdmin(request, env, url, ensureSchema) {
   }
 
 
-  // ===== Les maires ont la parole : un lien personnel par maire (Karl l'envoie lui-même) =====
+  // ===== Les élus ont la parole : un lien personnel par maire (Karl l'envoie lui-même) =====
   if (p === "/admin/maires") {
     const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
     const ville = (url.searchParams.get("ville") || villes[0]?.slug || "").replace(/[^a-z0-9-]/g, "");
     const r = (await env.DB.prepare("SELECT * FROM maires WHERE ville = ? ORDER BY actif DESC, commune").bind(ville).all()).results;
-    return html(PAGE("Les maires ont la parole", `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>🎙️ Les maires ont la parole</h1>
-      <p class="note">Chaque maire reçoit un lien personnel (à lui envoyer vous-même). Il écrit quand il veut ; son texte arrive dans « Articles » en brouillon, vous le publiez d'un clic.</p>
+    return html(PAGE("Les élus ont la parole", `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>🎙️ Les élus ont la parole</h1>
+      <p class="note">Chaque élu (maire, adjoint, opposition, conseiller départemental, député…) reçoit un lien personnel (à lui envoyer vous-même). Il écrit quand il veut ; son texte arrive dans « Articles » en brouillon, vous le publiez d'un clic.</p>
       <p>${villes.map((v) => `<a class="btn ${v.slug === ville ? "rouge" : "clair"}" href="/admin/maires?ville=${v.slug}">${escM(v.nom)}</a>`).join(" ")}</p>
-      <div class="carte"><h2>Les maires de ce secteur</h2>${r.length ? `<table><tr><th>Commune</th><th>Maire</th><th>Son lien personnel</th><th></th></tr>${r.map((m) => `<tr><td><b>${escM(m.commune)}</b></td><td>${escM(m.nom)}<br><span class="note">${escM(m.fonction)}</span></td><td>${m.actif ? `<input readonly value="${url.origin}/maire/${m.jeton}" onclick="this.select()" style="width:100%">` : '<span class="pastille attente">Désactivé</span>'}</td><td><form method="post" action="/admin/maires/etat"><input type="hidden" name="id" value="${m.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${m.actif ? 0 : 1}">${m.actif ? "Désactiver" : "Réactiver"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucun maire pour l'instant.</p>`}</div>
-      <div class="carte"><h2>Ajouter un maire</h2><form method="post" action="/admin/maires/ajouter" style="display:grid;gap:8px;grid-template-columns:1fr 1fr"><input type="hidden" name="ville" value="${ville}">
-        <div><label class="note" for="m-c">Commune</label><input id="m-c" name="commune" required></div>
+      <div class="carte"><h2>Les élus de ce secteur</h2>${r.length ? `<table><tr><th>Commune</th><th>Élu</th><th>Son lien personnel</th><th></th></tr>${r.map((m) => `<tr><td><b>${escM(m.commune)}</b></td><td>${escM(m.nom)}<br><span class="note">${escM(m.fonction)}</span></td><td>${m.actif ? `<input readonly value="${url.origin}/elu/${m.jeton}" onclick="this.select()" style="width:100%">` : '<span class="pastille attente">Désactivé</span>'}</td><td><form method="post" action="/admin/maires/etat"><input type="hidden" name="id" value="${m.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${m.actif ? 0 : 1}">${m.actif ? "Désactiver" : "Réactiver"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucun élu pour l'instant.</p>`}</div>
+      <div class="carte"><h2>Ajouter un élu</h2><form method="post" action="/admin/maires/ajouter" style="display:grid;gap:8px;grid-template-columns:1fr 1fr"><input type="hidden" name="ville" value="${ville}">
+        <div><label class="note" for="m-c">Commune ou territoire</label><input id="m-c" name="commune" required></div>
         <div><label class="note" for="m-n">Prénom et nom</label><input id="m-n" name="nom" required></div>
-        <div><label class="note" for="m-f">Fonction</label><input id="m-f" name="fonction" value="Maire"></div>
+        <div><label class="note" for="m-f">Fonction</label><input id="m-f" name="fonction" value="Maire" placeholder="Maire, adjoint, conseiller d'opposition, député…"></div>
         <div style="align-self:end"><button class="btn rouge">Créer son lien</button></div></form></div>`));
   }
   if (p === "/admin/maires/ajouter" && request.method === "POST") {
@@ -264,7 +264,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
-  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les maires ont la parole</a></p>`;
+  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a></p>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 
   if (!choix) {

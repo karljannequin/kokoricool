@@ -43,7 +43,7 @@
 - Enquêtes publiques et concertations de la préfecture
 - Toujours les deux camps ; rumeur = « Vrai ou faux ? On a vérifié »
 
-### 🎙️ Les maires ont la parole
+### 🎙️ Les élus ont la parole
 - Les communes du Grand Châteaudun (liste officielle API Géo) et leurs mairies (Annuaire du service public) : un espace égal par maire, texte envoyé par formulaire
 
 ### 🛍️ Commerces & entreprises

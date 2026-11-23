@@ -132,13 +132,13 @@ export default {
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema);
 
     // ===== Espace personnel d'un maire (lien envoyé par Karl) =====
-    const mm = url.pathname.match(/^\/maire\/([A-Za-z0-9_-]{16,40})$/);
+    const mm = url.pathname.match(/^\/(?:maire|elu)\/([A-Za-z0-9_-]{16,40})$/);
     if (mm) {
       await ensureSchema(env.DB);
       let envoye = false;
       if (request.method === "POST") {
         const r = await recevoirMaire(env, mm[1], await request.formData());
-        if (r?.ok) { envoye = true; ctx.waitUntil(alerter(env, "🎙️ Texte d'un maire à publier · " + r.m.commune, [["Maire", r.m.nom + ", " + r.m.commune], ["Titre", r.titre]])); }
+        if (r?.ok) { envoye = true; ctx.waitUntil(alerter(env, "🎙️ Texte d'un élu à publier · " + r.m.commune, [["Élu", r.m.nom + ", " + r.m.commune], ["Titre", r.titre]])); }
       }
       const page = await pageMaire(env, mm[1], envoye);
       return new Response(page || "Lien non valable.", { status: page ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
@@ -147,7 +147,7 @@ export default {
     // ===== Le média : une page par ville (villes enregistrées dans la base, jamais dans le code) =====
     if (request.method === "GET") {
       const m = url.pathname.match(/^\/(?:([a-z0-9-]{2,40})(?:\/([a-z0-9-]{1,90}))?\/?)?$/);
-      if (m && !["maison", "admin", "api", "img", "mentions-legales", "maire"].includes(m[1] || "")) {
+      if (m && !["maison", "admin", "api", "img", "mentions-legales", "maire", "elu"].includes(m[1] || "")) {
         await ensureSchema(env.DB);
         const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
         if (!m[1]) {

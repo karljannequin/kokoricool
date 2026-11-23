@@ -13,7 +13,7 @@ export const SCHEMA_MEDIA = [
   `CREATE TABLE IF NOT EXISTS cache (cle TEXT PRIMARY KEY, valeur TEXT, expire INTEGER)`,
 ];
 
-export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Les petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Le quiz de la semaine", photos: "Vos photos", savoir: "Vous ne le saviez pas !", actu: "Actualités locales", bonnes: "Bonnes nouvelles", maires: "Les maires ont la parole" };
+export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Les petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Le quiz de la semaine", photos: "Vos photos", savoir: "Vous ne le saviez pas !", actu: "Actualités locales", bonnes: "Bonnes nouvelles", maires: "Les élus ont la parole" };
 const COULEURS = { faitsdivers: "rouge", carnet: "vert", tribunal: "bleu", agri: "vert", quiz: "jaune", photos: "rouge", bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune", maires: "bleu" };
 const EMOJI = { faitsdivers: "🚨", carnet: "🎂", tribunal: "⚖️", agri: "🌾", quiz: "❓", photos: "📸", bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼", maires: "🎙️" };
 export const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -162,7 +162,7 @@ export async function blocPartenaires(env, ville) {
 }
 
 
-// ===== « Les maires ont la parole » : chaque maire a un lien personnel, il s'exprime quand il veut =====
+// ===== « Les élus ont la parole » : chaque maire a un lien personnel, il s'exprime quand il veut =====
 // Le texte arrive en brouillon : Karl (directeur de la publication) le publie d'un clic. Rien n'est modifié sans l'accord du maire.
 SCHEMA_MEDIA.push(`CREATE TABLE IF NOT EXISTS maires (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, commune TEXT NOT NULL, nom TEXT NOT NULL,
@@ -172,8 +172,8 @@ SCHEMA_MEDIA.push(`CREATE TABLE IF NOT EXISTS maires (
 export async function blocMaires(env, ville, nomVille) {
   const r = (await env.DB.prepare("SELECT slug, titre, chapo, source_nom, publie_le FROM articles WHERE ville = ? AND rubrique = 'maires' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").bind(ville).all()).results;
   const cartes = r.length ? r.map((a) => `<a class="carte" href="/${ville}/${a.slug}"><div class="visuel bleu">🎙️</div><h3>${esc(a.titre)}</h3><p>${esc(a.source_nom || "")} · ${depuis(a.publie_le)}</p></a>`).join("")
-    : `<div class="carte" style="grid-column:1/-1;padding:18px"><h3>🎙️ La parole est aux maires de ${esc(nomVille)} et des environs</h3><p>Chaque maire du secteur dispose ici d'un espace pour s'adresser directement aux habitants : projets, travaux, annonces, coups de cœur. Kokoricool leur offre la primeur.</p></div>`;
-  return `<section class="bloc" id="maires"><div class="bloc-tete"><h2>🎙️ Les maires ont la parole</h2></div><div class="grille">${cartes}</div></section>`;
+    : `<div class="carte" style="grid-column:1/-1;padding:18px"><h3>🎙️ La parole est aux élus de ${esc(nomVille)} et des environs</h3><p>Chaque élu du secteur (maires, adjoints, opposition, conseillers départementaux, député) dispose ici d'un espace pour s'adresser directement aux habitants : projets, travaux, annonces, coups de cœur. Kokoricool leur offre la primeur.</p></div>`;
+  return `<section class="bloc" id="maires"><div class="bloc-tete"><h2>🎙️ Les élus ont la parole</h2></div><div class="grille">${cartes}</div></section>`;
 }
 
 const PAGE_MAIRE = (titre, corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titre)} · Kokoricool</title>
@@ -186,8 +186,8 @@ export async function pageMaire(env, jeton, envoye) {
   if (!m) return null;
   const v = await env.DB.prepare("SELECT nom FROM villes WHERE slug = ?").bind(m.ville).first();
   const deja = (await env.DB.prepare("SELECT titre, statut, slug, cree_le FROM articles WHERE ville = ? AND origine = ? ORDER BY cree_le DESC LIMIT 10").bind(m.ville, "maire:" + m.id).all()).results;
-  return PAGE_MAIRE("Les maires ont la parole", `<div class="c"><p class="n">🇫🇷 Kokoricool ${esc(v?.nom || "")} · Les maires ont la parole</p><h1>Bonjour ${esc(m.nom)}</h1>
-    <p>Cet espace est le vôtre, ${esc(m.fonction.toLowerCase())} de ${esc(m.commune)}. Écrivez aux habitants quand vous le souhaitez : projets, travaux, événements, annonces, remerciements. <b>Kokoricool vous offre la primeur</b> et publie votre texte tel quel, sous votre nom.</p>
+  return PAGE_MAIRE("Les élus ont la parole", `<div class="c"><p class="n">🇫🇷 Kokoricool ${esc(v?.nom || "")} · Les élus ont la parole</p><h1>Bonjour ${esc(m.nom)}</h1>
+    <p>Cet espace est le vôtre, ${esc(m.fonction.toLowerCase())} (${esc(m.commune)}). Écrivez aux habitants quand vous le souhaitez : projets, travaux, événements, annonces, remerciements. <b>Kokoricool vous offre la primeur</b> et publie votre texte tel quel, sous votre nom.</p>
     <p class="n">Ce lien est personnel : ne le transmettez pas. Gardez-le dans vos favoris.</p></div>
     ${envoye ? `<div class="c ok">Merci ! Votre texte est bien reçu. Il sera publié après une relecture rapide (sous 24 h).</div>` : ""}
     <div class="c"><h2>Nouveau message aux habitants</h2><form method="post">
