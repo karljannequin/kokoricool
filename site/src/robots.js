@@ -45,20 +45,25 @@ export async function robotVeille(env, v, f = fetch) {
   // Google Actualités : tous les médias qui parlent de la ville (presse locale, radios…), pour toutes les villes de France, sans réglage
   const nomV = v.nom_officiel || v.nom;
   sources.push({ nom: "Google Actualités", url: `https://news.google.com/rss/search?q=${encodeURIComponent('"' + nomV + '"')}&hl=fr&gl=FR&ceid=FR:fr` });
+  sources.push({ nom: "Bing Actualités", url: `https://www.bing.com/news/search?q=${encodeURIComponent('"' + nomV + '"')}&format=rss&setlang=fr&cc=FR` });
   const ailleurs = new RegExp(`(rue|boulevard|bd|avenue|place|gare|quai|square|impasse|allée) (de |du )?${nomV.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|avis d'obsèques|avis de décès|nécrologie`, "i");
   const local = new RegExp((v.nom_officiel || v.nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/gi, ".?"), "i");
   for (const s of sources) {
     try {
-      const r = await f(s.url, { headers: UA }); if (!r.ok) continue;
-      for (const it of lireFil(await r.text()).slice(0, 40)) {
+      const r = await f(s.url, { headers: UA }); if (!r.ok) { console.log("veille " + s.nom + " : HTTP " + r.status); continue; }
+      const items = lireFil(await r.text()); console.log("veille " + s.nom + " : " + items.length + " titres");
+      for (const it of items.slice(0, 40)) {
         if (ailleurs.test(it.titre)) continue;
         if (it.date && Date.now() - it.date.getTime() > 7 * 864e5) continue;
-        const media = s.nom === "Google Actualités" ? (it.titre.match(/ - ([^-]+)$/) || [])[1] || s.nom : s.nom;
+        if (s.nom === "Bing Actualités") { try { const u = new URL(it.lien).searchParams.get("url"); if (u) it.lien = u; } catch (e) {} }
+        let media = s.nom === "Google Actualités" ? (it.titre.match(/ - ([^-]+)$/) || [])[1] || s.nom : s.nom;
+        if (s.nom === "Bing Actualités") { try { media = new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {} }
         it.titre = s.nom === "Google Actualités" ? it.titre.replace(/ - [^-]+$/, "") : it.titre;
+        if (!local.test((it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && s.nom.endsWith("Actualités")) continue;
         const sansAccent = (it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local) VALUES (?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0).run();
       }
-    } catch (e) {}
+    } catch (e) { console.log("veille " + s.nom + " : " + e); }
   }
 }
 
