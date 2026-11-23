@@ -26,6 +26,7 @@
 **Kokoricool devient d'abord un média local. Baseline (Karl, 22/11/2026) : « L'actu et les bons plans de ta ville, 100 % gratuits ».** Nom Facebook choisi par Karl : « Kokoricool Vendôme – L'actu et les bons plans de ta ville, 100 % gratuits » (même modèle pour chaque ville). Un seul site (kokoricool.fr), une page par ville (kokoricool.fr/vendome…). L'aide à domicile (Kokoricool Maison, tout ce qui est décrit plus bas) est mise de côté et ne sera lancée que si le besoin se présente.
 
 ## Objectifs
+- **Signature (Karl, 23/11/2026)** : « 100 % français, gratuit, libre et dunois » (le nom des habitants change avec chaque ville : vendômois à Vendôme… ; champ « Habitants » de la fiche ville).
 - **Ordre des objectifs (Karl, 23/11/2026)** : 1) **créer du trafic à fond** ; 2) **vendre des encarts** aux commerçants ensuite ; 3) **être LE média de la ville**, celui que tout le monde lit en premier.
 - **Objectif personnel de Karl : 5 000 € par mois de revenu, toutes activités confondues** (CONTROLATOR, ZeBooster, Yellow, Kokoricool…). Le média n'a pas à tout porter.
 - **Objectif du média : environ 150 € par mois et par ville**, par les commerçants, sans démarchage. Viser d'abord une dizaine de villes autour de Vendôme (Vendôme, Châteaudun, puis d'autres).
