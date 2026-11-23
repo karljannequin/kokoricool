@@ -96,7 +96,7 @@ function graphe(jours) {
   return s + "</svg>";
 }
 
-export async function routeAdmin(request, env, url, ensureSchema) {
+export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   await ensureSchema(env.DB);
   const p = url.pathname;
 
@@ -161,6 +161,10 @@ export async function routeAdmin(request, env, url, ensureSchema) {
     return Response.redirect(url.origin + "/admin/maires?ville=" + ville, 303);
   }
 
+  if (p === "/admin/robots" && request.method === "POST") {
+    if (lancer) await lancer();
+    return html(PAGE("Robots", `<div class="carte" style="max-width:520px;margin:40px auto"><h1>🤖 Robots lancés</h1><p>Les robots passent maintenant (1 à 2 minutes). Les nouveaux brouillons arrivent dans « Articles ».</p><a class="btn" href="/admin">Retour</a></div>`));
+  }
   // ===== Sources lues par les robots (fils RSS des mairies, intercommunalités, préfectures…) =====
   if (p === "/admin/sources") {
     const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
@@ -288,7 +292,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
-  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a></p>`;
+  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 
   if (!choix) {

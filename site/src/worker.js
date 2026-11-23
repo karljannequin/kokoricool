@@ -133,7 +133,14 @@ export default {
     const url = new URL(request.url);
 
     // Le média est l'accueil ; l'aide à domicile est sur /maison
-    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema, () => lancerRobots(env, ctx));
+
+    // ===== Lancer les robots à la demande (clé secrète rangée dans Cloudflare) =====
+    if (url.pathname === "/robots/lancer" && request.method === "POST") {
+      if (!env.ROBOTS_CLE || request.headers.get("x-cle") !== env.ROBOTS_CLE) return new Response("Non", { status: 403 });
+      ctx.waitUntil(lancerRobots(env, ctx));
+      return new Response("Robots lancés");
+    }
 
     // ===== Espace personnel d'un maire (lien envoyé par Karl) =====
     const mm = url.pathname.match(/^\/(?:maire|elu)\/([A-Za-z0-9_-]{16,40})$/);
@@ -258,7 +265,13 @@ export default {
 
   // Tâche planifiée (chaque jour) : les robots du média
   async scheduled(event, env, ctx) {
-    await ensureSchema(env.DB);
+    await lancerRobots(env, ctx);
+  },
+};
+
+// Les robots du média (chaque matin, ou à la demande depuis le back-office)
+async function lancerRobots(env, ctx) {
+  {
     await ensureSchema(env.DB);
     const villes = (await env.DB.prepare("SELECT * FROM villes").all()).results;
     const tache = async (nom, fn) => { try { return await fn(); } catch (e) { console.log("robot " + nom + " : " + e); } };
@@ -269,5 +282,5 @@ export default {
       ctx.waitUntil(tache("carburant", () => robotCarburant(env, v)));
       if (new Date().getUTCDate() === 1 || !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("immo:" + v.slug).first())) ctx.waitUntil(tache("immo", () => robotImmo(env, v)));
     }
-  },
-};
+  }
+}

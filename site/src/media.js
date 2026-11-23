@@ -67,14 +67,25 @@ export async function meteo(env, lat, lon) {
 }
 
 // Aide à la rédaction : l'IA gratuite de Cloudflare reformule une info brute en brève positive et sobre
+const MODELES_IA = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
+let modeleIA = null;
 export async function rediger(env, brut) {
   if (!env.AI) return null;
   const consigne = "Tu es rédacteur pour Kokoricool, le média local qui fait réagir. À partir de l'information fournie (et uniquement elle, n'invente rien), écris un article en français. TITRE À RÉACTION : une question courte qui donne envie de donner son avis et de partager, du type « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? », « Et si c'était chez vous ? », « Vous en pensez quoi ? » (exemple : « Mur effondré rue X : aurait-on pu l'éviter ? »). TON KOKORICOOL : quand le sujet s'y prête (travaux, vie de la ville, petits soucis du quotidien), le titre est drôle, complice et taquin, avec un clin d'œil (exemple : « Rue X refaite : idéale pour le ventriglisse ? »). L'humour vise une situation, jamais une personne. Interdits absolus : tout racisme, toute discrimination (origine, religion, sexe, handicap, orientation, âge, apparence) et toute moquerie d'une personne. Si le sujet est grave (blessés, décès, violences, faits divers), titre sérieux et sobre, sans humour. Règles absolues : le titre et le texte reposent uniquement sur les faits fournis ; jamais d'accusation ni de sous-entendu contre une personne nommée ; pas de mots comme drame, horreur, choc, scandale ; pas de détails sur des blessés ou des victimes ; jamais de nom d'une personne jugée ou mise en cause. Puis un chapô d'une phrase avec les faits, un texte de 3 à 5 phrases simples qui donne les faits, la question qui se pose et, si l'info le permet, la position de la mairie ou du responsable, et termine le texte par une question aux lecteurs (« Et vous, qu'en pensez-vous ? Dites-le en commentaire. »). Écris aussi le message Facebook (2 ou 3 phrases courtes) au TON FRANC-PARLER : il dit tout haut ce que les gens pensent tout bas, avec des accroches comme « On ne va pas se mentir… », « Tout le monde le pense, on le dit : », « Soyons honnêtes… », puis une question qui pousse à commenter ; franc mais jamais insultant, une opinion sur une situation ou une décision publique, jamais une attaque contre une personne, et uniquement à partir des faits fournis. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"facebook\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|savoir|sport|faitsdivers|carnet|bonnes|maires|tribunal|agri|quiz|photos\"}";
   try {
-    const r = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: consigne }, { role: "user", content: String(brut).slice(0, 4000) }], max_tokens: 500 });
+    // Modèles gratuits de Cloudflare (quota offert chaque jour) : on prend le premier qui répond, les anciens étant retirés au fil du temps
+    let r = null;
+    for (const mod of modeleIA ? [modeleIA] : MODELES_IA) {
+      try { r = await env.AI.run(mod, { messages: [{ role: "system", content: consigne }, { role: "user", content: String(brut).slice(0, 4000) }], max_tokens: 1400 }); modeleIA = mod; break; }
+      catch (e) { console.log("IA : modèle " + mod + " indisponible : " + String(e).slice(0, 120)); if (modeleIA) { modeleIA = null; return rediger(env, brut); } }
+    }
+    if (!r) return null;
+    const rep = typeof r.response === "object" && r.response ? r.response : null;
+    if (rep && rep.titre) return rep;
     const m = String(r.response || "").match(/\{[\s\S]*\}/);
-    return m ? JSON.parse(m[0]) : null;
-  } catch (e) { return null; }
+    if (!m) { console.log("IA : pas de JSON", String(r.response || "").slice(0, 200)); return null; }
+    try { return JSON.parse(m[0]); } catch (e) { return JSON.parse(m[0].replace(/[\u0000-\u001f]+/g, " ")); }
+  } catch (e) { console.log("IA : erreur", String(e).slice(0, 200)); return null; }
 }
 
 // ===== Robot « Ça ouvre » : annonces légales officielles (BODACC, données ouvertes, gratuit, sans clé) =====
@@ -116,7 +127,7 @@ export async function robotBodacc(env, ville, nomOfficiel) {
     const nom = propre(pm ? pers.denomination || pers.nomCommercial || etab.enseigne : pers.nomCommercial || etab.enseigne);
     if (!nom) continue;
     // « Ça ouvre » = commerces et activités utiles aux habitants : on écarte sociétés civiles, holdings et gestion de patrimoine
-    if (type === "ouverture" || type === "reprise") if (/^(sci|sc |holding|sas holding)\b/i.test(nom) || /acquisition|holding|prise de participation|gestion de patrimoine|propri[ée]t[ée] de tous biens|location de biens immobiliers/i.test(etab.activite || "")) continue;
+    if (/^(sci|sc |holding|sas holding)\b/i.test(nom) || /acquisition|holding|prise de participation|gestion de patrimoine|propri[ée]t[ée] de tous biens|location de biens immobiliers/i.test(etab.activite || "")) continue;
     const ad = etab.adresse || {};
     const rue = propre([ad.typeVoie, ad.nomVoie].filter(Boolean).join(" "));
     const res = await env.DB.prepare("INSERT OR IGNORE INTO entreprises (id, ville, type, nom, activite, rue, date_annonce) VALUES (?,?,?,?,?,?,?)")
