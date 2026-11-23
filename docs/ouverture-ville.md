@@ -13,18 +13,19 @@
 
 ## B. Les familles choisies et leurs sources
 
-**Règle pour les médias locaux** (Écho Républicain, France 3, ici Orléans…) : ils servent **d'alerte** ; on vérifie et on publie depuis la source officielle, jamais leur texte ni leurs photos.
+**Règle pour les médias locaux** (Radio Intensité, Écho Républicain, France 3, ici Orléans…) : ils servent **d'alerte** ; on vérifie et on publie depuis la source officielle, jamais leur texte ni leurs photos.
 
 ### 🚨 À la une (faits divers, urgences, événements importants)
 - Préfecture d'Eure-et-Loir (communiqués, arrêtés) ; sous-préfecture de Châteaudun
 - Gendarmerie / police, pompiers (SDIS 28) : leurs publications officielles, lues par Karl, pas par un robot
 - Météo-France (vigilances), **Vigicrues (le Loir)**, RappelConso, ARS (eau, santé)
-- Alerte : L'Écho Républicain, France 3 Centre-Val de Loire, ici Orléans
+- Alerte : **Radio Intensité (103,8 FM, très bonne radio locale de Châteaudun, validée par Karl)**, L'Écho Républicain, France 3 Centre-Val de Loire, ici Orléans
 
 ### 🎉 Sorties & événements
 - DATAtourisme (agenda officiel, clé gratuite à créer) ; OpenAgenda
 - Office de tourisme du Grand Châteaudun (1 rue de Luynes ; lettre du jeudi avec le programme du week-end)
 - Agenda de la ville (ville-chateaudun.fr, programme d'été), application **Intramuros**
+- Radio Intensité (agenda local, annonces d'événements)
 - Château de Châteaudun (Centre des monuments nationaux), musée, salles, cinéma, associations
 
 ### 🏡 Vie quotidienne (dont « On est mal les amis »)
@@ -53,7 +54,7 @@
 
 ### ⚽ Sport local
 - Clubs (ex. OCC football, Judo Club Dunois) : résultats envoyés par les clubs, sites des fédérations
-- Alerte : L'Écho Républicain
+- Alerte : Radio Intensité, L'Écho Républicain
 
 ### 💼 Emploi & immobilier
 - France Travail (offres, compte gratuit à créer), Place de l'emploi public (mairie, hôpital, collectivités)
