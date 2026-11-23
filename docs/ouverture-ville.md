@@ -1,6 +1,8 @@
 # Ouvrir une ville Kokoricool — process + familles + sources
 *23/11/2026 · Exemple rempli : **Châteaudun** (1re ville), puis Vendôme.*
 
+> **Principe : les gens n'envoient rien.** Tout vient des robots et des sources publiques ; les propositions des lecteurs sont un bonus.
+
 ## A. Le process d'ouverture (le même pour chaque ville)
 1. **Fiche ville** dans le back-office : nom → coordonnées, code INSEE et nom officiel trouvés seuls.
 2. **Carte d'identité** (préparée par l'IA, relue par Karl, 10 min) : mairie et maire, communauté de communes, sous-préfecture, journaux locaux, radio, magazine municipal, office de tourisme, clubs, marchés.
@@ -63,9 +65,6 @@
 ### 📢 Petites annonces
 - Déposées par les habitants (gratuit), contrôlées avant publication
 
-### 🎂 Les petits bonheurs (ex-Carnet)
-- Naissances, mariages, anniversaires, réussites (bac, permis, médailles), envoyés par les familles. **Pas d'avis de décès** (décision de Karl, 23/11/2026 : « Kokoricool, c'est pas cool ça »).
-
 ### ⚖️ Au tribunal
 - Audiences publiques du tribunal judiciaire (Chartres pour l'Eure-et-Loir), communiqués du parquet. **Jamais le nom de la personne jugée**, pas de détails sordides ; présomption d'innocence.
 
@@ -74,18 +73,3 @@
 
 ### ❓ Le quiz de la semaine
 - « Connais-tu vraiment Châteaudun ? » : 10 questions préparées par l'IA à partir de la réserve d'histoire (rues, monuments, dates). À construire.
-
-### 📸 Vos photos
-- Les lecteurs envoient leurs photos de la ville ; la plus belle de la semaine passe à la une. À construire (stockage photos Cloudflare R2, offre gratuite).
-
-### 👀 Vous ne le saviez pas ! (histoire, monuments, chaque rue, dates)
-- **Toutes les rues** : Base Adresse Nationale (liste officielle) → pour chaque rue : qui était la personne, pourquoi ce nom, ce qu'il s'y est passé
-- **Monuments** : base Mérimée (bâtiments protégés) et Palissy (objets : cloches, tableaux, vitraux), plateforme POP du ministère de la Culture
-- **Livres anciens libres de droits** : Gallica (BnF), dont les anciens bulletins de la **Société dunoise d'archéologie, histoire, sciences et arts** ; Archives départementales d'Eure-et-Loir
-- Documents de la ville (ex. « Châteaudun, le grand incendie 1723-2023 »), office de tourisme, musée, Centre des monuments nationaux
-- Wikipédia, Geneawiki, Wikidata : **pistes seulement**, jamais recopiées
-- **Dates importantes de Châteaudun** (à compléter) : le grand incendie de 1723 et la ville reconstruite au cordeau ; la défense du 18 octobre 1870 contre les Prussiens ; Dunois, compagnon de Jeanne d'Arc, et le château
-- Rythme : 1 rue ou 1 monument par jour, 1 « il y a X ans » à chaque anniversaire
-
-## C. Ce que Karl doit créer (gratuit)
-- Clé DATAtourisme · compte France Travail (API) · Page et groupe Facebook de la ville
