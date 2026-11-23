@@ -28,7 +28,7 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 .exemple{display:inline-block;background:#fff4d6;color:#8a5a00;border-radius:999px;padding:2px 9px;font:700 11px var(--corps)}
 
 /* Bandeau « offert par » */
-.offert{background:var(--bleu);color:#fff;font-size:13.5px}
+.offert{background:var(--bleu);color:#fff;font-size:15px}
 .offert .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;flex-wrap:wrap;padding-block:6px}
 .offert b{color:#fff}
 .offert-liens{display:flex;gap:8px;flex-wrap:wrap}
@@ -46,7 +46,8 @@ h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight
 .marque-txt b{font:800 22px var(--titre);color:var(--bleu)}
 .marque-txt b span{color:var(--rouge)}
 .marque-txt .fr{font:600 11.5px var(--corps);font-style:normal;color:var(--doux);letter-spacing:.3px}
-.marque-txt small{font:700 16px var(--main);color:var(--doux)}
+.marque-txt small{font:700 20px var(--main);color:var(--bleu);margin-top:4px}
+@media (max-width:620px){.marque-txt small{font-size:15.5px;line-height:1.25}}
 .date{font-size:13.5px;color:var(--doux);text-align:right}
 .rubriques{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--trait)}
 .rubriques .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
