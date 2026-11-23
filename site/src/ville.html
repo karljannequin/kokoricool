@@ -9,16 +9,17 @@
 <link rel="icon" href="/img/pin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Kokoricool Média : même charte que le site, ton journal léger. */
 :root{--bleu:#003087;--bleu-nuit:#001a52;--rouge:#e30613;--ciel:#eef3fc;--gris:#f3f5fa;--trait:#dfe5f0;--texte:#1d2742;--doux:#5f6b88;--jaune:#ffc531;--herbe:#3f9a45;
---titre:Montserrat,"Arial Black",system-ui,sans-serif;--corps:Poppins,system-ui,sans-serif;--main:Kalam,cursive}
+--titre:Montserrat,"Arial Black",system-ui,sans-serif;--corps:Inter,system-ui,sans-serif;--journal:"Source Serif 4",Georgia,serif;--main:Kalam,cursive}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--corps);color:var(--texte);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--titre);color:var(--bleu);line-height:1.15;font-weight:800;text-wrap:balance}
+h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.18;font-weight:700;text-wrap:balance;letter-spacing:-.2px}
+.bloc-tete h2,.fil h2{font-family:var(--titre);font-weight:800;color:var(--bleu);letter-spacing:0}
 .sur{font:700 12px var(--titre);letter-spacing:2px;text-transform:uppercase;color:var(--rouge)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:700 14.5px var(--corps);border-radius:999px;padding:11px 20px;transition:transform .15s,background .2s}
 .btn:hover{transform:translateY(-1px)}
