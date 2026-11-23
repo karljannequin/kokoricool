@@ -2,7 +2,7 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, blocPratique } from "./robots.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, blocPratique } from "./robots.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail } from "./media.js";
 import PHOTO from "./img/photo.webp";
@@ -280,6 +280,9 @@ async function lancerRobots(env, ctx) {
       ctx.waitUntil(tache("bodacc", () => robotBodacc(env, v.slug, v.nom_officiel || v.nom)));
       ctx.waitUntil(tache("fils", () => robotFils(env, v.slug)));
       ctx.waitUntil(tache("carburant", () => robotCarburant(env, v)));
+      ctx.waitUntil(tache("veille", () => robotVeille(env, v)));
+      ctx.waitUntil(tache("histoire", async () => { if (!(await env.DB.prepare("SELECT 1 FROM patrimoine WHERE ville = ? LIMIT 1").bind(v.slug).first())) await robotPatrimoine(env, v); return robotHistoire(env, v); }));
+      if (!(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ? AND expire > ?").bind("sante:" + v.slug, Date.now()).first())) ctx.waitUntil(tache("sante", () => robotSante(env, v)));
       if (new Date().getUTCDate() === 1 || !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("immo:" + v.slug).first())) ctx.waitUntil(tache("immo", () => robotImmo(env, v)));
     }
   }

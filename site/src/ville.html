@@ -102,6 +102,22 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 
 /* Grilles */
 .bloc{padding-block:10px 34px}
+.sante{margin-top:14px;background:#fff;border:1.5px solid var(--trait);border-radius:18px;padding:4px 18px}
+.sante summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}.sante summary::-webkit-details-marker{display:none}
+.sante summary span{display:grid;gap:2px}.sante summary b{font:700 21px var(--journal);color:#10203f}.sante summary small{color:var(--doux);font-size:13.5px}
+.sante summary em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--rouge);white-space:nowrap}
+.sante-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:6px}.sante-grid div{background:#f6f8fc;border-radius:14px;padding:10px 12px;display:grid;gap:3px;font-size:14px}
+.sante-grid span{color:var(--doux);font-size:13px}.sante-grid a{color:var(--bleu);font-weight:600;font-size:13.5px}.note-sante{font-size:13px;color:var(--doux);padding:4px 0 12px}.note-sante a{color:var(--rouge);font-weight:700}
+@media (max-width:1000px){.sante-grid{grid-template-columns:minmax(0,1fr)}.sante summary{flex-wrap:wrap}}
+.sos-btn{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--rouge);color:#fff;border:0;border-radius:999px;padding:13px 20px;font:800 15px var(--corps);box-shadow:0 10px 26px rgba(227,6,19,.35);cursor:pointer}
+.sos{position:fixed;inset:0;z-index:70;background:rgba(10,20,45,.55);display:none;align-items:flex-end;justify-content:center;padding:16px}.sos.ouvert{display:flex}
+.sos-box{background:#fff;border-radius:24px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.sos-box h2{font-size:28px;margin-bottom:4px}.sos-box .doux{color:var(--doux);font-size:14.5px;margin-bottom:14px}
+.sos-num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sos-num a{background:#f6f8fc;border-radius:14px;padding:10px 12px;display:grid;gap:2px;color:#10203f}
+.sos-num a b{font:800 22px var(--titre);color:var(--rouge)}.sos-num a span{font-size:13px}
+.sos-entraide{margin-top:14px;background:#eef3fc;border-radius:16px;padding:14px;font-size:14.5px}.sos-entraide b{color:var(--bleu)}.sos-fermer{margin-top:14px;width:100%;background:#10203f;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:700;cursor:pointer}
+@media (min-width:700px){.sos{align-items:center}}
+
 .prat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .prat{background:#fff;border:1.5px solid var(--trait);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start}
 .prat h3{font-size:21px}.prat p{font-size:14.5px;line-height:1.35}.prat p span{color:var(--doux);font-size:13px}.prat a{color:var(--bleu)}.prat small{color:var(--doux);font-size:12px}
@@ -273,6 +289,29 @@ footer a{color:#e3e9f8;font-weight:600}
 </div>
 
 </main>
+<!-- 🆘 Besoin d'aide ? (intérêt public) + L'entraide Kokoricool (bientôt) -->
+<button class="sos-btn" type="button" onclick="document.getElementById('sos').classList.add('ouvert')">🆘 Besoin d'aide ?</button>
+<div class="sos" id="sos" onclick="if(event.target===this)this.classList.remove('ouvert')" role="dialog" aria-modal="true" aria-labelledby="sos-t">
+  <div class="sos-box">
+    <h2 id="sos-t">On est là, respirez 💙</h2>
+    <p class="doux">Les bons numéros, gratuits, jour et nuit. Gardez cette page sous le coude, on ne sait jamais.</p>
+    <div class="sos-num">
+      <a href="tel:15"><b>15</b><span>Samu : urgence médicale</span></a>
+      <a href="tel:18"><b>18</b><span>Pompiers : feu, accident</span></a>
+      <a href="tel:17"><b>17</b><span>Police, gendarmerie</span></a>
+      <a href="tel:112"><b>112</b><span>Urgence partout en Europe</span></a>
+      <a href="sms:114"><b>114</b><span>Urgence par SMS (sourds, malentendants)</span></a>
+      <a href="tel:3237"><b>32 37</b><span>Pharmacie de garde</span></a>
+      <a href="tel:3114"><b>31 14</b><span>Prévention du suicide, écoute</span></a>
+      <a href="tel:3919"><b>39 19</b><span>Violences faites aux femmes</span></a>
+      <a href="tel:119"><b>119</b><span>Enfance en danger</span></a>
+      <a href="tel:116006"><b>116 006</b><span>Aide aux victimes</span></a>
+    </div>
+    <div class="sos-entraide"><b>🤝 L'entraide Kokoricool arrive bientôt !</b><br>Un coup de main pour porter un meuble, un voisin pour arroser les plantes, quelqu'un pour discuter… Bientôt, un bouton et les gens de {{VILLE}} s'entraident. Parce qu'ici, on ne laisse personne galérer seul.</div>
+    <button class="sos-fermer" type="button" onclick="document.getElementById('sos').classList.remove('ouvert')">Fermer</button>
+  </div>
+</div>
+
 
 <script>(function(){var q=document.getElementById('zbq-plume');if(!q)return;var st=document.getElementById('zbq-stylo'),bloc=q.closest('.zbq'),papier=q.closest('.zbq-papier'),et=[];var red=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 q.querySelectorAll('p').forEach(function(p){var t=p.textContent;p.textContent='';t.split(/(\s+)/).forEach(function(m){if(!m)return;if(/^\s+$/.test(m)){p.appendChild(document.createTextNode(' '));return}var w=document.createElement('span');w.style.whiteSpace='nowrap';Array.from(m).forEach(function(c){var l=document.createElement('span');l.className='l';l.textContent=c;w.appendChild(l);et.push({l:l,pause:0})});p.appendChild(w)});if(et.length)et[et.length-1].pause=260});

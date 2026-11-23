@@ -9,6 +9,8 @@ export const SCHEMA_ROBOTS = [
     type TEXT NOT NULL DEFAULT 'rss', actif INTEGER NOT NULL DEFAULT 1, cree_le TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (ville, url))`,
   `CREATE TABLE IF NOT EXISTS robot_vus (cle TEXT PRIMARY KEY, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS patrimoine (merimee TEXT NOT NULL, ville TEXT NOT NULL, nom TEXT NOT NULL, statut TEXT, date_protection TEXT, wiki TEXT, utilise TEXT, PRIMARY KEY (ville, merimee, date_protection))`,
+  `CREATE TABLE IF NOT EXISTS veille (id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, media TEXT NOT NULL, titre TEXT NOT NULL, lien TEXT NOT NULL, date TEXT, local INTEGER NOT NULL DEFAULT 0, statut TEXT NOT NULL DEFAULT 'nouveau', cree_le TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (ville, lien))`,
 ];
 
 const UA = { "user-agent": "Mozilla/5.0 (compatible; Kokoricool/1.0; media local)" };
@@ -36,6 +38,22 @@ async function dejaVu(env, cle) {
 }
 
 // Robot des fils : chaque nouvel article d'une source officielle devient un brouillon rédigé par l'IA (ton Kokoricool)
+// Veille des confrères (France 3…) : uniquement les TITRES, pour savoir de quoi on parle. Jamais publiés, jamais recopiés :
+// le back-office les montre avec la consigne « aller à la source officielle ».
+export async function robotVeille(env, v, f = fetch) {
+  const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'veille'").bind(v.slug).all()).results;
+  const local = new RegExp((v.nom_officiel || v.nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/gi, ".?"), "i");
+  for (const s of sources) {
+    try {
+      const r = await f(s.url, { headers: UA }); if (!r.ok) continue;
+      for (const it of lireFil(await r.text()).slice(0, 30)) {
+        const sansAccent = (it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local) VALUES (?,?,?,?,?,?)").bind(v.slug, s.nom, it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0).run();
+      }
+    } catch (e) {}
+  }
+}
+
 export async function robotFils(env, ville, f = fetch) {
   const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'rss'").bind(ville).all()).results;
   let crees = 0;
@@ -119,9 +137,24 @@ export async function robotImmo(env, v, f = fetch) {
   return null;
 }
 
+// Se soigner : pharmacies, hôpital, maisons et centres de santé, laboratoires (FINESS, répertoire officiel), une fois par semaine
+const SOINS = { "Pharmacie d'Officine": "💊", "Centre Hospitalier (C.H.)": "🏥", "Maison de santé (L.6223-3)": "🩺", "Centre de Santé": "🩺", "Laboratoire de Biologie Médicale": "🧪", "Centre de vaccination": "💉" };
+export async function robotSante(env, v, f = fetch) {
+  if (!v.code_insee) return null;
+  const r = await f(`https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/healthref-france-finess/records?where=com_code%3D%22${v.code_insee}%22&limit=100`);
+  if (!r.ok) return null;
+  const titre = (t) => String(t || "").toLowerCase().replace(/(^|[\s'’(-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\bS\.?e\.?l\.?a\.?r\.?l\.?\s*|\bSnc\s*/gi, "").replace(/\bCh\b/g, "Centre hospitalier");
+  const out = ((await r.json()).results || []).filter((x) => SOINS[x.libcategetab]).map((x) => ({
+    ico: SOINS[x.libcategetab], nom: titre(x.rs), tel: x.telephone ? String(x.telephone).replace(/(\d{2})(?=\d)/g, "$1 ") : "", adresse: titre([x.numvoie, x.typvoie, x.voie].filter(Boolean).join(" ")),
+    ordre: Object.keys(SOINS).indexOf(x.libcategetab) }));
+  out.sort((a, b) => (a.ordre === 1 ? -1 : b.ordre === 1 ? 1 : a.ordre - b.ordre) || a.nom.localeCompare(b.nom));
+  await cacheEcrire(env, "sante:" + v.slug, out, 24 * 8);
+  return out;
+}
+
 // Le bloc « Vie pratique » de la page ville : uniquement des données officielles, à jour
 export async function blocPratique(env, v) {
-  const [carb, rappels, immo] = await Promise.all([cacheLire(env, "carb:" + v.slug), cacheLire(env, "rappels"), cacheLire(env, "immo:" + v.slug)]);
+  const [carb, rappels, immo, sante] = await Promise.all([cacheLire(env, "carb:" + v.slug), cacheLire(env, "rappels"), cacheLire(env, "immo:" + v.slug), cacheLire(env, "sante:" + v.slug)]);
   const euro = (n) => Number(n).toFixed(3).replace(".", ",") + " €";
   const mille = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   const maj = (t) => { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
@@ -130,6 +163,61 @@ export async function blocPratique(env, v) {
   if (carb && Object.keys(carb).length) cartes.push(`<div class="prat"><h3>⛽ Le plein le moins cher</h3>${Object.values(carb).map((c) => `<p><b>${esc(c.nom)} : ${euro(c.prix)}</b><br><span>${esc(c.adresse)}, ${esc(c.ville)}</span></p>`).join("")}<small>Prix officiels, ${Object.values(carb)[0].n} stations à 15 km</small></div>`);
   if (rappels && rappels.length) cartes.push(`<div class="prat"><h3>⚠️ Rappels de produits</h3>${rappels.slice(0, 3).map((r) => `<p><a href="${esc(r.lien)}" target="_blank" rel="noopener"><b>${esc(maj(r.produit))}</b></a><br><span>${esc(maj(r.marque || ""))} · ${esc(court(r.motif, 90))}</span></p>`).join("")}<small>Source : RappelConso (officiel)</small></div>`);
   if (immo) cartes.push(`<div class="prat"><h3>🏠 Combien ça vaut à ${esc(v.nom)} ?</h3>${immo.maison ? `<p><b>Maison : ${mille(immo.maison)} €/m²</b><br><span>prix médian, ${immo.nbMaison} ventes</span></p>` : ""}${immo.appart ? `<p><b>Appartement : ${mille(immo.appart)} €/m²</b><br><span>prix médian, ${immo.nbAppart} ventes</span></p>` : ""}<small>Ventes réelles ${immo.annee} (DVF, État)</small></div>`);
+  const blocSante = sante && sante.length ? `<details class="sante"><summary><span><b>🩺 Se soigner à ${esc(v.nom)}</b><small>Pharmacies, hôpital, maison de santé… Un rhume ? Pas de panique, voici les pros du coin (et non, les forums internet n'en font pas partie 😉)</small></span><em>Voir les ${sante.length} adresses</em></summary><div class="sante-grid">${sante.map((x) => `<div><b>${x.ico} ${esc(x.nom)}</b>${x.adresse ? `<span>${esc(x.adresse)}</span>` : ""}${x.tel ? `<a href="tel:${esc(x.tel.replace(/\s/g, ""))}">📞 ${esc(x.tel)}</a>` : ""}</div>`).join("")}</div><p class="note-sante">La nuit, le dimanche ou un jour férié : la pharmacie de garde au <a href="tel:3237">32 37</a>. Urgence vitale : le <a href="tel:15">15</a>. Source : répertoire officiel FINESS.</p></details>` : "";
   const liens = [v.site_ville ? `<a href="${esc(v.site_ville)}" target="_blank" rel="noopener">🏛️ Site officiel de la mairie</a>` : "", `<a href="https://www.3237.fr/" target="_blank" rel="noopener">🩺 Pharmacie de garde : 32 37</a>`, `<a href="https://www.service-public.fr/" target="_blank" rel="noopener">📄 Démarches : service-public.fr</a>`].filter(Boolean).join("");
-  return `<section class="bloc" id="pratique"><div class="bloc-tete"><h2>Vie pratique à ${esc(v.nom)}</h2></div>${cartes.length ? `<div class="prat-grid">${cartes.join("")}</div>` : ""}<div class="prat-liens">${liens}</div></section>`;
+  return `<section class="bloc" id="pratique"><div class="bloc-tete"><h2>Vie pratique à ${esc(v.nom)}</h2></div>${cartes.length ? `<div class="prat-grid">${cartes.join("")}</div>` : ""}${blocSante}<div class="prat-liens">${liens}</div></section>`;
+}
+
+
+// ===== « Vous ne le saviez pas ! » : le patrimoine de la ville (Wikidata, données libres CC0 + base Mérimée du ministère) =====
+// Chaque jour : si un monument fête l'anniversaire de sa protection, article « Il y a N ans, jour pour jour » ; sinon un monument pas encore raconté.
+// Les faits viennent des données officielles ; l'encyclopédie sert seulement de piste, l'IA réécrit et la source est citée. Brouillon, publié par Karl.
+const WD = "https://query.wikidata.org/sparql";
+export async function robotPatrimoine(env, v, f = fetch) {
+  if (!v.code_insee) return 0;
+  const q = `SELECT ?itemLabel ?merimee ?date ?statutLabel ?article WHERE { ?commune wdt:P374 "${v.code_insee}". ?item wdt:P131 ?commune; wdt:P380 ?merimee. OPTIONAL { ?item p:P1435 ?st. ?st ps:P1435 ?statut. OPTIONAL { ?st pq:P580 ?date. } } OPTIONAL { ?article schema:about ?item; schema:isPartOf <https://fr.wikipedia.org/> } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr". } }`;
+  const r = await f(WD + "?query=" + encodeURIComponent(q), { headers: { accept: "application/sparql-results+json", ...UA } });
+  if (!r.ok) return 0;
+  let n = 0;
+  for (const b of (await r.json()).results.bindings) {
+    await env.DB.prepare("INSERT OR IGNORE INTO patrimoine (merimee, ville, nom, statut, date_protection, wiki) VALUES (?,?,?,?,?,?)")
+      .bind(b.merimee.value, v.slug, b.itemLabel.value, b.statutLabel?.value || null, b.date ? b.date.value.slice(0, 10) : "", b.article?.value || null).run();
+    n++;
+  }
+  return n;
+}
+
+async function introWiki(url, f) {
+  if (!url) return "";
+  try {
+    const titre = decodeURIComponent(url.split("/wiki/")[1] || "");
+    const r = await f(`https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&format=json&titles=${encodeURIComponent(titre)}`, { headers: UA });
+    const p = Object.values((await r.json()).query.pages)[0];
+    return String(p.extract || "").slice(0, 2500);
+  } catch (e) { return ""; }
+}
+
+export async function robotHistoire(env, v, f = fetch) {
+  const jour = new Date().toISOString().slice(5, 10);
+  let m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND substr(date_protection, 6, 5) = ? AND (utilise IS NULL OR utilise < ?) LIMIT 1").bind(v.slug, jour, new Date().toISOString().slice(0, 4)).first();
+  const anniversaire = !!m;
+  if (!m) {
+    if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND origine = 'robot:histoire' AND cree_le > datetime('now', '-20 hours')").bind(v.slug).first()) return 0;
+    m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL ORDER BY (wiki IS NULL), date_protection LIMIT 1").bind(v.slug).first();
+  }
+  if (!m) return 0;
+  const ans = m.date_protection ? new Date().getUTCFullYear() - Number(m.date_protection.slice(0, 4)) : null;
+  const dateFr = m.date_protection ? new Date(m.date_protection + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const intro = await introWiki(m.wiki, f);
+  const brut = `Rubrique : Vous ne le saviez pas ! (histoire et patrimoine de ${v.nom}). Ton bienveillant, curieux, une pointe d'humour, jamais moqueur.
+${anniversaire ? `ANGLE : « Il y a ${ans} ans, jour pour jour » : le ${dateFr}, ce monument a été protégé.` : "ANGLE : faire découvrir ce lieu aux habitants qui passent devant sans le voir."}
+Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.
+Éléments d'encyclopédie (à réécrire, ne jamais recopier) : ${intro || "aucun"}`;
+  const ia = await rediger(env, brut);
+  if (!ia) return 0;
+  let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), "Base Mérimée (ministère de la Culture)", `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "a_valider", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+  await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(new Date().toISOString().slice(0, 10), v.slug, m.merimee).run();
+  return 1;
 }

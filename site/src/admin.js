@@ -165,6 +165,11 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     if (lancer) await lancer();
     return html(PAGE("Robots", `<div class="carte" style="max-width:520px;margin:40px auto"><h1>🤖 Robots lancés</h1><p>Les robots passent maintenant (1 à 2 minutes). Les nouveaux brouillons arrivent dans « Articles ».</p><a class="btn" href="/admin">Retour</a></div>`));
   }
+  if (p === "/admin/veille/vu" && request.method === "POST") {
+    const f = await request.formData(), ville = String(f.get("ville") || "").replace(/[^a-z0-9-]/g, "");
+    await env.DB.prepare("UPDATE veille SET statut = 'vu' WHERE id = ?").bind(Number(f.get("id"))).run();
+    return Response.redirect(url.origin + "/admin/articles?ville=" + ville, 303);
+  }
   // ===== Sources lues par les robots (fils RSS des mairies, intercommunalités, préfectures…) =====
   if (p === "/admin/sources") {
     const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
@@ -173,14 +178,14 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     return html(PAGE("Sources", `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>📡 Les sources lues chaque matin</h1>
       <p class="note">Chaque nouvel article de ces sites officiels devient un brouillon rédigé par l'IA, à publier d'un clic dans « Articles ». Les journaux (NR, Écho…) ne s'ajoutent jamais ici.</p>
       <p>${villes.map((v) => `<a class="btn ${v.slug === ville ? "rouge" : "clair"}" href="/admin/sources?ville=${v.slug}">${escM(v.nom)}</a>`).join(" ")}</p>
-      <div class="carte">${r.length ? `<table><tr><th>Source</th><th>Adresse du fil</th><th></th></tr>${r.map((x) => `<tr><td><b>${escM(x.nom)}</b></td><td class="note">${escM(x.url)}</td><td><form method="post" action="/admin/sources/etat"><input type="hidden" name="id" value="${x.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${x.actif ? 0 : 1}">${x.actif ? "Couper" : "Remettre"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucune source.</p>`}</div>
+      <div class="carte">${r.length ? `<table><tr><th>Source</th><th>Adresse du fil</th><th></th></tr>${r.map((x) => `<tr><td><b>${escM(x.nom)}</b><br><span class="note">${x.type === "veille" ? "👀 veille confrère" : "📡 source officielle"}</span></td><td class="note">${escM(x.url)}</td><td><form method="post" action="/admin/sources/etat"><input type="hidden" name="id" value="${x.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${x.actif ? 0 : 1}">${x.actif ? "Couper" : "Remettre"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucune source.</p>`}</div>
       <div class="carte"><h2>Ajouter une source</h2><form method="post" action="/admin/sources/ajouter" style="display:grid;gap:8px;grid-template-columns:1fr 2fr auto"><input type="hidden" name="ville" value="${ville}">
-        <input name="nom" required placeholder="Ville de Châteaudun"><input name="url" required placeholder="https://…/feed/"><button class="btn rouge">Ajouter</button></form></div>`));
+        <input name="nom" required placeholder="Ville de Châteaudun"><input name="url" required placeholder="https://…/feed/"><button class="btn rouge">Ajouter</button><select name="type" style="grid-column:1/-1"><option value="rss">Source officielle (mairie, préfecture…) : devient un brouillon d'article</option><option value="veille">Média confrère (France 3…) : titres seulement, pour la veille</option></select></form></div>`));
   }
   if (p === "/admin/sources/ajouter" && request.method === "POST") {
     const f = await request.formData(), g = (k, n) => String(f.get(k) || "").trim().slice(0, n);
     const ville = g("ville", 40).replace(/[^a-z0-9-]/g, "");
-    if (ville && g("nom", 80) && /^https?:\/\//.test(g("url", 400))) await env.DB.prepare("INSERT OR IGNORE INTO sources (ville, nom, url) VALUES (?,?,?)").bind(ville, g("nom", 80), g("url", 400)).run();
+    if (ville && g("nom", 80) && /^https?:\/\//.test(g("url", 400))) await env.DB.prepare("INSERT OR IGNORE INTO sources (ville, nom, url, type) VALUES (?,?,?,?)").bind(ville, g("nom", 80), g("url", 400), g("type", 10) === "veille" ? "veille" : "rss").run();
     return Response.redirect(url.origin + "/admin/sources?ville=" + ville, 303);
   }
   if (p === "/admin/sources/etat" && request.method === "POST") {
@@ -198,6 +203,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     else if (brut) pre.texte = brut;
     const infos = (await env.DB.prepare("SELECT * FROM infos_proposees WHERE ville = ? AND statut = 'nouvelle' ORDER BY cree_le DESC LIMIT 30").bind(ville).all()).results;
     const arts = (await env.DB.prepare("SELECT id, titre, statut, rubrique, cree_le, publie_le, slug FROM articles WHERE ville = ? ORDER BY COALESCE(publie_le, cree_le) DESC LIMIT 40").bind(ville).all()).results;
+    const veille = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND statut = 'nouveau' ORDER BY local DESC, COALESCE(date, cree_le) DESC LIMIT 15").bind(ville).all()).results;
     const opts = Object.entries(RUBRIQUES).map(([k, v]) => `<option value="${k}"${pre.rubrique === k ? " selected" : ""}>${v}</option>`).join("");
     let c = `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>Articles · ${escM(ville)}</h1>`;
     c += `<div class="carte"><h2>Écrire une brève</h2>
@@ -216,6 +222,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
       <div><label class="note" for="a-su">Source (lien)</label><input id="a-su" name="source_url" type="url" placeholder="https://…"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn rouge" name="statut" value="publie">Publier</button><button class="btn clair" name="statut" value="a_valider">Garder en brouillon</button></div></form></div>`;
     c += `<div class="carte"><h2>Infos proposées par les lecteurs (${infos.length})</h2>${infos.length ? `<table>${infos.map((i) => `<tr><td>${escM(i.texte)}<br><span class="note">${escM(i.contact || "sans contact")} · ${escM(i.cree_le)}</span></td><td style="white-space:nowrap"><a class="btn clair" href="/admin/articles?ville=${ville}&ia=1&brut=${encodeURIComponent(i.texte)}">Rédiger</a> <form method="post" action="/admin/info/ignorer" style="display:inline"><input type="hidden" name="id" value="${i.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair">Ignorer</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucune pour l'instant.</p>`}</div>`;
+    if (veille.length) c += `<div class="carte"><h2>👀 Ce dont parlent les confrères</h2><p class="note">Pour savoir de quoi on parle. <b>On ne recopie jamais</b> : on va à la source officielle (mairie, préfecture, organisateur) et on écrit notre article.</p><table>${veille.map((x) => `<tr><td>${x.local ? "📍 " : ""}<a href="${escM(x.lien)}" target="_blank" rel="noopener">${escM(x.titre)}</a><br><span class="note">${escM(x.media)}</span></td><td><form method="post" action="/admin/veille/vu"><input type="hidden" name="id" value="${x.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair">Vu</button></form></td></tr>`).join("")}</table></div>`;
     c += `<div class="carte"><h2>Articles</h2>${arts.length ? `<table><tr><th>Titre</th><th>Rubrique</th><th>État</th><th></th></tr>${arts.map((a) => `<tr><td>${a.statut === "publie" ? `<a href="/${ville}/${a.slug}" target="_blank">${escM(a.titre)}</a>` : escM(a.titre)}</td><td>${escM(RUBRIQUES[a.rubrique] || "")}</td><td>${a.statut === "publie" ? `<span class="pastille ok">En ligne</span>` : `<span class="pastille attente">Brouillon</span>`}</td><td><form method="post" action="/admin/articles/etat"><input type="hidden" name="id" value="${a.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="statut" value="${a.statut === "publie" ? "a_valider" : "publie"}">${a.statut === "publie" ? "Retirer" : "Publier"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucun article. La page de la ville affiche la maquette tant qu'il n'y a pas d'article publié.</p>`}</div>`;
     return html(PAGE("Articles", c));
   }
