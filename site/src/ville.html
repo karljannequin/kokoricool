@@ -9,7 +9,7 @@
 <link rel="icon" href="/img/pin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Kalam:wght@700&family=Caveat:wght@500;700&family=Poppins:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Rubik:wght@800&display=swap" rel="stylesheet">
 <style>
 /* Kokoricool Média : même charte que le site, ton journal léger. */
 :root{--bleu:#003087;--bleu-nuit:#001a52;--rouge:#e30613;--ciel:#eef3fc;--gris:#f3f5fa;--trait:#dfe5f0;--texte:#1d2742;--doux:#5f6b88;--jaune:#ffc531;--herbe:#3f9a45;
@@ -43,9 +43,11 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.18;font-weight:7
 .tete .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap}
 .marque{display:flex;align-items:center;gap:14px}
 .marque img{height:54px;width:auto}
-.logo-ville{display:grid;gap:6px;justify-items:start}.logo-ville img{height:62px;width:auto}
+.logo-ville{display:grid;gap:4px;justify-items:start}
+.lk{font:800 58px/1 Rubik,var(--titre);letter-spacing:-1.5px;display:inline-flex;align-items:baseline;padding-top:14px}.lk-b{color:#0b2a8a}.lk-r,.lk-i{color:var(--rouge)}
+.lk-i{position:relative}.lk-d{position:absolute;left:50%;bottom:.68em;transform:translateX(-50%);width:.5em;display:block}.lk-d svg{width:100%;height:auto;display:block}
 .lv-base{font:800 13.5px var(--titre);text-transform:uppercase;letter-spacing:.9px;color:#00309a}.lv-base b{color:var(--rouge);font-weight:900}
-@media (max-width:600px){.logo-ville img{height:34px}.lv-base{font-size:10.5px;letter-spacing:.4px}}
+@media (max-width:600px){.lk{font-size:38px}.lv-base{font-size:10.5px;letter-spacing:.4px}}
 .marque-txt{display:grid;line-height:1.1}
 .marque-txt b{font:800 22px var(--titre);color:var(--bleu)}
 .marque-txt b span{color:var(--rouge)}
@@ -211,7 +213,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <div class="tete">
   <div class="wrap">
     <a class="marque" href="/{{SLUG}}">
-      <span class="logo-ville"><img src="/img/logo-media.webp" alt="Kokoricool {{VILLE}}" width="1000" height="181"><span class="lv-base">Le média 100 % français, gratuit, libre et surtout <b>100 % {{VILLE}}</b></span></span>
+      <span class="logo-ville"><span class="lk" aria-label="Kokoricool {{VILLE}}"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d"><!--DETAIL--></span></span><span class="lk-r">cool</span></span><span class="lv-base">Le média 100 % français, gratuit, libre et surtout <b>100 % {{VILLE}}</b></span></span>
     </a>
     <div class="date"><span id="date">{{VILLE}} et alentours</span><!--METEO--></div>
   </div>

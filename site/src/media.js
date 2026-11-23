@@ -210,3 +210,25 @@ export async function recevoirMaire(env, jeton, f) {
     .bind(m.ville, slug, "maires", titre, `${m.fonction} de ${m.commune}, ${m.nom} s'adresse aux habitants.`, texte, `${m.nom}, ${m.fonction.toLowerCase()} de ${m.commune}`, "🎙️", "a_valider", "maire:" + m.id).run();
   return { m, ok: true, titre };
 }
+
+
+// ===== Le logo qui vit avec l'actu : le détail sur le « i » change selon la une (Karl, 23/11/2026) =====
+const DETAILS = {
+  pin: `<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1a10 10 0 0 0-10 10c0 7 10 18 10 18s10-11 10-18A10 10 0 0 0 12 1z" fill="#e30613"/><circle cx="12" cy="11" r="4" fill="#fff"/></svg>`,
+  hautparleur: `<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 9h5l14-7v22L8 17H3z" fill="#e30613"/><rect x="5" y="17" width="4" height="7" rx="1.5" fill="#e30613"/><path d="M25 8c2 1.5 2 8.5 0 10M28 5c4 3 4 13 0 16" stroke="#e30613" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+  guillemets: `<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M3 2h24a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H13l-7 5v-5H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#e30613"/><circle cx="9" cy="11" r="2.2" fill="#fff"/><circle cx="15" cy="11" r="2.2" fill="#fff"/><circle cx="21" cy="11" r="2.2" fill="#fff"/></svg>`,
+  ballon: `<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="#fff" stroke="#e30613" stroke-width="2.4"/><path d="M13 7.5l5 3.6-1.9 5.9H9.9L8 11.1z" fill="#e30613"/><path d="M13 7.5V2M18 11.1l5-1.6M16.1 17l3.2 4.4M9.9 17l-3.2 4.4M8 11.1l-5-1.6" stroke="#e30613" stroke-width="1.8"/></svg>`,
+  epi: `<svg viewBox="0 0 22 30" aria-hidden="true"><path d="M11 29V10" stroke="#e30613" stroke-width="2.2" stroke-linecap="round"/><g fill="#e30613"><ellipse cx="11" cy="5" rx="3" ry="4.5"/><ellipse cx="6.5" cy="11" rx="2.6" ry="4" transform="rotate(-30 6.5 11)"/><ellipse cx="15.5" cy="11" rx="2.6" ry="4" transform="rotate(30 15.5 11)"/><ellipse cx="6.5" cy="18" rx="2.6" ry="4" transform="rotate(-30 6.5 18)"/><ellipse cx="15.5" cy="18" rx="2.6" ry="4" transform="rotate(30 15.5 18)"/></g></svg>`,
+  eclair: `<svg viewBox="0 0 20 30" aria-hidden="true"><path d="M13 1L2 17h7l-3 12L18 12h-7z" fill="#e30613"/></svg>`,
+  sapin: `<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 2l5 7h-3l5 7h-3l5 7H3l5-7H5l5-7H7z" fill="#e30613"/><rect x="10" y="23" width="4" height="5" fill="#e30613"/></svg>`,
+};
+const DETAIL_PAR_RUBRIQUE = { faitsdivers: "hautparleur", parler: "guillemets", maires: "guillemets", sport: "ballon", agri: "epi" };
+
+export async function logoDetail(env, ville) {
+  const une = await env.DB.prepare("SELECT rubrique, publie_le FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 1").bind(ville).first();
+  if (une && DETAIL_PAR_RUBRIQUE[une.rubrique] && Date.now() - new Date(une.publie_le + "Z").getTime() < 6 * 36e5) return DETAILS[DETAIL_PAR_RUBRIQUE[une.rubrique]];
+  const m = new Date(), j = m.getUTCDate();
+  if (m.getUTCMonth() === 11 && j <= 26) return DETAILS.sapin;
+  return DETAILS.pin;
+}
+export const LOGO_DETAILS = DETAILS;

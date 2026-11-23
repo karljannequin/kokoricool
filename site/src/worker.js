@@ -3,7 +3,7 @@ import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
-import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire } from "./media.js";
+import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import LOGO_MEDIA from "./img/logo-media.webp";
@@ -159,7 +159,7 @@ export default {
         }
         const v = villes.find((x) => x.slug === m[1]);
         if (v) {
-          const gab = GABARIT.replaceAll("{{VILLE}}", escH(v.nom)).replaceAll("{{SLUG}}", v.slug).replaceAll("{{GENTILE}}", escH(v.gentile || "local")).replace("<!--PARTENAIRES-->", await blocPartenaires(env, v.slug));
+          const gab = GABARIT.replaceAll("{{VILLE}}", escH(v.nom)).replaceAll("{{SLUG}}", v.slug).replaceAll("{{GENTILE}}", escH(v.gentile || "local")).replace("<!--PARTENAIRES-->", await blocPartenaires(env, v.slug)).replace("<!--DETAIL-->", await logoDetail(env, v.slug));
           const h = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" };
           if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, v.slug));
           if (!m[2]) {
