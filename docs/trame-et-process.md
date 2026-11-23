@@ -2,6 +2,8 @@
 *Validé à présenter à Karl le 23/11/2026. Ordre de lancement : **Châteaudun d'abord, Vendôme ensuite**.*
 
 ## 1. Objectifs (test de 3 mois par ville)
+**Dans l'ordre : 1) du trafic à fond, 2) vendre des encarts ensuite, 3) être LE média de la ville.**
+
 | | Châteaudun (mois 1-3) | Vendôme (dès le mois 2) |
 |---|---|---|
 | Abonnés Page + groupe Facebook | 1 000 | 1 000 |
