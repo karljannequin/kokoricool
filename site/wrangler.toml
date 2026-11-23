@@ -19,7 +19,7 @@ binding = "AI"
 [[d1_databases]]
 binding = "DB"
 database_name = "kokoricool-prod"
-database_id = "A-CREER"
+database_id = "4b1749e1-0707-4b61-9800-dc240ae46261"
 
 # Adresse qui reçoit les alertes du site (demandes, candidatures). Clé Brevo : `wrangler secret put BREVO_API_KEY`.
 [vars]
