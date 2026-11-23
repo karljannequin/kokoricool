@@ -63,7 +63,7 @@ let schemaOk = false;
 async function ensureSchema(db) {
   if (schemaOk) return;
   await db.batch(SCHEMA.map((q) => db.prepare(q)));
-  for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
+  for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
   schemaOk = true;
 }
 
@@ -155,7 +155,7 @@ export default {
         }
         const v = villes.find((x) => x.slug === m[1]);
         if (v) {
-          const gab = GABARIT.replaceAll("{{VILLE}}", escH(v.nom)).replaceAll("{{SLUG}}", v.slug).replace("<!--PARTENAIRES-->", await blocPartenaires(env, v.slug));
+          const gab = GABARIT.replaceAll("{{VILLE}}", escH(v.nom)).replaceAll("{{SLUG}}", v.slug).replaceAll("{{GENTILE}}", escH(v.gentile || v.nom)).replace("<!--PARTENAIRES-->", await blocPartenaires(env, v.slug));
           const h = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" };
           if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, v.slug));
           if (!m[2]) {

@@ -7,7 +7,7 @@ export const SCHEMA_ADMIN = [
   `CREATE TABLE IF NOT EXISTS villes (
     slug TEXT PRIMARY KEY, nom TEXT NOT NULL, cree_le TEXT NOT NULL DEFAULT (datetime('now')),
     fb_page_url TEXT, fb_groupe_url TEXT, fb_connecte INTEGER NOT NULL DEFAULT 0,
-    nom_officiel TEXT, lat REAL, lon REAL, code_insee TEXT)`,
+    nom_officiel TEXT, lat REAL, lon REAL, code_insee TEXT, gentile TEXT)`,
   `CREATE TABLE IF NOT EXISTS vues (ville TEXT NOT NULL, jour TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ville, jour))`,
   `CREATE TABLE IF NOT EXISTS publications (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, canal TEXT NOT NULL, titre TEXT,
@@ -252,10 +252,10 @@ export async function routeAdmin(request, env, url, ensureSchema) {
         if (c) { lat = c.centre.coordinates[1]; lon = c.centre.coordinates[0]; insee = c.code; off = c.nom; }
       } catch (e) {}
     }
-    if (nom && slug) await env.DB.prepare(`INSERT INTO villes (slug, nom, fb_page_url, fb_groupe_url, nom_officiel, lat, lon, code_insee) VALUES (?,?,?,?,?,?,?,?)
-      ON CONFLICT(slug) DO UPDATE SET nom=excluded.nom, fb_page_url=excluded.fb_page_url, fb_groupe_url=excluded.fb_groupe_url, nom_officiel=excluded.nom_officiel,
+    if (nom && slug) await env.DB.prepare(`INSERT INTO villes (slug, nom, fb_page_url, fb_groupe_url, nom_officiel, lat, lon, code_insee, gentile) VALUES (?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(slug) DO UPDATE SET nom=excluded.nom, fb_page_url=excluded.fb_page_url, fb_groupe_url=excluded.fb_groupe_url, nom_officiel=excluded.nom_officiel, gentile=excluded.gentile,
       lat=COALESCE(excluded.lat, villes.lat), lon=COALESCE(excluded.lon, villes.lon), code_insee=COALESCE(excluded.code_insee, villes.code_insee)`)
-      .bind(slug, nom, String(f.get("fb_page_url") || "").trim().slice(0, 300) || null, String(f.get("fb_groupe_url") || "").trim().slice(0, 300) || null, off, lat, lon, insee).run();
+      .bind(slug, nom, String(f.get("fb_page_url") || "").trim().slice(0, 300) || null, String(f.get("fb_groupe_url") || "").trim().slice(0, 300) || null, off, lat, lon, insee, String(f.get("gentile") || "").trim().slice(0, 40).toLowerCase() || null).run();
     return new Response(null, { status: 303, headers: { location: "/admin?ville=" + slug } });
   }
 
@@ -302,6 +302,7 @@ export async function routeAdmin(request, env, url, ensureSchema) {
       <div><label class="note" for="v-slug">Adresse de la page</label><input id="v-slug" name="slug" value="${esc(choix?.slug || "")}" placeholder="vendome"></div>
       <div><label class="note" for="v-page">Page Facebook (adresse)</label><input id="v-page" name="fb_page_url" type="url" value="${esc(choix?.fb_page_url || "")}" placeholder="https://www.facebook.com/…"></div>
       <div><label class="note" for="v-grp">Groupe Facebook (adresse)</label><input id="v-grp" name="fb_groupe_url" type="url" value="${esc(choix?.fb_groupe_url || "")}" placeholder="https://www.facebook.com/groups/…"></div>
+      <div><label class="note" for="v-gen">Habitants (signature « 100 % … »)</label><input id="v-gen" name="gentile" value="${esc(choix?.gentile || "")}" placeholder="dunois, vendômois…"></div>
       <div><label class="note" for="v-off">Nom officiel (annonces légales)</label><input id="v-off" name="nom_officiel" value="${esc(choix?.nom_officiel || "")}" placeholder="Châteaudun"></div>
       <div><label class="note" for="v-geo">Latitude, longitude (météo)</label><input id="v-geo" name="geo" value="${choix?.lat ? esc(choix.lat + ", " + choix.lon) : ""}" placeholder="trouvé automatiquement"></div>
       <div style="grid-column:1/-1"><button class="btn">Enregistrer</button> <span class="note">Changer le nom crée une nouvelle ville si l'adresse change.</span></div>
