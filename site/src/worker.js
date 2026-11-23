@@ -195,7 +195,7 @@ export default {
           const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "");
           if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
           const page = await pageArticle(env, v.slug, m[2], nu);
-          if (page) return new Response(page, { headers: h });
+          if (page) return new Response(page.replaceAll("__URL__", encodeURIComponent(url.origin + url.pathname)), { headers: h });
         }
       }
     }

@@ -42,12 +42,19 @@ export async function blocUne(env, ville) {
 export async function pageArticle(env, ville, slug, gabarit) {
   const a = await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND slug = ? AND statut = 'publie'").bind(ville, slug).first();
   if (!a) return null;
+  const liees = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville = ? AND statut = 'publie' AND slug != ? ORDER BY (rubrique = ?) DESC, publie_le DESC LIMIT 4").bind(ville, slug, a.rubrique).all()).results;
   const corps = `<section class="wrap" style="padding-block:28px;max-width:820px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité</a></p>
     <p class="sur" style="margin-top:14px">${esc(RUBRIQUES[a.rubrique] || "Actualité")}</p><h1 style="font-size:clamp(26px,3.4vw,38px);margin:8px 0 12px">${esc(a.titre)}</h1>
     ${a.chapo ? `<p class="chapo" style="font-weight:600">${esc(a.chapo)}</p>` : ""}
     <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${String(a.texte || "").split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
-    <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p></section>`;
-  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(a.titre)} · Kokoricool</title>`);
+    <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p>
+    <div class="partage"><b>Partagez avec vos proches</b><div>
+      <a class="p-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=__URL__">Facebook</a>
+      <a class="p-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(a.titre + " ")}__URL__">WhatsApp</a>
+      <a class="p-sms" href="sms:?&body=${encodeURIComponent(a.titre + " ")}__URL__">SMS</a>
+      <button type="button" class="p-copie" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent='Lien copié ✓'">Copier le lien</button></div></div>
+    ${liees.length ? `<div class="liees"><h2>À lire aussi</h2>${liees.map((x) => `<a href="/${ville}/${x.slug}"><span>${esc(EMOJI[x.rubrique] || "📰")} ${esc((RUBRIQUES[x.rubrique] || "Actualité").split(" · ")[0])}</span><b>${esc(x.titre)}</b></a>`).join("")}</div>` : ""}</section>`;
+  return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(a.titre)} · Kokoricool</title><meta property="og:title" content="${esc(a.titre)}"><meta property="og:description" content="${esc(a.chapo || "")}"><meta property="og:type" content="article">`);
 }
 
 // Météo du jour (Open-Meteo, gratuit, sans clé), mise en cache 3 h
