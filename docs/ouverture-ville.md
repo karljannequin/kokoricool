@@ -62,9 +62,6 @@
 - France Travail (offres, compte gratuit à créer), Place de l'emploi public (mairie, hôpital, collectivités)
 - **DVF** : prix réels des ventes par rue ; annonces des agences partenaires
 
-### 📢 Petites annonces
-- Déposées par les habitants (gratuit), contrôlées avant publication
-
 ### ⚖️ Au tribunal
 - Audiences publiques du tribunal judiciaire (Chartres pour l'Eure-et-Loir), communiqués du parquet. **Jamais le nom de la personne jugée**, pas de détails sordides ; présomption d'innocence.
 
