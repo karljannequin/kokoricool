@@ -137,7 +137,7 @@ Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage)
 - Après `wrangler deploy`, l'étape finale de wrangler échoue (« This Worker does not exist », code 10007) mais le code est bien envoyé ; vérifier l'adresse workers.dev et la tâche planifiée via l'API (`/workers/scripts/kokoricool-site/subdomain` et `/schedules`).
 
 ## Organisation du code (média, 22/11/2026)
-- `/` et `/vendome` : la page média de Vendôme (`site/src/vendome.html`, avec le bloc « Qui se cache derrière Kokoricool ? » repris de ZeBooster : polaroïd, texte manuscrit Caveat, stylo animé, signature ; et le pied de page « Nos sites »). `/maison` : l'aide à domicile (`site/src/index.html`).
+- `/` et `/vendome` : la page média de Vendôme (`site/src/vendome.html`, sans bloc « Qui se cache derrière » (retiré par Karl le 23/11/2026) ; pied de page « Nos sites »). `/maison` : l'aide à domicile (`site/src/index.html`).
 - `/admin` : back-office (`site/src/admin.js`) : connexion par lien envoyé par e-mail (Brevo), adresses autorisées dans la variable Cloudflare `ADMIN_EMAILS` (jamais dans le code), sessions signées avec le secret `SESSION_SECRET`. Tableau de bord par ville : vues par jour (table `vues`, robots exclus), état Facebook (Page renseignée / publication branchée / dernière publication, table `publications`), réglages de la ville (table `villes`). En local, `.dev.vars` (non commité) et lien de connexion affiché à l'écran.
 - Pied de page « Nos sites » : ZeBooster, CONTROLATOR, Speedy Pizz & Co, Hébergements insolites à Vendôme, Yellow Immo, Meddley (Yellow Travaux à ajouter quand son adresse sera connue).
 
