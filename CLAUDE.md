@@ -132,6 +132,10 @@ Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage)
 3. **Intervenants** (salariés des licenciés) : uniquement par le QR Équipe CONTROLATOR du licencié.
 4. **Clients** : pas de compte au départ, uniquement le formulaire de demande.
 
+## Mise en ligne (23/11/2026)
+- **En ligne depuis le 23/11/2026** : https://kokoricool-site.karljannequin.workers.dev/chateaudun (adresse de test ; kokoricool.fr à brancher). Worker `kokoricool-site`, base D1 `kokoricool-prod` (id 4b1749e1-0707-4b61-9800-dc240ae46261), robots chaque jour à 6 h 17 UTC. Secrets posés dans Cloudflare : SESSION_SECRET, ADMIN_EMAILS (les 2 adresses de Karl), ALERTE_EMAIL. Manque : BREVO_API_KEY + EXPEDITEUR_EMAIL (sans eux, pas de lien de connexion au back-office).
+- Après `wrangler deploy`, l'étape finale de wrangler échoue (« This Worker does not exist », code 10007) mais le code est bien envoyé ; vérifier l'adresse workers.dev et la tâche planifiée via l'API (`/workers/scripts/kokoricool-site/subdomain` et `/schedules`).
+
 ## Organisation du code (média, 22/11/2026)
 - `/` et `/vendome` : la page média de Vendôme (`site/src/vendome.html`, avec le bloc « Qui se cache derrière Kokoricool ? » repris de ZeBooster : polaroïd, texte manuscrit Caveat, stylo animé, signature ; et le pied de page « Nos sites »). `/maison` : l'aide à domicile (`site/src/index.html`).
 - `/admin` : back-office (`site/src/admin.js`) : connexion par lien envoyé par e-mail (Brevo), adresses autorisées dans la variable Cloudflare `ADMIN_EMAILS` (jamais dans le code), sessions signées avec le secret `SESSION_SECRET`. Tableau de bord par ville : vues par jour (table `vues`, robots exclus), état Facebook (Page renseignée / publication branchée / dernière publication, table `publications`), réglages de la ville (table `villes`). En local, `.dev.vars` (non commité) et lien de connexion affiché à l'écran.

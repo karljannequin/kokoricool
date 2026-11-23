@@ -7,7 +7,6 @@ rules = [
   { type = "Data", globs = ["**/*.webp"], fallthrough = false },
 ]
 
-# Base créée à la première mise en ligne : remplacer l'identifiant.
 # IA gratuite de Cloudflare (Workers AI, quota gratuit quotidien) pour proposer des brèves
 # Robots du média : chaque jour à 6 h 17 (UTC)
 [triggers]
@@ -21,6 +20,5 @@ binding = "DB"
 database_name = "kokoricool-prod"
 database_id = "4b1749e1-0707-4b61-9800-dc240ae46261"
 
-# Adresse qui reçoit les alertes du site (demandes, candidatures). Clé Brevo : `wrangler secret put BREVO_API_KEY`.
-[vars]
-ALERTE_EMAIL = "A-RENSEIGNER-A-LA-MISE-EN-LIGNE"
+# Réglages sensibles rangés dans les secrets Cloudflare (jamais dans le code) :
+# ALERTE_EMAIL, ADMIN_EMAILS, SESSION_SECRET, BREVO_API_KEY, EXPEDITEUR_EMAIL (`wrangler secret put …`).
