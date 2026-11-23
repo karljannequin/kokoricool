@@ -170,6 +170,21 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     await env.DB.prepare("UPDATE veille SET statut = 'vu' WHERE id = ?").bind(Number(f.get("id"))).run();
     return Response.redirect(url.origin + "/admin/articles?ville=" + ville, 303);
   }
+  // ===== Le média des gens : tout ce que les habitants publient (déjà modéré par l'IA), avec un bouton Retirer =====
+  if (p === "/admin/communaute") {
+    const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results);
+    const [sig, ent, com] = await Promise.all([q("SELECT id, ville, lieu, texte, statut, raison, cree_le FROM signalements ORDER BY id DESC LIMIT 40"), q("SELECT id, ville, type, texte, statut, raison, cree_le FROM entraide ORDER BY id DESC LIMIT 40"), q("SELECT id, ville, article, pseudo, texte, statut, raison, alertes, cree_le FROM commentaires ORDER BY id DESC LIMIT 60")]);
+    const ligne = (t, x, txt) => `<tr><td>${escM(x.cree_le)}<br><span class="note">${escM(x.ville)}</span></td><td>${txt}${x.raison && x.statut !== "publie" ? `<br><span class="note">IA : ${escM(x.raison)}</span>` : ""}</td><td>${x.statut === "publie" ? '<span class="pastille ok">En ligne</span>' : `<span class="pastille attente">${escM(x.statut)}</span>`}</td><td><form method="post" action="/admin/communaute/etat"><input type="hidden" name="t" value="${t}"><input type="hidden" name="id" value="${x.id}"><button class="btn clair" name="statut" value="${x.statut === "publie" ? "retire" : "publie"}">${x.statut === "publie" ? "Retirer" : "Remettre"}</button></form></td></tr>`;
+    return html(PAGE("Le média des gens", `<p><a href="/admin">← Tableau de bord</a></p><h1>🗣️ Le média des gens</h1><p class="note">Tout est vérifié par l'IA avant publication. Vous pouvez retirer ou remettre n'importe quoi en un clic. Un avis signalé 3 fois est masqué automatiquement.</p>
+      <div class="carte"><h2>💬 Avis des lecteurs</h2><table>${com.map((x) => ligne("commentaires", x, `<b>${escM(x.pseudo)}</b> sur ${escM(x.article)} ${x.alertes ? `(⚠️ ${x.alertes} signalement(s))` : ""}<br>${escM(x.texte)}`)).join("") || "<tr><td>Aucun avis.</td></tr>"}</table></div>
+      <div class="carte"><h2>📣 Signalements</h2><table>${sig.map((x) => ligne("signalements", x, `<b>${escM(x.lieu || "")}</b><br>${escM(x.texte)}`)).join("") || "<tr><td>Aucun signalement.</td></tr>"}</table></div>
+      <div class="carte"><h2>🤝 Entraide</h2><table>${ent.map((x) => ligne("entraide", x, `<b>${x.type === "besoin" ? "Cherche" : "Propose"}</b><br>${escM(x.texte)}`)).join("") || "<tr><td>Aucune annonce.</td></tr>"}</table></div>`));
+  }
+  if (p === "/admin/communaute/etat" && request.method === "POST") {
+    const f = await request.formData(), t = String(f.get("t"));
+    if (["signalements", "entraide", "commentaires"].includes(t)) await env.DB.prepare(`UPDATE ${t} SET statut = ? WHERE id = ?`).bind(f.get("statut") === "publie" ? "publie" : "retire", Number(f.get("id"))).run();
+    return Response.redirect(url.origin + "/admin/communaute", 303);
+  }
   // ===== Sources lues par les robots (fils RSS des mairies, intercommunalités, préfectures…) =====
   if (p === "/admin/sources") {
     const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
@@ -299,7 +314,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
-  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
+  corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a> <a class="btn clair" href="/admin/communaute">🗣️ Le média des gens</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 
   if (!choix) {

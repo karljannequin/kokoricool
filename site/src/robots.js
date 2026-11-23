@@ -10,6 +10,7 @@ export const SCHEMA_ROBOTS = [
     UNIQUE (ville, url))`,
   `CREATE TABLE IF NOT EXISTS robot_vus (cle TEXT PRIMARY KEY, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS patrimoine (merimee TEXT NOT NULL, ville TEXT NOT NULL, nom TEXT NOT NULL, statut TEXT, date_protection TEXT, wiki TEXT, utilise TEXT, PRIMARY KEY (ville, merimee, date_protection))`,
+  `CREATE TABLE IF NOT EXISTS robot_journal (robot TEXT NOT NULL, ville TEXT NOT NULL, ok INTEGER NOT NULL, detail TEXT, quand TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (robot, ville))`,
   `CREATE TABLE IF NOT EXISTS veille (id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, media TEXT NOT NULL, titre TEXT NOT NULL, lien TEXT NOT NULL, date TEXT, local INTEGER NOT NULL DEFAULT 0, statut TEXT NOT NULL DEFAULT 'nouveau', cree_le TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (ville, lien))`,
 ];
 
@@ -263,4 +264,36 @@ Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m
     .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), "Base Mérimée (ministère de la Culture)", `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "a_valider", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
   await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(new Date().toISOString().slice(0, 10), v.slug, m.merimee).run();
   return 1;
+}
+
+
+// ===== Un visuel par actu (non négociable, Karl 23/11/2026) : illustration générée par l'IA gratuite de Cloudflare =====
+// Jamais de photo de presse ni de visage reconnaissable ; toujours légendé « Illustration » sur le site.
+const MODELES_IMAGE = ["@cf/black-forest-labs/flux-1-schnell", "@cf/leonardo/lucid-origin", "@cf/bytedance/stable-diffusion-xl-lightning", "@cf/stabilityai/stable-diffusion-xl-base-1.0"];
+const STYLE = { savoir: "historic French architecture, warm golden light", commerces: "cheerful small shop front in a French town", pratique: "everyday life in a small French town", parler: "town square with people silhouettes debating, playful", emploi: "French houses and keys, real estate", bonsplans: "colorful bargain, coins and shopping", sport: "local sports field, dynamic", agri: "Beauce wheat fields, tractors, big sky", tribunal: "courthouse facade, scales of justice", actu: "small French town street life", faitsdivers: "emergency lights at dusk in a quiet French town street", maires: "French town hall facade with tricolor flag", sorties: "festive evening event in a French town" };
+async function genererImage(env, prompt) {
+  for (const m of MODELES_IMAGE) {
+    try {
+      const r = await env.AI.run(m, m.includes("flux") ? { prompt, steps: 6 } : { prompt, num_steps: m.includes("lightning") ? 4 : 20, width: 1024, height: 576 });
+      if (r && r.image) return Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0));
+      if (r instanceof ReadableStream) return new Uint8Array(await new Response(r).arrayBuffer());
+      if (r instanceof Uint8Array || r instanceof ArrayBuffer) return new Uint8Array(r);
+    } catch (e) { console.log("image " + m + " : " + String(e).slice(0, 120)); }
+  }
+  return null;
+}
+export async function robotVisuels(env, max = 4) {
+  if (!env.IMAGES || !env.AI) return 0;
+  const arts = (await env.DB.prepare("SELECT a.id, a.ville, a.titre, a.rubrique, v.nom FROM articles a LEFT JOIN villes v ON v.slug = a.ville WHERE a.image IS NULL ORDER BY (a.statut = 'publie') DESC, a.id DESC LIMIT ?").bind(max).all()).results;
+  let n = 0;
+  for (const a of arts) {
+    const prompt = `Editorial illustration for a friendly local news website, bright modern flat digital painting, ${STYLE[a.rubrique] || STYLE.actu}, in ${a.nom || "a small French town"}, France. Theme: « ${a.titre} ». Absolutely no text, no letters, no words, no signs, no shop names, no logos, no recognizable faces, wide composition.`;
+    const img = await genererImage(env, prompt);
+    if (!img) continue;
+    const cle = `art/${a.id}-${Date.now().toString(36)}.jpg`;
+    await env.IMAGES.put(cle, img, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+    await env.DB.prepare("UPDATE articles SET image = ? WHERE id = ?").bind(cle, a.id).run();
+    n++;
+  }
+  return n;
 }

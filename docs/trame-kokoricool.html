@@ -1,0 +1,176 @@
+<title>Trame Kokoricool</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Mise en page : un carnet de bord éditorial, une section par thème, chaque règle avec son état en pastille à droite. */
+:root{
+  --bg:#f4f6fb; --carte:#ffffff; --texte:#14213d; --doux:#5b6683; --trait:#e1e6f0;
+  --bleu:#0b2a8a; --rouge:#d10512;
+  --ok-bg:#e3f5ea; --ok:#17693a; --part-bg:#fff2d6; --part:#8a5a00; --non-bg:#eef1f7; --non:#4b5675; --karl-bg:#fde6e8; --karl:#a8030f;
+  --titre:"Figtree","Arial Black",system-ui,sans-serif; --corps:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1528; --carte:#18203a; --texte:#e8ecf6; --doux:#a3adc8; --trait:#2a3456; --bleu:#8fb0ff; --rouge:#ff5a63;
+  --ok-bg:#163a26; --ok:#7fe0a5; --part-bg:#3d2f10; --part:#f5c76a; --non-bg:#232c48; --non:#b9c2dc; --karl-bg:#45161b; --karl:#ff9aa1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1528; --carte:#18203a; --texte:#e8ecf6; --doux:#a3adc8; --trait:#2a3456; --bleu:#8fb0ff; --rouge:#ff5a63;
+  --ok-bg:#163a26; --ok:#7fe0a5; --part-bg:#3d2f10; --part:#f5c76a; --non-bg:#232c48; --non:#b9c2dc; --karl-bg:#45161b; --karl:#ff9aa1; color-scheme:dark}
+body{background:var(--bg);color:var(--texte);font:15px/1.55 var(--corps)}
+.w{max-width:980px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:900 clamp(30px,5vw,46px)/1.05 var(--titre);color:var(--bleu);margin:0;text-wrap:balance}
+h1 span{color:var(--rouge)}
+.sous{color:var(--doux);margin:10px 0 18px;max-width:70ch}
+.legende{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font:700 12px var(--corps);white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok)}.part{background:var(--part-bg);color:var(--part)}.non{background:var(--non-bg);color:var(--non)}.karl{background:var(--karl-bg);color:var(--karl)}
+nav.sommaire{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+nav.sommaire a{color:var(--bleu);background:var(--carte);border:1px solid var(--trait);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13.5px;text-decoration:none}
+section{background:var(--carte);border:1px solid var(--trait);border-radius:20px;padding:18px 20px;margin-bottom:16px}
+h2{font:900 22px/1.2 var(--titre);color:var(--bleu);margin:0 0 4px;text-wrap:balance}
+.intro{color:var(--doux);margin:0 0 10px;font-size:14px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start;padding:10px 0;border-top:1px solid var(--trait)}
+li:first-child{border-top:0}
+li b{font-weight:700}
+li small{grid-column:1/-1;color:var(--doux);font-size:13px;margin-top:-4px}
+.tab{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--trait);vertical-align:top}
+th{font:700 12px var(--corps);text-transform:uppercase;letter-spacing:.06em;color:var(--doux);border-top:0}
+.rappel{background:var(--karl-bg);color:var(--texte);border-radius:16px;padding:14px 16px;margin-top:8px}
+.rappel b{color:var(--karl)}
+code{font-size:13px;background:var(--non-bg);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+a{color:var(--bleu)}
+@media (max-width:560px){li{grid-template-columns:minmax(0,1fr)}li .pill{justify-self:start}}
+</style>
+
+<div class="w">
+  <h1>Trame <span>Kokoricool</span></h1>
+  <p class="sous">Toutes les règles décidées depuis le début, et où on en est. Mis à jour le 23 novembre 2026. À relire avant chaque nouvelle ville : c'est ce qui évite que tout s'effondre du jour au lendemain.</p>
+  <div class="legende"><span class="pill ok">✅ En place</span><span class="pill part">🟡 En partie</span><span class="pill non">⬜ À faire</span><span class="pill karl">🔑 Action de Karl</span></div>
+  <nav class="sommaire" aria-label="Sommaire">
+    <a href="#objectifs">Objectifs</a><a href="#identite">Identité</a><a href="#ton">Ton</a><a href="#interdits">Interdits</a><a href="#rubriques">Rubriques</a><a href="#gens">Média des gens</a><a href="#sources">Sources par ville</a><a href="#visuels">Visuels</a><a href="#seo">Référencement</a><a href="#controle">Contrôle</a><a href="#ville">Ouvrir une ville</a><a href="#reste">Reste à faire</a>
+  </nav>
+
+  <section id="objectifs"><h2>🎯 Les objectifs</h2><p class="intro">Dans cet ordre, sans démarchage.</p><ul>
+    <li><span><b>1. Du trafic, à fond.</b> Titres qui font réagir, partage Facebook, WhatsApp et SMS sous chaque article.</span><span class="pill ok">✅</span></li>
+    <li><span><b>2. Vendre des encarts</b> aux commerçants : bandeau « Ils nous aident à vous informer », 6 places par ville.</span><span class="pill part">🟡 bandeau prêt, paiement Stripe à brancher</span></li>
+    <li><span><b>3. Être LE média de chaque ville.</b></span><span class="pill part">🟡 Châteaudun en ligne</span></li>
+    <li><span><b>4. Toutes les villes de France.</b> Une ville = son nom tapé dans le back-office, aucun code à toucher.</span><span class="pill ok">✅ technique prête</span></li>
+    <li><span><b>Objectif chiffré :</b> environ 150 € par mois et par ville. Test de 3 mois : 1 000 abonnés, 3 000 visites par mois, 30 commerçants inscrits.</span><span class="pill non">⬜ à mesurer</span></li>
+    <li><span><b>Ordre de lancement :</b> Châteaudun d'abord, Vendôme ensuite.</span><span class="pill part">🟡 Vendôme à ouvrir</span></li>
+    <li><span><b>Gratuit au maximum.</b> Aucune dépense sans l'accord de Karl. Tout tourne aujourd'hui sur les offres gratuites de Cloudflare.</span><span class="pill ok">✅ 0 €</span></li>
+  </ul></section>
+
+  <section id="identite"><h2>🐓 L'identité</h2><ul>
+    <li><span><b>Nom :</b> Kokoricool, le média des villes. Un seul site, kokoricool.fr, une page par ville.</span><span class="pill ok">✅ kokoricool.fr en ligne</span></li>
+    <li><span><b>Signature générale :</b> « 100 % français, gratuit, libre et local ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>Signature par ville :</b> « Le média 100 % français, gratuit, libre et surtout 100 % Châteaudun ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>Logo vivant :</b> « Kokoricool » en Figtree très gras, Kokori en bleu, cool en rouge. Le détail sur le i change selon l'actu : haut-parleur par défaut, bulle pour les débats, ballon, épi, sapin en décembre.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Titres des articles :</b> Roboto Condensed. Texte : Inter.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Pas de ligne éditoriale affichée.</b> On est « libre » et on suit les tendances. Seuls les garde-fous juridiques sont fixes.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Logo en vectoriel</b> pour l'impression (affiches, autocollants).</span><span class="pill non">⬜</span></li>
+  </ul></section>
+
+  <section id="ton"><h2>😏 Le ton</h2><p class="intro">Une édition piquante, drôle, en autodérision, qui dérange parfois, mais toujours bienveillante. Écrit dans les consignes de l'IA.</p><ul>
+    <li><span><b>Drôle et complice :</b> « Rue refaite : idéale pour le ventriglisse ? » plutôt que « N'aurions-nous pas pu mieux faire ? ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>Titres à réaction :</b> une question qui donne envie de commenter. Le texte finit par « Et vous, qu'en pensez-vous ? ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>Facebook en franc-parler :</b> « On ne va pas se mentir… », « Tout le monde le pense, on le dit ». L'IA prépare ce message pour chaque article.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Sujet grave</b> (blessés, décès, violences) : ton sérieux, zéro humour.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Utile et bienveillant :</b> intérêt public, santé, aide, avec une touche de second degré.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Mots bannis :</b> drame, horreur, choc, scandale, clash, victime, catastrophe, buzz, « vous n'allez pas le croire », titres mensongers, truc, rapido.</span><span class="pill ok">✅</span></li>
+  </ul></section>
+
+  <section id="interdits"><h2>🚫 Les interdits absolus et la loi</h2><ul>
+    <li><span><b>Jamais de racisme,</b> aucune discrimination (origine, religion, sexe, handicap, orientation, âge, apparence), <b>jamais de moquerie d'une personne.</b></span><span class="pill ok">✅ IA + modération</span></li>
+    <li><span><b>On signale des problèmes, jamais des personnes.</b> Une accusation contre une personne nommée est refusée automatiquement (testé).</span><span class="pill ok">✅</span></li>
+    <li><span><b>Faits vérifiés et sourcés,</b> source citée sous chaque article. Rien d'inventé.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Jamais le nom</b> d'un suspect, d'un mineur, d'une personne jugée, ni d'un particulier en difficulté.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Politique :</b> toujours les deux camps. Rumeur = « Vrai ou faux ? On a vérifié ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>Les autres médias</b> (L'Écho, NR, radios…) : on lit leurs titres pour savoir de quoi on parle, on ne recopie jamais, on va à la source officielle.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Pas d'avis de décès.</b> « Kokoricool, c'est pas cool ça. »</span><span class="pill ok">✅</span></li>
+    <li><span><b>Groupes Facebook :</b> aucun robot ne les lit (Facebook l'interdit). On peut coller un post à la main dans « Rédiger avec l'IA ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>Illustrations :</b> jamais de photo de presse ni de visage reconnaissable, toujours légendées « Illustration ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>Contenu payant</b> toujours marqué « Partenaire », même pour les sociétés de Karl.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Mentions légales :</b> Meddley, directeur de la publication Karl Jannequin.</span><span class="pill ok">✅</span></li>
+  </ul></section>
+
+  <section id="rubriques"><h2>🗂️ Les rubriques</h2><p class="intro">13 familles, chacune avec sa page. Menu complet sur deux lignes.</p><ul>
+    <li><span>🚨 À la une · 🔥 Ça fait parler ! · 🛍️ Commerces &amp; entreprises · 🏡 Vie quotidienne · 💼 Emploi &amp; immobilier · 💰 Bons plans · 👀 Vous ne le saviez pas !</span><span class="pill ok">✅ alimentées</span></li>
+    <li><span>🎙️ Les élus ont la parole : lien personnel par élu (maire, adjoint, opposition, député…), il écrit quand il veut et a la primeur.</span><span class="pill part">🟡 prêt, aucun élu invité</span></li>
+    <li><span>🎉 Sorties &amp; événements</span><span class="pill karl">🔑 clé DATAtourisme</span></li>
+    <li><span>⚽ Sport local · ⚖️ Au tribunal · 🌾 Terres de chez nous</span><span class="pill non">⬜ sources à brancher</span></li>
+    <li><span>❓ Le quiz de la semaine</span><span class="pill non">⬜ à construire</span></li>
+    <li><span>Retirées car on part du principe que les gens n'envoient rien : Carnet, Vos photos, Petites annonces.</span><span class="pill ok">✅</span></li>
+  </ul></section>
+
+  <section id="gens"><h2>🗣️ Le média des gens</h2><p class="intro">Ce qui nous démarque. Tout est vérifié par l'IA avant publication, et Karl peut tout retirer en un clic.</p><ul>
+    <li><span><b>🆘 Besoin d'aide ?</b> Bouton rouge avec les numéros d'urgence et d'écoute.</span><span class="pill ok">✅</span></li>
+    <li><span><b>🤝 L'entraide Kokoricool :</b> chercher ou proposer un coup de main. Les réponses arrivent sur un lien personnel, sans afficher de téléphone.</span><span class="pill ok">✅</span></li>
+    <li><span><b>📣 Je signale un problème (« On est mal les amis ») :</b> nid-de-poule, dépôt sauvage, lampadaire… Les habitants disent « Moi aussi ! ».</span><span class="pill ok">✅</span></li>
+    <li><span><b>💬 Avis des lecteurs</b> sous chaque article, comme dans un groupe Facebook, avec un bouton « Signaler ». Masqué automatiquement au 3e signalement.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Proposer une info</b> (formulaire).</span><span class="pill ok">✅</span></li>
+  </ul></section>
+
+  <section id="sources"><h2>📡 Les sources de Châteaudun</h2><p class="intro">Ce que les robots lisent, et à quelle fréquence (toutes les heures de 6 h à 22 h).</p><div class="tab"><table>
+    <tr><th>Source</th><th>Donne</th><th>Rythme</th><th>État</th></tr>
+    <tr><td>Site de la ville de Châteaudun</td><td>Actus de la mairie → brouillons d'articles</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>Annonces légales (BODACC)</td><td>Ils ouvrent, ils ferment</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>Bing Actualités</td><td>Tous les médias qui parlent de la ville (L'Écho Républicain, Radio Intensité, agendas…) : titres pour la veille</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>France 3 Eure-et-Loir</td><td>Titres pour la veille</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>Prix des carburants</td><td>Le plein le moins cher à 15 km</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>RappelConso</td><td>Rappels de produits alimentaires</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>Appels d'offres (BOAMP)</td><td>Ce que la ville prépare, avant tout le monde</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>Journal officiel des associations</td><td>Nouvelles associations</td><td>toutes les heures</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>Base Mérimée + Wikidata</td><td>Histoire, « il y a X ans jour pour jour » (64 monuments)</td><td>1 par jour</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>FINESS</td><td>Se soigner : pharmacies, hôpital, maison de santé</td><td>chaque semaine</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>DVF (ventes réelles)</td><td>Prix de l'immobilier</td><td>chaque mois</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>Open-Meteo</td><td>Météo</td><td>toutes les 3 h</td><td><span class="pill ok">✅</span></td></tr>
+    <tr><td>DATAtourisme · France Travail · Météo-France</td><td>Agenda · emploi · alertes météo</td><td>—</td><td><span class="pill karl">🔑 comptes gratuits</span></td></tr>
+    <tr><td>Vigicrues (le Loir)</td><td>Alertes crues</td><td>—</td><td><span class="pill non">⬜</span></td></tr>
+    <tr><td>L'Écho dunois 1839-1915 (BnF)</td><td>« Il y a 120 ans dans le journal »</td><td>—</td><td><span class="pill non">⬜</span></td></tr>
+    <tr><td>Résultats sportifs, tribunal, Chambre d'agriculture</td><td>Sport, tribunal, agriculture</td><td>—</td><td><span class="pill non">⬜</span></td></tr>
+    <tr><td>Groupes Facebook, pages gendarmerie et pompiers</td><td>Sujets qui font parler</td><td>à la main</td><td><span class="pill part">🟡 lecture humaine</span></td></tr>
+  </table></div></section>
+
+  <section id="visuels"><h2>🖼️ Un visuel par actu (non négociable)</h2><ul>
+    <li><span><b>Chaque article reçoit une illustration</b> générée automatiquement par l'IA gratuite de Cloudflare, rangée dans notre réserve d'images.</span><span class="pill ok">✅</span></li>
+    <li><span>Légende « Illustration » sur la une, « Image d'illustration » dans l'article. Pas de texte ni de visage dans l'image.</span><span class="pill ok">✅</span></li>
+    <li><span>Si l'IA d'images est indisponible, l'article garde son pictogramme coloré en attendant le passage suivant.</span><span class="pill ok">✅</span></li>
+  </ul></section>
+
+  <section id="seo"><h2>🔎 Le référencement de chaque page ville</h2><ul>
+    <li><span><b>Titre Google :</b> « Actualités Châteaudun aujourd'hui · infos, bons plans, sorties · Kokoricool Châteaudun », avec une description dédiée.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Chaque article :</b> titre, description, adresse officielle (canonique), aperçu Facebook avec image, fiche « article de presse » lisible par Google.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Plan du site</b> (<code>/sitemap.xml</code>) et <b>plan Google Actualités</b> des 48 dernières heures (<code>/sitemap-actus.xml</code>).</span><span class="pill ok">✅</span></li>
+    <li><span><b>Une page par rubrique</b> (« Sport à Châteaudun »…), plus Entraide et Signalements : autant de portes d'entrée sur Google.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Inscrire le site</b> dans Google Search Console et Google Actualités (Publisher Center).</span><span class="pill karl">🔑 15 min avec Karl</span></li>
+    <li><span>Plus tard : les communes voisines (Saint-Denis-Lanneray, Jallans, Marboué…) dans les textes et les titres.</span><span class="pill non">⬜</span></li>
+  </ul></section>
+
+  <section id="controle"><h2>🤖 Ce que Karl vérifie (2 minutes par jour)</h2><ul>
+    <li><span><b>Le tableau de contrôle des robots</b> (lien secret, envoyé dans la conversation) : chaque robot est 🟢 s'il a tourné il y a moins de 3 h, 🔴 s'il est en panne.</span><span class="pill ok">✅</span></li>
+    <li><span><b>La page de la ville</b> : la une a changé dans la journée, et chaque article a son image.</span><span class="pill ok">✅</span></li>
+    <li><span><b>Le back-office</b> : publier les brouillons, retirer un avis ou un signalement si besoin, lire « Ce dont parlent les confrères ».</span><span class="pill karl">🔑 clé Brevo</span></li>
+    <li><span>Si un robot reste rouge plus d'une journée : prévenir Claudio.</span><span class="pill ok">✅</span></li>
+  </ul></section>
+
+  <section id="ville"><h2>🏙️ Ouvrir une nouvelle ville</h2><ul>
+    <li><span>1. Taper le nom dans le back-office : coordonnées, code postal, monuments, santé et veille se règlent seuls.</span><span class="pill ok">✅</span></li>
+    <li><span>2. Ajouter le fil d'actus de la mairie s'il existe (back-office › Sources).</span><span class="pill ok">✅</span></li>
+    <li><span>3. Préparer 10 articles de lancement (histoire, commerces, immobilier, santé…).</span><span class="pill ok">✅ méthode rodée</span></li>
+    <li><span>4. Créer la Page et le groupe Facebook de la ville.</span><span class="pill karl">🔑</span></li>
+    <li><span>5. Inviter les élus (« Les élus ont la parole ») : Karl envoie lui-même leurs liens.</span><span class="pill karl">🔑</span></li>
+  </ul></section>
+
+  <section id="reste"><h2>📌 Ce qui reste</h2>
+    <div class="rappel"><b>Bloquant :</b> la clé Brevo. Sans elle, Karl ne peut pas entrer dans le back-office pour publier les brouillons des robots.</div>
+    <ul style="margin-top:10px">
+      <li><span>Page Facebook « Kokoricool Châteaudun »</span><span class="pill karl">🔑</span></li>
+      <li><span>Comptes gratuits DATAtourisme, France Travail, Météo-France</span><span class="pill karl">🔑</span></li>
+      <li><span>Reconnecter GitHub : le code n'est aujourd'hui sauvegardé que dans la session et sur Cloudflare</span><span class="pill karl">🔑</span></li>
+      <li><span>Paiement des encarts (Stripe)</span><span class="pill non">⬜</span></li>
+      <li><span>Ouvrir Vendôme (son site de mairie bloque les robots : ses actus passeront par la veille)</span><span class="pill non">⬜</span></li>
+      <li><span>Quiz, sport, tribunal, agriculture, crues du Loir, archives de L'Écho dunois</span><span class="pill non">⬜</span></li>
+    </ul></section>
+</div>

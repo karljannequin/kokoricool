@@ -83,7 +83,7 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .ligne-info:hover h3,.fil-item:hover h3{color:var(--rouge)}
 .lab{display:inline-block;font:700 11.5px var(--corps);border-radius:999px;padding:2px 9px;background:#eef3fc;color:var(--bleu)}
 .lab.rouge{background:#fde8ea;color:#b0040f}.lab.jaune{background:#fff4d6;color:#8a6200}.lab.vert{background:#e3f5ea;color:#17693a}
-.fil{margin-top:30px}.fil h2{font-size:24px;margin-bottom:14px}
+.fil{margin-top:30px}.famille{margin-top:30px}.famille-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.famille-tete h2{font:800 24px var(--titre);color:var(--bleu)}.famille-tete a{color:var(--rouge);font-weight:700;font-size:14px}.fil h2{font-size:24px;margin-bottom:14px}
 .fil-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .fil-item{background:#fff;border:1.5px solid var(--trait);border-radius:18px;padding:16px 18px;display:grid;gap:6px;align-content:start}
 .fil-item .lab{justify-self:start}.fil-item h3{font-size:21px;line-height:1.15}.fil-item p{font-size:13px;color:var(--doux)}
@@ -103,6 +103,30 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 
 /* Grilles */
 .bloc{padding-block:10px 34px}
+.visuel.img{position:relative;overflow:hidden;padding:0;background:#dfe6f3}.visuel.img img{width:100%;height:100%;object-fit:cover;display:block}
+.visuel .illu{position:absolute;right:8px;bottom:8px;background:rgba(10,20,45,.55);color:#fff;font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px}
+.visuel.img .tag{position:absolute;left:12px;top:12px;z-index:1}
+.ligne-info .mini-img{width:72px;height:72px;object-fit:cover;border-radius:12px}.ligne-info .heure2{display:block;font:700 12px var(--corps);color:var(--rouge);margin-top:4px}
+.fil-img{aspect-ratio:16/9;border-radius:12px;margin-bottom:4px;font-size:40px;display:grid;place-items:center}
+.art-img{margin:6px 0 14px}.art-img img{width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover}.art-img figcaption{font-size:12.5px;color:var(--doux);margin-top:6px}
+
+.sos-liens{display:grid;gap:8px;margin-top:10px}.sos-liens a{background:#fff;border-radius:12px;padding:10px 12px;font-weight:700;color:var(--bleu)}
+.rubriques a.m-commu{background:#fdecee;color:#b0040f}
+.commu h1{font-size:clamp(30px,4vw,44px);margin:10px 0}.commu .intro{color:var(--doux);font-size:16.5px;max-width:860px;margin-bottom:20px}.commu .retour{color:var(--rouge);font-weight:700}
+.commu-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.commu-form{background:#fff;border:1.5px solid var(--trait);border-radius:20px;padding:18px;display:grid;gap:10px;position:sticky;top:110px}
+.commu-form h2,.commu-liste h2{font-size:24px}.commu-form label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.commu input,.commu select,.commu textarea,.avis input,.avis textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--trait);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff}
+.commu button[type=submit],.avis button[type=submit]{background:var(--rouge);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer}
+.msg{font-size:14px;font-weight:600}.msg.ok{color:#17693a}.msg.non{color:#b0040f}.petit{font-size:12.5px;color:var(--doux)}
+.commu-liste{display:grid;gap:12px}.commu-item{background:#fff;border:1.5px solid var(--trait);border-radius:18px;padding:14px 16px;display:grid;gap:6px}
+.commu-item .lab{justify-self:start}.commu-item .cat{font-size:13px;color:var(--doux);font-weight:600}.commu-item small{color:var(--doux)}
+.commu-pied{display:flex;justify-content:space-between;align-items:center}.commu-pied button{background:#eef3fc;border:0;border-radius:999px;padding:7px 12px;font-weight:700;color:var(--bleu);cursor:pointer}
+.commu-item details summary{cursor:pointer;font-weight:700;color:var(--bleu)}.commu-item details form{display:grid;gap:8px;margin-top:8px}.vide{color:var(--doux)}
+.avis{margin-top:26px;display:grid;gap:12px}.avis h2{font-size:26px}.avis h2 small{font:600 14px var(--corps);color:var(--doux)}.avis form{display:grid;gap:8px;background:#f6f8fc;border-radius:18px;padding:14px}
+.avis-item{border-bottom:1px solid var(--trait);padding:10px 2px}.avis-item small{color:var(--doux)}.avis-item p{margin-top:4px}.avis-alerte{background:none;border:0;color:var(--doux);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+@media (max-width:900px){.commu-grid{grid-template-columns:minmax(0,1fr)}.commu-form{position:static}}
+
 .partage{margin-top:22px;background:#f6f8fc;border-radius:18px;padding:14px 16px;display:grid;gap:10px}.partage b{font-size:15px;color:#10203f}.partage div{display:flex;flex-wrap:wrap;gap:8px}
 .partage a,.partage button{border:0;border-radius:999px;padding:9px 16px;font:700 14px var(--corps);color:#fff;cursor:pointer}.p-fb{background:#1877f2}.p-wa{background:#1fa855}.p-sms{background:#10203f}.p-copie{background:#fff;color:#10203f!important;border:1.5px solid var(--trait)!important}
 .liees{margin-top:26px;display:grid;gap:10px}.liees h2{font-size:24px}.liees a{display:grid;gap:3px;background:#fff;border:1.5px solid var(--trait);border-radius:16px;padding:12px 14px}.liees span{font-size:12.5px;color:var(--doux);font-weight:600}.liees b{font:700 19px var(--journal);color:#10203f}
@@ -233,7 +257,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <div class="offert">
   <div class="wrap">
     <span><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span><b>Kokoricool {{VILLE}}</b> · l'actu de ta ville en direct</span>
-    <span class="offert-liens"><a href="#proposer">Proposer une info</a><a class="rouge" href="#commerces">Inscrire mon commerce</a></span>
+    <span class="offert-liens"><a href="/{{SLUG}}/on-est-mal-les-amis">📣 Je signale un problème</a><a href="/{{SLUG}}/entraide">🤝 Entraide</a><a class="rouge" href="#commerces">Inscrire mon commerce</a></span>
   </div>
 </div>
 
@@ -248,7 +272,7 @@ footer a{color:#e3e9f8;font-weight:600}
 
 <nav class="rubriques" aria-label="Rubriques">
   <div class="wrap">
-    <a class="ok" href="/{{SLUG}}">🚨 À la une</a><a href="/{{SLUG}}/rubrique-sorties">🎉 Sorties &amp; événements</a><a href="/{{SLUG}}/rubrique-pratique">🏡 Vie quotidienne</a><a href="/{{SLUG}}/rubrique-parler">🔥 Ça fait parler !</a><a href="/{{SLUG}}/rubrique-maires">🎙️ Les élus ont la parole</a><a href="/{{SLUG}}/rubrique-commerces">🛍️ Commerces &amp; entreprises</a><a href="/{{SLUG}}/rubrique-bonsplans">💰 Bons plans</a><a href="/{{SLUG}}/rubrique-sport">⚽ Sport local</a><a href="/{{SLUG}}/rubrique-emploi">💼 Emploi &amp; immobilier</a><a href="/{{SLUG}}/rubrique-tribunal">⚖️ Au tribunal</a><a href="/{{SLUG}}/rubrique-agri">🌾 Terres de chez nous</a><a href="/{{SLUG}}/rubrique-quiz">❓ Le quiz</a><a href="/{{SLUG}}/rubrique-savoir">👀 Vous ne le saviez pas !</a>
+    <a class="ok" href="/{{SLUG}}">🚨 À la une</a><a href="/{{SLUG}}/rubrique-sorties">🎉 Sorties &amp; événements</a><a href="/{{SLUG}}/rubrique-pratique">🏡 Vie quotidienne</a><a href="/{{SLUG}}/rubrique-parler">🔥 Ça fait parler !</a><a href="/{{SLUG}}/rubrique-maires">🎙️ Les élus ont la parole</a><a href="/{{SLUG}}/rubrique-commerces">🛍️ Commerces &amp; entreprises</a><a href="/{{SLUG}}/rubrique-bonsplans">💰 Bons plans</a><a href="/{{SLUG}}/rubrique-sport">⚽ Sport local</a><a href="/{{SLUG}}/rubrique-emploi">💼 Emploi &amp; immobilier</a><a href="/{{SLUG}}/rubrique-tribunal">⚖️ Au tribunal</a><a href="/{{SLUG}}/rubrique-agri">🌾 Terres de chez nous</a><a href="/{{SLUG}}/rubrique-quiz">❓ Le quiz</a><a href="/{{SLUG}}/rubrique-savoir">👀 Vous ne le saviez pas !</a><a href="/{{SLUG}}/entraide" class="m-commu">🤝 Entraide</a><a href="/{{SLUG}}/on-est-mal-les-amis" class="m-commu">📣 Je signale</a>
   </div>
 </nav>
 
@@ -313,7 +337,7 @@ footer a{color:#e3e9f8;font-weight:600}
       <a href="tel:119"><b>119</b><span>Enfance en danger</span></a>
       <a href="tel:116006"><b>116 006</b><span>Aide aux victimes</span></a>
     </div>
-    <div class="sos-entraide"><b>🤝 L'entraide Kokoricool arrive bientôt !</b><br>Un coup de main pour porter un meuble, un voisin pour arroser les plantes, quelqu'un pour discuter… Bientôt, un bouton et les gens de {{VILLE}} s'entraident. Parce qu'ici, on ne laisse personne galérer seul.</div>
+    <div class="sos-entraide"><b>🤝 L'entraide Kokoricool</b><br>Un coup de main pour porter un meuble, un voisin pour arroser les plantes, quelqu'un pour discuter… Ici, on ne laisse personne galérer seul.<div class="sos-liens"><a href="/{{SLUG}}/entraide">🙏 Je cherche ou je propose de l'aide</a><a href="/{{SLUG}}/on-est-mal-les-amis">📣 Je signale un problème</a></div></div>
     <button class="sos-fermer" type="button" onclick="document.getElementById('sos').classList.remove('ouvert')">Fermer</button>
   </div>
 </div>

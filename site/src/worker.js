@@ -2,7 +2,8 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, blocPratique } from "./robots.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotVisuels, blocPratique } from "./robots.js";
+import { SCHEMA_COMMU, routeCommu, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
 import PHOTO from "./img/photo.webp";
@@ -62,13 +63,14 @@ const SCHEMA_BASE = [
     nom TEXT, telephone TEXT, email TEXT, zone TEXT, situation TEXT, message TEXT,
     statut TEXT NOT NULL DEFAULT 'nouvelle', ip_pays TEXT)`,
 ];
-const SCHEMA = [...SCHEMA_BASE, ...SCHEMA_ADMIN, ...SCHEMA_MEDIA, ...SCHEMA_ROBOTS];
+const SCHEMA = [...SCHEMA_BASE, ...SCHEMA_ADMIN, ...SCHEMA_MEDIA, ...SCHEMA_ROBOTS, ...SCHEMA_COMMU];
 let schemaOk = false;
 async function ensureSchema(db) {
   if (schemaOk) return;
   await db.batch(SCHEMA.map((q) => db.prepare(q)));
   for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT", "site_ville TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
   try { await db.prepare("ALTER TABLE articles ADD COLUMN fb_texte TEXT").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE articles ADD COLUMN image TEXT").run(); } catch (e) {}
   schemaOk = true;
 }
 
@@ -135,6 +137,55 @@ export default {
     // Le média est l'accueil ; l'aide à domicile est sur /maison
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema, () => lancerRobots(env, ctx));
 
+    // ===== Tableau de contrôle des robots (lien secret, lecture seule) =====
+    if (url.pathname === "/etat") {
+      if (!env.ETAT_CLE || url.searchParams.get("cle") !== env.ETAT_CLE) return new Response("Non", { status: 403 });
+      await ensureSchema(env.DB);
+      const j = (await env.DB.prepare("SELECT * FROM robot_journal ORDER BY ville, robot").all()).results;
+      const c = async (sql) => (await env.DB.prepare(sql).first()).n;
+      const chiffres = [["Articles en ligne", await c("SELECT COUNT(*) n FROM articles WHERE statut = 'publie'")], ["Brouillons à valider", await c("SELECT COUNT(*) n FROM articles WHERE statut = 'a_valider'")], ["Articles des dernières 24 h", await c("SELECT COUNT(*) n FROM articles WHERE cree_le > datetime('now','-1 day')")], ["Sujets repérés chez les confrères (7 j)", await c("SELECT COUNT(*) n FROM veille WHERE cree_le > datetime('now','-7 days')")], ["Avis de lecteurs en ligne", await c("SELECT COUNT(*) n FROM commentaires WHERE statut = 'publie'")], ["Signalements en ligne", await c("SELECT COUNT(*) n FROM signalements WHERE statut = 'publie'")], ["Annonces d'entraide en ligne", await c("SELECT COUNT(*) n FROM entraide WHERE statut = 'publie'")], ["Visites aujourd'hui", await c("SELECT COALESCE(SUM(n),0) n FROM vues WHERE jour = date('now')").catch(() => "—")]];
+      const vieux = (q) => (Date.now() - new Date(q.replace(" ", "T") + "Z").getTime()) / 36e5;
+      const NOMS = { rappels: "⚠️ Rappels de produits", bodacc: "🛍️ Ils ouvrent, ils ferment", fils: "📡 Actus de la mairie", carburant: "⛽ Carburant", veille: "👀 Veille des médias", histoire: "📜 Histoire du jour", sante: "🩺 Santé", immo: "🏠 Immobilier", assos: "🤝 Associations", marches: "🏗️ Appels d'offres", visuels: "🖼️ Illustrations" };
+      const lignes = j.map((x) => { const h = vieux(x.quand), bon = x.ok && h < 3; return `<tr><td>${bon ? "🟢" : x.ok ? "🟠" : "🔴"}</td><td><b>${escH(NOMS[x.robot] || x.robot)}</b></td><td>${escH(x.ville)}</td><td>il y a ${h < 1 ? Math.round(h * 60) + " min" : Math.round(h) + " h"}</td><td>${escH(x.detail || "")}</td></tr>`; }).join("");
+      return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>État des robots · Kokoricool</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb;color:#10203f}.w{max-width:960px;margin:0 auto;padding:22px 16px}h1{color:#003087;margin:0 0 6px}.c{background:#fff;border-radius:18px;padding:16px;margin-top:14px;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{padding:8px;border-bottom:1px solid #e4e9f2;text-align:left}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.k{background:#fff;border-radius:16px;padding:14px}.k b{display:block;font-size:28px;color:#e30613}p{color:#5f6b88}</style></head><body><div class="w"><h1>🤖 État des robots Kokoricool</h1><p>🟢 a tourné il y a moins de 3 h · 🟠 a tourné mais pas récemment · 🔴 en panne. Les robots passent toutes les heures de 6 h à 22 h.</p><div class="g">${chiffres.map(([t, n]) => `<div class="k"><b>${n}</b>${t}</div>`).join("")}</div><div class="c"><table><tr><th></th><th>Robot</th><th>Ville</th><th>Dernier passage</th><th>Résultat</th></tr>${lignes || "<tr><td colspan=5>Pas encore de passage enregistré.</td></tr>"}</table></div></div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
+
+    // ===== Référencement : robots.txt, plan du site, plan Google Actualités =====
+    if (url.pathname === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /robots/\nDisallow: /entraide/\nDisallow: /elu/\nDisallow: /maire/\nSitemap: ${url.origin}/sitemap.xml\nSitemap: ${url.origin}/sitemap-actus.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (url.pathname === "/sitemap.xml" || url.pathname === "/sitemap-actus.xml") {
+      await ensureSchema(env.DB);
+      const x = (t) => String(t).replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
+      const iso = (d) => String(d).replace(" ", "T") + "Z";
+      let corps;
+      if (url.pathname === "/sitemap.xml") {
+        const villes = (await env.DB.prepare("SELECT slug FROM villes").all()).results;
+        const arts = (await env.DB.prepare("SELECT ville, slug, publie_le FROM articles WHERE statut = 'publie' ORDER BY publie_le DESC LIMIT 5000").all()).results;
+        const rubs = ["sorties", "pratique", "parler", "maires", "commerces", "bonsplans", "sport", "emploi", "tribunal", "agri", "savoir"];
+        corps = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${villes.map((v) => `<url><loc>${url.origin}/${v.slug}</loc><changefreq>hourly</changefreq><priority>1.0</priority></url><url><loc>${url.origin}/${v.slug}/nouvelles-entreprises</loc><changefreq>daily</changefreq></url><url><loc>${url.origin}/${v.slug}/entraide</loc><changefreq>daily</changefreq></url><url><loc>${url.origin}/${v.slug}/on-est-mal-les-amis</loc><changefreq>daily</changefreq></url>${rubs.map((r) => `<url><loc>${url.origin}/${v.slug}/rubrique-${r}</loc><changefreq>daily</changefreq></url>`).join("")}`).join("")}${arts.map((a) => `<url><loc>${url.origin}/${a.ville}/${a.slug}</loc><lastmod>${iso(a.publie_le)}</lastmod></url>`).join("")}</urlset>`;
+      } else {
+        const arts = (await env.DB.prepare("SELECT ville, slug, titre, publie_le FROM articles WHERE statut = 'publie' AND publie_le > datetime('now', '-2 days') ORDER BY publie_le DESC LIMIT 1000").all()).results;
+        corps = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${arts.map((a) => `<url><loc>${url.origin}/${a.ville}/${a.slug}</loc><news:news><news:publication><news:name>Kokoricool</news:name><news:language>fr</news:language></news:publication><news:publication_date>${iso(a.publie_le)}</news:publication_date><news:title>${x(a.titre)}</news:title></news:news></url>`).join("")}</urlset>`;
+      }
+      return new Response(corps, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=900" } });
+    }
+
+    // ===== Visuels des articles (réserve d'images R2) =====
+    if (url.pathname.startsWith("/visuel/art/") && env.IMAGES) {
+      const o = await env.IMAGES.get(url.pathname.slice(8));
+      if (!o) return new Response("", { status: 404 });
+      return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+    }
+
+    // ===== Le média des gens : entraide, signalements, avis (modérés automatiquement) =====
+    if (request.method === "POST" && url.pathname.startsWith("/api/")) { await ensureSchema(env.DB); const rc = await routeCommu(request, env, url); if (rc) return rc; }
+    const mj = url.pathname.match(/^\/entraide\/([a-f0-9]{32})$/);
+    if (mj) {
+      await ensureSchema(env.DB);
+      const a = await env.DB.prepare("SELECT v.* FROM entraide e JOIN villes v ON v.slug = e.ville WHERE e.jeton = ?").bind(mj[1]).first();
+      const pg = a && (await pageMonAnnonce(env, mj[1], GABARIT.replaceAll("{{VILLE}}", escH(a.nom)).replaceAll("{{SLUG}}", a.slug).replace("<!--PARTENAIRES-->", "").replace("<!--DETAIL-->", "").replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "")));
+      return new Response(pg || "Lien non valable.", { status: pg ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+    }
+
     // ===== Lancer les robots à la demande (clé secrète rangée dans Cloudflare) =====
     if (url.pathname === "/robots/lancer" && request.method === "POST") {
       if (!env.ROBOTS_CLE || request.headers.get("x-cle") !== env.ROBOTS_CLE) return new Response("Non", { status: 403 });
@@ -173,7 +224,7 @@ export default {
     // ===== Le média : une page par ville (villes enregistrées dans la base, jamais dans le code) =====
     if (request.method === "GET") {
       const m = url.pathname.match(/^\/(?:([a-z0-9-]{2,40})(?:\/([a-z0-9-]{1,90}))?\/?)?$/);
-      if (m && !["maison", "admin", "api", "img", "mentions-legales", "maire", "elu"].includes(m[1] || "")) {
+      if (m && !["maison", "admin", "api", "img", "mentions-legales", "maire", "elu", "entraide", "robots"].includes(m[1] || "")) {
         await ensureSchema(env.DB);
         const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
         if (!m[1]) {
@@ -186,7 +237,11 @@ export default {
           const h = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=120" };
           if (!/bot|crawl|spider|preview/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, v.slug));
           if (!m[2]) {
-            let page = gab.replace("<!--METEO-->", v.lat ? await meteo(env, v.lat, v.lon) : "");
+            const ldVille = { "@context": "https://schema.org", "@graph": [{ "@type": "NewsMediaOrganization", name: "Kokoricool " + v.nom, url: url.origin + "/" + v.slug, logo: url.origin + "/img/logo-media-complet.webp", areaServed: { "@type": "City", name: v.nom_officiel || v.nom } }, { "@type": "WebPage", name: "Actualités de " + v.nom, url: url.origin + "/" + v.slug, inLanguage: "fr-FR" }] };
+            let page = gab.replace("<!--METEO-->", v.lat ? await meteo(env, v.lat, v.lon) : "")
+              .replace("</title>", `</title><link rel="canonical" href="${url.origin}/${v.slug}"><meta property="og:title" content="Kokoricool ${escH(v.nom)} · l'actu de ${escH(v.nom)} en direct"><meta property="og:type" content="website"><meta property="og:url" content="${url.origin}/${v.slug}"><meta property="og:image" content="${url.origin}/img/logo-media-complet.webp"><script type="application/ld+json">${JSON.stringify(ldVille).replace(/</g, "\\u003c")}</script>`)
+              .replace(/<title>[^<]*<\/title>/, `<title>Actualités ${escH(v.nom)} aujourd'hui · infos, bons plans, sorties · Kokoricool ${escH(v.nom)}</title>`)
+              .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="Toute l'actu de ${escH(v.nom)} en direct et 100 % gratuite : infos du jour, commerces qui ouvrent, sorties, bons plans, prix de l'essence, santé, histoire de la ville et entraide entre habitants.">`);
             const une = await blocUne(env, v.slug);
             if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
             page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom)).replace("<!--MAIRES-->", await blocMaires(env, v.slug, v.nom)).replace("<!--PRATIQUE-->", await blocPratique(env, v));
@@ -194,9 +249,11 @@ export default {
           }
           const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "");
           if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
+          if (m[2] === "on-est-mal-les-amis") return new Response(await pageSignalements(env, v, nu), { headers: { ...h, "cache-control": "no-store" } });
+          if (m[2] === "entraide") return new Response(await pageEntraide(env, v, nu), { headers: { ...h, "cache-control": "no-store" } });
           if (m[2].startsWith("rubrique-")) { const pr = await pageRubrique(env, v.slug, m[2].slice(9), nu, v.nom); if (pr) return new Response(pr, { headers: h }); }
           const page = await pageArticle(env, v.slug, m[2], nu);
-          if (page) return new Response(page.replaceAll("__URL__", encodeURIComponent(url.origin + url.pathname)), { headers: h });
+          if (page) return new Response(page.replaceAll("__ORIGIN__", url.origin).replaceAll("__URL__", encodeURIComponent(url.origin + url.pathname)).replace("<!--AVIS-->", await blocCommentaires(env, v.slug, m[2])), { headers: { ...h, "cache-control": "no-store" } });
         }
       }
     }
@@ -292,9 +349,12 @@ async function lancerRobots(env, ctx) {
   {
     await ensureSchema(env.DB);
     const villes = (await env.DB.prepare("SELECT * FROM villes").all()).results;
-    const tache = async (nom, fn) => { try { return await fn(); } catch (e) { console.log("robot " + nom + " : " + e); } };
+    const journal = (nom, ville, ok, detail) => env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES (?,?,?,?)").bind(nom, ville, ok ? 1 : 0, String(detail ?? "").slice(0, 300)).run().catch(() => {});
+    let villeCourante = "toutes";
+    const tache = async (nom, fn) => { const vc = villeCourante; try { const r = await fn(); await journal(nom, vc, r !== null && r !== false, typeof r === "object" && r !== null ? (Array.isArray(r) ? r.length + " éléments" : Object.keys(r).length + " éléments") : r ?? "ok"); return r; } catch (e) { console.log("robot " + nom + " : " + e); await journal(nom, vc, false, String(e)); } };
     attendre(tache("rappels", () => robotRappels(env)));
     for (const v of villes) {
+      villeCourante = v.slug;
       attendre(tache("bodacc", () => robotBodacc(env, v.slug, v.nom_officiel || v.nom)));
       attendre(tache("fils", () => robotFils(env, v.slug)));
       attendre(tache("carburant", () => robotCarburant(env, v)));
@@ -306,5 +366,6 @@ async function lancerRobots(env, ctx) {
       if (new Date().getUTCDate() === 1 || !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("immo:" + v.slug).first())) attendre(tache("immo", () => robotImmo(env, v)));
     }
   }
-  return Promise.all(taches);
+  await Promise.all(taches);
+  try { const n = await robotVisuels(env, 4); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('visuels','toutes',1,?)").bind(n + " illustrations").run(); return n; } catch (e) { console.log("robot visuels : " + e); }
 }
