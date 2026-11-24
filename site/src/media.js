@@ -29,7 +29,8 @@ function depuis(d) {
 // Tampon Kokoricool sur chaque photo (Karl, 24/11/2026) : « ACTU · CHÂTEAUDUN », « SORTIE · BROU »… sur une vraie photo de la commune
 const NOMS_VILLES = {};
 const ALENTOURS = {}, FONDS = {};
-async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT * FROM villes").all()).results) { NOMS_VILLES[r.slug] = r.nom; FONDS[r.slug] = (() => { try { const j = JSON.parse(r.fond); return typeof j === "object" && j ? j : { "*": String(j) }; } catch (e) { return r.fond ? { "*": r.fond } : {}; } })(); ALENTOURS[r.slug] = String(r.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } }
+let nomsCharges = 0;
+async function chargerNoms(env) { if (Date.now() - nomsCharges > 3e5) { nomsCharges = Date.now(); for (const r of (await env.DB.prepare("SELECT * FROM villes").all()).results) { NOMS_VILLES[r.slug] = r.nom; FONDS[r.slug] = (() => { try { const j = JSON.parse(r.fond); return typeof j === "object" && j ? j : { "*": String(j) }; } catch (e) { return r.fond ? { "*": r.fond } : {}; } })(); ALENTOURS[r.slug] = String(r.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } } }
 const sansAccM = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // La commune dont parle l'article : une commune voisine citée dans le titre, sinon la ville
 const lieuDe = (a) => { const t = sansAccM(a.titre + " " + (a.chapo || "")); return (ALENTOURS[a.ville] || []).filter((c) => c !== "Dunois").find((c) => new RegExp("\\b" + sansAccM(c).replace(/[^a-z]+/g, ".?") + "\\b").test(t)) || NOMS_VILLES[a.ville] || ""; };
