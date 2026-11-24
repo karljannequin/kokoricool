@@ -9,6 +9,7 @@ export const SCHEMA_COMMU = [
   `CREATE TABLE IF NOT EXISTS entraide (id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, type TEXT NOT NULL, categorie TEXT NOT NULL, texte TEXT NOT NULL, quartier TEXT, jeton TEXT NOT NULL UNIQUE, statut TEXT NOT NULL DEFAULT 'publie', raison TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS entraide_reponses (id INTEGER PRIMARY KEY AUTOINCREMENT, annonce_id INTEGER NOT NULL, texte TEXT NOT NULL, contact TEXT NOT NULL, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS commentaires (id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, article TEXT NOT NULL, pseudo TEXT NOT NULL, texte TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'publie', raison TEXT, alertes INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS barbecs (id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, prenom TEXT NOT NULL, nb INTEGER NOT NULL DEFAULT 1, apporte TEXT, quand TEXT, envies TEXT, statut TEXT NOT NULL DEFAULT 'publie', cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS limites (cle TEXT NOT NULL, heure TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (cle, heure))`,
 ];
 
@@ -104,16 +105,54 @@ export async function blocCommentaires(env, ville, slug) {
   <script>async function kkAlerte(b,id){if(!confirm('Signaler cet avis comme inapproprié ?'))return;b.disabled=true;await fetch('/api/commentaire/signaler',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id})});b.textContent='Merci, c\\'est noté'}</script>${JS_FORM}`;
 }
 
+// ----- 🍖 Les barbecs Kokoricool : tout le monde amène son barbec, ses instruments, et on mange ensemble -----
+const APPORTS = { barbec: "🔥 Mon barbecue", grillades: "🍖 Des grillades", salade: "🥗 Une salade", dessert: "🍰 Un dessert", boissons: "🥤 Des boissons", musique: "🎸 Mon instrument", jeux: "🎲 Des jeux", bonnehumeur: "😄 Ma bonne humeur" };
+const ENVIES = { barbec: "🍖 Le barbec Kokoricool : chacun amène le sien", marche: "🚶 On va marcher ensemble", musique: "🎸 La soirée où on amène ses instruments" };
+const QUAND = { printemps: "Au printemps", ete: "Cet été", vite: "Le plus vite possible !" };
+export async function pageBarbecs(env, v, gab) {
+  const r = (await env.DB.prepare("SELECT prenom, nb, apporte, envies, cree_le FROM barbecs WHERE ville = ? AND statut = 'publie' ORDER BY cree_le DESC LIMIT 200").bind(v.slug).all()).results;
+  const total = r.reduce((t, x) => t + (x.nb || 1), 0);
+  const compte = {}; for (const x of r) for (const a of String(x.apporte || "").split(",")) if (APPORTS[a]) compte[a] = (compte[a] || 0) + 1;
+  const envies = {}; for (const x of r) for (const a of String(x.envies || "barbec").split(",")) if (ENVIES[a]) envies[a] = (envies[a] || 0) + (x.nb || 1);
+  const corps = `<section class="wrap commu" style="padding-block:28px"><p><a href="/${v.slug}" class="retour">← Toute l'actualité de ${esc(v.nom)}</a></p>
+  <h1>🍖 Les rendez-vous Kokoricool</h1><p class="intro">Ici, on ne fait pas que lire l'actu, on se retrouve pour de vrai ! Le barbec où chacun amène le sien, la marche ensemble, la soirée où on sort les guitares… Simple comme un dimanche midi, entre gens de ${esc(v.nom)}. <b>Les premiers rendez-vous se préparent : t'es partant ?</b></p>
+  <div class="barbec-compteur"><b>${total}</b><span>partant${total > 1 ? "s" : ""} à ${esc(v.nom)}</span></div>
+  <div class="envies">${Object.entries(ENVIES).map(([k, t]) => `<div><b>${envies[k] || 0}</b><span>${esc(t)}</span></div>`).join("")}</div>
+  <div class="commu-grid"><form class="commu-form" data-api="/api/barbec"><h2>Je suis partant !</h2><input type="hidden" name="ville" value="${v.slug}">
+    <fieldset class="apports"><legend>Ça me tente…</legend>${Object.entries(ENVIES).map(([k, t]) => `<label style="grid-column:1/-1"><input type="checkbox" name="envie_${k}" value="1"${k === "barbec" ? " checked" : ""}> ${esc(t)}</label>`).join("")}</fieldset>
+    <label>Mon prénom<input name="prenom" required maxlength="30" placeholder="Ex. : Kevin"></label>
+    <label>On sera combien ?<select name="nb">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n === 6 ? "6 et plus" : n}</option>`).join("")}</select></label>
+    <fieldset class="apports"><legend>J'apporte…</legend>${Object.entries(APPORTS).map(([k, t]) => `<label><input type="checkbox" name="apporte_${k}" value="1"> ${esc(t)}</label>`).join("")}</fieldset>
+    <label>Quand ?<select name="quand">${Object.entries(QUAND).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
+    <button type="submit">🙋 Je m'inscris</button><p class="msg"></p>
+    <p class="petit">Seul ton prénom s'affiche. On t'annoncera la date et le lieu ici, sur Kokoricool ${esc(v.nom)}.</p></form>
+  <div class="commu-liste"><h2>Qui amène quoi ?</h2><div class="apports-tableau">${Object.entries(APPORTS).map(([k, t]) => `<span>${esc(t)} <b>${compte[k] || 0}</b></span>`).join("")}</div>
+    ${r.length ? `<div class="partants">${r.slice(0, 60).map((x) => `<span>${esc(x.prenom)}${x.nb > 1 ? ` <small>+${x.nb - 1}</small>` : ""}</span>`).join("")}</div>` : `<p class="vide">Personne pour l'instant… Sois le premier à allumer le feu ! 🔥</p>`}
+    <p class="petit">Commerçants : boucher, boulanger, caviste, vous voulez être le partenaire du barbec ? Écrivez-nous via « Inscrire mon commerce ».</p></div></div></section>${JS_FORM}`;
+  return avecGabarit(gab, corps, `Les rendez-vous Kokoricool à ${v.nom}`);
+}
+
 // ----- Les adresses /api/… (enregistrement) -----
 const rep = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 const txt = (v, n) => String(v ?? "").trim().slice(0, n);
 export async function routeCommu(request, env, url) {
   const p = url.pathname;
-  const CHEMINS = ["/api/signaler", "/api/signaler/soutien", "/api/entraide", "/api/entraide/repondre", "/api/entraide/fermer", "/api/commentaire", "/api/commentaire/signaler"];
+  const CHEMINS = ["/api/barbec", "/api/signaler", "/api/signaler/soutien", "/api/entraide", "/api/entraide/repondre", "/api/entraide/fermer", "/api/commentaire", "/api/commentaire/signaler"];
   if (request.method !== "POST" || !CHEMINS.includes(p)) return null;
   let d = {}; try { d = await request.json(); } catch (e) { return rep({ ok: false, message: "Données illisibles." }, 400); }
   const ville = txt(d.ville, 40).replace(/[^a-z0-9-]/g, "");
 
+  if (p === "/api/barbec") {
+    if (!(await limite(env, request, "barbec", 3))) return rep({ ok: false, message: "Tu es déjà inscrit, promis on ne t'oublie pas ! 😉" });
+    const prenom = txt(d.prenom, 30), nb = Math.min(6, Math.max(1, Number(d.nb) || 1)), quand = QUAND[d.quand] ? d.quand : "vite";
+    const apporte = Object.keys(APPORTS).filter((k) => d["apporte_" + k]).join(",");
+    const envies = Object.keys(ENVIES).filter((k) => d["envie_" + k]).join(",") || "barbec";
+    if (!ville || prenom.length < 2) return rep({ ok: false, message: "Ton prénom, s'il te plaît !" });
+    const m = await moderer(env, "Prénom : " + prenom, "prénom d'une personne qui s'inscrit à un barbecue convivial entre habitants");
+    if (!m.ok) return rep({ ok: false, message: "Ce prénom n'est pas accepté : " + esc(m.raison) });
+    await env.DB.prepare("INSERT INTO barbecs (ville, prenom, nb, apporte, quand, envies) VALUES (?,?,?,?,?,?)").bind(ville, prenom, nb, apporte, quand, envies).run();
+    return rep({ ok: true, message: `C'est noté ${esc(prenom)}, à très vite pour un rendez-vous Kokoricool ! 🍖🚶🎸`, recharger: true });
+  }
   if (p === "/api/signaler") {
     if (!(await limite(env, request, "signal", 5))) return rep({ ok: false, message: "Doucement 😉 : 5 signalements par heure maximum." });
     const cat = CAT_SIGNAL[d.categorie] ? d.categorie : "autre", lieu = txt(d.lieu, 120), texte = txt(d.texte, 800);

@@ -111,6 +111,11 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .art-img{margin:6px 0 14px}.art-img img{width:100%;border-radius:18px;aspect-ratio:16/9;object-fit:cover}.art-img figcaption{font-size:12.5px;color:var(--doux);margin-top:6px}
 
 .sos-liens{display:grid;gap:8px;margin-top:10px}.sos-liens a{background:#fff;border-radius:12px;padding:10px 12px;font-weight:700;color:var(--bleu)}
+.barbec-compteur{display:flex;align-items:baseline;gap:12px;background:#fff6dc;border-radius:20px;padding:14px 18px;margin-bottom:18px}.barbec-compteur b{font:900 44px var(--titre);color:var(--rouge)}.barbec-compteur span{font-weight:700;color:#10203f}
+.envies{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:18px}.envies div{background:#fff;border:1.5px solid var(--trait);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center}.envies b{font:900 30px var(--titre);color:var(--rouge)}.envies span{font-weight:600;font-size:14.5px}
+.apports{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.apports legend{font-weight:600;font-size:14px;margin-bottom:6px}.apports label{display:flex;gap:6px;align-items:center;font-weight:500}.apports input{width:auto}
+.apports-tableau{display:flex;flex-wrap:wrap;gap:8px}.apports-tableau span{background:#fff;border:1.5px solid var(--trait);border-radius:999px;padding:6px 12px;font-size:14px}.apports-tableau b{color:var(--rouge)}
+.partants{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.partants span{background:#eef3fc;border-radius:999px;padding:4px 10px;font-weight:600;font-size:14px;color:var(--bleu)}
 .rubriques a.m-commu{background:#fdecee;color:#b0040f}
 .commu h1{font-size:clamp(30px,4vw,44px);margin:10px 0}.commu .intro{color:var(--doux);font-size:16.5px;max-width:860px;margin-bottom:20px}.commu .retour{color:var(--rouge);font-weight:700}
 .commu-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
@@ -273,7 +278,7 @@ footer a{color:#e3e9f8;font-weight:600}
 
 <nav class="rubriques" aria-label="Rubriques">
   <div class="wrap">
-    <a class="ok" href="/{{SLUG}}">🚨 À la une</a><a href="/{{SLUG}}/rubrique-sorties">🎉 Sorties &amp; événements</a><a href="/{{SLUG}}/rubrique-pratique">🏡 Vie quotidienne</a><a href="/{{SLUG}}/rubrique-parler">🔥 Ça fait parler !</a><a href="/{{SLUG}}/rubrique-maires">🎙️ Les élus ont la parole</a><a href="/{{SLUG}}/rubrique-commerces">🛍️ Commerces &amp; entreprises</a><a href="/{{SLUG}}/rubrique-bonsplans">💰 Bons plans</a><a href="/{{SLUG}}/rubrique-sport">⚽ Sport local</a><a href="/{{SLUG}}/rubrique-emploi">💼 Emploi &amp; immobilier</a><a href="/{{SLUG}}/rubrique-tribunal">⚖️ Au tribunal</a><a href="/{{SLUG}}/rubrique-agri">🌾 Terres de chez nous</a><a href="/{{SLUG}}/rubrique-quiz">❓ Le quiz</a><a href="/{{SLUG}}/rubrique-savoir">👀 Vous ne le saviez pas !</a><a href="/{{SLUG}}/entraide" class="m-commu">🤝 Entraide</a><a href="/{{SLUG}}/on-est-mal-les-amis" class="m-commu">📣 Je signale</a>
+    <a class="ok" href="/{{SLUG}}">🚨 À la une</a><a href="/{{SLUG}}/rubrique-sorties">🎉 Sorties &amp; événements</a><a href="/{{SLUG}}/rubrique-pratique">🏡 Vie quotidienne</a><a href="/{{SLUG}}/rubrique-parler">🔥 Ça fait parler !</a><a href="/{{SLUG}}/rubrique-maires">🎙️ Les élus ont la parole</a><a href="/{{SLUG}}/rubrique-commerces">🛍️ Commerces &amp; entreprises</a><a href="/{{SLUG}}/rubrique-bonsplans">💰 Bons plans</a><a href="/{{SLUG}}/rubrique-sport">⚽ Sport local</a><a href="/{{SLUG}}/rubrique-emploi">💼 Emploi &amp; immobilier</a><a href="/{{SLUG}}/rubrique-tribunal">⚖️ Au tribunal</a><a href="/{{SLUG}}/rubrique-agri">🌾 Terres de chez nous</a><a href="/{{SLUG}}/rubrique-quiz">❓ Le quiz</a><a href="/{{SLUG}}/rubrique-savoir">👀 Vous ne le saviez pas !</a><a href="/{{SLUG}}/rendez-vous" class="m-commu">🍖 Les rendez-vous</a><a href="/{{SLUG}}/entraide" class="m-commu">🤝 Entraide</a><a href="/{{SLUG}}/on-est-mal-les-amis" class="m-commu">📣 Je signale</a>
   </div>
 </nav>
 

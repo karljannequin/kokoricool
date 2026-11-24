@@ -3,7 +3,7 @@ import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, blocPratique } from "./robots.js";
-import { SCHEMA_COMMU, moderer, routeCommu, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
+import { SCHEMA_COMMU, moderer, routeCommu, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
 import PHOTO from "./img/photo.webp";
@@ -253,6 +253,7 @@ export default {
           const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "");
           if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
           if (m[2] === "on-est-mal-les-amis") return new Response(await pageSignalements(env, v, nu), { headers: { ...h, "cache-control": "no-store" } });
+          if (m[2] === "barbecs" || m[2] === "rendez-vous") return new Response(await pageBarbecs(env, v, nu), { headers: { ...h, "cache-control": "no-store" } });
           if (m[2] === "entraide") return new Response(await pageEntraide(env, v, nu), { headers: { ...h, "cache-control": "no-store" } });
           if (m[2].startsWith("rubrique-")) { const pr = await pageRubrique(env, v.slug, m[2].slice(9), nu, v.nom); if (pr) return new Response(pr, { headers: h }); }
           const page = await pageArticle(env, v.slug, m[2], nu);
