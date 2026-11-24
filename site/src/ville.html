@@ -113,7 +113,7 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .swipe-carte:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(5,12,35,.88) 100%)}
 .swipe-carte .sc-txt{position:relative;z-index:1;padding:14px;display:grid;gap:6px}.swipe-carte .sc-tag{justify-self:start;background:var(--rouge);border-radius:999px;padding:2px 9px;font:700 11.5px var(--corps)}
 .swipe-carte h3{font:700 19px/1.12 var(--journal);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.4)}.swipe-carte .sc-num{position:absolute;top:10px;right:12px;z-index:1;font:800 12px var(--corps);background:rgba(0,0,0,.35);border-radius:999px;padding:2px 8px}
-@media (max-width:600px){.swipe-carte{flex-basis:72vw}.swipe-fleches{display:none}}
+@media (max-width:600px){.swipe-carte{flex-basis:41vw;aspect-ratio:3/4.4;border-radius:16px}.swipe-carte h3{font-size:15px}.swipe-carte .sc-txt{padding:10px;gap:4px}.swipe-carte .sc-tag{font-size:10px}.swipe-carte .kk-tampon{transform:scale(.62) rotate(-3deg);transform-origin:top left;left:8px;top:8px}.swipe-fleches{display:none}.swipe-tete h2{font-size:20px}.swipe-tete h2:after{content:"  glisse →";font:600 13px var(--corps);color:var(--rouge)}}
 
 .accueil-haut{display:grid;gap:14px;padding-top:16px}
 .jeu-bandeau{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0b2a8a,#1d4fd1);color:#fff;border-radius:20px;padding:14px 18px}
@@ -297,7 +297,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <!-- Toujours en haut : le réseau de services -->
 <div class="offert">
   <div class="wrap">
-    <span><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span><b>Kokoricool {{VILLE}}</b> · l'actu de ta ville en direct</span>
+    <span><span class="drapeau" aria-hidden="true"><i></i><i></i><i></i></span><b>Kokoricool {{VILLE}}</b> · 100 % bonne humeur. Cocoricool !!</span>
     <span class="offert-liens"><a href="/{{SLUG}}/on-est-mal-les-amis">📣 Je signale un problème</a><a href="/{{SLUG}}/entraide">🤝 Entraide</a><a class="rouge" href="#commerces">Inscrire mon commerce</a></span>
   </div>
 </div>
@@ -367,7 +367,7 @@ footer a{color:#e3e9f8;font-weight:600}
   <div class="qui-papier">
     <p class="sur">Qui sommes-nous ?</p>
     <h2>Kokoricool, en deux minutes</h2>
-    <p class="qui-plume" id="qui-plume" data-texte="Kokoricool, c'est le média qui fait aimer sa ville. Ici, on raconte {{VILLE}} avec le sourire : l'actu du jour, les sorties, les commerces qui ouvrent, l'histoire de nos rues… et des jeux pour gagner chez nos commerçants. Pas de drame, pas de prise de tête : on taquine les situations, jamais les gens. Les élus de tous bords ont la parole, les habitants s'entraident, et on se retrouve autour d'un barbec. Bref : 100 % {{VILLE}}, 100 % bonne humeur. Cocorico ! 🐓"><span class="qui-ecrit"></span><span class="qui-stylo" aria-hidden="true">✒️</span></p>
+    <p class="qui-plume" id="qui-plume" data-texte="Kokoricool, c'est le média qui fait aimer sa ville. Ici, on raconte {{VILLE}} avec le sourire : l'actu du jour, les sorties, les commerces qui ouvrent, l'histoire de nos rues… et des jeux pour gagner chez nos commerçants. Pas de drame, pas de prise de tête : on taquine les situations, jamais les gens. Les élus de tous bords ont la parole, les habitants s'entraident, et on se retrouve autour d'un barbec. Bref : 100 % {{VILLE}}, 100 % bonne humeur. Cocoricool !!"><span class="qui-ecrit"></span><span class="qui-stylo" aria-hidden="true">✒️</span></p>
     <p class="qui-signe">L'équipe Kokoricool</p>
   </div>
 </section>
