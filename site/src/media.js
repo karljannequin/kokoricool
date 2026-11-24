@@ -52,7 +52,7 @@ const motFort = (a) => {
   return mots.sort((x, y) => y.length - x.length)[0] || MOT_RUB[a.rubrique] || "Actu";
 };
 const hashS = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
-const affiche = (a, cls = "") => {
+const affiche = (a, cls = "", typo = false) => {
   const lieu = lieuDe(a), v = hashS(a.slug || a.titre) % 3;
   const tamp = `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`;
   // L'image de la ville (choisie par Karl, réglage « fond » de la ville) avec le titre de l'article posé dessus
@@ -60,7 +60,7 @@ const affiche = (a, cls = "") => {
   // Plusieurs images possibles par rubrique (elles tournent) ; « |i » = l'étiquette rubrique + ville est déjà dessinée sur l'image (format carré de Karl)
   const fd = FONDS[a.ville] || {}, choix = [].concat(fd[a.rubrique] || fd["*"] || []), brut = choix.length ? choix[hashS(a.slug || a.titre) % choix.length] : "";
   const integre = /\|i$/.test(brut), img = brut.replace(/\|i$/, "");
-  if (img && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} ${integre ? "integre" : "p" + v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${integre ? "" : tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
+  if (img && !typo && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} ${integre ? "integre" : "p" + v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${integre ? "" : tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
   const mf = motFort(a);
   return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${v} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-mot" style="--n:${mf.length + (/!|\?/.test(a.titre) ? 2 : 0)}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span>${tamp}</div>`;
 };
@@ -92,7 +92,7 @@ export async function blocUne(env, ville) {
     <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte" href="/${ville}/${a.slug}">${affiche(a)}<span class="sc-num">${i + 1}/${swipe.length}</span><span class="sc-txt"><span class="sc-tag">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span><h3>${esc(a.titre)}</h3></span></a>`).join("")}</div></div>`;
   // 📱 Le fil du téléphone (Karl, 24/11/2026) : sous le swipe, un grand visuel carré par article, les uns sous les autres (style Instagram)
   const tous = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 40").bind(ville).all()).results.filter((a) => !swipe.some((s) => s.id === a.id));
-  const filTel = `<div class="fil-tel"><h2 class="fil-tel-t">📰 Tout le fil</h2>${tous.map((a) => `<a class="fil-carte" href="/${ville}/${a.slug}"><div class="visuel img">${affiche(a)}</div><div class="fil-txt">${lab(a)}<h3>${esc(a.titre)}</h3>${a.chapo ? `<p>${esc(a.chapo)}</p>` : ""}<span class="heure2">${depuis(a.publie_le)} · Lire →</span></div></a>`).join("")}</div>`;
+  const filTel = `<div class="fil-tel"><h2 class="fil-tel-t">📰 Tout le fil</h2>${tous.map((a, i) => `<a class="fil-carte" href="/${ville}/${a.slug}"><div class="visuel img">${affiche(a, "", i % 3 === 2)}</div><div class="fil-txt">${lab(a)}<h3>${esc(a.titre)}</h3>${a.chapo ? `<p>${esc(a.chapo)}</p>` : ""}<span class="heure2">${depuis(a.publie_le)} · Lire →</span></div></a>`).join("")}</div>`;
   return `<section class="une wrap" id="une">${blocSwipe}${filTel}<div class="une-grid">
     <a class="article-big" href="/${ville}/${g.slug}"><div class="visuel img">${affiche(g)}</div><h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
