@@ -29,7 +29,7 @@ function depuis(d) {
 // Tampon Kokoricool sur chaque photo (Karl, 24/11/2026) : « ACTU · CHÂTEAUDUN », « SORTIE · BROU »… sur une vraie photo de la commune
 const NOMS_VILLES = {};
 const ALENTOURS = {}, FONDS = {};
-async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT * FROM villes").all()).results) { NOMS_VILLES[r.slug] = r.nom; FONDS[r.slug] = r.fond || ""; ALENTOURS[r.slug] = String(r.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } }
+async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT * FROM villes").all()).results) { NOMS_VILLES[r.slug] = r.nom; FONDS[r.slug] = (() => { try { const j = JSON.parse(r.fond); return typeof j === "object" && j ? j : { "*": String(j) }; } catch (e) { return r.fond ? { "*": r.fond } : {}; } })(); ALENTOURS[r.slug] = String(r.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } }
 const sansAccM = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // La commune dont parle l'article : une commune voisine citée dans le titre, sinon la ville
 const lieuDe = (a) => { const t = sansAccM(a.titre + " " + (a.chapo || "")); return (ALENTOURS[a.ville] || []).filter((c) => c !== "Dunois").find((c) => new RegExp("\\b" + sansAccM(c).replace(/[^a-z]+/g, ".?") + "\\b").test(t)) || NOMS_VILLES[a.ville] || ""; };
@@ -55,7 +55,9 @@ const affiche = (a, cls = "") => {
   const lieu = lieuDe(a), v = hashS(a.slug || a.titre) % 3;
   const tamp = `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`;
   // L'image de la ville (choisie par Karl, réglage « fond » de la ville) avec le titre de l'article posé dessus
-  if (FONDS[a.ville] && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} p${v} ${cls}" style="--img:url('/visuel/${esc(FONDS[a.ville])}')" aria-hidden="true">${tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
+  // Une image par rubrique si Karl l'a fournie (réglage « fond » : {"*": "...", "actu": "...", "sport": "..."}), sinon l'image générale de la ville
+  const fd = FONDS[a.ville] || {}, img = fd[a.rubrique] || fd["*"];
+  if (img && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} p${fd[a.rubrique] ? 1 : v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
   const mf = motFort(a);
   return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${v} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-mot" style="--n:${mf.length + (/!|\?/.test(a.titre) ? 2 : 0)}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span>${tamp}</div>`;
 };
