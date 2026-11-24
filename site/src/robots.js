@@ -453,13 +453,39 @@ async function photoPixabay(env, v, motcles, articleId) {
   return false;
 }
 
+const LIEUX = /chateau|eglise|mairie|hotel de ville|place|rue |pont|musee|chapelle|abbaye|halle|gare|parc|jardin|loir|centre-ville|quartier|monument|fontaine|remparts/;
+// Un lieu de la ville (château, église, mairie…) : uniquement une vraie photo de CE lieu dans CETTE ville, jamais celui d'ailleurs
+async function photoLieu(env, v, motcles, articleId) {
+  const lieux = motcles.map((k) => sansAcc(k)).filter((k) => LIEUX.test(k + " "));
+  if (!lieux.length) return null;
+  const ph = (await env.DB.prepare("SELECT * FROM photos WHERE ville = ? AND fichier LIKE 'File:%' ORDER BY utilise").bind(v.slug).all()).results;
+  for (const k of lieux) {
+    const mots = motsDe(k);
+    const p = ph.find((x) => mots.every((m) => x.mots.includes(m))) || ph.find((x) => mots.some((m) => x.mots.includes(m)));
+    if (!p) continue;
+    try {
+      const r = await fetch(p.url, { headers: UA_WM }); if (!r.ok) continue;
+      const cle = `photo/${articleId}-${Date.now().toString(36)}.jpg`;
+      await env.IMAGES.put(cle, await r.arrayBuffer(), { httpMetadata: { contentType: r.headers.get("content-type") || "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+      await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, p.credit, articleId).run();
+      await env.DB.prepare("UPDATE photos SET utilise = utilise + 1 WHERE ville = ? AND fichier = ?").bind(v.slug, p.fichier).run();
+      return true;
+    } catch (e) {}
+  }
+  return false; // c'est un lieu mais pas de photo de ce lieu : on ne prend surtout pas celui d'une autre ville
+}
+
 async function photoSujet(env, v, motcles, articleId) {
   if (!env.IMAGES) return false;
+  const lieu = await photoLieu(env, v, motcles, articleId);
+  if (lieu) return true;
+  if (lieu === false) motcles = motcles.filter((k) => !LIEUX.test(sansAcc(k) + " "));
+  if (!motcles.length) return false;
   if (await photoPixabay(env, v, motcles, articleId)) return true;
   if (await photoPexels(env, v, motcles, articleId)) return true;
   const nom = v.nom_officiel || v.nom;
   // D'abord une vraie photo du SUJET (pharmacie, avion, café…), puis le sujet dans la ville
-  for (const q of [...motcles.slice(0, 3), ...motcles.slice(0, 2).map((k) => `${k} ${nom}`)]) {
+  for (const q of [...motcles.slice(0, 3).filter((k) => !LIEUX.test(sansAcc(k) + " ")), ...motcles.slice(0, 2).map((k) => `${k} ${nom}`)]) {
     let d;
     try { d = await commons({ action: "query", generator: "search", gsrsearch: q + " filetype:bitmap", gsrnamespace: "6", gsrlimit: "12", prop: "imageinfo", iiprop: "url|extmetadata|size|mime", iiurlwidth: "1280" }); } catch (e) { continue; }
     for (const pg of Object.values(d.query?.pages || {}).sort((a, b) => a.index - b.index)) {

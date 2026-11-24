@@ -59,7 +59,7 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .date{font-size:13.5px;color:var(--doux);text-align:right}
 .rubriques{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--trait)}
 .rubriques .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
-@media (min-width:1000px){.rubriques .wrap{flex-wrap:wrap;justify-content:center;overflow:visible}.rubriques a{padding:7px 12px}}
+@media (min-width:1000px){.rubriques .wrap{justify-content:center;overflow:visible}.rubriques a{padding:8px 14px;font-size:15px}}
 .rubriques a{white-space:nowrap;font-weight:600;font-size:14px;color:var(--bleu);padding:8px 14px;border-radius:999px}
 .rubriques a:hover,.rubriques a.ok{background:var(--ciel)}
 
@@ -105,6 +105,34 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 
 /* Grilles */
 .bloc{padding-block:10px 34px}
+.swipe{margin:18px 0 6px}.swipe-tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.swipe-tete h2{font:800 24px var(--titre);color:var(--bleu)}
+.swipe-fleches{display:flex;gap:8px}.swipe-fleches button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--trait);background:#fff;font-size:18px;cursor:pointer;color:var(--bleu)}
+.swipe-piste{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}.swipe-piste::-webkit-scrollbar{display:none}
+.swipe-carte{flex:0 0 220px;aspect-ratio:9/14;border-radius:22px;overflow:hidden;position:relative;scroll-snap-align:start;background:#0b2a8a;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 8px 22px rgba(10,26,63,.18)}
+.swipe-carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.swipe-carte:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(5,12,35,.88) 100%)}
+.swipe-carte .sc-txt{position:relative;z-index:1;padding:14px;display:grid;gap:6px}.swipe-carte .sc-tag{justify-self:start;background:var(--rouge);border-radius:999px;padding:2px 9px;font:700 11.5px var(--corps)}
+.swipe-carte h3{font:700 19px/1.12 var(--journal);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.4)}.swipe-carte .sc-num{position:absolute;top:10px;right:12px;z-index:1;font:800 12px var(--corps);background:rgba(0,0,0,.35);border-radius:999px;padding:2px 8px}
+@media (max-width:600px){.swipe-carte{flex-basis:72vw}.swipe-fleches{display:none}}
+
+.accueil-haut{display:grid;gap:14px;padding-top:16px}
+.jeu-bandeau{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0b2a8a,#1d4fd1);color:#fff;border-radius:20px;padding:14px 18px}
+.jb-ico{font-size:34px}.jb-txt{display:grid;gap:2px;flex:1}.jb-txt b{font:800 20px var(--titre)}.jb-txt span{font-size:14.5px;opacity:.92}
+.jb-court{display:none}
+@media (max-width:600px){.jb-long{display:none}.jb-court{display:inline}.jeu-bandeau{padding:10px 14px;flex-wrap:nowrap}.jb-ico{font-size:26px}.jb-txt b{font-size:17px}.jb-btn{padding:8px 14px}.offert-liens{display:none}.offert .wrap{min-height:34px}}
+.jb-btn{background:var(--rouge);color:#fff;font-weight:800;border-radius:999px;padding:10px 20px;white-space:nowrap;box-shadow:0 6px 16px rgba(227,6,19,.35)}
+.familles-tuiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ft{display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 14px;font:800 15px var(--corps);color:#10203f;background:#eaf0fb}
+.ft span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;font-size:20px;flex:none}
+.ft.rouge{background:#fdecee}.ft.jaune{background:#fff6dc}.ft.vert{background:#e6f6ec}.ft.bleu{background:#eaf0fb}
+.ft:hover{outline:2px solid var(--rouge)}
+
+.qui-kk{padding-block:34px}.qui-papier{background:#fffdf6;border:1.5px solid #f0e6c8;border-radius:24px;padding:24px 26px;box-shadow:0 10px 30px rgba(10,26,63,.06)}
+.qui-papier h2{font-size:30px;margin:4px 0 12px}.qui-plume{font:700 clamp(19px,2.2vw,24px)/1.55 var(--main);color:#0b2a8a;min-height:7em}
+.qui-stylo{display:inline-block;margin-left:2px;animation:stylo .5s infinite alternate}.qui-stylo.fini{animation:none;opacity:.35}
+@keyframes stylo{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-4px) rotate(4deg)}}
+.qui-signe{font:700 22px var(--main);color:var(--rouge);text-align:right;margin-top:10px}
+
 .visuel.img{position:relative;overflow:hidden;padding:0;background:#dfe6f3}.visuel.img img{width:100%;height:100%;object-fit:cover;display:block}
 .visuel .illu{position:absolute;right:8px;bottom:8px;background:rgba(10,20,45,.55);color:#fff;font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px}
 .visuel.img .tag{position:absolute;left:12px;top:12px;z-index:1}
@@ -283,18 +311,22 @@ footer a{color:#e3e9f8;font-weight:600}
 
 <nav class="rubriques" aria-label="Rubriques">
   <div class="wrap">
-    <a class="ok" href="/{{SLUG}}">🚨 À la une</a><a href="/{{SLUG}}/rubrique-sorties">🎉 Sorties &amp; événements</a><a href="/{{SLUG}}/rubrique-pratique">🏡 Vie quotidienne</a><a href="/{{SLUG}}/rubrique-parler">🔥 Ça fait parler !</a><a href="/{{SLUG}}/rubrique-maires">🎙️ Les élus ont la parole</a><a href="/{{SLUG}}/rubrique-commerces">🛍️ Commerces &amp; entreprises</a><a href="/{{SLUG}}/rubrique-bonsplans">💰 Bons plans</a><a href="/{{SLUG}}/rubrique-sport">⚽ Sport local</a><a href="/{{SLUG}}/rubrique-emploi">💼 Emploi &amp; immobilier</a><a href="/{{SLUG}}/rubrique-tribunal">⚖️ Au tribunal</a><a href="/{{SLUG}}/rubrique-agri">🌾 Terres de chez nous</a><a href="/{{SLUG}}/jeux">🎮 Jeux &amp; quiz</a><a href="/{{SLUG}}/rubrique-savoir">👀 Vous ne le saviez pas !</a><a href="/{{SLUG}}/rendez-vous" class="m-commu">🍖 Les rendez-vous</a><a href="/{{SLUG}}/entraide" class="m-commu">🤝 Entraide</a><a href="/{{SLUG}}/on-est-mal-les-amis" class="m-commu">📣 Je signale</a>
+    <a class="ok" href="/{{SLUG}}">⚡ L'actu</a><a href="/{{SLUG}}/rubrique-parler">🔥 Ça fait parler</a><a href="/{{SLUG}}/rubrique-maires">🎙️ Les élus</a><a href="/{{SLUG}}/rubrique-sorties">🎉 Sorties</a><a href="/{{SLUG}}/jeux">🎮 Jeux</a><a href="/{{SLUG}}/rendez-vous">🍖 Rendez-vous</a><a href="/{{SLUG}}/entraide">🤝 Entraide</a>
   </div>
 </nav>
 
 <main>
 <!--PARTENAIRES-->
+<section class="wrap accueil-haut">
+  <a class="jeu-bandeau" href="/{{SLUG}}/jeux"><span class="jb-ico">🎮</span><span class="jb-txt"><b>Le jeu du jour</b><span class="jb-long">3 questions sur {{VILLE}} : es-tu un vrai connaisseur ? Et bientôt, gagne ton cadeau chez tes commerçants ! 🎁</span><span class="jb-court">Es-tu un vrai connaisseur de {{VILLE}} ?</span></span><span class="jb-btn">Jouer</span></a>
+</section>
 <!--UNE-->
 <section class="une wrap" id="une"><div class="carte" style="padding:28px;text-align:center"><h1 style="font-size:32px">📢 Kokoricool {{VILLE}} démarre !</h1><p style="color:var(--doux);margin-top:8px">Les premières infos de {{VILLE}} arrivent très vite : actus de la ville, commerces qui ouvrent, bons plans et tout ce qui fait parler.</p></div></section>
 <!--/UNE-->
 
 <div class="wrap">
 
+  <!--MAIRES-->
   <!--OUVERTURES-->
   <!--PRATIQUE-->
 
@@ -309,7 +341,6 @@ footer a{color:#e3e9f8;font-weight:600}
     </div>
   </section>
 
-  <!--MAIRES-->
 
 
   <div class="coup" id="proposer" style="background:#fff;border:1.5px dashed var(--trait)"><div class="coup-txt"><div><b>Une info, un événement, une bonne nouvelle ?</b><span>Association, commerçant, habitant : proposez-la, on la publie après vérification.</span></div></div><form class="prop" id="f-prop"><label class="sr" for="p-txt">Votre info</label><textarea id="p-txt" name="texte" required minlength="15" placeholder="Votre info : quoi, où, quand ?"></textarea><label class="sr" for="p-contact">Contact</label><input id="p-contact" name="contact" placeholder="Votre e-mail ou téléphone (facultatif)"><input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="btn btn-bleu">Envoyer mon info</button><span id="p-msg" role="status"></span></form></div>
@@ -329,6 +360,19 @@ footer a{color:#e3e9f8;font-weight:600}
   </div>
 </div>
 
+
+<section class="wrap qui-kk" id="qui">
+  <div class="qui-papier">
+    <p class="sur">Qui sommes-nous ?</p>
+    <h2>Kokoricool, en deux minutes</h2>
+    <p class="qui-plume" id="qui-plume" data-texte="Kokoricool, c'est le média qui fait aimer sa ville. Ici, on raconte {{VILLE}} avec le sourire : l'actu du jour, les sorties, les commerces qui ouvrent, l'histoire de nos rues… et des jeux pour gagner chez nos commerçants. Pas de drame, pas de prise de tête : on taquine les situations, jamais les gens. Les élus de tous bords ont la parole, les habitants s'entraident, et on se retrouve autour d'un barbec. Bref : 100 % {{VILLE}}, 100 % bonne humeur. Cocorico ! 🐓"><span class="qui-ecrit"></span><span class="qui-stylo" aria-hidden="true">✒️</span></p>
+    <p class="qui-signe">L'équipe Kokoricool</p>
+  </div>
+</section>
+<script>(function(){var p=document.getElementById('qui-plume');if(!p)return;var t=p.dataset.texte,e=p.querySelector('.qui-ecrit'),i=0,lance=false;
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){e.textContent=t;p.querySelector('.qui-stylo').remove();return}
+function ecrire(){if(i>=t.length){p.querySelector('.qui-stylo').classList.add('fini');return}e.textContent=t.slice(0,++i);setTimeout(ecrire,t[i-1]==='.'||t[i-1]===':'?380:t[i-1]===','?160:38)}
+var o=new IntersectionObserver(function(x){if(x[0].isIntersecting&&!lance){lance=true;ecrire()}},{threshold:.3});o.observe(p)})();</script>
 </main>
 <!-- 🆘 Besoin d'aide ? (intérêt public) + L'entraide Kokoricool (bientôt) -->
 <button class="sos-btn" type="button" onclick="document.getElementById('sos').classList.add('ouvert')">🆘 Besoin d'aide ?</button>

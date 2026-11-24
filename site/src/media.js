@@ -45,7 +45,11 @@ export async function blocUne(env, ville) {
   }
   const nomR = (a) => (RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0];
   const lab = (a) => `<span class="lab ${COULEURS[a.rubrique] || "bleu"}">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span>`;
-  return `<section class="une wrap" id="une"><div class="une-grid">
+  // ⚡ L'actu en swipe : les dernières infos en cartes photo à faire glisser du doigt (comme des stories)
+  const swipe = r.slice(0, 12);
+  const blocSwipe = `<div class="swipe"><div class="swipe-tete"><h2>⚡ L'actu en swipe</h2><div class="swipe-fleches"><button type="button" aria-label="Précédent" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:-460,behavior:'smooth'})">←</button><button type="button" aria-label="Suivant" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:460,behavior:'smooth'})">→</button></div></div>
+    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte" href="/${ville}/${a.slug}">${a.image ? `<img src="/visuel/${esc(a.image)}" alt="" loading="lazy">` : ""}<span class="sc-num">${i + 1}/${swipe.length}</span><span class="sc-txt"><span class="sc-tag">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span><h3>${esc(a.titre)}</h3></span></a>`).join("")}</div></div>`;
+  return `<section class="une wrap" id="une">${blocSwipe}<div class="une-grid">
     <a class="article-big" href="/${ville}/${g.slug}">${g.image ? `<div class="visuel img"><img src="/visuel/${esc(g.image)}" alt="" fetchpriority="high"><span class="tag">${esc(nomR(g))}</span><span class="illu">${g.image_credit ? esc(g.image_credit.replace(/ · Wikimedia Commons$/, "")) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[g.rubrique] || "bleu"}"><span class="tag">${esc(nomR(g))}</span>${esc(g.emoji || EMOJI[g.rubrique] || "📰")}</div>`}<h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
     <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}">${a.image ? `<img class="mini-img" src="/visuel/${esc(a.image)}" alt="" title="${esc(a.image_credit || "")}" loading="lazy">` : `<span class="heure">${depuis(a.publie_le)}</span>`}<div>${lab(a)}<h3>${esc(a.titre)}</h3>${a.image ? `<span class="heure2">${depuis(a.publie_le)}</span>` : ""}</div></a>`).join("")}</div>
@@ -211,8 +215,8 @@ SCHEMA_MEDIA.push(`CREATE TABLE IF NOT EXISTS maires (
 export async function blocMaires(env, ville, nomVille) {
   const r = (await env.DB.prepare("SELECT slug, titre, chapo, source_nom, publie_le FROM articles WHERE ville = ? AND rubrique = 'maires' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").bind(ville).all()).results;
   const cartes = r.length ? r.map((a) => `<a class="carte" href="/${ville}/${a.slug}"><div class="visuel bleu">🎙️</div><h3>${esc(a.titre)}</h3><p>${esc(a.source_nom || "")} · ${depuis(a.publie_le)}</p></a>`).join("")
-    : `<div class="carte" style="grid-column:1/-1;padding:18px"><h3>🎙️ La parole est aux élus de ${esc(nomVille)} et des environs</h3><p>Chaque élu du secteur (maires, adjoints, opposition, conseillers départementaux, député) dispose ici d'un espace pour s'adresser directement aux habitants : projets, travaux, annonces, coups de cœur. Kokoricool leur offre la primeur.</p></div>`;
-  return `<section class="bloc" id="maires"><div class="bloc-tete"><h2>🎙️ Les élus ont la parole</h2></div><div class="grille">${cartes}</div></section>`;
+    : `<div class="carte" style="grid-column:1/-1;padding:18px"><h3>🎙️ La parole est aux élus de ${esc(nomVille)} et des environs</h3><p>Maire, adjoints, opposition, conseillers départementaux, député : chaque élu du secteur a ici le même espace pour parler directement aux habitants de ses projets et de ses propositions. Ici, tout le monde a la parole, avec le sourire et dans le respect.</p></div>`;
+  return `<section class="bloc" id="maires"><div class="bloc-tete"><h2>🎙️ Chez Kokoricool, les élus ont la parole</h2></div><div class="grille">${cartes}</div></section>`;
 }
 
 const PAGE_MAIRE = (titre, corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titre)} · Kokoricool</title>
