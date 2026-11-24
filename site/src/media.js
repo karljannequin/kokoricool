@@ -103,7 +103,7 @@ const MODELES_IA = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mi
 let modeleIA = null;
 // Texte d'article : paragraphes, intertitres « ## » et listes « - »
 function corpsArticle(t) {
-  return String(t || "").replace(/\r/g, "").split(/\n{2,}|\n(?=## )/).map((bloc) => {
+  return String(t || "").replace(/\r/g, "").replace(/[ \t]+(#{2,3} )/g, "\n\n$1").replace(/([^\n])[ \t]+- (?=[A-ZÀ-Ý0-9])/g, "$1\n- ").replace(/^(#{2,3} [^\n]{3,60}?[a-zéèàù!?])[ \t]+(?=[A-ZÀ-Ý])/gm, "$1\n").split(/\n{2,}|\n(?=## )/).map((bloc) => {
     const lignes = bloc.split("\n").map((x) => x.trim()).filter(Boolean); if (!lignes.length) return "";
     let h = "";
     if (/^#{1,3} /.test(lignes[0])) h = `<h2 class="inter">${esc(lignes.shift().replace(/^#+ /, ""))}</h2>`;
