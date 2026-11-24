@@ -66,7 +66,7 @@ export async function pageArticle(env, ville, slug, gabarit) {
     <p class="sur" style="margin-top:14px"><a href="/${ville}/rubrique-${esc(a.rubrique)}">${esc((RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0])}</a></p><h1 style="font-size:clamp(28px,3.6vw,42px);margin:8px 0 12px">${esc(a.titre)}</h1>
     ${a.image ? `<figure class="art-img"><img src="/visuel/${esc(a.image)}" alt="${esc(a.titre)}"><figcaption>${a.image_credit ? esc(a.image_credit) : "Image d'illustration"}</figcaption></figure>` : ""}
     ${a.chapo ? `<p class="chapo" style="font-weight:600">${esc(a.chapo)}</p>` : ""}
-    <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${String(a.texte || "").split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("")}</div>
+    <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${corpsArticle(a.texte)}</div>
     <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p>
     ${a.origine === "robot:veille" && a.source_url ? `<div class="origine">📰 <b>Info d'origine :</b> ${esc(a.source_nom || "un confrère")}. <a href="${esc(a.source_url)}" target="_blank" rel="noopener">Lire leur article →</a></div>` : ""}
     <div class="partage"><b>Partagez avec vos proches</b><div>
@@ -101,14 +101,28 @@ export async function meteo(env, lat, lon) {
 // Aide à la rédaction : l'IA gratuite de Cloudflare reformule une info brute en brève positive et sobre
 const MODELES_IA = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
 let modeleIA = null;
-export async function rediger(env, brut) {
+// Texte d'article : paragraphes, intertitres « ## » et listes « - »
+function corpsArticle(t) {
+  return String(t || "").replace(/\r/g, "").split(/\n{2,}|\n(?=## )/).map((bloc) => {
+    const lignes = bloc.split("\n").map((x) => x.trim()).filter(Boolean); if (!lignes.length) return "";
+    let h = "";
+    if (/^#{1,3} /.test(lignes[0])) h = `<h2 class="inter">${esc(lignes.shift().replace(/^#+ /, ""))}</h2>`;
+    const liste = lignes.filter((x) => /^[-•] /.test(x)), autres = lignes.filter((x) => !/^[-•] /.test(x));
+    if (autres.length) h += `<p>${esc(autres.join(" "))}</p>`;
+    if (liste.length) h += `<ul class="pratique-l">${liste.map((x) => `<li>${esc(x.replace(/^[-•] /, ""))}</li>`).join("")}</ul>`;
+    return h;
+  }).join("");
+}
+export async function rediger(env, brut, opts = {}) {
   if (!env.AI) return null;
   const consigne = "Tu es rédacteur pour Kokoricool, le média local qui fait réagir. À partir de l'information fournie (et uniquement elle, n'invente rien), écris un article en français. TITRE À RÉACTION : une question courte qui donne envie de donner son avis et de partager, du type « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? », « Et si c'était chez vous ? », « Vous en pensez quoi ? » (exemple : « Mur effondré rue X : aurait-on pu l'éviter ? »). TON KOKORICOOL : taquin, drôle, bien français. La gouaille et l'esprit bon enfant d'une discussion au comptoir du café : jeux de mots, clins d'œil, expressions bien de chez nous, autodérision, ponctuation qui claque (« ! », « ?! », « … »). C'est un MÉDIA POSITIF qui fait aimer sa ville : angle utile et encourageant, jamais anxiogène, jamais méchant, jamais contre la mairie, les élus ou les commerçants. On taquine les situations, jamais les gens. Quand le sujet s'y prête (travaux, vie de la ville, petits soucis du quotidien), le titre est drôle, complice et taquin, avec un clin d'œil (exemple : « Rue X refaite : idéale pour le ventriglisse ? »). L'humour vise une situation, jamais une personne. Interdits absolus : tout racisme, toute discrimination (origine, religion, sexe, handicap, orientation, âge, apparence) et toute moquerie d'une personne. Si le sujet est grave (blessés, décès, violences, faits divers), titre sérieux et sobre, sans humour. Règles absolues : le titre et le texte reposent uniquement sur les faits fournis ; jamais d'accusation ni de sous-entendu contre une personne nommée ; pas de mots comme drame, horreur, choc, scandale ; pas de détails sur des blessés ou des victimes ; jamais de nom d'une personne jugée ou mise en cause. Puis un chapô d'une phrase avec les faits, un texte de 3 à 5 phrases simples qui donne les faits, la question qui se pose et, si l'info le permet, la position de la mairie ou du responsable, et termine le texte par une question aux lecteurs (« Et vous, qu'en pensez-vous ? Dites-le en commentaire. »). Écris aussi le message Facebook (2 ou 3 phrases courtes) au TON FRANC-PARLER : il dit tout haut ce que les gens pensent tout bas, avec des accroches comme « On ne va pas se mentir… », « Tout le monde le pense, on le dit : », « Soyons honnêtes… », puis une question qui pousse à commenter ; franc mais jamais insultant, une opinion sur une situation ou une décision publique, jamais une attaque contre une personne, et uniquement à partir des faits fournis. Réponds uniquement en JSON : {\"titre\":\"...\",\"chapo\":\"...\",\"texte\":\"...\",\"facebook\":\"...\",\"rubrique\":\"actu|commerces|sorties|emploi|bonsplans|pratique|parler|savoir|sport|faitsdivers|carnet|bonnes|maires|tribunal|agri|quiz|photos\"}";
+  const LONG = "Puis un chapô de deux phrases qui donne l'essentiel. Puis un VRAI article complet et fouillé de 350 à 650 mots (selon la richesse des faits fournis : ne délaie jamais, n'invente jamais), découpé en 3 à 5 parties séparées par une ligne vide ; chaque partie commence par un intertitre court et accrocheur, seul sur sa ligne et précédé de « ## ». Donne TOUS les faits utiles des textes fournis : qui, quoi, où, quand, combien, pourquoi, ce que ça change pour les habitants, les propos des personnes publiques reformulés au style indirect avec leur nom et leur fonction. Si les faits contiennent des dates, lieux, horaires, prix ou contacts, ajoute une partie « ## En pratique » avec une ligne par info, chaque ligne commençant par « - ». Termine par une question aux lecteurs (« Et vous, qu'en pensez-vous ? Dites-le en commentaire. »). Dans le JSON, les retours à la ligne du texte s'écrivent \\n.";
+  const consigneFinale = opts.long ? consigne.replace(/Puis un chapô d'une phrase avec les faits, un texte de 3 à 5 phrases[^.]*\.[^.]*\./, LONG) : consigne;
   try {
     // Modèles gratuits de Cloudflare (quota offert chaque jour) : on prend le premier qui répond, les anciens étant retirés au fil du temps
     let r = null;
     for (const mod of modeleIA ? [modeleIA] : MODELES_IA) {
-      try { r = await env.AI.run(mod, { messages: [{ role: "system", content: consigne }, { role: "user", content: String(brut).slice(0, 4000) }], max_tokens: 1400 }); modeleIA = mod; break; }
+      try { r = await env.AI.run(mod, { messages: [{ role: "system", content: consigneFinale }, { role: "user", content: String(brut).slice(0, opts.long ? 12000 : 4000) }], max_tokens: opts.long ? 2600 : 1400 }); modeleIA = mod; break; }
       catch (e) { console.log("IA : modèle " + mod + " indisponible : " + String(e).slice(0, 120)); if (modeleIA) { modeleIA = null; return rediger(env, brut); } }
     }
     if (!r) return null;

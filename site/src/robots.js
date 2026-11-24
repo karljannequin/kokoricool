@@ -42,16 +42,26 @@ async function dejaVu(env, cle) {
 // Robot des fils : chaque nouvel article d'une source officielle devient un brouillon rédigé par l'IA (ton Kokoricool)
 // Veille des confrères (France 3…) : uniquement les TITRES, pour savoir de quoi on parle. Jamais publiés, jamais recopiés :
 // le back-office les montre avec la consigne « aller à la source officielle ».
-export async function robotVeille(env, v, f = fetch) {
+export async function robotVeille(env, v, f = fetch, forceTranche = null) {
   const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'veille'").bind(v.slug).all()).results;
-  // Google Actualités : tous les médias qui parlent de la ville (presse locale, radios…), pour toutes les villes de France, sans réglage
   const nomV = v.nom_officiel || v.nom;
-  sources.push({ nom: "Google Actualités", url: `https://news.google.com/rss/search?q=${encodeURIComponent('"' + nomV + '"')}&hl=fr&gl=FR&ceid=FR:fr` });
-  // Plusieurs recherches pour tout attraper : le nom de la ville, ses habitants, son intercommunalité, son code postal
-  for (const q of ['"' + nomV + '"', '"Grand ' + nomV + '"', nomV + " ville", nomV + " mairie", nomV + " commerce"])
-    sources.push({ nom: "Bing Actualités", url: `https://www.bing.com/news/search?q=${encodeURIComponent(q.trim())}&format=rss&setlang=fr&cc=FR&qft=sortbydate%3d%221%22` });
+  // TOUT ce qui se passe dans la ville : ~60 recherches par thème + chaque commune des alentours (réglage « alentours » de la ville),
+  // en rotation : une tranche différente à chaque passage horaire (limite de requêtes par passage), tout est couvert plusieurs fois par jour.
+  const THEMES = ["", "actualité", "sport", "football", "rugby", "basket", "handball", "tennis", "cyclisme course", "école", "collège lycée", "jeunes", "hôpital santé",
+    "gendarmerie", "pompiers", "accident", "tribunal", "commerce", "ouverture magasin", "restaurant", "boulangerie", "entreprise", "emploi", "agriculture", "concert",
+    "spectacle", "exposition", "festival", "cinéma", "théâtre", "fête", "brocante vide-grenier", "marché", "conseil municipal", "maire", "élus", "travaux", "route",
+    "association", "bénévoles", "solidarité", "patrimoine", "château", "base aérienne", "météo", "environnement", "nature", "animaux", "seniors", "culture",
+    "musique", "médiathèque", "piscine", "budget", "logement", "transport bus train", "Noël", "hommage", "anniversaire", "record"];
+  const alentours = String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const requetes = [...THEMES.map((t) => (nomV + " " + t).trim()), '"Grand ' + nomV + '"', ...alentours];
+  const tranche = 10, n = Math.ceil(requetes.length / tranche), k = forceTranche !== null ? forceTranche % n : Math.floor(Date.now() / 36e5) % n;
+  for (const q of requetes.slice(k * tranche, k * tranche + tranche))
+    sources.push({ nom: "Bing Actualités", url: `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=fr&cc=FR&qft=sortbydate%3d%221%22` });
   const ailleurs = new RegExp(`(rue|boulevard|bd|avenue|place|gare|quai|square|impasse|allée) (de |du )?${nomV.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|avis d'obsèques|avis de décès|nécrologie`, "i");
-  const local = new RegExp((v.nom_officiel || v.nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/gi, ".?"), "i");
+  const motif = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/gi, ".?");
+  const villeSeule = new RegExp("\\b" + motif(nomV) + "\\b", "i");
+  const secteur = new RegExp(String(v.secteur || "(?!)"), "i");
+  const local = new RegExp([nomV, ...String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean)].map((x) => "\\b" + motif(x) + "\\b").join("|"), "i");
   for (const s of sources) {
     try {
       const r = await f(s.url, { headers: UA }); if (!r.ok) { console.log("veille " + s.nom + " : HTTP " + r.status); continue; }
@@ -64,15 +74,21 @@ export async function robotVeille(env, v, f = fetch) {
         let media = s.nom === "Google Actualités" ? (it.titre.match(/ - ([^-]+)$/) || [])[1] || s.nom : s.nom;
         if (estBing) { try { media = NOMS_MEDIAS[new URL(it.lien).hostname.replace(/^www\./, "")] || new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {} }
         it.titre = s.nom === "Google Actualités" ? it.titre.replace(/ - [^-]+$/, "") : it.titre;
-        if (!local.test((it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && (estBing || s.nom.endsWith("Actualités"))) continue;
         const sansAccent = (it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local, resume) VALUES (?,?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0, String(it.texte || "").slice(0, 1500)).run();
+        let hote = ""; try { hote = new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {}
+        // Pas d'annonces (immobilier, emploi) ni de presse people
+        if (/immobilier|seloger|leboncoin|logic-immo|bienici|emploi|indeed|jobs?\b|hellowork|pagesjaunes|entrevue|voici|gala|closer|purepeople/i.test(hote)) continue;
+        // Vraiment chez nous : le nom de la ville, ou une commune voisine ET un indice du secteur (département, ville, média local)
+        const chezNous = villeSeule.test(sansAccent) || (local.test(sansAccent) && (secteur.test(sansAccent) || MEDIAS_LOCAUX.test(hote)));
+        if (!chezNous && (estBing || s.nom.endsWith("Actualités"))) continue;
+        await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local, resume) VALUES (?,?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, chezNous ? 1 : 0, String(it.texte || "").slice(0, 1500)).run();
       }
     } catch (e) { console.log("veille " + s.nom + " : " + e); }
   }
 }
 
-const NOMS_MEDIAS = { "lechorepublicain.fr": "L'Écho Républicain", "larep.fr": "La République du Centre", "lanouvellerepublique.fr": "La Nouvelle République", "actu.fr": "actu.fr", "sweetfm.fr": "Sweet FM", "france3-regions.franceinfo.fr": "France 3", "francebleu.fr": "ici", "tf1info.fr": "TF1 Info", "leparisien.fr": "Le Parisien", "ouest-france.fr": "Ouest-France" };
+const MEDIAS_LOCAUX = /lechorepublicain|intensite|larep|lanouvellerepublique|sweetfm|evasionfm|ici\.fr|francebleu|france3-regions|actu\.fr/i;
+const NOMS_MEDIAS = { "lechorepublicain.fr": "L'Écho Républicain", "larep.fr": "La République du Centre", "lanouvellerepublique.fr": "La Nouvelle République", "actu.fr": "actu.fr", "sweetfm.fr": "Sweet FM", "france3-regions.franceinfo.fr": "France 3", "francebleu.fr": "ici", "tf1info.fr": "TF1 Info", "leparisien.fr": "Le Parisien", "ouest-france.fr": "Ouest-France", "intensite.net": "Radio Intensité", "evasionfm.com": "Évasion FM", "ici.fr": "ici", "jds.fr": "JDS", "20minutes.fr": "20 Minutes", "ladepeche.fr": "La Dépêche", "linternaute.com": "L'Internaute" };
 
 export async function robotFils(env, ville, f = fetch) {
   const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'rss'").bind(ville).all()).results;
@@ -362,7 +378,7 @@ export async function robotPhotos(env, max = 8) {
     // Si l'article a ses mots-clés (sujet visuel), on cherche d'abord une photo du sujet
     if (a.motcles) {
       const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = ?").bind(a.ville).first();
-      if (v && (await photoSujet(env, v, a.motcles.split(/[,;]/).map((x) => x.trim()).filter(Boolean), a.id))) { n++; continue; }
+      if (v && (await photoArticle(env, v, a.motcles.split(/[,;]/).map((x) => x.trim()).filter(Boolean), a.titre, a.id))) { n++; continue; }
     }
     const ph = (await env.DB.prepare("SELECT * FROM photos WHERE ville = ?").bind(a.ville).all()).results;
     if (!ph.length) continue;
@@ -519,24 +535,91 @@ async function photoSujet(env, v, motcles, articleId) {
 
 export async function robotArticlesVeille(env, v, moderer, max = 4) {
   const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media NOT LIKE 'France 3%' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max).all()).results;
+  const VIDES = new Set("pour dans avec sans plus elle elles sont cette leur leurs nous vous mais apres avant entre chez tous toute toutes comme quoi quel quelle deux trois sera etre fait faire".split(" "));
+  const motsT = (t) => new Set(sansAcc(t).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !VIDES.has(x)));
+  const nomsVille = new Set([v.nom, v.nom_officiel, ...String(v.alentours || "").split(",")].filter(Boolean).flatMap((x) => [...motsT(x)]));
   let n = 0;
   for (const it of items) {
-    await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ?").bind(it.id).run();
+    const st = await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ? AND statut = 'nouveau'").bind(it.id).run();
+    if (!st.meta || !st.meta.changes) continue; // déjà pris par un article qui croise plusieurs sources
     if (/avis d'obs|décès|nécrolog|résultats? (des |du )?(élection|municipales|législatives|1er tour|second tour)|en direct|live/i.test(it.titre) || /\/resultats\/|\/elections\/resultats/i.test(it.lien) || !it.date) continue;
-    const complet = await lireArticle(it.lien);
-    const brut = `Article publié par ${it.media} au sujet de ${v.nom}. Écris NOTRE article Kokoricool à partir de ces faits : réécris ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase, ne garde pas leur plan), plus court que l'original (4 à 8 phrases), avec notre angle et notre ton. Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français (gouaille bon enfant, jeux de mots, clins d'œil) : choisis toujours l'angle utile et encourageant (ce qu'on peut faire, la bonne nouvelle, l'initiative), jamais anxiogène, jamais méchant. Titre accrocheur et taquin qui donne envie de cliquer, ponctuation expressive (« ! », « ?! »). N'ajoute AUCUN fait absent du texte ci-dessous ; n'écris jamais « n'a pas commenté », « n'a pas répondu » ni aucune supposition. Fait divers : ne nomme jamais une personne mise en cause. Ajoute dans le JSON un champ "motcles" : 3 mots-clés concrets et visuels pour trouver une photo du sujet (objet, lieu ou activité qu'on verrait sur la photo, ex. ["pharmacie","avion ancien","café jeux de société"]).
-Titre d'origine : ${it.titre}
-Texte d'origine : ${complet || it.resume || "(résumé indisponible)"}`;
-    const ia = await rediger(env, brut);
-    if (!ia || !ia.titre || !ia.texte) continue;
-    const m = moderer ? await moderer(env, ia.titre + "\n" + ia.texte, "article d'un média local") : { ok: true };
+    // Le même sujet vu par d'autres médias : on croise toutes les sources pour un article plus complet
+    const mt = [...motsT(it.titre)].filter((x) => !nomsVille.has(x));
+    const autres = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND id != ? AND cree_le > datetime('now','-21 days')").bind(v.slug, it.id).all()).results
+      .filter((x) => { const m2 = motsT(x.titre); return mt.filter((w) => m2.has(w)).length >= Math.min(3, Math.max(2, mt.length - 1)); }).slice(0, 2);
+    for (const x of autres) await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ?").bind(x.id).run();
+    const toutes = [it, ...autres];
+    const textes = [];
+    for (const s of toutes) { const c = await lireArticle(s.lien); textes.push(`--- Source : ${s.media}\nTitre : ${s.titre}\nTexte : ${c || s.resume || "(résumé indisponible)"}`); }
+    if (textes.join("").length < 400) continue; // trop maigre pour faire un vrai article
+    // Dernière vérification : ça se passe bien chez nous (la ville ou un indice du secteur dans les textes)
+    const tout = sansAcc(textes.join(" "));
+    if (!new RegExp("\\b" + sansAcc(v.nom_officiel || v.nom).replace(/[^a-z]+/g, ".?") + "\\b").test(tout) && !(v.secteur && new RegExp(v.secteur, "i").test(tout))) { console.log("veille : hors secteur, ignoré"); continue; }
+    const brut = `Informations publiées au sujet de ${v.nom} (${toutes.length} source${toutes.length > 1 ? "s" : ""}). Écris NOTRE article Kokoricool, un vrai article complet qui rassemble tous les faits de ces sources : réécris ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase, ne garde pas leur plan), avec notre angle et notre ton. Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français (gouaille bon enfant, jeux de mots, clins d'œil) : choisis toujours l'angle utile et encourageant (ce qu'on peut faire, la bonne nouvelle, l'initiative), jamais anxiogène, jamais méchant. Titre accrocheur et taquin qui donne envie de cliquer, ponctuation expressive (« ! », « ?! »). N'ajoute AUCUN fait absent des textes ci-dessous ; n'écris jamais « n'a pas commenté », « n'a pas répondu » ni aucune supposition. Fait divers : ne nomme jamais une personne mise en cause. Ajoute dans le JSON un champ "motcles" : 3 mots-clés concrets et visuels pour trouver une photo du sujet, et un champ "commune" : le nom de la commune où se passe l'info.
+${textes.join("\n\n").slice(0, 11000)}`;
+    const ia = await rediger(env, brut, { long: true });
+    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 600) { console.log("veille : article trop court, ignoré"); continue; }
+    const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
     if (!m.ok) { console.log("veille refusée : " + m.raison); continue; }
     let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
+    const medias = [...new Set(toutes.map((s) => s.media.trim()))].join(", ");
     const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
-      .bind(v.slug, slug, ia.rubrique || "actu", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte).slice(0, 6000), it.media, it.lien, "publie", "robot:veille", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+      .bind(v.slug, slug, ia.rubrique || "actu", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 9000), medias, it.lien, "publie", "robot:veille", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+    const id = ins.meta.last_row_id;
     const motcles = (Array.isArray(ia.motcles) ? ia.motcles : String(ia.motcles || "").split(/[,;]/)).map((x) => String(x).trim()).filter(Boolean);
-    if (motcles.length) { await env.DB.prepare("UPDATE articles SET motcles = ? WHERE id = ?").bind(motcles.join(", "), ins.meta.last_row_id).run(); await photoSujet(env, v, motcles, ins.meta.last_row_id); }
+    if (motcles.length) await env.DB.prepare("UPDATE articles SET motcles = ? WHERE id = ?").bind(motcles.join(", "), id).run();
+    await photoArticle(env, v, motcles, ia.titre + " " + (ia.commune || "") + " " + ia.texte, id);
     n++;
   }
   return n;
+}
+
+// ===== La photo d'un article (Karl, 24/11/2026) : un vrai lieu ou, sinon, une belle photo de la COMMUNE concernée =====
+// 1) le monument/lieu cité (photo de ce lieu dans la ville) ; 2) photo libre du sujet si la clé Pixabay existe ;
+// 3) sinon la commune : Châteaudun, Brou, Bonneval… (photo principale de sa page Wikipédia, ou les plus belles vues de la ville).
+async function photoArticle(env, v, motcles, texte, articleId) {
+  if (!env.IMAGES) return false;
+  if (motcles.length && (await photoLieu(env, v, motcles, articleId))) return true;
+  if (motcles.length && (await photoPixabay(env, v, motcles, articleId))) return true;
+  return photoCommune(env, v, texte, articleId);
+}
+
+async function poserImage(env, articleId, url, credit) {
+  const r = await fetch(url, { headers: UA_WM }); if (!r.ok) return false;
+  const cle = `photo/${articleId}-${Date.now().toString(36)}.jpg`;
+  await env.IMAGES.put(cle, await r.arrayBuffer(), { httpMetadata: { contentType: r.headers.get("content-type") || "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+  await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, credit, articleId).run();
+  return true;
+}
+
+async function photoCommune(env, v, texte, articleId) {
+  const nomV = v.nom_officiel || v.nom;
+  const t = sansAcc(texte);
+  const voisine = String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean)
+    .find((c) => new RegExp("\\b" + sansAcc(c).replace(/[^a-z]+/g, ".?") + "\\b").test(t));
+  try {
+    if (voisine) {
+      const cle = "commune:" + sansAcc(voisine);
+      let p = await env.DB.prepare("SELECT * FROM photos WHERE ville = ? AND mots = ?").bind(v.slug, cle).first();
+      if (!p) {
+        const w = await (await fetch("https://fr.wikipedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", generator: "search", gsrsearch: voisine + " commune française", gsrlimit: "1", prop: "pageimages", piprop: "name" }), { headers: UA_WM })).json();
+        const fic = Object.values(w.query?.pages || {})[0]?.pageimage;
+        if (fic) {
+          const d = await commons({ action: "query", titles: "File:" + fic, prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1280" });
+          const ii = Object.values(d.query?.pages || {})[0]?.imageinfo?.[0];
+          if (ii && /\.(jpe?g|png)$/i.test(fic)) {
+            const md = ii.extmetadata || {};
+            const auteur = nettoie(md.Artist?.value || "Wikimedia Commons").slice(0, 80), lic = nettoie(md.LicenseShortName?.value || "");
+            await env.DB.prepare("INSERT OR IGNORE INTO photos (fichier, ville, url, credit, mots) VALUES (?,?,?,?,?)").bind("File:" + fic, v.slug, ii.thumburl || ii.url, `${voisine} · Photo ${auteur}${lic ? ", " + lic : ""}, Wikimedia Commons`, cle).run();
+            p = await env.DB.prepare("SELECT * FROM photos WHERE ville = ? AND mots = ?").bind(v.slug, cle).first();
+          }
+        }
+      }
+      if (p && (await poserImage(env, articleId, p.url, p.credit))) { await env.DB.prepare("UPDATE photos SET utilise = utilise + 1 WHERE ville = ? AND fichier = ?").bind(v.slug, p.fichier).run(); return true; }
+    }
+    // La ville elle-même : ses plus belles vues, chacune à tour de rôle
+    const p = await env.DB.prepare("SELECT * FROM photos WHERE ville = ? AND fichier LIKE 'File:%' AND mots NOT LIKE 'commune:%' AND (mots LIKE '%chateau%' OR mots LIKE '%vue%' OR mots LIKE '%panorama%' OR mots LIKE '%loir%' OR mots LIKE '%place%' OR mots LIKE '%rue%' OR mots LIKE '%eglise%' OR mots LIKE '%centre%') ORDER BY utilise, random() LIMIT 1").bind(v.slug).first();
+    if (p && (await poserImage(env, articleId, p.url, p.credit))) { await env.DB.prepare("UPDATE photos SET utilise = utilise + 1 WHERE ville = ? AND fichier = ?").bind(v.slug, p.fichier).run(); return true; }
+  } catch (e) { console.log("photo commune : " + e); }
+  return false;
 }

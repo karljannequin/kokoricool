@@ -68,7 +68,7 @@ let schemaOk = false;
 async function ensureSchema(db) {
   if (schemaOk) return;
   await db.batch(SCHEMA.map((q) => db.prepare(q)));
-  for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT", "site_ville TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
+  for (const c of ["nom_officiel TEXT", "lat REAL", "lon REAL", "code_insee TEXT", "gentile TEXT", "site_ville TEXT", "alentours TEXT", "secteur TEXT"]) { try { await db.prepare("ALTER TABLE villes ADD COLUMN " + c).run(); } catch (e) {} }
   try { await db.prepare("ALTER TABLE articles ADD COLUMN fb_texte TEXT").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE articles ADD COLUMN image TEXT").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE articles ADD COLUMN image_credit TEXT").run(); } catch (e) {}
@@ -192,6 +192,11 @@ export default {
     // ===== Lancer les robots à la demande (clé secrète rangée dans Cloudflare) =====
     if (url.pathname === "/robots/lancer" && request.method === "POST") {
       if (!env.ROBOTS_CLE || request.headers.get("x-cle") !== env.ROBOTS_CLE) return new Response("Non", { status: 403 });
+      const tr = request.headers.get("x-tranche");
+      if (tr !== null) { // rattrapage : une seule tranche de la veille, puis rédaction
+        for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) { await robotVeille(env, v, fetch, Number(tr)); await robotArticlesVeille(env, v, moderer, 6); }
+        return new Response("Tranche " + tr + " passée");
+      }
       await lancerRobots(env, ctx);
       return new Response("Robots passés");
     }
@@ -363,7 +368,7 @@ async function lancerRobots(env, ctx) {
       attendre(tache("bodacc", () => robotBodacc(env, v.slug, v.nom_officiel || v.nom)));
       attendre(tache("fils", () => robotFils(env, v.slug)));
       attendre(tache("carburant", () => robotCarburant(env, v)));
-      attendre(tache("veille", async () => { await robotVeille(env, v); return robotArticlesVeille(env, v, moderer, 4); }));
+      attendre(tache("veille", async () => { await robotVeille(env, v); return robotArticlesVeille(env, v, moderer, 6); }));
       attendre(tache("assos", () => robotAssos(env, v)));
       if (!(await env.DB.prepare("SELECT 1 FROM photos WHERE ville = ? LIMIT 1").bind(v.slug).first()) || new Date().getUTCDate() === 15) attendre(tache("photos", () => robotStockPhotos(env, v)));
       attendre(tache("marches", () => robotMarches(env, v)));
