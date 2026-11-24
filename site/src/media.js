@@ -28,8 +28,8 @@ function depuis(d) {
 // La une de la page ville, construite depuis les articles publiés (si aucun : la maquette reste)
 // Tampon Kokoricool sur chaque photo (Karl, 24/11/2026) : « ACTU · CHÂTEAUDUN », « SORTIE · BROU »… sur une vraie photo de la commune
 const NOMS_VILLES = {};
-const ALENTOURS = {};
-async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT slug, nom, alentours FROM villes").all()).results) { NOMS_VILLES[r.slug] = r.nom; ALENTOURS[r.slug] = String(r.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } }
+const ALENTOURS = {}, FONDS = {};
+async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT * FROM villes").all()).results) { NOMS_VILLES[r.slug] = r.nom; FONDS[r.slug] = r.fond || ""; ALENTOURS[r.slug] = String(r.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } }
 const sansAccM = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // La commune dont parle l'article : une commune voisine citée dans le titre, sinon la ville
 const lieuDe = (a) => { const t = sansAccM(a.titre + " " + (a.chapo || "")); return (ALENTOURS[a.ville] || []).filter((c) => c !== "Dunois").find((c) => new RegExp("\\b" + sansAccM(c).replace(/[^a-z]+/g, ".?") + "\\b").test(t)) || NOMS_VILLES[a.ville] || ""; };
@@ -51,7 +51,14 @@ const motFort = (a) => {
   return mots.sort((x, y) => y.length - x.length)[0] || MOT_RUB[a.rubrique] || "Actu";
 };
 const hashS = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
-const affiche = (a, cls = "") => { const lieu = lieuDe(a), mf = motFort(a); return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${hashS(a.slug || a.titre) % 3} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-mot" style="--n:${mf.length + (/!|\?/.test(a.titre) ? 2 : 0)}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span><span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span></div>`; };
+const affiche = (a, cls = "") => {
+  const lieu = lieuDe(a), v = hashS(a.slug || a.titre) % 3;
+  const tamp = `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`;
+  // L'image de la ville (choisie par Karl, réglage « fond » de la ville) avec le titre de l'article posé dessus
+  if (FONDS[a.ville] && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} p${v} ${cls}" style="--img:url('/visuel/${esc(FONDS[a.ville])}')" aria-hidden="true">${tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
+  const mf = motFort(a);
+  return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${v} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-mot" style="--n:${mf.length + (/!|\?/.test(a.titre) ? 2 : 0)}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span>${tamp}</div>`;
+};
 const MOT_RUB = { actu: "Actu", sorties: "Sortie", sport: "Sport", commerces: "Commerce", bonsplans: "Bon plan", pratique: "Pratique", parler: "Ça fait parler", savoir: "Le saviez-vous", emploi: "Emploi", faitsdivers: "Info", carnet: "Carnet", bonnes: "Bonne nouvelle", maires: "Les élus", tribunal: "Justice", agri: "Agri", quiz: "Jeu", photos: "Photo" };
 const tampon = (a) => { const m = String(a.image_credit || "").match(/^([^·]{2,40}) · Photo/); const lieu = m ? m[1].trim() : NOMS_VILLES[a.ville] || ""; return `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`; };
 const vignette = (a, cls = "") => `<div class="visuel img ${cls}">${affiche(a)}</div>`;
