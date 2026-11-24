@@ -43,11 +43,13 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .tete .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap}
 .marque{display:flex;align-items:center;gap:14px}
 .marque img{height:54px;width:auto}
-.logo-ville{display:grid;gap:4px;justify-items:start}
+.logo-ville{display:grid;grid-template-columns:auto auto;column-gap:16px;row-gap:4px;justify-content:start;align-items:start}
+.lv-ville{align-self:start;margin-top:8px;display:inline-block;background:var(--rouge);color:#fff;font:900 30px/1 Figtree,var(--titre);letter-spacing:-.5px;padding:8px 16px 10px;border-radius:10px;transform:rotate(-4deg);box-shadow:3px 3px 0 #0b2a8a;white-space:nowrap}
+.lv-base{grid-column:1/-1}
 .lk{font:900 60px/1 Figtree,var(--titre);letter-spacing:-1.5px;display:inline-flex;align-items:baseline;padding-top:14px}.lk-b{color:#0b2a8a}.lk-r,.lk-i{color:var(--rouge)}
 .lk-i{position:relative}.lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block}.lk-d svg{width:100%;height:auto;display:block}
 .lv-base{font:800 13.5px var(--titre);text-transform:uppercase;letter-spacing:.9px;color:#00309a}.lv-base b{color:var(--rouge);font-weight:900}
-@media (max-width:600px){.lk{font-size:38px}.lv-base{font-size:10.5px;letter-spacing:.4px}}
+@media (max-width:600px){.lk{font-size:38px}.lv-ville{font-size:19px;padding:5px 10px 7px;margin-top:6px;box-shadow:2px 2px 0 #0b2a8a}.lv-base{font-size:10.5px;letter-spacing:.4px}}
 .marque-txt{display:grid;line-height:1.1}
 .marque-txt b{font:800 22px var(--titre);color:var(--bleu)}
 .marque-txt b span{color:var(--rouge)}
@@ -270,7 +272,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <div class="tete">
   <div class="wrap">
     <a class="marque" href="/{{SLUG}}">
-      <span class="logo-ville"><span class="lk" aria-label="Kokoricool {{VILLE}}"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d"><!--DETAIL--></span></span><span class="lk-r">cool</span></span><span class="lv-base">Le média 100 % français, gratuit, libre et surtout <b>100 % {{VILLE}}</b></span></span>
+      <span class="logo-ville"><span class="lk" aria-label="Kokoricool {{VILLE}}"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d"><!--DETAIL--></span></span><span class="lk-r">cool</span></span><span class="lv-ville">{{VILLE}}</span><span class="lv-base">Actu · Sorties · Bons plans · <b>100 % {{VILLE}} et alentours</b></span></span>
     </a>
     <div class="date"><span id="date">{{VILLE}} et alentours</span><!--METEO--></div>
   </div>
