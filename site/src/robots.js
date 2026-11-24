@@ -47,7 +47,9 @@ export async function robotVeille(env, v, f = fetch) {
   // Google Actualités : tous les médias qui parlent de la ville (presse locale, radios…), pour toutes les villes de France, sans réglage
   const nomV = v.nom_officiel || v.nom;
   sources.push({ nom: "Google Actualités", url: `https://news.google.com/rss/search?q=${encodeURIComponent('"' + nomV + '"')}&hl=fr&gl=FR&ceid=FR:fr` });
-  sources.push({ nom: "Bing Actualités", url: `https://www.bing.com/news/search?q=${encodeURIComponent('"' + nomV + '"')}&format=rss&setlang=fr&cc=FR` });
+  // Plusieurs recherches pour tout attraper : le nom de la ville, ses habitants, son intercommunalité, son code postal
+  for (const q of ['"' + nomV + '"', '"Grand ' + nomV + '"', nomV + " ville", nomV + " mairie", nomV + " commerce"])
+    sources.push({ nom: "Bing Actualités", url: `https://www.bing.com/news/search?q=${encodeURIComponent(q.trim())}&format=rss&setlang=fr&cc=FR&qft=sortbydate%3d%221%22` });
   const ailleurs = new RegExp(`(rue|boulevard|bd|avenue|place|gare|quai|square|impasse|allée) (de |du )?${nomV.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|avis d'obsèques|avis de décès|nécrologie`, "i");
   const local = new RegExp((v.nom_officiel || v.nom).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]+/gi, ".?"), "i");
   for (const s of sources) {
@@ -56,14 +58,14 @@ export async function robotVeille(env, v, f = fetch) {
       const items = lireFil(await r.text()); console.log("veille " + s.nom + " : " + items.length + " titres");
       for (const it of items.slice(0, 40)) {
         if (ailleurs.test(it.titre)) continue;
-        if (it.date && Date.now() - it.date.getTime() > 7 * 864e5) continue;
+        if (it.date && Date.now() - it.date.getTime() > 21 * 864e5) continue;
         if (s.nom === "Bing Actualités") { try { const u = new URL(it.lien).searchParams.get("url"); if (u) it.lien = u; } catch (e) {} }
         let media = s.nom === "Google Actualités" ? (it.titre.match(/ - ([^-]+)$/) || [])[1] || s.nom : s.nom;
         if (s.nom === "Bing Actualités") { try { media = new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {} }
         it.titre = s.nom === "Google Actualités" ? it.titre.replace(/ - [^-]+$/, "") : it.titre;
         if (!local.test((it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && s.nom.endsWith("Actualités")) continue;
         const sansAccent = (it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local) VALUES (?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0).run();
+        await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local, resume) VALUES (?,?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0, String(it.texte || "").slice(0, 1500)).run();
       }
     } catch (e) { console.log("veille " + s.nom + " : " + e); }
   }
@@ -84,8 +86,8 @@ export async function robotFils(env, ville, f = fetch) {
       const ia = (await rediger(env, brut)) || { titre: it.titre, chapo: "", texte: it.texte, rubrique: "actu" };
       let slug = slugify(ia.titre || it.titre);
       if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(ville, slug).first()) slug += "-" + Date.now().toString(36);
-      await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(ville, slug, ia.rubrique || "actu", String(ia.titre || it.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || it.texte).slice(0, 6000), s.nom, it.lien, "a_valider", "robot:rss", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+      await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, CASE WHEN ? = 'publie' THEN datetime('now') END)")
+        .bind(ville, slug, ia.rubrique || "actu", String(ia.titre || it.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || it.texte).slice(0, 6000), s.nom, it.lien, ia.chapo ? "publie" : "a_valider", "robot:rss", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, ia.chapo ? "publie" : "a_valider").run();
       n++; crees++;
     }
   }
@@ -261,8 +263,8 @@ Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m
   const ia = await rediger(env, brut);
   if (!ia) return 0;
   let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
-  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
-    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), "Base Mérimée (ministère de la Culture)", `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "a_valider", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
+    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), "Base Mérimée (ministère de la Culture)", `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
   await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(new Date().toISOString().slice(0, 10), v.slug, m.merimee).run();
   return 1;
 }
@@ -314,12 +316,16 @@ async function commons(params) {
 export async function robotStockPhotos(env, v) {
   const nom = v.nom_officiel || v.nom;
   const cats = ["Category:" + nom];
-  try {
-    const sc = await commons({ action: "query", list: "categorymembers", cmtitle: "Category:" + nom, cmtype: "subcat", cmlimit: "40" });
-    for (const c of sc.query?.categorymembers || []) cats.push(c.title);
-  } catch (e) {}
+  // Deux niveaux de sous-catégories (monuments, rues, églises…) pour avoir une photo différente par article
+  for (let i = 0; i < cats.length && cats.length < 70 && i < 25; i++) {
+    try {
+      const sc = await commons({ action: "query", list: "categorymembers", cmtitle: cats[i], cmtype: "subcat", cmlimit: "40" });
+      for (const c of sc.query?.categorymembers || []) if (!cats.includes(c.title) && !/people|personnes|natifs|born|maires|deputies|football|sport/i.test(c.title)) cats.push(c.title);
+    } catch (e) {}
+    if (i === 0 && cats.length > 1) continue;
+  }
   let n = 0;
-  for (const cat of cats.slice(0, 25)) {
+  for (const cat of cats.slice(0, 70)) {
     let d;
     try { d = await commons({ action: "query", generator: "categorymembers", gcmtitle: cat, gcmtype: "file", gcmlimit: "60", prop: "imageinfo", iiprop: "url|extmetadata|size|mime", iiurlwidth: "1280" }); } catch (e) { continue; }
     for (const pg of Object.values(d.query?.pages || {})) {
@@ -357,7 +363,7 @@ export async function robotPhotos(env, max = 8) {
     let best = null, score = -1e9;
     for (const p of ph) {
       const commun = p.mots.split(" ").filter((m) => mt.has(m)).length;
-      const s = commun * 100 + (VUE.test(p.mots) ? 10 : -50) - p.utilise * 3;
+      const s = commun * 100 + (VUE.test(p.mots) ? 10 : -50) - p.utilise * 10000;
       if (s > score) { score = s; best = p; }
     }
     try {
@@ -369,6 +375,31 @@ export async function robotPhotos(env, max = 8) {
       await env.DB.prepare("UPDATE photos SET utilise = utilise + 1 WHERE ville = ? AND fichier = ?").bind(a.ville, best.fichier).run();
       n++;
     } catch (e) { console.log("photo : " + e); }
+  }
+  return n;
+}
+
+
+// ===== Tout ce qui parle de la ville devient un article Kokoricool (Karl, 24/11/2026) =====
+// Réécrit avec nos mots et notre ton, jamais une phrase copiée, jamais leur photo ; le média d'origine est cité en bas avec un lien.
+// Publication automatique si la modération l'accepte (Karl ne valide pas chaque article).
+export async function robotArticlesVeille(env, v, moderer, max = 4) {
+  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media NOT LIKE 'France 3%' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max).all()).results;
+  let n = 0;
+  for (const it of items) {
+    await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ?").bind(it.id).run();
+    if (/avis d'obs|décès|nécrolog|résultats? (des |du )?(élection|municipales|législatives|1er tour|second tour)|en direct|live/i.test(it.titre) || /\/resultats\/|\/elections\/resultats/i.test(it.lien) || !it.date) continue;
+    const brut = `Information publiée par ${it.media} au sujet de ${v.nom}. Réécris-la ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase), sur le ton Kokoricool : titre un peu provocateur qui donne envie de cliquer, ponctuation expressive (« ! », « ?! »), mais uniquement des faits vrais. L'information est courte : fais un article court (3 à 5 phrases) et n'ajoute AUCUN fait qui n'est pas ci-dessous ; n'écris jamais que quelqu'un « n'a pas commenté » ou « n'a pas répondu », ni aucune supposition. Si une personne est mise en cause dans un fait divers, ne la nomme pas.
+Titre d'origine : ${it.titre}
+Résumé d'origine : ${it.resume || "(aucun)"}`;
+    const ia = await rediger(env, brut);
+    if (!ia || !ia.titre || !ia.texte) continue;
+    const m = moderer ? await moderer(env, ia.titre + "\n" + ia.texte, "article d'un média local") : { ok: true };
+    if (!m.ok) { console.log("veille refusée : " + m.raison); continue; }
+    let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
+    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
+      .bind(v.slug, slug, ia.rubrique || "actu", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte).slice(0, 6000), it.media, it.lien, "publie", "robot:veille", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+    n++;
   }
   return n;
 }

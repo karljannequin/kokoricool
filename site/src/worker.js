@@ -2,8 +2,8 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, blocPratique } from "./robots.js";
-import { SCHEMA_COMMU, routeCommu, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, blocPratique } from "./robots.js";
+import { SCHEMA_COMMU, moderer, routeCommu, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
 import PHOTO from "./img/photo.webp";
@@ -72,6 +72,7 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE articles ADD COLUMN fb_texte TEXT").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE articles ADD COLUMN image TEXT").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE articles ADD COLUMN image_credit TEXT").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE veille ADD COLUMN resume TEXT").run(); } catch (e) {}
   schemaOk = true;
 }
 
@@ -359,7 +360,7 @@ async function lancerRobots(env, ctx) {
       attendre(tache("bodacc", () => robotBodacc(env, v.slug, v.nom_officiel || v.nom)));
       attendre(tache("fils", () => robotFils(env, v.slug)));
       attendre(tache("carburant", () => robotCarburant(env, v)));
-      attendre(tache("veille", () => robotVeille(env, v)));
+      attendre(tache("veille", async () => { await robotVeille(env, v); return robotArticlesVeille(env, v, moderer, 4); }));
       attendre(tache("assos", () => robotAssos(env, v)));
       if (!(await env.DB.prepare("SELECT 1 FROM photos WHERE ville = ? LIMIT 1").bind(v.slug).first()) || new Date().getUTCDate() === 15) attendre(tache("photos", () => robotStockPhotos(env, v)));
       attendre(tache("marches", () => robotMarches(env, v)));
