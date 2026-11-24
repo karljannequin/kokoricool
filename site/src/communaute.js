@@ -132,6 +132,33 @@ export async function pageBarbecs(env, v, gab) {
   return avecGabarit(gab, corps, `Les rendez-vous Kokoricool à ${v.nom}`);
 }
 
+// ----- 🎮 Les jeux Kokoricool : le quiz du jour (automatique, à partir des vraies données de la ville) -----
+function aleaJour(graine) { let x = 0; for (const c of graine) x = (x * 31 + c.charCodeAt(0)) >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+export async function pageJeux(env, v, gab) {
+  const jour = new Date().toISOString().slice(0, 10), rnd = aleaJour(v.slug + jour);
+  const pat = (await env.DB.prepare("SELECT nom, date_protection, statut FROM patrimoine WHERE ville = ? AND date_protection != '' AND nom NOT LIKE 'immeuble%' GROUP BY nom").bind(v.slug).all()).results;
+  const qs = [];
+  const melange = (a) => a.map((x) => [rnd(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  for (const m of melange(pat).slice(0, 2)) {
+    const an = Number(m.date_protection.slice(0, 4)), propos = new Set([an]);
+    while (propos.size < 4) propos.add(an + Math.round((rnd() - 0.5) * 60));
+    qs.push({ q: `Monument historique depuis quelle année : « ${m.nom.charAt(0).toUpperCase() + m.nom.slice(1)} » ?`, r: String(an), o: melange([...propos].map(String)), info: `Protégé le ${new Date(m.date_protection + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} (${m.statut || "monument historique"}).` });
+  }
+  const immo = await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("immo:" + v.slug).first();
+  if (immo) { try { const d = JSON.parse(immo.valeur); if (d.maison) { const bon = d.maison; const opts = melange([bon, bon + 600, Math.max(400, bon - 450), bon + 1500].map((x) => Math.round(x / 10) * 10)); qs.push({ q: `Combien coûte en moyenne le m² d'une maison à ${v.nom} ?`, r: bon.toLocaleString("fr-FR") + " €", o: opts.map((x) => x.toLocaleString("fr-FR") + " €"), info: `Prix médian des ventes réelles ${d.annee} (DVF, État).` }); } } catch (e) {} }
+  const nbM = (await env.DB.prepare("SELECT COUNT(DISTINCT merimee) n FROM patrimoine WHERE ville = ?").bind(v.slug).first()).n;
+  if (nbM > 3) { const opts = melange([nbM, Math.round(nbM / 3), nbM + 25, Math.round(nbM / 1.8)]); qs.push({ q: `Combien de monuments et immeubles protégés compte ${v.nom} ?`, r: String(nbM), o: opts.map(String), info: `D'après la base officielle Mérimée du ministère de la Culture.` }); }
+  const quiz = melange(qs).slice(0, 3);
+  const corps = `<section class="wrap commu" style="padding-block:28px"><p><a href="/${v.slug}" class="retour">← Toute l'actualité de ${esc(v.nom)}</a></p>
+  <h1>🎮 Les jeux Kokoricool</h1><p class="intro">Chaque jour, de nouveaux jeux pour tester ta connaissance de ${esc(v.nom)} et, bientôt, gagner des cadeaux chez tes commerçants !</p>
+  <div class="jeu-carte"><h2>❓ Le quiz du jour : connais-tu vraiment ${esc(v.nom)} ?</h2><p class="petit">${quiz.length} questions, de nouvelles chaque jour. Sans tricher, hein ! 😉</p>
+  ${quiz.length ? `<div id="quiz">${quiz.map((x, i) => `<div class="q" data-r="${esc(x.r)}"><p class="q-t"><b>${i + 1}.</b> ${esc(x.q)}</p><div class="q-o">${x.o.map((o) => `<button type="button" onclick="kkRep(this)">${esc(o)}</button>`).join("")}</div><p class="q-info" hidden>${esc(x.info)}</p></div>`).join("")}</div>
+  <div id="score" class="q-score" hidden></div>` : `<p class="vide">Le quiz se prépare, reviens demain !</p>`}</div>
+  <div class="jeu-carte roue"><h2>🎁 La roue des cadeaux : bientôt !</h2><p>Chaque jour, une chance de gagner un cadeau chez un commerçant de ${esc(v.nom)} : un café, une pizza, une réduction… <b>Commerçants, vous voulez offrir un lot et faire venir des clients ?</b></p><a class="btn btn-rouge" href="#proposer">Je propose un lot</a></div></section>
+  <script>var kkBons=0,kkFaits=0,kkTotal=${quiz.length};function kkRep(b){var q=b.closest('.q');if(q.dataset.fait)return;q.dataset.fait=1;kkFaits++;var bon=b.textContent===q.dataset.r;if(bon)kkBons++;q.querySelectorAll('button').forEach(function(x){x.disabled=true;if(x.textContent===q.dataset.r)x.classList.add('bon')});if(!bon)b.classList.add('faux');q.querySelector('.q-info').hidden=false;if(kkFaits===kkTotal){var s=document.getElementById('score');var msg=kkBons===kkTotal?'Champion ! Tu connais ta ville sur le bout des doigts 🏆':kkBons>0?'Pas mal du tout ! Reviens demain pour faire mieux 💪':'Aïe… Il est temps de (re)découvrir ta ville 😄';var t='J’ai fait '+kkBons+'/'+kkTotal+' au quiz Kokoricool de ${esc(v.nom)} ! Et toi ?';s.innerHTML='<b>'+kkBons+'/'+kkTotal+'</b> '+msg+'<div class="q-partage"><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(location.href)+'">Partager sur Facebook</a><a target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t+' '+location.href)+'">WhatsApp</a></div>';s.hidden=false}}</script>`;
+  return avecGabarit(gab, corps, `Jeux et quiz de ${v.nom}`);
+}
+
 // ----- Les adresses /api/… (enregistrement) -----
 const rep = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 const txt = (v, n) => String(v ?? "").trim().slice(0, n);
