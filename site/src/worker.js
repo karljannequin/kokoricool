@@ -256,7 +256,11 @@ export default {
             page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom)).replace("<!--MAIRES-->", await blocMaires(env, v.slug, v.nom)).replace("<!--PRATIQUE-->", await blocPratique(env, v));
             return new Response(page, { headers: h });
           }
-          const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "");
+          const nu = gab.replace("<!--METEO-->", "").replace("<!--OUVERTURES-->", "").replace("<!--MAIRES-->", "").replace("<!--PRATIQUE-->", "").replace(/<!--QUI-->[\s\S]*?<!--\/QUI-->/, "");
+          if (m[2] === "qui-sommes-nous") {
+            const qui = (gab.match(/<!--QUI-->([\s\S]*?)<!--\/QUI-->/) || [])[1] || "";
+            return new Response(nu.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, `<div style="padding-top:10px">${qui}</div>`).replace(/<title>[^<]*<\/title>/, `<title>Qui sommes-nous ? · Kokoricool ${escH(v.nom)}</title><link rel="canonical" href="${url.origin}/${v.slug}/qui-sommes-nous">`), { headers: h });
+          }
           if (m[2] === "nouvelles-entreprises") return new Response(await pageEntreprises(env, v.slug, nu, v.nom), { headers: h });
           if (m[2] === "on-est-mal-les-amis") return new Response(await pageSignalements(env, v, nu), { headers: { ...h, "cache-control": "no-store" } });
           if (m[2] === "jeux") return new Response(await pageJeux(env, v, nu), { headers: { ...h, "cache-control": "no-store" } });
