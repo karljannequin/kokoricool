@@ -28,10 +28,33 @@ function depuis(d) {
 // La une de la page ville, construite depuis les articles publiés (si aucun : la maquette reste)
 // Tampon Kokoricool sur chaque photo (Karl, 24/11/2026) : « ACTU · CHÂTEAUDUN », « SORTIE · BROU »… sur une vraie photo de la commune
 const NOMS_VILLES = {};
-async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT slug, nom FROM villes").all()).results) NOMS_VILLES[r.slug] = r.nom; }
+const ALENTOURS = {};
+async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT slug, nom, alentours FROM villes").all()).results) { NOMS_VILLES[r.slug] = r.nom; ALENTOURS[r.slug] = String(r.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } }
+const sansAccM = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// La commune dont parle l'article : une commune voisine citée dans le titre, sinon la ville
+const lieuDe = (a) => { const t = sansAccM(a.titre + " " + (a.chapo || "")); return (ALENTOURS[a.ville] || []).filter((c) => c !== "Dunois").find((c) => new RegExp("\\b" + sansAccM(c).replace(/[^a-z]+/g, ".?") + "\\b").test(t)) || NOMS_VILLES[a.ville] || ""; };
+// ===== Plan B des visuels (Karl, 24/11/2026) : plus de photos hasardeuses. Un visuel Kokoricool maison par rubrique et par commune :
+// couleur de la rubrique, grand pictogramme du sujet, nom de la commune en filigrane, tampon « RUBRIQUE · COMMUNE ». Toujours dans le thème.
+const PICTOS = [[/carburant|essence|gazole|faire le plein/, "⛽"], [/rappel|frigo|alimentaire/, "⚠️"], [/foot|ligue|but\b|stade/, "⚽"], [/rugby/, "🏉"], [/basket/, "🏀"], [/volley/, "🏐"], [/handball/, "🤾"], [/tennis/, "🎾"], [/velo|cycl/, "🚴"], [/marathon|trail|footing|course a pied|corrida|semi.?marathon/, "🏃"], [/natation|piscine|nageu/, "🏊"], [/judo|karate|boxe/, "🥋"],
+  [/noel|sapin|pere noel/, "🎄"], [/halloween|citrouille/, "🎃"], [/paques/, "🐣"], [/concert|musique|harmonie|chorale|fanfare|orchestre|chanson/, "🎵"], [/theatre|spectacle|humour|comedie/, "🎭"], [/cinema|film/, "🎬"], [/expo|peinture|artiste|galerie|pastel|poterie/, "🎨"], [/livre|lecture|mediatheque|bibliotheque|conference/, "📚"], [/marche|brocante|vide.?grenier/, "🧺"], [/fete|festival|carnaval|bal\b/, "🎉"],
+  [/ecole|college|lycee|eleve|scolaire|etudiant/, "🎒"], [/jeune|enfant|bebe|creche/, "🧒"], [/seniors?\\b|ehpad|\\baines\\b|retraite/, "👵"], [/hopital|sante|medecin|pharmacie|soin|infirm/, "🩺"], [/pompier|incendie/, "🚒"], [/gendarm|police/, "🚓"], [/accident|route|circulation|travaux|chantier|voirie/, "🚧"],
+  [/avion|aero|base aerienne|escadrille|pilote/, "✈️"], [/train|gare|bus|transport/, "🚆"], [/carburant|essence|gazole|plein/, "⛽"], [/rappel|frigo|alimentaire/, "⚠️"], [/restaurant|cuisine|repas|chef\b|gastronom/, "🍽️"], [/boulang|pain|patiss/, "🥖"], [/commerce|boutique|magasin|entreprise|ouvre|ouverture|reprise|economi/, "🏪"], [/emploi|recrut|job|metier/, "💼"],
+  [/conseil municipal|mairie|maire|elu|budget|deliberation/, "🏛️"], [/association|\\bassos?\\b|benevol|solidar|entraide|don\b/, "🤝"], [/chateau|patrimoine|monument|eglise|histoire/, "🏰"], [/agricul|ferme|recolte|ble\b|tracteur/, "🌾"], [/nature|jardin|arbre|parc|environnement|eau|riviere|loir/, "🌳"], [/chien|chat|animal|animaux/, "🐾"], [/hommage|ceremonie|souvenir|commemor/, "🎖️"], [/meteo|pluie|neige|froid|chaleur/, "🌦️"]];
+const pictoDe = (a) => { let t = sansAccM(a.titre + " " + (a.chapo || "") + " " + (a.motcles || "")); for (const n of [NOMS_VILLES[a.ville], ...(ALENTOURS[a.ville] || [])]) if (n) t = t.split(sansAccM(n)).join(" "); for (const [re, e] of PICTOS) if (re.test(t)) return e; return EMOJI[a.rubrique] || "📰"; };
+// Le mot fort de l'article (« PATINOIRE », « FOUGA »…) : premier mot-clé court, sinon le mot le plus parlant du titre
+const VIDES_M = new Set("avec dans pour plus tous toute cette leur vous nous sont elle mais apres avant chez entre comme quoi quel quelle sera faire fait deux trois votre notre bien tout tres encore depuis".split(" "));
+const motFort = (a) => {
+  const k = String(a.motcles || "").split(/[,;]/).map((x) => x.trim()).find((x) => x && x.length <= 13 && !/\s/.test(x));
+  if (k) return k;
+  const lieu = sansAccM(lieuDe(a));
+  const mots = String(a.titre || "").replace(/[«»"!?:.,;()…'’]/g, " ").split(/\s+/).filter((x) => x.length >= 5 && x.length <= 13 && !VIDES_M.has(sansAccM(x)) && !lieu.includes(sansAccM(x)));
+  return mots.sort((x, y) => y.length - x.length)[0] || MOT_RUB[a.rubrique] || "Actu";
+};
+const hashS = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const affiche = (a, cls = "") => { const lieu = lieuDe(a), mf = motFort(a); return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${hashS(a.slug || a.titre) % 3} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-picto">${pictoDe(a)}</span><span class="ka-mot${mf.length > 9 ? " long" : ""}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span><span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span></div>`; };
 const MOT_RUB = { actu: "Actu", sorties: "Sortie", sport: "Sport", commerces: "Commerce", bonsplans: "Bon plan", pratique: "Pratique", parler: "Ça fait parler", savoir: "Le saviez-vous", emploi: "Emploi", faitsdivers: "Info", carnet: "Carnet", bonnes: "Bonne nouvelle", maires: "Les élus", tribunal: "Justice", agri: "Agri", quiz: "Jeu", photos: "Photo" };
 const tampon = (a) => { const m = String(a.image_credit || "").match(/^([^·]{2,40}) · Photo/); const lieu = m ? m[1].trim() : NOMS_VILLES[a.ville] || ""; return `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`; };
-const vignette = (a, cls = "") => a.image ? `<div class="visuel img ${cls}"><img src="/visuel/${esc(a.image)}" alt="" loading="lazy">${tampon(a)}<span class="illu">${a.image_credit ? "📷 " + esc(a.image_credit.replace(/^Photo : /, "").split(" · ")[0].slice(0, 40)) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[a.rubrique] || "bleu"} ${cls}">${esc(a.emoji || EMOJI[a.rubrique] || "📰")}</div>`;
+const vignette = (a, cls = "") => `<div class="visuel img ${cls}">${affiche(a)}</div>`;
 export async function blocUne(env, ville) {
   await chargerNoms(env);
   // L'actu d'abord (Karl, 24/11/2026) : la une et « Les dernières infos » = actualité ; l'histoire et le patrimoine vont dans leur rangée.
@@ -54,11 +77,11 @@ export async function blocUne(env, ville) {
   // ⚡ L'actu en swipe : les dernières infos en cartes photo à faire glisser du doigt (comme des stories)
   const swipe = r.slice(0, 12);
   const blocSwipe = `<div class="swipe"><div class="swipe-tete"><h2>⚡ L'actu en swipe</h2><div class="swipe-fleches"><button type="button" aria-label="Précédent" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:-460,behavior:'smooth'})">←</button><button type="button" aria-label="Suivant" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:460,behavior:'smooth'})">→</button></div></div>
-    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte" href="/${ville}/${a.slug}">${a.image ? `<img src="/visuel/${esc(a.image)}" alt="" loading="lazy">${tampon(a)}` : ""}<span class="sc-num">${i + 1}/${swipe.length}</span><span class="sc-txt"><span class="sc-tag">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span><h3>${esc(a.titre)}</h3></span></a>`).join("")}</div></div>`;
+    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte" href="/${ville}/${a.slug}">${affiche(a)}<span class="sc-num">${i + 1}/${swipe.length}</span><span class="sc-txt"><span class="sc-tag">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span><h3>${esc(a.titre)}</h3></span></a>`).join("")}</div></div>`;
   return `<section class="une wrap" id="une">${blocSwipe}<div class="une-grid">
-    <a class="article-big" href="/${ville}/${g.slug}">${g.image ? `<div class="visuel img"><img src="/visuel/${esc(g.image)}" alt="" fetchpriority="high">${tampon(g)}<span class="tag">${esc(nomR(g))}</span><span class="illu">${g.image_credit ? esc(g.image_credit.replace(/ · Wikimedia Commons$/, "")) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[g.rubrique] || "bleu"}"><span class="tag">${esc(nomR(g))}</span>${esc(g.emoji || EMOJI[g.rubrique] || "📰")}</div>`}<h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
+    <a class="article-big" href="/${ville}/${g.slug}"><div class="visuel img">${affiche(g)}</div><h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
-    <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}">${a.image ? `<img class="mini-img" src="/visuel/${esc(a.image)}" alt="" title="${esc(a.image_credit || "")}" loading="lazy">` : `<span class="heure">${depuis(a.publie_le)}</span>`}<div>${lab(a)}<h3>${esc(a.titre)}</h3>${a.image ? `<span class="heure2">${depuis(a.publie_le)}</span>` : ""}</div></a>`).join("")}</div>
+    <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}"><span class="mini-img">${affiche(a, "mini")}</span><div>${lab(a)}<h3>${esc(a.titre)}</h3><span class="heure2">${depuis(a.publie_le)}</span></div></a>`).join("")}</div>
   </div>${fil.length ? `<div class="fil"><h2>À ne pas manquer</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}
   ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2><span class="fam-ico">${esc(EMOJI[f] || "📰")}</span>${esc((RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>`).join("")}</section>`;
 }
@@ -71,7 +94,7 @@ export async function pageArticle(env, ville, slug, gabarit) {
   const liees = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville = ? AND statut = 'publie' AND slug != ? ORDER BY (rubrique = ?) DESC, publie_le DESC LIMIT 4").bind(ville, slug, a.rubrique).all()).results;
   const corps = `<section class="wrap" style="padding-block:28px;max-width:820px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité</a></p>
     <p class="sur" style="margin-top:14px"><a href="/${ville}/rubrique-${esc(a.rubrique)}">${esc((RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0])}</a></p><h1 style="font-size:clamp(28px,3.6vw,42px);margin:8px 0 12px">${esc(a.titre)}</h1>
-    ${a.image ? `<figure class="art-img" style="position:relative"><img src="/visuel/${esc(a.image)}" alt="${esc(a.titre)}">${tampon(a)}<figcaption>${a.image_credit ? esc(a.image_credit) : "Image d'illustration"}</figcaption></figure>` : ""}
+    <figure class="art-img">${affiche(a, "grand")}</figure>
     ${a.chapo ? `<p class="chapo" style="font-weight:600">${esc(a.chapo)}</p>` : ""}
     <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${corpsArticle(a.texte)}</div>
     <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p>
