@@ -59,17 +59,20 @@ export async function robotVeille(env, v, f = fetch) {
       for (const it of items.slice(0, 40)) {
         if (ailleurs.test(it.titre)) continue;
         if (it.date && Date.now() - it.date.getTime() > 21 * 864e5) continue;
-        if (s.nom === "Bing Actualités") { try { const u = new URL(it.lien).searchParams.get("url"); if (u) it.lien = u; } catch (e) {} }
+        const estBing = s.url.includes("bing.com/news");
+        if (estBing) { try { const u = new URL(it.lien).searchParams.get("url"); if (u) it.lien = u; } catch (e) {} }
         let media = s.nom === "Google Actualités" ? (it.titre.match(/ - ([^-]+)$/) || [])[1] || s.nom : s.nom;
-        if (s.nom === "Bing Actualités") { try { media = new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {} }
+        if (estBing) { try { media = NOMS_MEDIAS[new URL(it.lien).hostname.replace(/^www\./, "")] || new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {} }
         it.titre = s.nom === "Google Actualités" ? it.titre.replace(/ - [^-]+$/, "") : it.titre;
-        if (!local.test((it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && s.nom.endsWith("Actualités")) continue;
+        if (!local.test((it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && (estBing || s.nom.endsWith("Actualités"))) continue;
         const sansAccent = (it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local, resume) VALUES (?,?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, local.test(sansAccent) ? 1 : 0, String(it.texte || "").slice(0, 1500)).run();
       }
     } catch (e) { console.log("veille " + s.nom + " : " + e); }
   }
 }
+
+const NOMS_MEDIAS = { "lechorepublicain.fr": "L'Écho Républicain", "larep.fr": "La République du Centre", "lanouvellerepublique.fr": "La Nouvelle République", "actu.fr": "actu.fr", "sweetfm.fr": "Sweet FM", "france3-regions.franceinfo.fr": "France 3", "francebleu.fr": "ici", "tf1info.fr": "TF1 Info", "leparisien.fr": "Le Parisien", "ouest-france.fr": "Ouest-France" };
 
 export async function robotFils(env, ville, f = fetch) {
   const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'rss'").bind(ville).all()).results;
@@ -353,9 +356,14 @@ export async function robotStockPhotos(env, v) {
 // Choisit la photo la plus proche du sujet (mots du titre), sinon une belle vue de la ville peu utilisée.
 export async function robotPhotos(env, max = 8) {
   if (!env.IMAGES) return 0;
-  const arts = (await env.DB.prepare("SELECT id, ville, titre, rubrique FROM articles WHERE image IS NULL OR image NOT LIKE 'photo/%' ORDER BY (statut = 'publie') DESC, id DESC LIMIT ?").bind(max).all()).results;
+  const arts = (await env.DB.prepare("SELECT id, ville, titre, rubrique, motcles FROM articles WHERE image IS NULL OR image NOT LIKE 'photo/%' ORDER BY (statut = 'publie') DESC, id DESC LIMIT ?").bind(max).all()).results;
   let n = 0;
   for (const a of arts) {
+    // Si l'article a ses mots-clés (sujet visuel), on cherche d'abord une photo du sujet
+    if (a.motcles) {
+      const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = ?").bind(a.ville).first();
+      if (v && (await photoSujet(env, v, a.motcles.split(/[,;]/).map((x) => x.trim()).filter(Boolean), a.id))) { n++; continue; }
+    }
     const ph = (await env.DB.prepare("SELECT * FROM photos WHERE ville = ?").bind(a.ville).all()).results;
     if (!ph.length) continue;
     const mt = new Set(motsDe(a.titre).filter((m) => m !== sansAcc(a.ville).replace(/-/g, "")));
@@ -383,22 +391,101 @@ export async function robotPhotos(env, max = 8) {
 // ===== Tout ce qui parle de la ville devient un article Kokoricool (Karl, 24/11/2026) =====
 // Réécrit avec nos mots et notre ton, jamais une phrase copiée, jamais leur photo ; le média d'origine est cité en bas avec un lien.
 // Publication automatique si la modération l'accepte (Karl ne valide pas chaque article).
+// Lit l'article d'origine (la partie librement accessible) : texte de l'article, sans menus ni publicités
+async function lireArticle(url) {
+  try {
+    const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; KokoricoolBot/1.0; +https://kokoricool.fr)", accept: "text/html" }, redirect: "follow" });
+    if (!r.ok) return "";
+    const h = await r.text();
+    for (const m of h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+      try { const j = JSON.parse(m[1]); const l = [].concat(j["@graph"] || j); for (const x of l) if (x && x.articleBody && x.articleBody.length > 200) return nettoie(x.articleBody).slice(0, 5000); } catch (e) {}
+    }
+    const zone = (h.match(/<article[\s\S]*?<\/article>/i) || [h])[0];
+    const paras = [...zone.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => nettoie(m[1])).filter((t) => t.length > 60 && !/cookie|abonn|newsletter|javascript|publicité|©/i.test(t));
+    return paras.join("\n").slice(0, 5000);
+  } catch (e) { return ""; }
+}
+
+// Cherche sur Wikimedia Commons une vraie photo libre qui colle au sujet (mots-clés + ville), jamais déjà utilisée
+// Pexels (photos professionnelles libres d'utilisation, clé gratuite PEXELS_KEY dans les secrets Cloudflare) : la meilleure photo du sujet
+async function photoPexels(env, v, motcles, articleId) {
+  if (!env.PEXELS_KEY || !env.IMAGES) return false;
+  for (const q of motcles.slice(0, 3)) {
+    try {
+      const r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&orientation=landscape&per_page=15&locale=fr-FR`, { headers: { Authorization: env.PEXELS_KEY } });
+      if (!r.ok) { console.log("pexels HTTP " + r.status); return false; }
+      for (const p of (await r.json()).photos || []) {
+        const fichier = "pexels:" + p.id;
+        if (await env.DB.prepare("SELECT 1 FROM photos WHERE fichier = ? AND utilise > 0").bind(fichier).first()) continue;
+        const img = await fetch(p.src.large2x || p.src.large); if (!img.ok) continue;
+        const cle = `photo/${articleId}-${Date.now().toString(36)}.jpg`;
+        const credit = `Photo : ${String(p.photographer || "Pexels").slice(0, 60)} · Pexels`;
+        await env.IMAGES.put(cle, await img.arrayBuffer(), { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+        await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, credit, articleId).run();
+        await env.DB.prepare("INSERT INTO photos (fichier, ville, url, credit, mots, utilise) VALUES (?,?,?,?,?,1) ON CONFLICT(ville, fichier) DO UPDATE SET utilise = utilise + 1").bind(fichier, v.slug, p.src.large, credit, q).run();
+        return true;
+      }
+    } catch (e) { console.log("pexels : " + e); }
+  }
+  return false;
+}
+
+async function photoSujet(env, v, motcles, articleId) {
+  if (!env.IMAGES) return false;
+  if (await photoPexels(env, v, motcles, articleId)) return true;
+  const nom = v.nom_officiel || v.nom;
+  // D'abord une vraie photo du SUJET (pharmacie, avion, café…), puis le sujet dans la ville
+  for (const q of [...motcles.slice(0, 3), ...motcles.slice(0, 2).map((k) => `${k} ${nom}`)]) {
+    let d;
+    try { d = await commons({ action: "query", generator: "search", gsrsearch: q + " filetype:bitmap", gsrnamespace: "6", gsrlimit: "12", prop: "imageinfo", iiprop: "url|extmetadata|size|mime", iiurlwidth: "1280" }); } catch (e) { continue; }
+    for (const pg of Object.values(d.query?.pages || {}).sort((a, b) => a.index - b.index)) {
+      const ii = pg.imageinfo?.[0]; if (!ii || !/jpeg|png/.test(ii.mime || "") || (ii.width || 0) < 1000) continue;
+      const m = ii.extmetadata || {}, lic = String(m.LicenseShortName?.value || "");
+      if (!/^(CC0|Public domain|CC BY(-SA)? \d|CC BY(-SA)?$)/i.test(lic)) continue;
+      const tout = sansAcc(pg.title + " " + (m.ImageDescription?.value || ""));
+      if (/medaill|coin|blason|portrait|soldat|army|guerre|war\b|logo|carte|map\b|nude|nu\b|painting|tableau|peinture|gravure|engraving|lithograph|drawing|dessin|museum|musee|child labor|archive|illustration|poster|affiche ancienne/.test(tout + " " + sansAcc(m.Artist?.value || "") + " " + sansAcc(m.Categories?.value || ""))) continue;
+      // Photos récentes uniquement (pas d'archives ni de tableaux) : prise après 1995
+      const annee = Number(String(m.DateTimeOriginal?.value || m.DateTime?.value || "").match(/(19|20)\d{2}/)?.[0] || 0);
+      if (!annee || annee < 1995) continue;
+      if (await env.DB.prepare("SELECT 1 FROM photos WHERE ville = ? AND fichier = ? AND utilise > 0").bind(v.slug, pg.title).first()) continue;
+      // La photo doit vraiment montrer le sujet : un mot-clé dans son titre ou sa description
+      const motsQ = motsDe(q).filter((x) => x !== sansAcc(nom).replace(/[^a-z]/g, ""));
+      if (!motsQ.some((x) => tout.includes(x))) continue;
+      if (/plan |map|carte|chaix|ciel|sky|cloud|nuage/.test(tout)) continue;
+      const auteur = String(m.Artist?.value || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 60) || "Wikimedia Commons";
+      const credit = `Photo : ${auteur} · ${lic} · Wikimedia Commons`;
+      try {
+        const r = await fetch(ii.thumburl || ii.url, { headers: UA_WM }); if (!r.ok) continue;
+        const cle = `photo/${articleId}-${Date.now().toString(36)}.jpg`;
+        await env.IMAGES.put(cle, await r.arrayBuffer(), { httpMetadata: { contentType: r.headers.get("content-type") || "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+        await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, credit, articleId).run();
+        await env.DB.prepare("INSERT INTO photos (fichier, ville, url, credit, mots, utilise) VALUES (?,?,?,?,?,1) ON CONFLICT(ville, fichier) DO UPDATE SET utilise = utilise + 1").bind(pg.title, v.slug, ii.thumburl || ii.url, credit, motcles.join(" ")).run();
+        return true;
+      } catch (e) {}
+    }
+  }
+  return false;
+}
+
 export async function robotArticlesVeille(env, v, moderer, max = 4) {
   const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media NOT LIKE 'France 3%' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max).all()).results;
   let n = 0;
   for (const it of items) {
     await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ?").bind(it.id).run();
     if (/avis d'obs|décès|nécrolog|résultats? (des |du )?(élection|municipales|législatives|1er tour|second tour)|en direct|live/i.test(it.titre) || /\/resultats\/|\/elections\/resultats/i.test(it.lien) || !it.date) continue;
-    const brut = `Information publiée par ${it.media} au sujet de ${v.nom}. Réécris-la ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase), sur le ton Kokoricool : titre un peu provocateur qui donne envie de cliquer, ponctuation expressive (« ! », « ?! »), mais uniquement des faits vrais. L'information est courte : fais un article court (3 à 5 phrases) et n'ajoute AUCUN fait qui n'est pas ci-dessous ; n'écris jamais que quelqu'un « n'a pas commenté » ou « n'a pas répondu », ni aucune supposition. Si une personne est mise en cause dans un fait divers, ne la nomme pas.
+    const complet = await lireArticle(it.lien);
+    const brut = `Article publié par ${it.media} au sujet de ${v.nom}. Écris NOTRE article Kokoricool à partir de ces faits : réécris ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase, ne garde pas leur plan), plus court que l'original (4 à 8 phrases), avec notre angle et notre ton. Kokoricool est un MÉDIA POSITIF : choisis toujours l'angle utile et encourageant (ce qu'on peut faire, la bonne nouvelle, l'initiative), jamais anxiogène ni alarmiste. Titre accrocheur et un peu piquant qui donne envie de cliquer, ponctuation expressive (« ! », « ?! »). N'ajoute AUCUN fait absent du texte ci-dessous ; n'écris jamais « n'a pas commenté », « n'a pas répondu » ni aucune supposition. Fait divers : ne nomme jamais une personne mise en cause. Ajoute dans le JSON un champ "motcles" : 3 mots-clés concrets et visuels pour trouver une photo du sujet (objet, lieu ou activité qu'on verrait sur la photo, ex. ["pharmacie","avion ancien","café jeux de société"]).
 Titre d'origine : ${it.titre}
-Résumé d'origine : ${it.resume || "(aucun)"}`;
+Texte d'origine : ${complet || it.resume || "(résumé indisponible)"}`;
     const ia = await rediger(env, brut);
     if (!ia || !ia.titre || !ia.texte) continue;
     const m = moderer ? await moderer(env, ia.titre + "\n" + ia.texte, "article d'un média local") : { ok: true };
     if (!m.ok) { console.log("veille refusée : " + m.raison); continue; }
     let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
-    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
+    const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
       .bind(v.slug, slug, ia.rubrique || "actu", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte).slice(0, 6000), it.media, it.lien, "publie", "robot:veille", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+    const motcles = (Array.isArray(ia.motcles) ? ia.motcles : String(ia.motcles || "").split(/[,;]/)).map((x) => String(x).trim()).filter(Boolean);
+    if (motcles.length) { await env.DB.prepare("UPDATE articles SET motcles = ? WHERE id = ?").bind(motcles.join(", "), ins.meta.last_row_id).run(); await photoSujet(env, v, motcles, ins.meta.last_row_id); }
     n++;
   }
   return n;

@@ -73,6 +73,7 @@ async function ensureSchema(db) {
   try { await db.prepare("ALTER TABLE articles ADD COLUMN image TEXT").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE articles ADD COLUMN image_credit TEXT").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE veille ADD COLUMN resume TEXT").run(); } catch (e) {}
+  try { await db.prepare("ALTER TABLE articles ADD COLUMN motcles TEXT").run(); } catch (e) {}
   schemaOk = true;
 }
 
