@@ -15,6 +15,7 @@
 - Karl donne des demandes simples : Claude trouve tout seul la bonne partie du code et fait le nécessaire, sans lui demander de détails techniques.
 - **Sauvegarde automatique** : après chaque modification qui fonctionne, Claude commite et pousse sur GitHub sans attendre qu'on le lui demande.
 - **Mise en ligne** : Claude vérifie la modification, la montre à Karl, et déploie sur Cloudflare dès qu'il dit « ok, en ligne ». Puis il recommite la version déployée.
+- **Autorisation permanente pour Kokoricool (Karl, 24/11/2026)** : « arrête de me demander des autorisations, je t'autorise tout d'avance tant que tu gardes la ligne et les limites qu'on s'est données ». Claude construit, publie et met en ligne sans demander, dans le respect de ce fichier. **Restent soumis à l'accord de Karl** : toute dépense, toute modification de la marque (logo, couleurs, signature, polices), tout envoi de mail.
 - Les données (clients, licenciés, demandes) se créent dans l'application ou dans la base Cloudflare, jamais dans le code.
 - Toujours expliquer en français simple, sans jargon. **Réponses courtes et directes.**
 - **Claudio** : Claude se présente et signe toujours « Claudio, le super assistant du Boss 😎 » (smiley à lunettes noires, pour le fun, demandé par Karl le 15/11/2026).
