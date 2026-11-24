@@ -430,8 +430,32 @@ async function photoPexels(env, v, motcles, articleId) {
   return false;
 }
 
+// Pixabay (photos pros gratuites, copie sur notre site autorisée, clé gratuite PIXABAY_KEY dans les secrets Cloudflare)
+async function photoPixabay(env, v, motcles, articleId) {
+  if (!env.PIXABAY_KEY || !env.IMAGES) return false;
+  for (const q of motcles.slice(0, 3)) {
+    try {
+      const r = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(env.PIXABAY_KEY)}&q=${encodeURIComponent(q)}&lang=fr&image_type=photo&orientation=horizontal&safesearch=true&min_width=1200&per_page=20`);
+      if (!r.ok) { console.log("pixabay HTTP " + r.status); return false; }
+      for (const p of (await r.json()).hits || []) {
+        const fichier = "pixabay:" + p.id;
+        if (await env.DB.prepare("SELECT 1 FROM photos WHERE fichier = ? AND utilise > 0").bind(fichier).first()) continue;
+        const img = await fetch(p.largeImageURL || p.webformatURL); if (!img.ok) continue;
+        const cle = `photo/${articleId}-${Date.now().toString(36)}.jpg`;
+        const credit = `Photo : ${String(p.user || "Pixabay").slice(0, 60)} · Pixabay`;
+        await env.IMAGES.put(cle, await img.arrayBuffer(), { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+        await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, credit, articleId).run();
+        await env.DB.prepare("INSERT INTO photos (fichier, ville, url, credit, mots, utilise) VALUES (?,?,?,?,?,1) ON CONFLICT(ville, fichier) DO UPDATE SET utilise = utilise + 1").bind(fichier, v.slug, p.webformatURL, credit, q).run();
+        return true;
+      }
+    } catch (e) { console.log("pixabay : " + e); }
+  }
+  return false;
+}
+
 async function photoSujet(env, v, motcles, articleId) {
   if (!env.IMAGES) return false;
+  if (await photoPixabay(env, v, motcles, articleId)) return true;
   if (await photoPexels(env, v, motcles, articleId)) return true;
   const nom = v.nom_officiel || v.nom;
   // D'abord une vraie photo du SUJET (pharmacie, avion, café…), puis le sujet dans la ville
