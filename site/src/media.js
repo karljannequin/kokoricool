@@ -26,8 +26,14 @@ function depuis(d) {
 }
 
 // La une de la page ville, construite depuis les articles publiés (si aucun : la maquette reste)
-const vignette = (a, cls = "") => a.image ? `<div class="visuel img ${cls}"><img src="/visuel/${esc(a.image)}" alt="" loading="lazy"><span class="illu">${a.image_credit ? "📷 " + esc(a.image_credit.replace(/^Photo : /, "").split(" · ")[0].slice(0, 40)) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[a.rubrique] || "bleu"} ${cls}">${esc(a.emoji || EMOJI[a.rubrique] || "📰")}</div>`;
+// Tampon Kokoricool sur chaque photo (Karl, 24/11/2026) : « ACTU · CHÂTEAUDUN », « SORTIE · BROU »… sur une vraie photo de la commune
+const NOMS_VILLES = {};
+async function chargerNoms(env) { if (!Object.keys(NOMS_VILLES).length) for (const r of (await env.DB.prepare("SELECT slug, nom FROM villes").all()).results) NOMS_VILLES[r.slug] = r.nom; }
+const MOT_RUB = { actu: "Actu", sorties: "Sortie", sport: "Sport", commerces: "Commerce", bonsplans: "Bon plan", pratique: "Pratique", parler: "Ça fait parler", savoir: "Le saviez-vous", emploi: "Emploi", faitsdivers: "Info", carnet: "Carnet", bonnes: "Bonne nouvelle", maires: "Les élus", tribunal: "Justice", agri: "Agri", quiz: "Jeu", photos: "Photo" };
+const tampon = (a) => { const m = String(a.image_credit || "").match(/^([^·]{2,40}) · Photo/); const lieu = m ? m[1].trim() : NOMS_VILLES[a.ville] || ""; return `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`; };
+const vignette = (a, cls = "") => a.image ? `<div class="visuel img ${cls}"><img src="/visuel/${esc(a.image)}" alt="" loading="lazy">${tampon(a)}<span class="illu">${a.image_credit ? "📷 " + esc(a.image_credit.replace(/^Photo : /, "").split(" · ")[0].slice(0, 40)) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[a.rubrique] || "bleu"} ${cls}">${esc(a.emoji || EMOJI[a.rubrique] || "📰")}</div>`;
 export async function blocUne(env, ville) {
+  await chargerNoms(env);
   // L'actu d'abord (Karl, 24/11/2026) : la une et « Les dernières infos » = actualité ; l'histoire et le patrimoine vont dans leur rangée.
   const r = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY (rubrique = 'savoir'), publie_le DESC LIMIT 16").bind(ville).all()).results;
   if (!r.length) return null;
@@ -48,9 +54,9 @@ export async function blocUne(env, ville) {
   // ⚡ L'actu en swipe : les dernières infos en cartes photo à faire glisser du doigt (comme des stories)
   const swipe = r.slice(0, 12);
   const blocSwipe = `<div class="swipe"><div class="swipe-tete"><h2>⚡ L'actu en swipe</h2><div class="swipe-fleches"><button type="button" aria-label="Précédent" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:-460,behavior:'smooth'})">←</button><button type="button" aria-label="Suivant" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:460,behavior:'smooth'})">→</button></div></div>
-    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte" href="/${ville}/${a.slug}">${a.image ? `<img src="/visuel/${esc(a.image)}" alt="" loading="lazy">` : ""}<span class="sc-num">${i + 1}/${swipe.length}</span><span class="sc-txt"><span class="sc-tag">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span><h3>${esc(a.titre)}</h3></span></a>`).join("")}</div></div>`;
+    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte" href="/${ville}/${a.slug}">${a.image ? `<img src="/visuel/${esc(a.image)}" alt="" loading="lazy">${tampon(a)}` : ""}<span class="sc-num">${i + 1}/${swipe.length}</span><span class="sc-txt"><span class="sc-tag">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span><h3>${esc(a.titre)}</h3></span></a>`).join("")}</div></div>`;
   return `<section class="une wrap" id="une">${blocSwipe}<div class="une-grid">
-    <a class="article-big" href="/${ville}/${g.slug}">${g.image ? `<div class="visuel img"><img src="/visuel/${esc(g.image)}" alt="" fetchpriority="high"><span class="tag">${esc(nomR(g))}</span><span class="illu">${g.image_credit ? esc(g.image_credit.replace(/ · Wikimedia Commons$/, "")) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[g.rubrique] || "bleu"}"><span class="tag">${esc(nomR(g))}</span>${esc(g.emoji || EMOJI[g.rubrique] || "📰")}</div>`}<h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
+    <a class="article-big" href="/${ville}/${g.slug}">${g.image ? `<div class="visuel img"><img src="/visuel/${esc(g.image)}" alt="" fetchpriority="high">${tampon(g)}<span class="tag">${esc(nomR(g))}</span><span class="illu">${g.image_credit ? esc(g.image_credit.replace(/ · Wikimedia Commons$/, "")) : "Illustration"}</span></div>` : `<div class="visuel ${COULEURS[g.rubrique] || "bleu"}"><span class="tag">${esc(nomR(g))}</span>${esc(g.emoji || EMOJI[g.rubrique] || "📰")}</div>`}<h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
     <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}">${a.image ? `<img class="mini-img" src="/visuel/${esc(a.image)}" alt="" title="${esc(a.image_credit || "")}" loading="lazy">` : `<span class="heure">${depuis(a.publie_le)}</span>`}<div>${lab(a)}<h3>${esc(a.titre)}</h3>${a.image ? `<span class="heure2">${depuis(a.publie_le)}</span>` : ""}</div></a>`).join("")}</div>
   </div>${fil.length ? `<div class="fil"><h2>À ne pas manquer</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}
@@ -59,12 +65,13 @@ export async function blocUne(env, ville) {
 
 // Page d'un article
 export async function pageArticle(env, ville, slug, gabarit) {
+  await chargerNoms(env);
   const a = await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND slug = ? AND statut = 'publie'").bind(ville, slug).first();
   if (!a) return null;
   const liees = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville = ? AND statut = 'publie' AND slug != ? ORDER BY (rubrique = ?) DESC, publie_le DESC LIMIT 4").bind(ville, slug, a.rubrique).all()).results;
   const corps = `<section class="wrap" style="padding-block:28px;max-width:820px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité</a></p>
     <p class="sur" style="margin-top:14px"><a href="/${ville}/rubrique-${esc(a.rubrique)}">${esc((RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0])}</a></p><h1 style="font-size:clamp(28px,3.6vw,42px);margin:8px 0 12px">${esc(a.titre)}</h1>
-    ${a.image ? `<figure class="art-img"><img src="/visuel/${esc(a.image)}" alt="${esc(a.titre)}"><figcaption>${a.image_credit ? esc(a.image_credit) : "Image d'illustration"}</figcaption></figure>` : ""}
+    ${a.image ? `<figure class="art-img" style="position:relative"><img src="/visuel/${esc(a.image)}" alt="${esc(a.titre)}">${tampon(a)}<figcaption>${a.image_credit ? esc(a.image_credit) : "Image d'illustration"}</figcaption></figure>` : ""}
     ${a.chapo ? `<p class="chapo" style="font-weight:600">${esc(a.chapo)}</p>` : ""}
     <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${corpsArticle(a.texte)}</div>
     <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p>
@@ -291,6 +298,7 @@ export const LOGO_DETAILS = DETAILS;
 // ===== Page d'une rubrique : tous les articles publiés de cette famille =====
 const VIDE = { sport: "Les crampons sont prêts, les premiers résultats arrivent très vite.", tribunal: "Pas d'audience racontée pour l'instant. Et c'est peut-être bon signe.", quiz: "Le premier quiz « Connais-tu vraiment ta ville ? » arrive bientôt. Révisez !", agri: "Les premières nouvelles des champs arrivent très vite.", maires: "Les élus n'ont pas encore pris la plume. Ça ne saurait tarder.", sorties: "L'agenda arrive très vite. En attendant, le château est ouvert !", emploi: "Les offres d'emploi arrivent très vite." };
 export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
+  await chargerNoms(env);
   if (!RUBRIQUES[rub]) return null;
   const r = (await env.DB.prepare("SELECT slug, titre, chapo, rubrique, publie_le FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 60").bind(ville, rub).all()).results;
   const nom = RUBRIQUES[rub].split(" · ")[0];

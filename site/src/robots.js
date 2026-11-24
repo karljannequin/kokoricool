@@ -602,8 +602,10 @@ async function photoCommune(env, v, texte, articleId) {
       const cle = "commune:" + sansAcc(voisine);
       let p = await env.DB.prepare("SELECT * FROM photos WHERE ville = ? AND mots = ?").bind(v.slug, cle).first();
       if (!p) {
-        const w = await (await fetch("https://fr.wikipedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", generator: "search", gsrsearch: voisine + " commune française", gsrlimit: "1", prop: "pageimages", piprop: "name" }), { headers: UA_WM })).json();
-        const fic = Object.values(w.query?.pages || {})[0]?.pageimage;
+        // La bonne commune (il y a des Bonneval partout en France) : celle qui est à moins de 40 km de la ville
+        const w = await (await fetch("https://fr.wikipedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", generator: "search", gsrsearch: voisine, gsrlimit: "10", prop: "pageimages|coordinates", piprop: "name" }), { headers: UA_WM })).json();
+        const km = (c) => c && v.lat ? Math.hypot((c.lat - v.lat) * 111, (c.lon - v.lon) * 111 * Math.cos(v.lat * Math.PI / 180)) : 1e9;
+        const fic = Object.values(w.query?.pages || {}).sort((a, b) => a.index - b.index).find((pg) => pg.pageimage && km(pg.coordinates?.[0]) < 40)?.pageimage;
         if (fic) {
           const d = await commons({ action: "query", titles: "File:" + fic, prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1280" });
           const ii = Object.values(d.query?.pages || {})[0]?.imageinfo?.[0];
@@ -622,4 +624,53 @@ async function photoCommune(env, v, texte, articleId) {
     if (p && (await poserImage(env, articleId, p.url, p.credit))) { await env.DB.prepare("UPDATE photos SET utilise = utilise + 1 WHERE ville = ? AND fichier = ?").bind(v.slug, p.fichier).run(); return true; }
   } catch (e) { console.log("photo commune : " + e); }
   return false;
+}
+
+// ===== Articles tirés des données publiques (Karl, 24/11/2026 : « beaucoup plus de contenu ») =====
+// Chaque sujet une fois par semaine et par ville, uniquement des faits officiels, réécrits au ton Kokoricool.
+// Positif : on met en avant ce qui ouvre, ce qui se crée, ce qui se prépare ; jamais les liquidations.
+export async function robotDonnees(env, v, moderer) {
+  const nomV = v.nom_officiel || v.nom;
+  const semaine = (() => { const d = new Date(); const j = Math.floor((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 864e5); return d.getUTCFullYear() + "-" + Math.floor(j / 7); })();
+  const dateC = (d) => { try { return new Date(String(d).slice(0, 10) + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (e) { return d; } };
+  const sujets = [];
+  // 1) Ça ouvre, ça reprend
+  const ent = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? AND type IN ('ouverture','reprise') AND date_annonce >= date('now','-30 days') ORDER BY date_annonce DESC LIMIT 12").bind(v.slug).all()).results;
+  if (ent.length) sujets.push({ cle: "entreprises", rubrique: "commerces", motcles: ["commerce", "boutique", "centre-ville"], source: "Annonces légales officielles (BODACC)", url: "https://www.bodacc.fr/",
+    faits: `Nouvelles entreprises et reprises à ${nomV} ces dernières semaines (annonces légales officielles) :\n` + ent.map((e) => `- ${e.type === "reprise" ? "Reprise" : "Création"} : ${e.nom}${e.activite ? " (" + e.activite + ")" : ""}${e.rue ? ", " + e.rue : ""}, annonce du ${dateC(e.date_annonce)}`).join("\n") + `\nAngle : bienvenue aux nouveaux, ça bouge à ${nomV} ! Une partie par entreprise ou par type d'activité.` });
+  // 2) Nouvelles associations
+  const assos = await cacheLire(env, "assos:" + v.slug);
+  if (assos && assos.length) sujets.push({ cle: "assos", rubrique: "bonnes", motcles: ["bénévoles", "association", "salle des fêtes"], source: "Journal officiel (associations)", url: "https://www.journal-officiel.gouv.fr/pages/associations-recherche/",
+    faits: `Associations créées récemment à ${nomV} (Journal officiel) :\n` + assos.map((a) => `- ${a.titre} : ${a.objet} (parution du ${dateC(a.date)})`).join("\n") + `\nAngle : les habitants qui se bougent, de quoi rejoindre une bande sympa.` });
+  // 3) Le plein le moins cher
+  const carb = await cacheLire(env, "carb:" + v.slug);
+  if (carb && Object.keys(carb).length) sujets.push({ cle: "carburant", rubrique: "bonsplans", motcles: ["station-service", "pompe à essence"], source: "Prix des carburants (data.economie.gouv.fr)", url: "https://www.prix-carburants.gouv.fr/",
+    faits: `Prix des carburants les moins chers dans un rayon de 15 km autour de ${nomV}, relevés officiels de cette semaine :\n` + Object.values(carb).map((c) => `- ${c.nom} : ${Number(c.prix).toFixed(3)} € le litre, ${c.adresse}, ${c.ville} (sur ${c.n} stations comparées)`).join("\n") + `\nAngle : le bon plan de la semaine pour faire le plein sans pleurer à la pompe.` });
+  // 4) Ce qui se prépare : appels d'offres publics
+  const marches = await cacheLire(env, "marches:" + v.slug);
+  if (marches && marches.length) sujets.push({ cle: "marches", rubrique: "actu", motcles: ["travaux", "chantier", "mairie"], source: "Bulletin officiel des annonces des marchés publics (BOAMP)", url: "https://www.boamp.fr/",
+    faits: `Projets que la ville et les collectivités de ${nomV} préparent, d'après leurs appels d'offres publics récents :\n` + marches.map((m) => `- ${m.acheteur} : ${m.objet} (publié le ${dateC(m.date)})`).join("\n") + `\nAngle : en avant-première, ce qui va changer dans la ville. Explique simplement chaque projet.` });
+  // 5) Rappels de produits de la semaine
+  const rappels = await cacheLire(env, "rappels");
+  if (rappels && rappels.length) sujets.push({ cle: "rappels", rubrique: "pratique", motcles: ["supermarché", "courses"], source: "RappelConso (site officiel des rappels de produits)", url: "https://rappel.conso.gouv.fr/",
+    faits: `Produits alimentaires rappelés cette semaine en France, vendus aussi dans les magasins de ${nomV} :\n` + rappels.map((r) => `- ${r.produit} (${r.marque || "marque non précisée"}) : ${r.motif}`).join("\n") + `\nAngle : le petit tour dans le frigo qui peut éviter un mauvais moment. Rassurant et utile, jamais alarmiste. Rappelle de rapporter le produit au magasin pour être remboursé.` });
+  // 6) Le week-end : nos propres articles de sorties
+  const sorties = (await env.DB.prepare("SELECT titre, chapo, slug FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = 'sorties' AND publie_le >= datetime('now','-14 days') ORDER BY publie_le DESC LIMIT 8").bind(v.slug).all()).results;
+  if (sorties.length >= 2 && [4, 5].includes(new Date().getUTCDay())) sujets.push({ cle: "weekend", rubrique: "sorties", motcles: ["fête", "marché", "concert"], source: "La rédaction Kokoricool", url: "",
+    faits: `Les sorties et rendez-vous à ${nomV} et autour, déjà annoncés sur Kokoricool :\n` + sorties.map((s) => `- ${s.titre} : ${s.chapo || ""}`).join("\n") + `\nAngle : « Que faire ce week-end à ${nomV} ? », une partie par sortie.` });
+
+  let n = 0;
+  for (const s of sujets) {
+    if (await dejaVu(env, `donnees:${s.cle}:${v.slug}:${semaine}`)) continue;
+    const ia = await rediger(env, `Écris un article Kokoricool sur ${nomV} à partir de ces faits officiels (uniquement eux, n'invente rien, aucun chiffre en plus). Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français. Titre accrocheur avec ponctuation expressive.\n${s.faits}`, { long: true });
+    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 500) continue;
+    const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
+    if (!m.ok) continue;
+    let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
+    const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le, motcles) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'), ?)")
+      .bind(v.slug, slug, s.rubrique, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 9000), s.source, s.url || null, "publie", "robot:donnees", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, s.motcles.join(", ")).run();
+    await photoArticle(env, v, [], ia.titre + " " + ia.texte, ins.meta.last_row_id);
+    n++;
+  }
+  return n;
 }
