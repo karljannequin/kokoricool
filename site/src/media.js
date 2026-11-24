@@ -56,8 +56,10 @@ const affiche = (a, cls = "") => {
   const tamp = `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`;
   // L'image de la ville (choisie par Karl, réglage « fond » de la ville) avec le titre de l'article posé dessus
   // Une image par rubrique si Karl l'a fournie (réglage « fond » : {"*": "...", "actu": "...", "sport": "..."}), sinon l'image générale de la ville
-  const fd = FONDS[a.ville] || {}, img = fd[a.rubrique] || fd["*"];
-  if (img && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} p${fd[a.rubrique] ? 1 : v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
+  // Plusieurs images possibles par rubrique (elles tournent) ; « |i » = l'étiquette rubrique + ville est déjà dessinée sur l'image (format carré de Karl)
+  const fd = FONDS[a.ville] || {}, choix = [].concat(fd[a.rubrique] || fd["*"] || []), brut = choix.length ? choix[hashS(a.slug || a.titre) % choix.length] : "";
+  const integre = /\|i$/.test(brut), img = brut.replace(/\|i$/, "");
+  if (img && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} ${integre ? "integre" : "p" + v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${integre ? "" : tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
   const mf = motFort(a);
   return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${v} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-mot" style="--n:${mf.length + (/!|\?/.test(a.titre) ? 2 : 0)}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span>${tamp}</div>`;
 };

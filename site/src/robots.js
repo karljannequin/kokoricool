@@ -634,22 +634,10 @@ export async function robotDonnees(env, v, moderer) {
   const semaine = (() => { const d = new Date(); const j = Math.floor((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 864e5); return d.getUTCFullYear() + "-" + Math.floor(j / 7); })();
   const dateC = (d) => { try { return new Date(String(d).slice(0, 10) + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (e) { return d; } };
   const sujets = [];
-  // 1) Ça ouvre, ça reprend
-  const ent = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? AND type IN ('ouverture','reprise') AND date_annonce >= date('now','-30 days') ORDER BY date_annonce DESC LIMIT 12").bind(v.slug).all()).results;
-  if (ent.length) sujets.push({ cle: "entreprises", rubrique: "commerces", motcles: ["commerce", "boutique", "centre-ville"], source: "Annonces légales officielles (BODACC)", url: "https://www.bodacc.fr/",
-    faits: `Nouvelles entreprises et reprises à ${nomV} ces dernières semaines (annonces légales officielles) :\n` + ent.map((e) => `- ${e.type === "reprise" ? "Reprise" : "Création"} : ${e.nom}${e.activite ? " (" + e.activite + ")" : ""}${e.rue ? ", " + e.rue : ""}, annonce du ${dateC(e.date_annonce)}`).join("\n") + `\nAngle : bienvenue aux nouveaux, ça bouge à ${nomV} ! Une partie par entreprise ou par type d'activité.` });
-  // 2) Nouvelles associations
-  const assos = await cacheLire(env, "assos:" + v.slug);
-  if (assos && assos.length) sujets.push({ cle: "assos", rubrique: "bonnes", motcles: ["bénévoles", "association", "salle des fêtes"], source: "Journal officiel (associations)", url: "https://www.journal-officiel.gouv.fr/pages/associations-recherche/",
-    faits: `Associations créées récemment à ${nomV} (Journal officiel) :\n` + assos.map((a) => `- ${a.titre} : ${a.objet} (parution du ${dateC(a.date)})`).join("\n") + `\nAngle : les habitants qui se bougent, de quoi rejoindre une bande sympa.` });
   // 3) Le plein le moins cher
   const carb = await cacheLire(env, "carb:" + v.slug);
   if (carb && Object.keys(carb).length) sujets.push({ cle: "carburant", rubrique: "bonsplans", motcles: ["station-service", "pompe à essence"], source: "Prix des carburants (data.economie.gouv.fr)", url: "https://www.prix-carburants.gouv.fr/",
     faits: `Prix des carburants les moins chers dans un rayon de 15 km autour de ${nomV}, relevés officiels de cette semaine :\n` + Object.values(carb).map((c) => `- ${c.nom} : ${Number(c.prix).toFixed(3)} € le litre, ${c.adresse}, ${c.ville} (sur ${c.n} stations comparées)`).join("\n") + `\nAngle : le bon plan de la semaine pour faire le plein sans pleurer à la pompe.` });
-  // 4) Ce qui se prépare : appels d'offres publics
-  const marches = await cacheLire(env, "marches:" + v.slug);
-  if (marches && marches.length) sujets.push({ cle: "marches", rubrique: "actu", motcles: ["travaux", "chantier", "mairie"], source: "Bulletin officiel des annonces des marchés publics (BOAMP)", url: "https://www.boamp.fr/",
-    faits: `Projets que la ville et les collectivités de ${nomV} préparent, d'après leurs appels d'offres publics récents :\n` + marches.map((m) => `- ${m.acheteur} : ${m.objet} (publié le ${dateC(m.date)})`).join("\n") + `\nAngle : en avant-première, ce qui va changer dans la ville. Explique simplement chaque projet.` });
   // 5) Rappels de produits de la semaine
   const rappels = await cacheLire(env, "rappels");
   if (rappels && rappels.length) sujets.push({ cle: "rappels", rubrique: "pratique", motcles: ["supermarché", "courses"], source: "RappelConso (site officiel des rappels de produits)", url: "https://rappel.conso.gouv.fr/",
@@ -659,7 +647,43 @@ export async function robotDonnees(env, v, moderer) {
   if (sorties.length >= 2 && [4, 5].includes(new Date().getUTCDay())) sujets.push({ cle: "weekend", rubrique: "sorties", motcles: ["fête", "marché", "concert"], source: "La rédaction Kokoricool", url: "",
     faits: `Les sorties et rendez-vous à ${nomV} et autour, déjà annoncés sur Kokoricool :\n` + sorties.map((s) => `- ${s.titre} : ${s.chapo || ""}`).join("\n") + `\nAngle : « Que faire ce week-end à ${nomV} ? », une partie par sortie.` });
 
+  // Un sujet = un article (Karl, 24/11/2026) : chaque projet de la ville, chaque nouvelle entreprise, chaque nouvelle association
+  const unParUn = [];
+  // a) Les projets de la ville : chaque appel d'offres public devient son propre article, avec tout le détail de l'avis officiel
+  try {
+    const ou = encodeURIComponent(`search("${nomV}") and dateparution >= "${new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)}"`);
+    const rb = await fetch(`https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records?where=${ou}&order_by=dateparution%20desc&limit=30`);
+    if (rb.ok) for (const x of ((await rb.json()).results || []).filter((x) => sansAcc(x.nomacheteur).includes(sansAcc(nomV)))) {
+      const textes = []; const montants = [];
+      const fouille = (o, k) => { if (o == null) return; if (typeof o === "string") { if (/description|name|note|title/i.test(k || "") && o.length > 25 && !/^https?:/.test(o)) textes.push(o.trim()); return; } if (typeof o === "number") { if (/amount/i.test(k || "")) montants.push(o); return; } if (Array.isArray(o)) { for (const y of o) fouille(y, k); return; } if (typeof o === "object") { if (o["#text"] !== undefined) { fouille(String(o["#text"]), k); if (/amount/i.test(k || "") && !isNaN(+o["#text"])) montants.push(+o["#text"]); } for (const [kk, vv] of Object.entries(o)) if (kk !== "#text") fouille(vv, kk); } };
+      try { fouille(JSON.parse(x.donnees || "{}"), ""); } catch (e) {}
+      const detail = [...new Set(textes)].join("\n").slice(0, 5000);
+      unParUn.push({ cle: "boamp:" + x.idweb, rubrique: "actu", motcles: ["travaux", "mairie"], source: "Bulletin officiel des annonces des marchés publics (BOAMP)", url: x.url_avis || "https://www.boamp.fr/",
+        faits: `Projet préparé par ${x.nomacheteur}, d'après son avis officiel de marché public publié le ${dateC(x.dateparution)}.\nObjet : ${x.objet}\nType : ${(x.type_marche || []).join(", ")} · ${(x.descripteur_libelle || []).join(", ")}\nDate limite pour répondre : ${x.datelimitereponse ? dateC(x.datelimitereponse) : "non précisée"}\n${montants.length ? "Montant(s) indiqué(s) : " + [...new Set(montants)].slice(0, 4).map((m) => m.toLocaleString("fr-FR") + " €").join(", ") + "\n" : ""}Détail de l'avis :\n${detail}\nAngle : en avant-première, ce qui va changer pour les habitants de ${nomV} ; explique simplement le projet, ce qu'il apporte, le calendrier, et invite les entreprises du coin à répondre.` });
+    }
+  } catch (e) { console.log("boamp : " + e); }
+  // b) Chaque nouvelle entreprise ou reprise
+  for (const e of (await env.DB.prepare("SELECT * FROM entreprises WHERE ville = ? AND type IN ('ouverture','reprise') AND date_annonce >= date('now','-30 days') ORDER BY date_annonce DESC LIMIT 20").bind(v.slug).all()).results)
+    unParUn.push({ cle: "entreprise:" + e.id, rubrique: "commerces", motcles: ["commerce", "boutique"], source: "Annonces légales officielles (BODACC)", url: "https://www.bodacc.fr/",
+      faits: `${e.type === "reprise" ? "Reprise d'une entreprise" : "Nouvelle entreprise"} à ${nomV}, d'après les annonces légales officielles (annonce du ${dateC(e.date_annonce)}).\nNom : ${e.nom}\nActivité : ${e.activite || "non précisée"}\nAdresse : ${e.rue || "non précisée"}, ${nomV}\nAngle : bienvenue ! Présente l'activité, ce qu'elle apporte au quartier et aux habitants, et invite les lecteurs à aller les voir. Le patron peut compléter sa fiche gratuitement sur Kokoricool. N'invente ni horaires, ni prix, ni nom de gérant.` });
+  // c) Chaque nouvelle association
+  for (const as of (await cacheLire(env, "assos:" + v.slug)) || [])
+    unParUn.push({ cle: "asso:" + sansAcc(as.titre).replace(/[^a-z0-9]+/g, "-").slice(0, 60), rubrique: "bonnes", motcles: ["association", "bénévoles"], source: "Journal officiel (associations)", url: "https://www.journal-officiel.gouv.fr/pages/associations-recherche/",
+      faits: `Nouvelle association créée à ${nomV} (Journal officiel, parution du ${dateC(as.date)}).\nNom : ${as.titre}\nSon but, tel que déclaré : ${as.objet}\nAngle : les habitants qui se bougent ! Explique ce que fait l'association, à qui elle s'adresse, pourquoi c'est une bonne nouvelle pour ${nomV}, et invite à la rejoindre. N'invente ni contact, ni nom de dirigeant, ni date d'événement.` });
+
   let n = 0;
+  for (const s of unParUn) {
+    if (n >= 6) break;
+    if (await dejaVu(env, `donnees:${s.cle}:${v.slug}`)) continue;
+    const ia = await rediger(env, `Écris un article Kokoricool sur ${nomV} à partir de ces faits officiels (uniquement eux, n'invente rien, aucun chiffre en plus). Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français. Titre accrocheur avec ponctuation expressive, qui nomme précisément le sujet.\n${s.faits}`, { long: true });
+    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 500) continue;
+    const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
+    if (!m.ok) continue;
+    let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
+    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le, motcles) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'), ?)")
+      .bind(v.slug, slug, s.rubrique, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 9000), s.source, s.url || null, "publie", "robot:donnees", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, s.motcles.join(", ")).run();
+    n++;
+  }
   for (const s of sujets) {
     if (await dejaVu(env, `donnees:${s.cle}:${v.slug}:${semaine}`)) continue;
     const ia = await rediger(env, `Écris un article Kokoricool sur ${nomV} à partir de ces faits officiels (uniquement eux, n'invente rien, aucun chiffre en plus). Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français. Titre accrocheur avec ponctuation expressive.\n${s.faits}`, { long: true });
