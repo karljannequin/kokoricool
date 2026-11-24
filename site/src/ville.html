@@ -143,12 +143,13 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .kk-tampon b{background:#d7141a;color:#fff;font-weight:900;font-size:max(15px,min(8cqw,15cqh));text-transform:uppercase;padding:.25em .5em .3em;border-radius:0 9px 9px 9px;box-shadow:3px 3px 0 #0b2a8a,0 0 0 2px #fff;white-space:nowrap}
 .r-actu{--c1:#2a5be0;--c2:#0b2a8a}.r-sorties{--c1:#ff5a6e;--c2:#c2185b}.r-sport{--c1:#22b35e;--c2:#0b7a3b}.r-commerces{--c1:#ff9a2e;--c2:#e2561b}.r-bonsplans{--c1:#ffd23a;--c2:#f29a00}.r-pratique{--c1:#21b8c4;--c2:#0b6f8a}.r-parler{--c1:#ff4b3a;--c2:#b3121b}.r-savoir{--c1:#8f5bff;--c2:#4b23b8}.r-bonnes{--c1:#7fd84b;--c2:#1f9a4b}.r-maires{--c1:#3a4fa8;--c2:#14205e}.r-emploi{--c1:#5b7ba8;--c2:#2b3f63}.r-faitsdivers{--c1:#56627a;--c2:#262e40}.r-agri{--c1:#b5c93a;--c2:#5f8a1b}.r-tribunal{--c1:#7c8597;--c2:#3c4352}.r-quiz{--c1:#c45bff;--c2:#7a23b8}.r-carnet{--c1:#ff8ac0;--c2:#d64b8f}.r-photos{--c1:#2ec4a6;--c2:#11806b}
 .kk-affiche.mini .kk-tampon,.kk-affiche.mini .ka-ville{display:none}.kk-affiche.mini .ka-picto{right:50%;transform:translate(50%,-55%);font-size:55cqh}
-.ka-mot{position:absolute;z-index:1;font:900 min(15cqw,24cqh)/.9 "Figtree",sans-serif;text-transform:uppercase;color:#fff;letter-spacing:-.02em;text-shadow:0 3px 0 rgba(0,0,0,.18)}.ka-mot.long{font-size:min(11cqw,19cqh)}
-.v0 .ka-mot{left:5cqw;bottom:12cqh;max-width:60cqw}.v0 .ka-ville{display:none}
-.v1 .ka-picto{right:50%;top:44%;transform:translate(50%,-50%) rotate(6deg);font-size:min(46cqh,34cqw)}.v1 .ka-mot{left:0;right:0;bottom:7cqh;text-align:center;background:rgba(0,0,0,.18);padding:.12em 0}.v1 .ka-ville{bottom:auto;top:30cqh;opacity:.7}
-.v2 .ka-mot{left:5cqw;top:50%;transform:translateY(-35%) rotate(-4deg);background:#fff;color:var(--c2);padding:.08em .22em .12em;border-radius:10px;box-shadow:5px 5px 0 rgba(0,0,0,.2);text-shadow:none}.v2 .ka-picto{right:4cqw;top:auto;bottom:4cqh;transform:rotate(10deg);font-size:min(34cqh,26cqw)}.v2 .ka-ville{bottom:auto;top:-2cqh;left:auto;right:-2cqw}
+.ka-picto{display:none}
+.ka-mot{position:absolute;z-index:1;left:5cqw;right:5cqw;bottom:9cqh;font:900 min(17cqw,30cqh,calc(86cqw / (var(--n) * .7)))/.9 "Figtree",sans-serif;text-transform:uppercase;color:#fff;letter-spacing:-.02em;white-space:nowrap}
+.v0 .ka-ville{display:none}
+.v1 .ka-mot{left:0;right:0;bottom:0;padding:.18em 5cqw .22em;background:rgba(0,0,0,.2)}.v1 .ka-ville{bottom:auto;top:34cqh}
+.v2 .ka-mot{right:auto;max-width:86cqw;bottom:10cqh;background:#fff;color:var(--c2);padding:.06em .2em .1em;border-radius:10px;transform:rotate(-2deg);box-shadow:5px 5px 0 rgba(0,0,0,.2)}.v2 .ka-ville{bottom:auto;top:-2cqh;left:auto;right:-2cqw}
 .kk-affiche.mini .ka-mot{display:none}
-.swipe-carte .ka-mot{display:none}.swipe-carte .ka-picto{top:40%;right:50%;transform:translate(50%,-50%) rotate(-6deg);font-size:min(30cqh,48cqw)}.swipe-carte .ka-ville{display:none}.swipe-carte .kk-affiche{z-index:0}
+.swipe-carte .ka-ville{display:none}.swipe-carte .ka-mot{bottom:auto;top:30cqh;font-size:min(16cqw,10cqh,calc(86cqw / (var(--n) * .7)));background:none;color:#fff;box-shadow:none;transform:rotate(-3deg);padding:0}.swipe-carte .kk-affiche{z-index:0}
 .visuel.img{position:relative;overflow:hidden;padding:0;background:#dfe6f3}.visuel.img img{width:100%;height:100%;object-fit:cover;display:block}
 .visuel .illu{position:absolute;right:8px;bottom:8px;background:rgba(10,20,45,.55);color:#fff;font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px}
 .visuel.img .tag{position:absolute;left:12px;top:12px;z-index:1}
