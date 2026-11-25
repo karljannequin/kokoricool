@@ -253,6 +253,14 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .tu:hover .rl-roue{animation-duration:2.2s}
 @media (max-width:900px){.tuiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}.tuiles::-webkit-scrollbar{display:none}.tu{flex:0 0 44vw;scroll-snap-align:start}}
 @media (max-width:600px){.tu{flex-basis:58vw}.tu b{font-size:19px}}
+/* Tuiles = visuels complets de Karl (texte déjà dessus) ; vidéo simulée par un lent zoom en attendant les vraies vidéos */
+.tu{padding:0;background:var(--g)}.tu:after{content:"";position:absolute;inset:0;background:var(--img) center/cover no-repeat;animation:tu-zoom 9s ease-in-out infinite alternate;z-index:0}
+.tu:nth-child(2):after{animation-delay:-2s}.tu:nth-child(3):after{animation-delay:-4s}.tu:nth-child(4):after{animation-delay:-6s}.tu:nth-child(5):after{animation-delay:-8s}
+@keyframes tu-zoom{from{transform:scale(1)}to{transform:scale(1.07) translateY(-1.5%)}}
+.tu .tu-fond,.tu .tu-sur,.tu b,.tu .tu-sous,.tu .tu-btn,.tu .tu-roue{display:none!important}
+.tu .tu-video{z-index:1}
+.tu:hover{transform:translateY(-3px);transition:transform .2s}
+@media (prefers-reduced-motion:reduce){.tu:after{animation:none}}
 /* Essai accueil V2 */
 .v2 .v2-t{font:800 24px var(--titre);color:var(--bleu);margin:26px 0 12px}
 .v2-une{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.v2-moy{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.v2-moy a:first-child{grid-column:1/-1}
