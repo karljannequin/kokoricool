@@ -154,6 +154,9 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .kk-affiche.photo:before{right:auto;top:auto;width:auto;height:auto;inset:0;border-radius:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,color-mix(in srgb,var(--c2) 55%,#000) 100%);opacity:.92}.kk-affiche.photo:after{display:none}
 .ka-titre{position:absolute;z-index:1;left:5cqw;right:5cqw;bottom:6cqh;font:800 max(15px,min(6.2cqw,11cqh))/1.08 "Roboto Condensed","Figtree",sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .kk-affiche.mini .ka-titre,.kk-affiche.mini .kk-tampon,.swipe-carte .ka-titre{display:none}.kk-affiche.photo.integre{background-position:center top}
+/* Ordinateur : pas de swipe, une grille de 8 cartes (Karl, 25/11/2026) */
+.sw-pc{display:none}
+@media (min-width:601px){.sw-tel{display:none}.sw-pc{display:inline}.swipe-fleches{display:none!important}.swipe-piste{display:grid!important;grid-template-columns:repeat(4,1fr);overflow:visible!important;gap:16px}.swipe-carte{flex:none!important;width:auto}.swipe-carte:nth-child(n+9){display:none!important}.swipe-carte .sc-num{display:none}}
 /* Fil du téléphone */
 .fil-tel{display:none}
 @media (max-width:600px){.fil-tel{display:grid;gap:22px;margin-top:22px}.fil-tel-t{font:800 20px var(--titre);color:var(--bleu)}.une-grid,.une .fil,.une .famille{display:none!important}
