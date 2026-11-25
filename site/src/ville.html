@@ -170,6 +170,12 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .kk-affiche.v3.mini .ka-logo,.kk-affiche.v3.mini .ka-fam,.kk-affiche.v3.mini .ka-bas,.kk-affiche.v3.mini .ka-ill,.kk-affiche.v3.petit .ka-titre3{display:none}
 .swipe-carte .kk-affiche.v3 .ka-titre3{display:-webkit-box}.swipe-carte:has(.v3) .sc-txt,.swipe-carte:has(.v3):after{display:none}
 @media (max-width:600px){.swipe-carte{flex-basis:84vw!important}}
+/* Entêtes de familles (25/11/2026) */
+.fam-entete{display:inline-flex;flex-direction:column;align-items:center;gap:.18em;font-size:56px;line-height:1}
+.fe-logo{font:900 1em/1 Figtree,sans-serif;letter-spacing:-.04em;display:inline-flex;align-items:baseline;padding-top:.35em}.fe-logo .lk-b{color:#0b2a8a}.fe-logo .lk-i,.fe-logo .lk-r{color:#d7141a}.fe-logo .lk-i{position:relative}.fe-logo .lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block}
+.fe-nom{background:#0b2a8a;color:#fff;font:italic 900 .62em/1 Figtree,sans-serif;padding:.22em .7em .26em;border-radius:.32em;border:.06em solid #fff;box-shadow:0 .08em .3em rgba(11,42,138,.3);transform:rotate(-3deg);white-space:nowrap}
+.fam-entete.petit{flex-direction:row;align-items:center;gap:.4em;font-size:26px}.fam-entete.petit .fe-logo{padding-top:.3em}
+@media (max-width:600px){.fam-entete{font-size:40px}.fam-entete.petit{font-size:20px}}
 /* Essai accueil V2 */
 .v2 .v2-t{font:800 24px var(--titre);color:var(--bleu);margin:26px 0 12px}
 .v2-une{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.v2-moy{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.v2-moy a:first-child{grid-column:1/-1}
