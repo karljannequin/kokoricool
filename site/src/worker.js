@@ -208,6 +208,14 @@ export default {
         }
         return Response.json(out);
       }
+      if (tr === "tuiles") { // images des 5 tuiles du haut (sans texte, sujet seul)
+        const T = { agenda: "festive outdoor summer evening concert in a French village square, string lights, musicians on a small stage seen from behind the crowd", barbec: "friendly outdoor barbecue in a green park, grill with sausages and vegetables, picnic table with salads and drinks, hands serving food", marche: "group of friends hiking seen from behind on a countryside path among wheat fields, backpacks, sunny day, picnic basket", boeuf: "acoustic guitars, a violin and a djembe drum resting on green grass in a park at golden hour, picnic blanket" };
+        const out = {};
+        for (const [k, sujet] of Object.entries(T)) {
+          try { const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: `Professional realistic photograph, magazine quality, warm natural light, vertical portrait composition. ${sujet}. No text, no letters, no logos, no recognizable faces.`, steps: 6 }); if (r && r.image) { await env.IMAGES.put("photo/tuile-" + k + ".jpg", Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)), { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=3600" } }); out[k] = "ok"; } } catch (e) { out[k] = String(e).slice(0, 80); }
+        }
+        return Response.json(out);
+      }
       if (tr && tr.startsWith("illus")) return new Response(await robotIllustrations(env, 10, tr.split(":")[1] || null) + " illustrations");
       if (tr === "donnees") { let n = 0; for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) n += await robotDonnees(env, v, moderer); return new Response(n + " articles de données"); }
       if (tr !== null) { // rattrapage : une seule tranche de la veille, puis rédaction
