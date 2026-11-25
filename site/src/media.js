@@ -111,7 +111,7 @@ export async function blocUne(env, ville) {
     <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte avec-ext" href="/${ville}/${a.slug}"><div class="sc-vis">${affiche(a)}</div><p class="sc-ext">${esc(extrait(a))}</p></a>`).join("")}</div></div>`;
   // 📱 Le fil du téléphone (Karl, 24/11/2026) : sous le swipe, un grand visuel carré par article, les uns sous les autres (style Instagram)
   const tous = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 40").bind(ville).all()).results.filter((a) => !swipe.some((s) => s.id === a.id));
-  const filTel = `<div class="fil-tel"><h2 class="fil-tel-t">📰 Tout le fil</h2>${tous.map((a, i) => `<a class="fil-carte" href="/${ville}/${a.slug}"><div class="visuel img">${affiche(a, "", i % 3 === 2)}</div><div class="fil-txt">${lab(a)}<h3>${esc(a.titre)}</h3>${a.chapo ? `<p>${esc(a.chapo)}</p>` : ""}<span class="heure2">${depuis(a.publie_le)} · Lire →</span></div></a>`).join("")}</div>`;
+  const filTel = `<div class="fil-tel"><h2 class="fil-tel-t">📰 Tout le fil</h2>${tous.map((a, i) => `<a class="fil-carte" href="/${ville}/${a.slug}"><div class="visuel img">${affiche(a, "", i % 3 === 2)}</div><div class="fil-txt">${lab(a)}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p><span class="heure2">${depuis(a.publie_le)} · Lire →</span></div></a>`).join("")}</div>`;
   return `<section class="une wrap" id="une">${blocSwipe}${filTel}<div class="une-grid">
     <a class="article-big" href="/${ville}/${g.slug}"><div class="visuel img">${affiche(g)}</div><h1>${esc(g.titre)}</h1><p class="chapo">${esc(g.chapo || "")}</p>
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
@@ -371,7 +371,7 @@ export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
   const corps = `<section class="wrap" style="padding-block:28px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité de ${esc(nomVille)}</a></p>
     <h1 style="margin:14px 0 22px">${enteteFamille(rub)}</h1>
     ${rub === "commerces" ? `<p style="margin-bottom:16px"><a class="btn btn-bleu" href="/${ville}/nouvelles-entreprises">Voir toutes les ouvertures et fermetures</a></p>` : ""}
-    ${r.length ? `<div class="fil-grid">${r.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a)}<h3>${esc(a.titre)}</h3>${a.chapo ? `<p style="color:var(--doux);font-size:14px">${esc(a.chapo)}</p>` : ""}<p>${depuis(a.publie_le)}</p></a>`).join("")}</div>`
+    ${r.length ? `<div class="fil-grid">${r.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a)}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p><p>${depuis(a.publie_le)}</p></a>`).join("")}</div>`
       : `<div class="carte" style="padding:24px;text-align:center"><p style="font-size:17px">${esc(VIDE[rub] || "Les premiers articles de cette rubrique arrivent très vite.")}</p></div>`}</section>`;
   return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(nom)} à ${esc(nomVille)} · Kokoricool</title>`);
 }

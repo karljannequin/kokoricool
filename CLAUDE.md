@@ -205,3 +205,12 @@ Cibles : seniors autonomes, **enfants de seniors** (rassurés à chaque passage)
   - tout en bas, sur CHAQUE miniature : trait rouge (≈ 11 % de large, départ à 3 %) puis ville en capitales blanches grasses (départ ≈ 15,5 %), entre 86 % et 94 % de la hauteur, ville réellement concernée ;
   - rien d'autre sur l'image (pas de « Illustration IA », pas de baseline).
 - L'IA ne génère que la photo ; tout l'habillage est programmé. Ne jamais rogner ces éléments à l'affichage.
+
+## 🖼️ RÈGLE DÉFINITIVE DES CARTES D'ARTICLES (Karl, 25/11/2026) — remplace le ratio 3:2 ci-dessus
+S'applique à TOUTES les familles, toutes les pages (accueil, rubriques, fil téléphone, page article) et aux partages Facebook :
+1. Photo générée sur le SUJET précis de l'article, jamais une vue de ville.
+2. Format rectangle 16:9 (hauteur des cartes « Noël 2026 »).
+3. Haut gauche : logo Kokoricool dans un cartouche blanc. Haut droite : famille dans un badge bleu foncé incliné, en gras italique, bien lisible.
+4. Bas : fondu bleu nuit ; titre en blanc, Roboto Condensed gras (même écriture que la carte « Noël 2026 »), 2 lignes max ; puis trait rouge + VILLE concernée en capitales blanches, sur chaque carte.
+5. Rien d'autre sur l'image (pas de mention IA, pas de baseline) ; légende « image d'illustration générée par IA » seulement sous l'image dans la page article.
+6. Sous la carte : l'accroche (chapô, sinon début de l'article) en gras Roboto Condensed, 4 lignes maximum, coupée net avec « … ».
