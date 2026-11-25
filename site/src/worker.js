@@ -5,7 +5,7 @@ import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
-import { SCHEMA_MEDIA, blocUne, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
+import { SCHEMA_MEDIA, blocUne, blocAccueilV2, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import LOGO_MEDIA from "./img/logo-media.webp";
@@ -251,7 +251,7 @@ export default {
               .replace("</title>", `</title><link rel="canonical" href="${url.origin}/${v.slug}"><meta property="og:title" content="Kokoricool ${escH(v.nom)} · l'actu de ${escH(v.nom)} en direct"><meta property="og:type" content="website"><meta property="og:url" content="${url.origin}/${v.slug}"><meta property="og:image" content="${url.origin}/img/logo-media-complet.webp"><script type="application/ld+json">${JSON.stringify(ldVille).replace(/</g, "\\u003c")}</script>`)
               .replace(/<title>[^<]*<\/title>/, `<title>Actualités ${escH(v.nom)} aujourd'hui · infos, bons plans, sorties · Kokoricool ${escH(v.nom)}</title>`)
               .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="Toute l'actu de ${escH(v.nom)} en direct et 100 % gratuite : infos du jour, commerces qui ouvrent, sorties, bons plans, prix de l'essence, santé, histoire de la ville et entraide entre habitants.">`);
-            const une = await blocUne(env, v.slug);
+            const une = url.searchParams.has("essai") ? await blocAccueilV2(env, v.slug) : await blocUne(env, v.slug);
             if (une) page = page.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, une);
             page = page.replace("<!--OUVERTURES-->", await blocOuvertures(env, v.slug, v.nom)).replace("<!--MAIRES-->", await blocMaires(env, v.slug, v.nom)).replace("<!--PRATIQUE-->", await blocPratique(env, v));
             return new Response(page, { headers: h });

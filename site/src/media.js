@@ -356,3 +356,42 @@ export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
       : `<div class="carte" style="padding:24px;text-align:center"><p style="font-size:17px">${esc(VIDE[rub] || "Les premiers articles de cette rubrique arrivent très vite.")}</p></div>`}</section>`;
   return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(nom)} à ${esc(nomVille)} · Kokoricool</title>`);
 }
+
+// ===== Essai d'accueil V2 (Karl, 25/11/2026) : À la une · Châteaudun par familles · Autour de Châteaudun par communes · Sorties =====
+const FAMILLES_V2 = [
+  ["actu", "⚡ L'actu", (v) => `/${v}/rubrique-actu`, ["actu", "faitsdivers", "pratique", "commerces", "bonsplans", "emploi", "sport", "bonnes", "savoir", "carnet", "agri", "tribunal"]],
+  ["parler", "🔥 Ça fait parler", (v) => `/${v}/rubrique-parler`, ["parler"]],
+  ["maires", "🎙️ Les élus", (v) => `/${v}/rubrique-maires`, ["maires"]],
+  ["sorties", "🎉 Sorties", (v) => `/${v}/rubrique-sorties`, ["sorties"]],
+  ["rdv", "🍖 Rendez-vous", (v) => `/${v}/rendez-vous`, []],
+  ["quiz", "🎮 Jeux", (v) => `/${v}/jeux`, []],
+  ["bonnes", "🤝 Entraide", (v) => `/${v}/entraide`, []],
+];
+export async function blocAccueilV2(env, ville) {
+  await chargerNoms(env);
+  const nomV = NOMS_VILLES[ville] || ville;
+  const tous = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 120").bind(ville).all()).results;
+  if (!tous.length) return null;
+  const ANXIO = /avc|cancer|maladie|mort|décès|deces|accident|agression|violence|drame|incendie|risque|danger|alerte|grève|greve|fermeture|liquidation/i;
+  const une = tous.filter((a) => a.rubrique !== "savoir" && !ANXIO.test(a.titre + " " + (a.chapo || ""))).slice(0, 4);
+  const [g, ...moy] = une;
+  const chezNous = tous.filter((a) => lieuDe(a) === nomV);
+  const tuile = (href, a, titre, sous, cls = "") => `<a class="v2-tuile ${cls}" href="${href}"><div class="v2-vis">${a && a.__carte ? a.__carte : a ? affiche(a, "petit") : `<div class="kk-affiche r-${cls.replace("f-", "") || "actu"} v1 petit"><span class="ka-mot" style="--n:${titre.replace(/^\S+\s/, "").length}">${esc(titre.replace(/^\S+\s/, ""))}</span></div>`}</div><b>${esc(titre)}</b><span>${esc(sous)}</span></a>`;
+  const fam = FAMILLES_V2.map(([k, nom, lien, rubs]) => {
+    const ar = chezNous.filter((a) => rubs.includes(a.rubrique));
+    const a = ar[0] ? { ...ar[0], rubrique: k === "actu" ? "actu" : ar[0].rubrique } : null;
+    return tuile(lien(ville), a, nom, ar.length ? `${ar.length} info${ar.length > 1 ? "s" : ""} · ${ar[0].titre}` : k === "rdv" ? "Barbec, Bœuf, Rando casse-dalle" : k === "quiz" ? "Le quiz du jour" : k === "bonnes" ? "On s'aide entre voisins" : "Bientôt", "f-" + (k === "rdv" ? "sorties" : k));
+  }).join("");
+  const communes = {};
+  for (const a of tous) { const l = lieuDe(a); if (l !== nomV) (communes[l] = communes[l] || []).push(a); }
+  const carteCommune = (c, a) => `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v1 petit"><span class="ka-mot" style="--n:${Math.min(c.length, 14)}">${esc(c)}</span></div>`;
+  const autour = Object.entries(communes).sort((x, y) => y[1].length - x[1].length).map(([c, ar]) => tuile(`/${ville}/${ar[0].slug}`, { __carte: carteCommune(c, ar[0]) }, c, `${ar.length} info${ar.length > 1 ? "s" : ""} · ${ar[0].titre}`)).join("");
+  const sorties = tous.filter((a) => a.rubrique === "sorties").slice(0, 4);
+  return `<section class="une wrap v2" id="une">
+  <h2 class="v2-t">⚡ À la une</h2>
+  <div class="v2-une"><a class="v2-grand" href="/${ville}/${g.slug}"><div class="v2-vis">${affiche(g)}</div></a><div class="v2-moy">${moy.map((a) => `<a href="/${ville}/${a.slug}"><div class="v2-vis">${affiche(a)}</div></a>`).join("")}</div></div>
+  <h2 class="v2-t">🏰 ${esc(nomV)}</h2><div class="v2-grille">${fam}</div>
+  ${autour ? `<h2 class="v2-t">📍 Autour de ${esc(nomV)}</h2><div class="v2-grille">${autour}</div>` : ""}
+  <h2 class="v2-t">🎉 Les sorties de la semaine</h2>${sorties.length ? `<div class="v2-grille">${sorties.map((a) => tuile(`/${ville}/${a.slug}`, a, a.titre, depuis(a.publie_le))).join("")}</div>` : `<p class="v2-vide">L'agenda arrive : toutes les sorties du Grand ${esc(nomV)} (aujourd'hui, ce week-end, gratuit, en famille) et le bouton « Annoncez gratuitement votre événement ! ».</p>`}
+</section>`;
+}
