@@ -275,7 +275,7 @@ export async function robotHistoire(env, v, f = fetch) {
   const ans = m.date_protection ? new Date().getUTCFullYear() - Number(m.date_protection.slice(0, 4)) : null;
   const dateFr = m.date_protection ? new Date(m.date_protection + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
   const intro = await introWiki(m.wiki, f);
-  const brut = `Rubrique : Vous ne le saviez pas ! (histoire et patrimoine de ${v.nom}). Ton bienveillant, curieux, une pointe d'humour, jamais moqueur.
+  const brut = `Rubrique : Secrets d'ici (histoire et patrimoine de ${v.nom}). Ton bienveillant, curieux, une pointe d'humour, jamais moqueur.
 ${anniversaire ? `ANGLE : « Il y a ${ans} ans, jour pour jour » : le ${dateFr}, ce monument a été protégé.` : "ANGLE : faire découvrir ce lieu aux habitants qui passent devant sans le voir."}
 Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.
 Éléments d'encyclopédie (à réécrire, ne jamais recopier) : ${intro || "aucun"}`;

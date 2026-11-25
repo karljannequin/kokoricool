@@ -13,7 +13,7 @@ export const SCHEMA_MEDIA = [
   `CREATE TABLE IF NOT EXISTS cache (cle TEXT PRIMARY KEY, valeur TEXT, expire INTEGER)`,
 ];
 
-export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Les petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Le quiz de la semaine", photos: "Vos photos", savoir: "Vous ne le saviez pas !", actu: "Actualités locales", bonnes: "Bonnes nouvelles", maires: "Les élus ont la parole" };
+export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Les petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Le quiz de la semaine", photos: "Vos photos", savoir: "Secrets d'ici", actu: "Actualités locales", bonnes: "Bonnes nouvelles", maires: "Les élus ont la parole" };
 const COULEURS = { faitsdivers: "rouge", carnet: "vert", tribunal: "bleu", agri: "vert", quiz: "jaune", photos: "rouge", bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune", maires: "bleu" };
 const EMOJI = { faitsdivers: "🚨", carnet: "🎂", tribunal: "⚖️", agri: "🌾", quiz: "❓", photos: "📸", bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼", maires: "🎙️" };
 export const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -68,10 +68,10 @@ const affiche = (a, cls = "", typo = false) => {
   const mf = motFort(a);
   return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${v} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-mot" style="--n:${mf.length + (/!|\?/.test(a.titre) ? 2 : 0)}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span>${tamp}</div>`;
 };
-const MOT_RUB = { actu: "Actu", sorties: "Sortie", sport: "Sport", commerces: "Commerce", bonsplans: "Bon plan", pratique: "Pratique", parler: "Ça fait parler", savoir: "Le saviez-vous", emploi: "Emploi", faitsdivers: "Info", carnet: "Carnet", bonnes: "Bonne nouvelle", maires: "Les élus", tribunal: "Justice", agri: "Agri", quiz: "Jeu", photos: "Photo" };
+const MOT_RUB = { actu: "Actu", sorties: "Sortie", sport: "Sport", commerces: "Commerce", bonsplans: "Bon plan", pratique: "Pratique", parler: "Ça fait parler", savoir: "Secrets d'ici", emploi: "Emploi", faitsdivers: "Info", carnet: "Carnet", bonnes: "Bonne nouvelle", maires: "Les élus", tribunal: "Justice", agri: "Agri", quiz: "Jeu", photos: "Photo" };
 const tampon = (a) => { const m = String(a.image_credit || "").match(/^([^·]{2,40}) · Photo/); const lieu = m ? m[1].trim() : NOMS_VILLES[a.ville] || ""; return `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`; };
 // Entête de famille (modèle de Karl, 25/11/2026) : le logo Kokoricool + la famille dans une étiquette bleue penchée
-const NOM_FAM = { actu: "L'actu", parler: "Ça fait parler !", maires: "Les élus ont la parole", sorties: "Agenda", savoir: "Vous ne le saviez pas !", commerces: "Commerces", pratique: "Vie pratique", bonsplans: "Bons plans", sport: "Sport", emploi: "Emploi & immobilier", bonnes: "Bonnes nouvelles", faitsdivers: "À la une", carnet: "Petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Jeux", photos: "Vos photos" };
+const NOM_FAM = { actu: "L'actu", parler: "Ça fait parler !", maires: "Les élus ont la parole", sorties: "Agenda", savoir: "Secrets d'ici", commerces: "Commerces", pratique: "Vie pratique", bonsplans: "Bons plans", sport: "Sport", emploi: "Emploi & immobilier", bonnes: "Bonnes nouvelles", faitsdivers: "À la une", carnet: "Petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Jeux", photos: "Vos photos" };
 // L'icône posée sur le « i » change selon la famille (Karl, 25/11/2026) ; le mégaphone reste celui du logo principal
 const R = 'fill="#d7141a"';
 const ICONES_FAM = {
@@ -82,6 +82,17 @@ const ICONES_FAM = {
   rdv: `<svg viewBox="0 0 24 24" ${R}><path d="M3 9h18a9 9 0 0 1-18 0z"/><rect x="2" y="7" width="20" height="2.2" rx="1.1"/><path d="M7 17.5 5 22.5h2l2-4.2zm10 0 2 5h-2l-2-4.2z"/><path d="M9 5.5c0-1.5 1.5-1.5 1.5-3M13.5 5.5c0-1.5 1.5-1.5 1.5-3" stroke="#d7141a" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`,
 };
 ICONES_FAM.bonnes = ICONES_FAM.entraide;
+Object.assign(ICONES_FAM, {
+  commerces: `<svg viewBox="0 0 24 24" ${R}><path d="M5 8h14l-1.2 13.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M8.5 9V6.5a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="#d7141a" stroke-width="2" stroke-linecap="round"/></svg>`,
+  actu: `<svg viewBox="0 0 24 24" ${R}><path d="M3 4h14v15a2 2 0 0 0 2 2H5a2 2 0 0 1-2-2z"/><path d="M18 8h3v11a2 2 0 0 1-4 0V8z"/><g fill="#fff"><rect x="5.5" y="7" width="9" height="3" rx=".5"/><rect x="5.5" y="12" width="9" height="1.6" rx=".5"/><rect x="5.5" y="15.5" width="6" height="1.6" rx=".5"/></g></svg>`,
+  parler: `<svg viewBox="0 0 24 24" ${R}><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4.5V17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><g fill="#fff"><circle cx="8" cy="10" r="1.5"/><circle cx="12" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></g></svg>`,
+  bonsplans: `<svg viewBox="0 0 24 24" ${R}><path d="M3 12.6V4a1 1 0 0 1 1-1h8.6a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.6 8.6a1 1 0 0 1-1.4 0L3.3 13.3a1 1 0 0 1-.3-.7z"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg>`,
+  pratique: `<svg viewBox="0 0 24 24" ${R}><circle cx="12" cy="12" r="10"/><g fill="#fff"><circle cx="12" cy="7.3" r="1.5"/><rect x="10.7" y="10" width="2.6" height="8" rx="1.2"/></g></svg>`,
+  sport: `<svg viewBox="0 0 24 24" ${R}><circle cx="12" cy="12" r="10"/><path d="M12 7l3.8 2.8-1.5 4.4H9.7L8.2 9.8z" fill="#fff"/></svg>`,
+  savoir: `<svg viewBox="0 0 24 24" ${R}><path d="M3 21V9l3-2v3h2V6l4-3 4 3v4h2V7l3 2v12h-7v-4a2 2 0 0 0-4 0v4z"/></svg>`,
+  faitsdivers: `<svg viewBox="0 0 24 24" ${R}><path d="M12 2.5 22.5 21h-21z"/><g fill="#fff"><rect x="10.8" y="9" width="2.4" height="6.5" rx="1.1"/><circle cx="12" cy="18" r="1.3"/></g></svg>`,
+  emploi: `<svg viewBox="0 0 24 24" ${R}><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2" fill="none" stroke="#d7141a" stroke-width="2"/><rect x="2" y="12" width="20" height="1.6" fill="#fff"/></svg>`,
+});
 export const enteteFamille = (rub, cls = "") => `<div class="fam-entete ${cls}"><span class="fe-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${ICONES_FAM[rub] || DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span><span class="fe-nom">${esc(NOM_FAM[rub] || (RUBRIQUES[rub] || "L'actu").split(" · ")[0])}</span></div>`;
 // Les premières lignes accrocheuses de l'article, sous la miniature (Karl, 25/11/2026)
 const extrait = (a) => { const t = String(a.chapo || "").trim() || String(a.texte || "").replace(/^#+ .*$/gm, " ").replace(/\s+/g, " ").trim(); return t.length > 260 ? t.slice(0, 259).replace(/\s\S*$/, "") + "…" : t; };
@@ -117,7 +128,7 @@ export async function blocUne(env, ville) {
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
     <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}"><span class="mini-img">${affiche(a, "mini")}</span><div>${lab(a)}<h3>${esc(a.titre)}</h3><span class="heure2">${depuis(a.publie_le)}</span></div></a>`).join("")}</div>
   </div>${fil.length ? `<div class="fil"><h2>À ne pas manquer</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}
-  ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2 class="fam-titre">${esc(NOM_FAM[f] || (RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>`).join("")}</section>`;
+  ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2 class="fam-titre"><span class="ft-ico">${ICONES_FAM[f] || DETAILS.hautparleur}</span>${esc(NOM_FAM[f] || (RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>`).join("")}</section>`;
 }
 
 // Page d'un article
@@ -369,7 +380,7 @@ export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
   const r = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 60").bind(ville, rub).all()).results;
   const nom = RUBRIQUES[rub].split(" · ")[0];
   const corps = `<section class="wrap" style="padding-block:28px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité de ${esc(nomVille)}</a></p>
-    <h1 class="fam-titre grand">${esc(NOM_FAM[rub] || nom)}</h1>
+    <h1 class="fam-titre grand"><span class="ft-ico">${ICONES_FAM[rub] || DETAILS.hautparleur}</span>${esc(NOM_FAM[rub] || nom)}</h1>
     ${rub === "commerces" ? `<p style="margin-bottom:16px"><a class="btn btn-bleu" href="/${ville}/nouvelles-entreprises">Voir toutes les ouvertures et fermetures</a></p>` : ""}
     ${r.length ? `<div class="fil-grid">${r.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a)}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p><p>${depuis(a.publie_le)}</p></a>`).join("")}</div>`
       : `<div class="carte" style="padding:24px;text-align:center"><p style="font-size:17px">${esc(VIDE[rub] || "Les premiers articles de cette rubrique arrivent très vite.")}</p></div>`}</section>`;
