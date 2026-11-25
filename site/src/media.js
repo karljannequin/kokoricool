@@ -61,7 +61,7 @@ const affiche = (a, cls = "", typo = false) => {
   // 1) L'illustration propre au sujet (générée sans texte), charte « magazine » posée par-dessus (modèle validé par Karl le 25/11/2026) :
   //    logo Kokoricool en haut à gauche, famille en haut à droite, grand titre blanc en bas, trait rouge + commune, « Illustration IA »
   // GABARIT DE RÉFÉRENCE (Karl, 25/11/2026) : seuls changent la photo, la rubrique, le titre et la ville. Positions et tailles fixes (voir ville.html, « .gab »)
-  if (/^art\/ill[23]?-/.test(a.image || "") && !typo) return `<div class="kk-affiche gab${a.id === 150 ? " g2" : ""} r-${esc(a.rubrique || "actu")} ${cls}" style="--img:url('/visuel/${esc(a.image)}')" aria-hidden="true"><span class="g-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span><span class="g-fam">${esc(NOM_FAM[a.rubrique] || "L'actu")}</span><span class="g-titre">${esc(a.titre)}</span><span class="g-ville"><i></i>${esc(lieu)}</span></div>`;
+  if (/^art\/ill[23]?-/.test(a.image || "") && !typo) return `<div class="kk-affiche gab g2 r-${esc(a.rubrique || "actu")} ${cls}" style="--img:url('/visuel/${esc(a.image)}')" aria-hidden="true"><span class="g-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span><span class="g-fam">${esc(NOM_FAM[a.rubrique] || "L'actu")}</span><span class="g-titre">${esc(a.titre)}</span><span class="g-ville"><i></i>${esc(lieu)}</span></div>`;
   const fd = FONDS[a.ville] || {}, choix = [].concat(fd[a.rubrique] || fd["*"] || []), brut = choix.length ? choix[hashS(a.slug || a.titre) % choix.length] : "";
   const integre = /\|i$/.test(brut), img = brut.replace(/\|i$/, "");
   if (img && !typo && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} ${integre ? "integre" : "p" + v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${integre ? "" : tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
@@ -83,6 +83,8 @@ const ICONES_FAM = {
 };
 ICONES_FAM.bonnes = ICONES_FAM.entraide;
 export const enteteFamille = (rub, cls = "") => `<div class="fam-entete ${cls}"><span class="fe-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${ICONES_FAM[rub] || DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span><span class="fe-nom">${esc(NOM_FAM[rub] || (RUBRIQUES[rub] || "L'actu").split(" · ")[0])}</span></div>`;
+// Les premières lignes accrocheuses de l'article, sous la miniature (Karl, 25/11/2026)
+const extrait = (a) => { const t = String(a.chapo || "").trim() || String(a.texte || "").replace(/^#+ .*$/gm, " ").replace(/\s+/g, " ").trim(); return t.length > 260 ? t.slice(0, 259).replace(/\s\S*$/, "") + "…" : t; };
 const vignette = (a, cls = "") => `<div class="visuel img ${cls}">${affiche(a)}</div>`;
 export async function blocUne(env, ville) {
   await chargerNoms(env);
@@ -106,7 +108,7 @@ export async function blocUne(env, ville) {
   // ⚡ L'actu en swipe : les dernières infos en cartes photo à faire glisser du doigt (comme des stories)
   const swipe = r.slice(0, 12);
   const blocSwipe = `<div class="swipe"><div class="swipe-tete"><h2><span class="sw-tel">⚡ L'actu en swipe</span><span class="sw-pc">⚡ À la une</span></h2><div class="swipe-fleches"><button type="button" aria-label="Précédent" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:-460,behavior:'smooth'})">←</button><button type="button" aria-label="Suivant" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:460,behavior:'smooth'})">→</button></div></div>
-    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte" href="/${ville}/${a.slug}">${affiche(a)}<span class="sc-num">${i + 1}/${swipe.length}</span><span class="sc-txt"><span class="sc-tag">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span><h3>${esc(a.titre)}</h3></span></a>`).join("")}</div></div>`;
+    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte avec-ext" href="/${ville}/${a.slug}"><div class="sc-vis">${affiche(a)}</div><p class="sc-ext">${esc(extrait(a))}</p></a>`).join("")}</div></div>`;
   // 📱 Le fil du téléphone (Karl, 24/11/2026) : sous le swipe, un grand visuel carré par article, les uns sous les autres (style Instagram)
   const tous = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 40").bind(ville).all()).results.filter((a) => !swipe.some((s) => s.id === a.id));
   const filTel = `<div class="fil-tel"><h2 class="fil-tel-t">📰 Tout le fil</h2>${tous.map((a, i) => `<a class="fil-carte" href="/${ville}/${a.slug}"><div class="visuel img">${affiche(a, "", i % 3 === 2)}</div><div class="fil-txt">${lab(a)}<h3>${esc(a.titre)}</h3>${a.chapo ? `<p>${esc(a.chapo)}</p>` : ""}<span class="heure2">${depuis(a.publie_le)} · Lire →</span></div></a>`).join("")}</div>`;
