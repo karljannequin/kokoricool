@@ -117,7 +117,7 @@ export async function blocUne(env, ville) {
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
     <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}"><span class="mini-img">${affiche(a, "mini")}</span><div>${lab(a)}<h3>${esc(a.titre)}</h3><span class="heure2">${depuis(a.publie_le)}</span></div></a>`).join("")}</div>
   </div>${fil.length ? `<div class="fil"><h2>À ne pas manquer</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}
-  ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2>${enteteFamille(f, "petit")}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>`).join("")}</section>`;
+  ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2 class="fam-titre">${esc(NOM_FAM[f] || (RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>`).join("")}</section>`;
 }
 
 // Page d'un article
@@ -369,7 +369,7 @@ export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
   const r = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 60").bind(ville, rub).all()).results;
   const nom = RUBRIQUES[rub].split(" · ")[0];
   const corps = `<section class="wrap" style="padding-block:28px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité de ${esc(nomVille)}</a></p>
-    <h1 style="margin:14px 0 22px">${enteteFamille(rub)}</h1>
+    <h1 class="fam-titre grand">${esc(NOM_FAM[rub] || nom)}</h1>
     ${rub === "commerces" ? `<p style="margin-bottom:16px"><a class="btn btn-bleu" href="/${ville}/nouvelles-entreprises">Voir toutes les ouvertures et fermetures</a></p>` : ""}
     ${r.length ? `<div class="fil-grid">${r.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a)}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p><p>${depuis(a.publie_le)}</p></a>`).join("")}</div>`
       : `<div class="carte" style="padding:24px;text-align:center"><p style="font-size:17px">${esc(VIDE[rub] || "Les premiers articles de cette rubrique arrivent très vite.")}</p></div>`}</section>`;
