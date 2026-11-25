@@ -202,7 +202,7 @@ function corpsArticle(t) {
 }
 // Budget IA quotidien (audit du 25/11/2026) : le quota gratuit de Workers AI est de 10 000 neurones par jour,
 // le rattrapage du 24/11 en a consommé 7 254. On s'arrête avant de le dépasser (coût supplémentaire visé : 0 €).
-export const BUDGET_IA_JOUR = 9000;
+export const BUDGET_IA_JOUR = 9000; // texte prioritaire ; images de la banque : 3 neuves max par passage
 export async function iaDisponible(env, cout = 1) {
   const cle = "ia:" + new Date().toISOString().slice(0, 10);
   const r = await env.DB.prepare("INSERT INTO cache (cle, valeur, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = CAST(valeur AS INTEGER) + ? RETURNING valeur").bind(cle, String(cout), Date.now() + 3 * 864e5, cout).first();

@@ -704,26 +704,78 @@ export async function robotDonnees(env, v, moderer) {
 // ===== Une illustration par sujet (Karl, 25/11/2026) =====
 // Générée par l'IA gratuite de Cloudflare (flux-1-schnell, quota offert : 0 €), carrée, SANS AUCUN TEXTE.
 // Style illustration assumé (jamais une fausse photo d'un événement réel) ; le site pose ensuite la charte : étiquette famille + commune, titre.
+// ===== Banque d'images partagée par SUJET (Karl, 25/11/2026 : « je veux du gratuit », objectif 1 000 villes) =====
+// Une petite série d'images par thème, créée peu à peu dans le quota gratuit, puis réutilisée pour tous les articles
+// du même thème, dans toutes les villes. Le gabarit pose titre + ville : chaque carte reste unique. Jamais de vue de ville.
+const THEMES_IMG = [
+  ["pharmacie", /pharmac|medicament/, "pharmacy shelves with medicine boxes and a pharmacist's hands, no signs"],
+  ["sante", /hopital|sante|medecin|soin|infirm|depistage|diabete|avc|vaccin|ehpad/, "doctor's stethoscope and medical equipment on a desk, soft light"],
+  ["garage", /garage|automobile|voiture|mecani/, "car on a lift in a clean mechanic workshop, tools"],
+  ["covoit", /voitures? partage|autopartage|covoiturage|mobilite/, "compact electric car charging at a charging station, countryside"],
+  ["boutique", /boutique|magasin|commerce|epicerie|ouvre|ouverture|reprise|enseigne/, "cozy independent shop interior with wooden shelves and products, no signs"],
+  ["restaurant", /restaurant|bar\b|cafe|traiteur|cuisine|gastronom|repas|dejeuner/, "plated French dish on a restaurant table, warm light"],
+  ["boulangerie", /boulang|patiss|pain/, "fresh baguettes and pastries on a bakery counter"],
+  ["sport-salle", /club de sport|fitness|musculation|salle de sport|training/, "dumbbells and gym equipment, hand gripping a dumbbell"],
+  ["foot", /foot|ligue|stade/, "football on green grass of a stadium with goal net"],
+  ["velo", /velo|cycl/, "racing bicycle on a country road, close-up of wheel and handlebar"],
+  ["course", /running|course a pied|trail|marathon|rando/, "running shoes on a forest trail, motion"],
+  ["escrime", /escrime|fines lames/, "two fencing foils crossed with fencing mask, sports hall"],
+  ["volley", /volley/, "volleyball and net in an indoor gym"],
+  ["athle", /athle/, "athletics track lanes and starting blocks"],
+  ["noel", /noel|sapin|illumination|marche de noel/, "Christmas decorations and warm fairy lights, ornaments close-up"],
+  ["concert", /concert|musique|harmonie|chorale|orchestre|big band|sainte.cecile|brassens/, "musical instruments on a stage with warm spotlights, brass and saxophone"],
+  ["theatre", /theatre|spectacle|humour|comedie/, "red theatre curtain and stage lights"],
+  ["expo", /expo|peinture|artiste|galerie|pastel|poterie|atelier creatif/, "art gallery wall with framed paintings and spotlights"],
+  ["livre", /livre|lecture|mediatheque|bibliotheque|conference|litterature/, "stack of books and reading glasses on a library table"],
+  ["fete", /fete|festival|gala|telethon|soiree/, "festive table with confetti and string lights, celebration"],
+  ["seniors", /senior|aine|3e age|retraite|club du/, "elderly hands playing cards and coffee cups on a table, warm"],
+  ["ecole", /ecole|college|lycee|eleve|scolaire|accueil de loisirs|enfant/, "school desk with notebooks, pencils and a school bag"],
+  ["travaux", /travaux|chantier|voirie|route|canalisation|reseau|eau potable|aep/, "construction site with orange cones, pipes and a small excavator"],
+  ["eau", /eau du robinet|cvm|potable/, "water pouring from a tap into a glass"],
+  ["mairie", /conseil municipal|mairie|maire|elus?|budget|deliberation|municipalit|presidentielle|election/, "wooden council table with microphones and documents, French tricolor sash"],
+  ["camera", /camera|videoprotection|surveillance/, "close-up of a white security camera on a stone wall"],
+  ["pompiers", /pompier|secours|incendie/, "red fire truck detail with equipment, close-up"],
+  ["gendarmerie", /gendarm|police|incivilit|securite/, "French police car blue lights at dusk, close-up"],
+  ["association", /association|benevol|solidar|entraide|asso\b/, "hands stacked together in a team gesture, volunteers"],
+  ["carburant", /carburant|essence|gazole|plein/, "fuel pump nozzle filling a car"],
+  ["rappel", /rappel|frigo|alimentaire/, "open fridge with food products, kitchen"],
+  ["immobilier", /maison|immobilier|logement|m2|m²/, "house keys held in a hand in front of a stone house door"],
+  ["emploi", /emploi|recrut|job|metier|entreprise/, "handshake over an office desk with documents"],
+  ["patrimoine", /chateau|eglise|patrimoine|monument|histoire|bataille|1870|dunois/, "old stone carvings and medieval architecture detail close-up"],
+  ["nature", /nature|jardin|compost|arbre|parc|environnement|peche|tanche|riviere|loir/, "garden compost bin and vegetables, hands with soil"],
+  ["avion", /avion|aero|aviation|escadrille|base aerienne/, "vintage jet aircraft in a hangar, close-up of the nose"],
+  ["moto", /harley|moto|biker/, "chrome motorcycle details in the sun"],
+  ["sommeil", /sommeil/, "cozy bed with pillows and alarm clock, night"],
+  ["handicap", /handicap|esat|inclusion/, "hands peeling vegetables in a professional kitchen"],
+  ["actu", /./, "a folded local newspaper and a cup of coffee on a cafe table"],
+];
+const themeImg = (t) => { const s = sansAcc(t); return THEMES_IMG.find(([, re]) => re.test(s)) || THEMES_IMG[THEMES_IMG.length - 1]; };
+const VARIANTES = 3;
 export async function robotIllustrations(env, max = 8, rubrique = null) {
   if (!env.IMAGES || !env.AI) return 0;
-  // Sans aucune vue de ville (Karl, 25/11/2026) : l'image montre uniquement le SUJET de l'article (la pharmacie, le vélo, le sapin…)
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS banque_images (theme TEXT NOT NULL, n INTEGER NOT NULL, cle TEXT NOT NULL, PRIMARY KEY (theme, n))").run();
   const arts = (await env.DB.prepare(`SELECT a.id, a.titre, a.chapo, a.rubrique, a.motcles FROM articles a WHERE a.statut = 'publie' AND (a.image IS NULL OR a.image NOT LIKE 'art/ill3-%') ${rubrique ? "AND a.rubrique = ?" : ""} ORDER BY a.publie_le DESC LIMIT ?`).bind(...(rubrique ? [rubrique, max] : [max])).all()).results;
-  let n = 0;
+  let n = 0, generees = 0;
   for (const a of arts) {
-    if (!(await iaDisponible(env, 220))) break;
-    // 1) l'IA texte décrit UNE scène concrète qui illustre le sujet (en anglais, pour le modèle d'image)
-    let scene = "";
-    try {
-      const t = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [{ role: "system", content: "You write prompts for an image generator. Answer with ONE English sentence of 20 to 35 words describing a single concrete close-up photo scene that illustrates the PRECISE topic of the news article, recognizable even as a small thumbnail: simple composition, discreet background. Examples: video surveillance = close-up of a security camera; drinking water = tap and glass of water; real estate = house or house keys; pharmacy = medicines and pharmacy equipment; restaurant = the dish of that cuisine; pipe works = pipes and construction tools; volleyball = ball and net; exhibition = artworks in a gallery; Christmas = decorations and lights; fuel = fuel pump nozzle. NEVER a town view, panorama, monument, street or building facade; never a crowd; never text, signs or logos; no recognizable faces (hands or people from behind are fine)." }, { role: "user", content: a.titre + ". " + (a.chapo || "") }], max_tokens: 90 });
-      scene = String(t.response || "").replace(/["\n]/g, " ").trim().slice(0, 400);
-    } catch (e) {}
-    if (!scene) scene = "close-up of " + (a.motcles || a.titre);
-    const prompt = `Professional realistic photograph, magazine quality, natural soft light, warm colors, shallow depth of field, wide 16:9 composition, subject centered. ${scene} Absolutely no text, no letters, no numbers, no logos, no signs, no watermark. No street, no town view.`;
-    let img = null;
-    try { const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: prompt.slice(0, 2000), steps: 6 }); if (r && r.image) img = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)); } catch (e) { console.log("illustration : " + String(e).slice(0, 150)); }
-    if (!img) continue;
-    const cle = `art/ill3-${a.id}-${Date.now().toString(36)}.jpg`;
-    await env.IMAGES.put(cle, img, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+    const [theme, , scene] = themeImg(a.titre + " " + (a.chapo || "") + " " + (a.motcles || ""));
+    const banque = (await env.DB.prepare("SELECT * FROM banque_images WHERE theme = ? ORDER BY n").bind(theme).all()).results;
+    let cle = null;
+    // Nouvelle variante seulement si la série n'est pas complète, 3 images neuves max par passage, et dans le budget gratuit (texte prioritaire)
+    const dejaIA = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("ia:" + new Date().toISOString().slice(0, 10)).first())?.valeur || 0);
+    if (banque.length < VARIANTES && generees < 3 && dejaIA < 5500 && (await iaDisponible(env, 220))) { // les images ne prennent jamais plus de ~55 % du quota : le texte passe d'abord
+      const prompt = `Professional realistic photograph, magazine quality, natural soft light, warm colors, shallow depth of field, wide 16:9 composition, subject centered and clearly recognizable. ${scene}. Variation ${banque.length + 1}. Absolutely no text, no letters, no numbers, no logos, no signs, no watermark. No town view, no street, no building facade, no recognizable faces.`;
+      try {
+        const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 6 });
+        if (r && r.image) {
+          cle = `art/ill3-banque-${theme}-${banque.length + 1}.jpg`;
+          await env.IMAGES.put(cle, Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)), { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+          await env.DB.prepare("INSERT OR REPLACE INTO banque_images (theme, n, cle) VALUES (?,?,?)").bind(theme, banque.length + 1, cle).run();
+          generees++;
+        }
+      } catch (e) { console.log("banque image : " + String(e).slice(0, 120)); }
+    }
+    if (!cle && banque.length) cle = banque[(a.id || 0) % banque.length].cle; // réutilisation (gratuit)
+    if (!cle) continue;
     await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, "Illustration Kokoricool (générée par IA)", a.id).run();
     n++;
   }
