@@ -173,10 +173,10 @@ export default {
     }
 
     // ===== Visuels des articles (réserve d'images R2) =====
-    if ((url.pathname.startsWith("/visuel/art/") || url.pathname.startsWith("/visuel/photo/")) && env.IMAGES) {
+    if ((url.pathname.startsWith("/visuel/art/") || url.pathname.startsWith("/visuel/photo/") || url.pathname.startsWith("/visuel/video/")) && env.IMAGES) {
       const o = await env.IMAGES.get(url.pathname.slice(8));
       if (!o) return new Response("", { status: 404 });
-      return new Response(o.body, { headers: { "content-type": o.httpMetadata?.contentType || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+      return new Response(o.body, { headers: { "content-type": o.httpMetadata?.contentType || "image/jpeg", "cache-control": /\/(video|photo)\/tuile-/.test(url.pathname) ? "public, max-age=3600" : "public, max-age=31536000, immutable" } });
     }
 
     // ===== Le média des gens : entraide, signalements, avis (modérés automatiquement) =====
