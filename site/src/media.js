@@ -350,12 +350,12 @@ const VIDE = { sport: "Les crampons sont prêts, les premiers résultats arriven
 export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
   await chargerNoms(env);
   if (!RUBRIQUES[rub]) return null;
-  const r = (await env.DB.prepare("SELECT slug, titre, chapo, rubrique, publie_le FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 60").bind(ville, rub).all()).results;
+  const r = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 60").bind(ville, rub).all()).results;
   const nom = RUBRIQUES[rub].split(" · ")[0];
   const corps = `<section class="wrap" style="padding-block:28px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité de ${esc(nomVille)}</a></p>
     <h1 style="font-size:clamp(30px,4vw,44px);margin:12px 0 18px">${esc(EMOJI[rub] || "📰")} ${esc(nom)}</h1>
     ${rub === "commerces" ? `<p style="margin-bottom:16px"><a class="btn btn-bleu" href="/${ville}/nouvelles-entreprises">Voir toutes les ouvertures et fermetures</a></p>` : ""}
-    ${r.length ? `<div class="fil-grid">${r.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}"><h3>${esc(a.titre)}</h3>${a.chapo ? `<p style="color:var(--doux);font-size:14px">${esc(a.chapo)}</p>` : ""}<p>${depuis(a.publie_le)}</p></a>`).join("")}</div>`
+    ${r.length ? `<div class="fil-grid">${r.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a)}<h3>${esc(a.titre)}</h3>${a.chapo ? `<p style="color:var(--doux);font-size:14px">${esc(a.chapo)}</p>` : ""}<p>${depuis(a.publie_le)}</p></a>`).join("")}</div>`
       : `<div class="carte" style="padding:24px;text-align:center"><p style="font-size:17px">${esc(VIDE[rub] || "Les premiers articles de cette rubrique arrivent très vite.")}</p></div>`}</section>`;
   return gabarit.replace(/<!--UNE-->[\s\S]*?<!--\/UNE-->/, corps).replace(/<title>[^<]*<\/title>/, `<title>${esc(nom)} à ${esc(nomVille)} · Kokoricool</title>`);
 }
