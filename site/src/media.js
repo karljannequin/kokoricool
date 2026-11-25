@@ -58,8 +58,9 @@ const affiche = (a, cls = "", typo = false) => {
   // L'image de la ville (choisie par Karl, réglage « fond » de la ville) avec le titre de l'article posé dessus
   // Une image par rubrique si Karl l'a fournie (réglage « fond » : {"*": "...", "actu": "...", "sport": "..."}), sinon l'image générale de la ville
   // Plusieurs images possibles par rubrique (elles tournent) ; « |i » = l'étiquette rubrique + ville est déjà dessinée sur l'image (format carré de Karl)
-  // 1) L'illustration propre au sujet (générée sans texte) : la charte est posée par-dessus
-  if (/^art\/ill-/.test(a.image || "") && !typo) return `<div class="kk-affiche photo ill r-${esc(a.rubrique || "actu")} ${cls}" style="--img:url('/visuel/${esc(a.image)}')" aria-hidden="true">${tamp}<span class="ka-titre">${esc(a.titre)}</span><span class="ka-ill">Illustration</span></div>`;
+  // 1) L'illustration propre au sujet (générée sans texte), charte « magazine » posée par-dessus (modèle validé par Karl le 25/11/2026) :
+  //    logo Kokoricool en haut à gauche, famille en haut à droite, grand titre blanc en bas, trait rouge + commune, « Illustration IA »
+  if (/^art\/ill2?-/.test(a.image || "") && !typo) return `<div class="kk-affiche photo v3 r-${esc(a.rubrique || "actu")} ${cls}" style="--img:url('/visuel/${esc(a.image)}')" aria-hidden="true"><span class="ka-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span><span class="ka-fam">${esc(MOT_RUB[a.rubrique] || "Actu")}</span><span class="ka-bas"><span class="ka-titre3">${esc(a.titre)}</span><span class="ka-lieu"><i></i>${esc(lieu)}</span></span><span class="ka-ill">Illustration IA</span></div>`;
   const fd = FONDS[a.ville] || {}, choix = [].concat(fd[a.rubrique] || fd["*"] || []), brut = choix.length ? choix[hashS(a.slug || a.titre) % choix.length] : "";
   const integre = /\|i$/.test(brut), img = brut.replace(/\|i$/, "");
   if (img && !typo && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} ${integre ? "integre" : "p" + v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${integre ? "" : tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;

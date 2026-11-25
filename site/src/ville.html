@@ -158,10 +158,22 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .sw-pc{display:none}
 @media (min-width:601px){.sw-tel{display:none}.sw-pc{display:inline}.swipe-fleches{display:none!important}.swipe-piste{display:grid!important;grid-template-columns:repeat(4,1fr);overflow:visible!important;gap:16px}.swipe-carte{flex:none!important;width:auto}.swipe-carte:nth-child(n+9){display:none!important}.swipe-carte .sc-num{display:none}}
 .ka-ill{position:absolute;right:3cqw;top:3cqw;z-index:2;font:700 max(9px,2.6cqw) var(--corps,sans-serif);color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:.2em .6em}.kk-affiche.mini .ka-ill,.kk-affiche.petit .ka-ill{display:none}.swipe-carte .ka-ill{top:auto;bottom:3cqw}
+/* Charte magazine des visuels (25/11/2026) : format rectangle 16:9 */
+.visuel.img,.art-img,.v2-vis,.swipe-carte{aspect-ratio:16/9!important}.article-big .visuel{max-width:none}.art-img{max-width:none}.v2-moy a:first-child .v2-vis{aspect-ratio:16/9}
+.kk-affiche.v3:before{display:block!important;inset:0;right:0;top:0;width:auto;height:auto;border-radius:0;background:linear-gradient(180deg,rgba(11,42,138,0) 38%,rgba(11,42,138,.55) 70%,rgba(8,24,74,.92) 100%)!important;opacity:1}
+.ka-logo{position:absolute;left:0;top:0;z-index:2;background:#fff;padding:.28em .55em .2em .45em;border-radius:0 0 .45em 0;font:900 max(11px,min(4.2cqw,8cqh))/1 Figtree,sans-serif;letter-spacing:-.03em;display:inline-flex;align-items:baseline}.ka-logo .lk-b{color:#0b2a8a}.ka-logo .lk-i{color:#d7141a;position:relative}.ka-logo .lk-r{color:#d7141a}.ka-logo .lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block}
+.ka-fam{position:absolute;right:2.5cqw;top:2.5cqw;z-index:2;background:#0b2a8a;color:#fff;font:900 max(9px,min(2.8cqw,5.2cqh))/1 Figtree,sans-serif;text-transform:uppercase;padding:.45em .8em;transform:skewX(-8deg)}
+.ka-bas{position:absolute;left:4cqw;right:4cqw;bottom:4.5cqh;z-index:2;display:grid;gap:.6cqh}
+.ka-titre3{font:800 max(13px,min(5.4cqw,10cqh))/1.03 "Roboto Condensed",Figtree,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ka-lieu{display:flex;align-items:center;gap:.7em;font:800 max(9px,min(2.6cqw,5cqh))/1 Figtree,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.04em}.ka-lieu i{display:block;width:3.4em;height:.32em;background:#d7141a}
+.v3 .ka-ill{top:auto;bottom:2.5cqh;right:2.5cqw;background:none;font-style:italic;font-weight:600;opacity:.9}
+.kk-affiche.v3.mini .ka-logo,.kk-affiche.v3.mini .ka-fam,.kk-affiche.v3.mini .ka-bas,.kk-affiche.v3.mini .ka-ill,.kk-affiche.v3.petit .ka-titre3{display:none}
+.swipe-carte .kk-affiche.v3 .ka-titre3{display:-webkit-box}.swipe-carte:has(.v3) .sc-txt,.swipe-carte:has(.v3):after{display:none}
+@media (max-width:600px){.swipe-carte{flex-basis:84vw!important}}
 /* Essai accueil V2 */
 .v2 .v2-t{font:800 24px var(--titre);color:var(--bleu);margin:26px 0 12px}
 .v2-une{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.v2-moy{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.v2-moy a:first-child{grid-column:1/-1}
-.v2-vis{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(10,26,63,.12)}.v2-moy a:first-child .v2-vis{aspect-ratio:2/1}
+.v2-vis{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(10,26,63,.12)}.v2-moy a:first-child .v2-vis{aspect-ratio:2/1}
 .v2-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .v2-tuile{display:grid;gap:5px;color:inherit;text-decoration:none}.v2-tuile b{font:800 15px var(--titre);color:var(--bleu)}.v2-tuile span{font-size:13px;color:var(--doux);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .kk-affiche.petit .ka-titre{display:none}.kk-affiche.petit .kk-tampon{transform:scale(.62) rotate(-3deg);transform-origin:top left}
@@ -174,8 +186,8 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .fil-carte{display:grid;gap:10px;color:inherit;text-decoration:none}.fil-carte .visuel{border-radius:18px;box-shadow:0 8px 22px rgba(10,26,63,.14)}.fil-carte:has(.photo) h3{display:none}
 .fil-txt{display:grid;gap:6px;padding:0 4px}.fil-txt h3{font:700 20px/1.15 var(--journal)}.fil-txt p{font-size:15px;color:var(--doux);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fil-txt .lab{justify-self:start}}
 /* Format carré (Karl, 24/11/2026) : tous les visuels en carré, le titre écrit en bas de l'image */
-.visuel.img{aspect-ratio:1/1!important}.article-big .visuel{aspect-ratio:1/1;max-width:640px}.art-img{aspect-ratio:1/1!important;max-width:620px}
-.swipe-carte{aspect-ratio:1/1!important;flex-basis:300px}.swipe-carte:has(.photo) .sc-txt,.swipe-carte:has(.photo):after{display:none}.swipe-carte .ka-titre{display:-webkit-box}.swipe-carte .kk-affiche:not(.photo) .ka-mot{top:24cqh}
+.visuel.img{aspect-ratio:16/9!important}.article-big .visuel{aspect-ratio:16/9}.art-img{aspect-ratio:16/9!important}
+.swipe-carte{aspect-ratio:16/9!important;flex-basis:300px}.swipe-carte:has(.photo) .sc-txt,.swipe-carte:has(.photo):after{display:none}.swipe-carte .ka-titre{display:-webkit-box}.swipe-carte .kk-affiche:not(.photo) .ka-mot{top:24cqh}
 @media (max-width:600px){.swipe-carte{flex-basis:64vw!important}}
 .swipe-carte .ka-ville{display:none}.swipe-carte .ka-mot{bottom:auto;top:30cqh;font-size:min(16cqw,10cqh,calc(86cqw / (var(--n) * .7)));background:none;color:#fff;box-shadow:none;transform:rotate(-3deg);padding:0}.swipe-carte .kk-affiche{z-index:0}
 .visuel.img{position:relative;overflow:hidden;padding:0;background:#dfe6f3}.visuel.img img{width:100%;height:100%;object-fit:cover;display:block}
