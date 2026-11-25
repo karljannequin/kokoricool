@@ -108,11 +108,23 @@ export async function blocUne(env, ville) {
   if (iu > 0) r.unshift(r.splice(iu, 1)[0]);
   const [g, ...reste] = r, cote = reste.slice(0, 6), fil = reste.slice(6, 9);
   // Une rangée par famille, chacune avec ses visuels (les familles qui ont des articles)
-  const FAM = ["parler", "savoir", "commerces", "pratique", "emploi", "bonsplans", "sport", "maires", "tribunal", "agri", "sorties"];
+  // Les rangées suivent EXACTEMENT le menu du haut (Karl, 25/11/2026)
+  const MENU = [
+    ["actu", "L'actu", `/${ville}/rubrique-actu`, ["actu", "faitsdivers", "pratique", "commerces", "bonsplans", "bonnes", "savoir", "carnet", "agri", "tribunal", "photos", "quiz"]],
+    ["parler", "Ça fait parler !", `/${ville}/rubrique-parler`, ["parler"]],
+    ["maires", "Les élus ont la parole", `/${ville}/rubrique-maires`, ["maires"]],
+    ["sorties", "Agenda Sorties", `/${ville}/rubrique-sorties`, ["sorties"]],
+    ["quiz", "Jeux", `/${ville}/jeux`, null, "🎰 La roulette Kokoricool et le quiz du jour : chaque jour une nouvelle chance de gagner !"],
+    ["rdv", "Rendez-vous Kokoricool", `/${ville}/rendez-vous`, null, "🍖 Un p'tit barbec ? 🚶 On va marcher ? 🎸 Les Bœufs Kokoricool : on se retrouve pour de vrai !"],
+    ["entraide", "Entraide", `/${ville}/entraide`, null, "🤝 Un coup de main entre voisins, en un clic."],
+    ["emploi", "Emploi", `/${ville}/rubrique-emploi`, ["emploi"]],
+    ["sport", "Sport", `/${ville}/rubrique-sport`, ["sport"]],
+  ];
   const rangs = [];
-  for (const f of FAM) {
-    const ar = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 8").bind(ville, f).all()).results;
-    if (ar.length) rangs.push([f, ar]);
+  for (const [f, nom, lien, rubs, promo] of MENU) {
+    let ar = [];
+    if (rubs) ar = (await env.DB.prepare(`SELECT * FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique IN (${rubs.map(() => "?").join(",")}) ORDER BY publie_le DESC LIMIT 8`).bind(ville, ...rubs).all()).results;
+    rangs.push([f, ar, nom, lien, promo || (rubs && !ar.length ? "Les premiers articles arrivent très vite." : "")]);
   }
   const nomR = (a) => (RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0];
   const lab = (a) => `<span class="lab ${COULEURS[a.rubrique] || "bleu"}">${esc(EMOJI[a.rubrique] || "📰")} ${esc(nomR(a))}</span>`;
@@ -128,7 +140,7 @@ export async function blocUne(env, ville) {
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
     <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}"><span class="mini-img">${affiche(a, "mini")}</span><div>${lab(a)}<h3>${esc(a.titre)}</h3><span class="heure2">${depuis(a.publie_le)}</span></div></a>`).join("")}</div>
   </div>${fil.length ? `<div class="fil"><h2>À ne pas manquer</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}
-  ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2 class="fam-titre"><span class="ft-ico">${ICONES_FAM[f] || DETAILS.hautparleur}</span>${esc(NOM_FAM[f] || (RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid fam-piste">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p></a>`).join("")}</div></div>`).join("")}</section>`;
+  ${rangs.map(([f, ar, nom, lien, promo]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2 class="fam-titre"><span class="ft-ico">${ICONES_FAM[f] || DETAILS.hautparleur}</span>${esc(nom)}</h2><a href="${lien}">${ar.length ? "Tout voir →" : "Y aller →"}</a></div>${ar.length ? `<div class="fil-grid fam-piste">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p></a>`).join("")}</div>` : `<a class="fam-promo" href="${lien}">${esc(promo)}<span>→</span></a>`}</div>`).join("")}</section>`;
 }
 
 // Page d'un article
