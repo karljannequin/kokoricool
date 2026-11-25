@@ -220,6 +220,21 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 /* Familles : 3 cartes sur ordinateur, swipe latéral sur téléphone (Karl, 25/11/2026) */
 @media (min-width:601px){.fam-piste .fil-item:nth-child(n+4){display:none}}
 @media (max-width:600px){.fam-piste{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;padding-bottom:6px;-webkit-overflow-scrolling:touch}.fam-piste::-webkit-scrollbar{display:none}.fam-piste .fil-item{flex:0 0 80vw;scroll-snap-align:start}.famille-tete a{font-size:13px}}
+/* La roulette Kokoricool (Karl, 25/11/2026) : en haut de la page ville */
+.roulette{display:flex;align-items:center;gap:22px;background:radial-gradient(120% 140% at 15% 50%,#2a5be0 0%,#0b2a8a 55%,#071d63 100%);color:#fff;border-radius:22px;padding:16px 26px;text-decoration:none;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(11,42,138,.28)}
+.roulette:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 12% 50%,rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg);pointer-events:none}
+.rl-vis{position:relative;flex:none;width:120px;height:120px}
+.rl-roue{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));animation:rl-tourne 14s linear infinite}
+.roulette:hover .rl-roue{animation-duration:2.2s}
+@keyframes rl-tourne{to{transform:rotate(360deg)}}
+.rl-fleche{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #ffd23a;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.rl-txt{display:grid;gap:4px;flex:1;position:relative}
+.rl-sur{font:800 13px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#ffd23a}
+.rl-txt b{font:900 clamp(20px,2.6vw,30px)/1.08 Figtree,sans-serif}
+.rl-sous{font-size:14px;opacity:.9}
+.rl-btn{flex:none;background:#e3101b;color:#fff;font:900 16px Figtree,sans-serif;padding:13px 22px;border-radius:999px;box-shadow:0 4px 0 #9b0a12;position:relative;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.rl-roue{animation:none}}
+@media (max-width:600px){.roulette{gap:12px;padding:12px 14px}.rl-vis{width:78px;height:78px}.rl-sous{display:none}.rl-txt b{font-size:17px}.rl-sur{font-size:11px}.rl-btn{padding:9px 13px;font-size:13.5px}}
 /* Essai accueil V2 */
 .v2 .v2-t{font:800 24px var(--titre);color:var(--bleu);margin:26px 0 12px}
 .v2-une{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.v2-moy{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.v2-moy a:first-child{grid-column:1/-1}
@@ -426,7 +441,7 @@ footer a{color:#e3e9f8;font-weight:600}
 <main>
 <!--PARTENAIRES-->
 <section class="wrap accueil-haut">
-  <a class="jeu-bandeau" href="/{{SLUG}}/jeux"><span class="jb-ico">🎮</span><span class="jb-txt"><b>Le jeu du jour</b><span class="jb-long">3 questions sur {{VILLE}} : es-tu un vrai connaisseur ? Et bientôt, gagne ton cadeau chez tes commerçants ! 🎁</span><span class="jb-court">Es-tu un vrai connaisseur de {{VILLE}} ?</span></span><span class="jb-btn">Jouer</span></a>
+  <a class="roulette" href="/{{SLUG}}/jeux"><span class="rl-vis"><svg class="rl-roue" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.5" fill="#fff"/><path d="M50 50 L50.00 2.00 A48 48 0 0 1 83.94 16.06Z" fill="#0b2a8a" stroke="#fff" stroke-width=".8"/><text x="62.2" y="20.4" font-size="11" text-anchor="middle" dominant-baseline="central">🎁</text><path d="M50 50 L83.94 16.06 A48 48 0 0 1 98.00 50.00Z" fill="#e3101b" stroke="#fff" stroke-width=".8"/><text x="79.6" y="37.8" font-size="11" text-anchor="middle" dominant-baseline="central">☕</text><path d="M50 50 L98.00 50.00 A48 48 0 0 1 83.94 83.94Z" fill="#ffffff" stroke="#fff" stroke-width=".8"/><text x="79.6" y="62.2" font-size="11" text-anchor="middle" dominant-baseline="central">🥐</text><path d="M50 50 L83.94 83.94 A48 48 0 0 1 50.00 98.00Z" fill="#1d4fd1" stroke="#fff" stroke-width=".8"/><text x="62.2" y="79.6" font-size="11" text-anchor="middle" dominant-baseline="central">🍕</text><path d="M50 50 L50.00 98.00 A48 48 0 0 1 16.06 83.94Z" fill="#e3101b" stroke="#fff" stroke-width=".8"/><text x="37.8" y="79.6" font-size="11" text-anchor="middle" dominant-baseline="central">🎁</text><path d="M50 50 L16.06 83.94 A48 48 0 0 1 2.00 50.00Z" fill="#0b2a8a" stroke="#fff" stroke-width=".8"/><text x="20.4" y="62.2" font-size="11" text-anchor="middle" dominant-baseline="central">💐</text><path d="M50 50 L2.00 50.00 A48 48 0 0 1 16.06 16.06Z" fill="#ffffff" stroke="#fff" stroke-width=".8"/><text x="20.4" y="37.8" font-size="11" text-anchor="middle" dominant-baseline="central">🍰</text><path d="M50 50 L16.06 16.06 A48 48 0 0 1 50.00 2.00Z" fill="#e3101b" stroke="#fff" stroke-width=".8"/><text x="37.8" y="20.4" font-size="11" text-anchor="middle" dominant-baseline="central">🎟️</text><circle cx="50" cy="50" r="9" fill="#fff" stroke="#0b2a8a" stroke-width="2.5"/><circle cx="50" cy="50" r="3.5" fill="#e3101b"/></svg><span class="rl-fleche"></span></span><span class="rl-txt"><span class="rl-sur">🎰 La roulette Kokoricool</span><b>Chaque jour, une nouvelle chance de gagner !</b><span class="rl-sous">Des cadeaux chez les commerçants de {{VILLE}}. Premiers lots très bientôt : en attendant, le quiz du jour vous attend !</span></span><span class="rl-btn">Tenter ma chance</span></a>
 </section>
 <!--UNE-->
 <section class="une wrap" id="une"><div class="carte" style="padding:28px;text-align:center"><h1 style="font-size:32px">📢 Kokoricool {{VILLE}} démarre !</h1><p style="color:var(--doux);margin-top:8px">Les premières infos de {{VILLE}} arrivent très vite : actus de la ville, commerces qui ouvrent, bons plans et tout ce qui fait parler.</p></div></section>
