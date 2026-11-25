@@ -186,6 +186,20 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .kk-affiche.v3 .ka-bas{bottom:4cqh;gap:1cqh}.kk-affiche.v3 .ka-titre3{font-size:max(14px,min(6cqw,11cqh))}
 .kk-affiche.v3 .ka-lieu{font-size:max(10px,min(3cqw,5.6cqh))}
 .kk-affiche.v3.mini .ka-logo,.kk-affiche.v3.mini .ka-fam,.kk-affiche.v3.mini .ka-bas{display:none}
+/* ===== GABARIT DE RÉFÉRENCE DES MINIATURES (Karl, 25/11/2026) — 3:2, réf. 1536×1024, positions en % ===== */
+.visuel.img:has(.gab),.art-img:has(.gab),.v2-vis:has(.gab),.swipe-carte:has(.gab){aspect-ratio:3/2!important}
+.kk-affiche.gab{background:var(--img) center/cover no-repeat;container-type:size}
+.kk-affiche.gab:before{content:"";display:block!important;position:absolute;inset:0;border-radius:0;width:auto;height:auto;background:linear-gradient(180deg,rgba(11,30,90,0) 0%,rgba(11,30,90,0) 45%,rgba(11,30,90,.6) 64%,rgba(9,26,82,.93) 82%,#091a52 100%)!important;opacity:1}
+.kk-affiche.gab:after{display:none}
+.g-logo{position:absolute;left:3cqw;top:3cqw;z-index:2;width:40cqw;height:9.4cqw;box-sizing:border-box;background:#fff;border-radius:1.4cqw;display:flex;align-items:center;justify-content:center;font:900 7.4cqw/1 Figtree,sans-serif;letter-spacing:-.045em;padding-top:1.2cqw}
+.g-logo .lk-b{color:#0b2a8a}.g-logo .lk-i,.g-logo .lk-r{color:#d7141a}.g-logo .lk-i{position:relative}.g-logo .lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block}
+.g-fam{position:absolute;right:3cqw;top:3.4cqw;z-index:2;background:#0b2a8a;color:#fff;font:italic 900 4cqw/1 Figtree,sans-serif;padding:1.6cqw 2.6cqw 1.8cqw;border-radius:1.2cqw;transform:rotate(-4deg);transform-origin:right top;white-space:nowrap;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.25)}
+.g-titre{position:absolute;z-index:2;left:3.5cqw;right:6cqw;top:59cqh;height:24cqh;display:flex;align-items:flex-end;font:900 7.2cqw/1 "Roboto Condensed",Figtree,sans-serif;color:#fff;letter-spacing:-.015em;overflow:hidden;-webkit-text-stroke:.12cqw #fff;text-shadow:0 .3cqw 1.2cqw rgba(0,0,0,.25)}
+.g-titre{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;align-content:end}
+.g-ville{position:absolute;z-index:2;left:3cqw;top:86cqh;height:8cqh;display:flex;align-items:center;font:900 5cqw/1 Figtree,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.01em}
+.g-ville i{display:block;width:11cqw;height:2.2cqw;background:#e3101b;margin-right:1.5cqw}
+.kk-affiche.gab.mini>span,.kk-affiche.gab.petit .g-titre{display:none}
+.swipe-carte:has(.gab) .sc-txt,.swipe-carte:has(.gab):after,.swipe-carte:has(.gab) .sc-num{display:none}
 /* Essai accueil V2 */
 .v2 .v2-t{font:800 24px var(--titre);color:var(--bleu);margin:26px 0 12px}
 .v2-une{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.v2-moy{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.v2-moy a:first-child{grid-column:1/-1}
