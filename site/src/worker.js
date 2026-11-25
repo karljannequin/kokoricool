@@ -193,6 +193,21 @@ export default {
     if (url.pathname === "/robots/lancer" && request.method === "POST") {
       if (!env.ROBOTS_CLE || request.headers.get("x-cle") !== env.ROBOTS_CLE) return new Response("Non", { status: 403 });
       const tr = request.headers.get("x-tranche");
+      if (tr === "testimg") { // comparaison des modèles d'image (Karl, 25/11/2026)
+        const d = await request.json(); const out = {};
+        for (const m of d.modeles) {
+          try {
+            let r;
+            if (/flux-2/.test(m)) { const f = new FormData(); f.append("prompt", d.prompt); f.append("width", String(d.w || 1280)); f.append("height", String(d.h || 720)); if (d.steps) f.append("steps", String(d.steps)); const fr = new Response(f); r = await env.AI.run(m, { multipart: { body: fr.body, contentType: fr.headers.get("content-type") } }); }
+            else if (/leonardo/.test(m)) r = await env.AI.run(m, { prompt: d.prompt, width: d.w || 1280, height: d.h || 720, num_steps: d.steps || 20 });
+            else r = await env.AI.run(m, { prompt: d.prompt, steps: 8 });
+            let bytes = null;
+            if (r && r.image) bytes = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)); else if (r instanceof ReadableStream) bytes = new Uint8Array(await new Response(r).arrayBuffer());
+            if (bytes) { const k = "art/test-" + (d.tag || "") + m.split("/").pop() + ".jpg"; await env.IMAGES.put(k, bytes, { httpMetadata: { contentType: "image/jpeg" } }); out[m] = k; } else out[m] = "pas d'image";
+          } catch (e) { out[m] = String(e).slice(0, 200); }
+        }
+        return Response.json(out);
+      }
       if (tr === "illus") return new Response(await robotIllustrations(env, 10) + " illustrations");
       if (tr === "donnees") { let n = 0; for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) n += await robotDonnees(env, v, moderer); return new Response(n + " articles de données"); }
       if (tr !== null) { // rattrapage : une seule tranche de la veille, puis rédaction
@@ -387,6 +402,6 @@ async function lancerRobots(env, ctx) {
   for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) {
     try { const n = await robotDonnees(env, v, moderer); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('donnees',?,1,?)").bind(v.slug, n + " articles").run(); } catch (e) { console.log("donnees : " + e); }
   }
-  try { const n = await robotIllustrations(env, 8); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('illustrations','toutes',1,?)").bind(n + " illustrations").run(); } catch (e) { console.log("illustrations : " + e); }
+  try { const n = await robotIllustrations(env, 3); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('illustrations','toutes',1,?)").bind(n + " illustrations").run(); } catch (e) { console.log("illustrations : " + e); }
   try { const n = await robotPhotos(env, 10); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('visuels','toutes',1,?)").bind(n + " photos posées").run(); return n; } catch (e) { console.log("robot photos : " + e); }
 }

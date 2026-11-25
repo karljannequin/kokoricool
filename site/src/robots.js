@@ -707,7 +707,7 @@ export async function robotIllustrations(env, max = 8) {
   const arts = (await env.DB.prepare("SELECT a.id, a.titre, a.chapo, a.rubrique, a.motcles, v.nom FROM articles a LEFT JOIN villes v ON v.slug = a.ville WHERE a.statut = 'publie' AND (a.image IS NULL OR a.image NOT LIKE 'art/ill2-%') ORDER BY a.publie_le DESC LIMIT ?").bind(max).all()).results;
   let n = 0;
   for (const a of arts) {
-    if (!(await iaDisponible(env, 70))) break;
+    if (!(await iaDisponible(env, 180))) break;
     const sujet = a.motcles || STYLE[a.rubrique] || STYLE.actu;
     const prompt = `Realistic photo-style close-up of: ${sujet}. This object or activity fills most of the frame, in the foreground, clearly recognizable (it is the topic of the article: ${a.titre}). Background softly blurred: a small historic French country town. Natural daylight, warm optimistic colors, wide horizontal composition, shallow depth of field. Generic illustration, not a real event. People only small or blurred, no recognizable face. ABSOLUTELY NO text anywhere: no letters, no words, no numbers, no logos, no watermark; every sign, banner, poster and storefront is completely blank.`;
     let img = null;
