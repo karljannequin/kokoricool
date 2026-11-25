@@ -200,6 +200,10 @@ h1,h2,h3{font-family:var(--journal);color:#10203f;line-height:1.08;font-weight:7
 .g-ville i{display:block;width:11cqw;height:2.2cqw;background:#e3101b;margin-right:1.5cqw}
 .kk-affiche.gab.mini>span,.kk-affiche.gab.petit .g-titre{display:none}
 .swipe-carte:has(.gab) .sc-txt,.swipe-carte:has(.gab):after,.swipe-carte:has(.gab) .sc-num{display:none}
+/* Essai g2 (Karl, 25/11/2026) : moins haut (16:9) et titre identique à la carte « Noël 2026 » */
+.visuel.img:has(.g2),.art-img:has(.g2),.v2-vis:has(.g2),.swipe-carte:has(.g2){aspect-ratio:16/9!important}
+.kk-affiche.g2 .g-titre{font:800 max(15px,min(6.2cqw,11cqh))/1.08 "Roboto Condensed","Figtree",sans-serif;-webkit-text-stroke:0;text-shadow:0 2px 8px rgba(0,0,0,.45);letter-spacing:0;top:56cqh;height:26cqh}
+.kk-affiche.g2 .g-logo{width:34cqw;height:8cqw;font-size:6.2cqw}.kk-affiche.g2 .g-fam{font-size:3.4cqw}
 /* Essai accueil V2 */
 .v2 .v2-t{font:800 24px var(--titre);color:var(--bleu);margin:26px 0 12px}
 .v2-une{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.v2-moy{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}.v2-moy a:first-child{grid-column:1/-1}
