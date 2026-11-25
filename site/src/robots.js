@@ -702,18 +702,25 @@ export async function robotDonnees(env, v, moderer) {
 // ===== Une illustration par sujet (Karl, 25/11/2026) =====
 // Générée par l'IA gratuite de Cloudflare (flux-1-schnell, quota offert : 0 €), carrée, SANS AUCUN TEXTE.
 // Style illustration assumé (jamais une fausse photo d'un événement réel) ; le site pose ensuite la charte : étiquette famille + commune, titre.
-export async function robotIllustrations(env, max = 8) {
+export async function robotIllustrations(env, max = 8, rubrique = null) {
   if (!env.IMAGES || !env.AI) return 0;
-  const arts = (await env.DB.prepare("SELECT a.id, a.titre, a.chapo, a.rubrique, a.motcles, v.nom FROM articles a LEFT JOIN villes v ON v.slug = a.ville WHERE a.statut = 'publie' AND (a.image IS NULL OR a.image NOT LIKE 'art/ill2-%') ORDER BY a.publie_le DESC LIMIT ?").bind(max).all()).results;
+  // Sans aucune vue de ville (Karl, 25/11/2026) : l'image montre uniquement le SUJET de l'article (la pharmacie, le vélo, le sapin…)
+  const arts = (await env.DB.prepare(`SELECT a.id, a.titre, a.chapo, a.rubrique, a.motcles FROM articles a WHERE a.statut = 'publie' AND (a.image IS NULL OR a.image NOT LIKE 'art/ill3-%') ${rubrique ? "AND a.rubrique = ?" : ""} ORDER BY a.publie_le DESC LIMIT ?`).bind(...(rubrique ? [rubrique, max] : [max])).all()).results;
   let n = 0;
   for (const a of arts) {
-    if (!(await iaDisponible(env, 180))) break;
-    const sujet = a.motcles || STYLE[a.rubrique] || STYLE.actu;
-    const prompt = `Realistic photo-style close-up of: ${sujet}. This object or activity fills most of the frame, in the foreground, clearly recognizable (it is the topic of the article: ${a.titre}). Background softly blurred: a small historic French country town. Natural daylight, warm optimistic colors, wide horizontal composition, shallow depth of field. Generic illustration, not a real event. People only small or blurred, no recognizable face. ABSOLUTELY NO text anywhere: no letters, no words, no numbers, no logos, no watermark; every sign, banner, poster and storefront is completely blank.`;
+    if (!(await iaDisponible(env, 220))) break;
+    // 1) l'IA texte décrit UNE scène concrète qui illustre le sujet (en anglais, pour le modèle d'image)
+    let scene = "";
+    try {
+      const t = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [{ role: "system", content: "You write prompts for an image generator. Answer with ONE English sentence of 20 to 35 words describing a single concrete close-up photo scene that illustrates the news topic: the key object, product, activity or place interior. Never a street, never a town view, never buildings from outside, never a crowd, never text or signs. No people's faces (hands or people from behind are fine)." }, { role: "user", content: a.titre + ". " + (a.chapo || "") }], max_tokens: 90 });
+      scene = String(t.response || "").replace(/["\n]/g, " ").trim().slice(0, 400);
+    } catch (e) {}
+    if (!scene) scene = "close-up of " + (a.motcles || a.titre);
+    const prompt = `Professional realistic photograph, magazine quality, natural soft light, warm colors, shallow depth of field, wide 16:9 composition, subject centered. ${scene} Absolutely no text, no letters, no numbers, no logos, no signs, no watermark. No street, no town view.`;
     let img = null;
-    try { const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: prompt.slice(0, 2000), steps: 4 }); if (r && r.image) img = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)); } catch (e) { console.log("illustration : " + String(e).slice(0, 150)); }
+    try { const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: prompt.slice(0, 2000), steps: 6 }); if (r && r.image) img = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)); } catch (e) { console.log("illustration : " + String(e).slice(0, 150)); }
     if (!img) continue;
-    const cle = `art/ill2-${a.id}-${Date.now().toString(36)}.jpg`;
+    const cle = `art/ill3-${a.id}-${Date.now().toString(36)}.jpg`;
     await env.IMAGES.put(cle, img, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
     await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, "Illustration Kokoricool (générée par IA)", a.id).run();
     n++;

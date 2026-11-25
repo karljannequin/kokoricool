@@ -208,7 +208,7 @@ export default {
         }
         return Response.json(out);
       }
-      if (tr === "illus") return new Response(await robotIllustrations(env, 10) + " illustrations");
+      if (tr && tr.startsWith("illus")) return new Response(await robotIllustrations(env, 10, tr.split(":")[1] || null) + " illustrations");
       if (tr === "donnees") { let n = 0; for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) n += await robotDonnees(env, v, moderer); return new Response(n + " articles de données"); }
       if (tr !== null) { // rattrapage : une seule tranche de la veille, puis rédaction
         for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) { await robotVeille(env, v, fetch, Number(tr)); await robotArticlesVeille(env, v, moderer, 6); }
