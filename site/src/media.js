@@ -115,7 +115,7 @@ export async function blocUne(env, ville) {
     ["maires", "Les élus ont la parole", `/${ville}/rubrique-maires`, ["maires"]],
     ["sorties", "Agenda Sorties", `/${ville}/rubrique-sorties`, ["sorties"]],
     ["quiz", "Jeux", `/${ville}/jeux`, null, "🎰 La roulette Kokoricool et le quiz du jour : chaque jour une nouvelle chance de gagner !"],
-    ["rdv", "Rendez-vous Kokoricool", `/${ville}/rendez-vous`, null, "🍖 Un p'tit barbec ? 🚶 On va marcher ? 🎸 Les Bœufs Kokoricool : on se retrouve pour de vrai !"],
+    ["rdv", "Rendez-vous Kokoricool", `/${ville}/rendez-vous`, null, "🍖 Les p'tits barbecs Koko · 🚶 On va kokorimarcher ? · 🎸 Les Bœufs Kokoricool : on se retrouve pour de vrai !"],
     ["entraide", "Entraide", `/${ville}/entraide`, null, "🤝 Un coup de main entre voisins, en un clic."],
     ["emploi", "Emploi", `/${ville}/rubrique-emploi`, ["emploi"]],
     ["sport", "Sport", `/${ville}/rubrique-sport`, ["sport"]],
