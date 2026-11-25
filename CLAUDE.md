@@ -214,3 +214,5 @@ S'applique à TOUTES les familles, toutes les pages (accueil, rubriques, fil té
 4. Bas : fondu bleu nuit ; titre en blanc, Roboto Condensed gras (même écriture que la carte « Noël 2026 »), 2 lignes max ; puis trait rouge + VILLE concernée en capitales blanches, sur chaque carte.
 5. Rien d'autre sur l'image (pas de mention IA, pas de baseline) ; légende « image d'illustration générée par IA » seulement sous l'image dans la page article.
 6. Sous la carte : l'accroche (chapô, sinon début de l'article) en gras Roboto Condensed, 4 lignes maximum, coupée net avec « … ».
+7. Sous la carte, au-dessus de l'accroche : le TITRE de l'article, plus gros (Roboto Condensed 800, 19 px, bleu nuit, sans ombre), puis un petit espace, puis l'accroche (gras, 15,5 px, 4 lignes max). (Karl, 25/11/2026)
+8. Titres de familles : simples titres bleus gras avec l'icône de la famille dans une pastille rouge clair, sans soulignement ; sur téléphone, chaque famille défile en swipe latéral ; sur ordinateur, 3 cartes par ligne.

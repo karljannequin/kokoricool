@@ -111,7 +111,7 @@ export async function blocUne(env, ville) {
   const FAM = ["parler", "savoir", "commerces", "pratique", "emploi", "bonsplans", "sport", "maires", "tribunal", "agri", "sorties"];
   const rangs = [];
   for (const f of FAM) {
-    const ar = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 3").bind(ville, f).all()).results;
+    const ar = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' AND rubrique = ? ORDER BY publie_le DESC LIMIT 8").bind(ville, f).all()).results;
     if (ar.length) rangs.push([f, ar]);
   }
   const nomR = (a) => (RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0];
@@ -119,7 +119,7 @@ export async function blocUne(env, ville) {
   // ⚡ L'actu en swipe : les dernières infos en cartes photo à faire glisser du doigt (comme des stories)
   const swipe = r.slice(0, 12);
   const blocSwipe = `<div class="swipe"><div class="swipe-tete"><h2><span class="sw-tel">⚡ L'actu en swipe</span><span class="sw-pc">⚡ À la une</span></h2><div class="swipe-fleches"><button type="button" aria-label="Précédent" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:-460,behavior:'smooth'})">←</button><button type="button" aria-label="Suivant" onclick="this.closest('.swipe').querySelector('.swipe-piste').scrollBy({left:460,behavior:'smooth'})">→</button></div></div>
-    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte avec-ext" href="/${ville}/${a.slug}"><div class="sc-vis">${affiche(a)}</div><p class="sc-ext">${esc(extrait(a))}</p></a>`).join("")}</div></div>`;
+    <div class="swipe-piste">${swipe.map((a, i) => `<a class="swipe-carte avec-ext" href="/${ville}/${a.slug}"><div class="sc-vis">${affiche(a)}</div><h3 class="sc-titre">${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p></a>`).join("")}</div></div>`;
   // 📱 Le fil du téléphone (Karl, 24/11/2026) : sous le swipe, un grand visuel carré par article, les uns sous les autres (style Instagram)
   const tous = (await env.DB.prepare("SELECT * FROM articles WHERE ville = ? AND statut = 'publie' ORDER BY publie_le DESC LIMIT 40").bind(ville).all()).results.filter((a) => !swipe.some((s) => s.id === a.id));
   const filTel = `<div class="fil-tel"><h2 class="fil-tel-t">📰 Tout le fil</h2>${tous.map((a, i) => `<a class="fil-carte" href="/${ville}/${a.slug}"><div class="visuel img">${affiche(a, "", i % 3 === 2)}</div><div class="fil-txt">${lab(a)}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p><span class="heure2">${depuis(a.publie_le)} · Lire →</span></div></a>`).join("")}</div>`;
@@ -128,7 +128,7 @@ export async function blocUne(env, ville) {
     <div class="meta">${g.source_nom ? `<span>Source : ${esc(g.source_nom)}</span><span>·</span>` : ""}<span>${depuis(g.publie_le)}</span><span class="lire">Lire la suite →</span></div></a>
     <div class="cote"><p class="cote-tit">🔴 Les dernières infos</p>${cote.map((a) => `<a class="ligne-info" href="/${ville}/${a.slug}"><span class="mini-img">${affiche(a, "mini")}</span><div>${lab(a)}<h3>${esc(a.titre)}</h3><span class="heure2">${depuis(a.publie_le)}</span></div></a>`).join("")}</div>
   </div>${fil.length ? `<div class="fil"><h2>À ne pas manquer</h2><div class="fil-grid">${fil.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}${lab(a)}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>` : ""}
-  ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2 class="fam-titre"><span class="ft-ico">${ICONES_FAM[f] || DETAILS.hautparleur}</span>${esc(NOM_FAM[f] || (RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p>${depuis(a.publie_le)}</p></a>`).join("")}</div></div>`).join("")}</section>`;
+  ${rangs.map(([f, ar]) => `<div class="famille fam-${COULEURS[f] || "bleu"}"><div class="famille-tete"><h2 class="fam-titre"><span class="ft-ico">${ICONES_FAM[f] || DETAILS.hautparleur}</span>${esc(NOM_FAM[f] || (RUBRIQUES[f] || "").split(" · ")[0])}</h2><a href="/${ville}/rubrique-${f}">Tout voir →</a></div><div class="fil-grid fam-piste">${ar.map((a) => `<a class="fil-item" href="/${ville}/${a.slug}">${vignette(a, "fil-img")}<h3>${esc(a.titre)}</h3><p class="sc-ext">${esc(extrait(a))}</p></a>`).join("")}</div></div>`).join("")}</section>`;
 }
 
 // Page d'un article
