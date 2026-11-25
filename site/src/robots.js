@@ -1,7 +1,7 @@
 // ===== Les robots de Kokoricool : sources publiques et gratuites, lues chaque matin =====
 // Principe : les gens n'envoient rien. Tout vient d'ici. Rien n'est publié sans le clic de Karl,
 // sauf les blocs pratiques (carburant, rappels, immobilier) qui sont des données officielles brutes.
-import { esc, slugify, rediger } from "./media.js";
+import { esc, slugify, rediger, iaDisponible } from "./media.js";
 
 export const SCHEMA_ROBOTS = [
   `CREATE TABLE IF NOT EXISTS sources (
@@ -694,6 +694,27 @@ export async function robotDonnees(env, v, moderer) {
     const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le, motcles) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'), ?)")
       .bind(v.slug, slug, s.rubrique, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 9000), s.source, s.url || null, "publie", "robot:donnees", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, s.motcles.join(", ")).run();
     await photoArticle(env, v, [], ia.titre + " " + ia.texte, ins.meta.last_row_id);
+    n++;
+  }
+  return n;
+}
+
+// ===== Une illustration par sujet (Karl, 25/11/2026) =====
+// Générée par l'IA gratuite de Cloudflare (flux-1-schnell, quota offert : 0 €), carrée, SANS AUCUN TEXTE.
+// Style illustration assumé (jamais une fausse photo d'un événement réel) ; le site pose ensuite la charte : étiquette famille + commune, titre.
+export async function robotIllustrations(env, max = 8) {
+  if (!env.IMAGES || !env.AI) return 0;
+  const arts = (await env.DB.prepare("SELECT a.id, a.titre, a.chapo, a.rubrique, a.motcles, v.nom FROM articles a LEFT JOIN villes v ON v.slug = a.ville WHERE a.statut = 'publie' AND (a.image IS NULL OR a.image NOT LIKE 'art/ill-%') ORDER BY a.publie_le DESC LIMIT ?").bind(max).all()).results;
+  let n = 0;
+  for (const a of arts) {
+    if (!(await iaDisponible(env, 70))) break;
+    const prompt = `Colorful editorial illustration for a cheerful local news website in France, bright painterly digital illustration style (clearly an illustration, not a photograph), sunny and optimistic mood, square composition, main subject large and centered, calm simple bottom area. Subject: ${a.titre}. ${a.chapo || ""} Key elements: ${a.motcles || STYLE[a.rubrique] || STYLE.actu}. Setting: a small historic town in the French countryside. ABSOLUTELY NO text anywhere: no letters, no words, no numbers, no logos, no watermark; every shop sign, banner, poster and storefront is completely blank and plain. No recognizable real person.`;
+    let img = null;
+    try { const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: prompt.slice(0, 2000), steps: 4 }); if (r && r.image) img = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)); } catch (e) { console.log("illustration : " + String(e).slice(0, 150)); }
+    if (!img) continue;
+    const cle = `art/ill-${a.id}-${Date.now().toString(36)}.jpg`;
+    await env.IMAGES.put(cle, img, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+    await env.DB.prepare("UPDATE articles SET image = ?, image_credit = ? WHERE id = ?").bind(cle, "Illustration Kokoricool (générée par IA)", a.id).run();
     n++;
   }
   return n;

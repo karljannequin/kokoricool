@@ -2,7 +2,7 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, blocPratique } from "./robots.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, blocAccueilV2, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
@@ -193,6 +193,7 @@ export default {
     if (url.pathname === "/robots/lancer" && request.method === "POST") {
       if (!env.ROBOTS_CLE || request.headers.get("x-cle") !== env.ROBOTS_CLE) return new Response("Non", { status: 403 });
       const tr = request.headers.get("x-tranche");
+      if (tr === "illus") return new Response(await robotIllustrations(env, 10) + " illustrations");
       if (tr === "donnees") { let n = 0; for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) n += await robotDonnees(env, v, moderer); return new Response(n + " articles de données"); }
       if (tr !== null) { // rattrapage : une seule tranche de la veille, puis rédaction
         for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) { await robotVeille(env, v, fetch, Number(tr)); await robotArticlesVeille(env, v, moderer, 6); }
@@ -386,5 +387,6 @@ async function lancerRobots(env, ctx) {
   for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) {
     try { const n = await robotDonnees(env, v, moderer); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('donnees',?,1,?)").bind(v.slug, n + " articles").run(); } catch (e) { console.log("donnees : " + e); }
   }
+  try { const n = await robotIllustrations(env, 8); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('illustrations','toutes',1,?)").bind(n + " illustrations").run(); } catch (e) { console.log("illustrations : " + e); }
   try { const n = await robotPhotos(env, 10); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('visuels','toutes',1,?)").bind(n + " photos posées").run(); return n; } catch (e) { console.log("robot photos : " + e); }
 }
