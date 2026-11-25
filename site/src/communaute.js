@@ -108,7 +108,7 @@ export async function blocCommentaires(env, ville, slug) {
 
 // ----- 🍖 Les barbecs Kokoricool : tout le monde amène son barbec, ses instruments, et on mange ensemble -----
 const APPORTS = { barbec: "🔥 Mon barbecue", grillades: "🍖 Des grillades", salade: "🥗 Une salade", dessert: "🍰 Un dessert", boissons: "🥤 Des boissons", musique: "🎸 Mon instrument", jeux: "🎲 Des jeux", bonnehumeur: "😄 Ma bonne humeur" };
-const ENVIES = { barbec: "🍖 Le Barbec Kokoricool : chacun amène le sien", musique: "🎸 Le Bœuf Kokoricool : on sort les instruments sur l'herbe", marche: "🥾 La Rando casse-dalle Kokoricool : on marche, on pique-nique" };
+const ENVIES = { barbec: "🍖 Un p'tit barbec ? Chacun amène le sien", marche: "🚶 On va marcher ? Balade ensemble, puis casse-dalle", musique: "🎸 Le Bœuf Kokoricool : on sort les instruments sur l'herbe" };
 const QUAND = { printemps: "Au printemps", ete: "Cet été", vite: "Le plus vite possible !" };
 export async function pageBarbecs(env, v, gab) {
   const r = (await env.DB.prepare("SELECT prenom, nb, apporte, envies, cree_le FROM barbecs WHERE ville = ? AND statut = 'publie' ORDER BY cree_le DESC LIMIT 200").bind(v.slug).all()).results;
@@ -116,7 +116,7 @@ export async function pageBarbecs(env, v, gab) {
   const compte = {}; for (const x of r) for (const a of String(x.apporte || "").split(",")) if (APPORTS[a]) compte[a] = (compte[a] || 0) + 1;
   const envies = {}; for (const x of r) for (const a of String(x.envies || "barbec").split(",")) if (ENVIES[a]) envies[a] = (envies[a] || 0) + (x.nb || 1);
   const corps = `<section class="wrap commu" style="padding-block:28px"><p><a href="/${v.slug}" class="retour">← Toute l'actualité de ${esc(v.nom)}</a></p>
-  <h1>🍖 Les rendez-vous Kokoricool</h1><p class="intro">Ici, on ne fait pas que lire l'actu, on se retrouve pour de vrai ! Le Barbec où chacun amène le sien, le Bœuf où on sort les instruments sur l'herbe, la Rando casse-dalle où on marche avant de pique-niquer… Simple comme un dimanche midi, entre gens de ${esc(v.nom)}. <b>Les premiers rendez-vous se préparent : t'es partant ?</b></p>
+  <h1>🍖 Les rendez-vous Kokoricool</h1><p class="intro">Ici, on ne fait pas que lire l'actu, on se retrouve pour de vrai ! Un p'tit barbec où chacun amène le sien, « On va marcher ? » avant un casse-dalle, le Bœuf où on sort les instruments sur l'herbe… Simple comme un dimanche midi, entre gens de ${esc(v.nom)}. <b>Les premiers rendez-vous se préparent : t'es partant ?</b></p>
   <div class="barbec-compteur"><b>${total}</b><span>partant${total > 1 ? "s" : ""} à ${esc(v.nom)}</span></div>
   <div class="envies">${Object.entries(ENVIES).map(([k, t]) => `<div><b>${envies[k] || 0}</b><span>${esc(t)}</span></div>`).join("")}</div>
   <div class="commu-grid"><form class="commu-form" data-api="/api/barbec"><h2>Je suis partant !</h2><input type="hidden" name="ville" value="${v.slug}">
