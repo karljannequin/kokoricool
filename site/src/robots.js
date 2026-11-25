@@ -534,7 +534,7 @@ async function photoSujet(env, v, motcles, articleId) {
 }
 
 export async function robotArticlesVeille(env, v, moderer, max = 4) {
-  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media NOT LIKE 'France 3%' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max).all()).results;
+  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max).all()).results;
   const VIDES = new Set("pour dans avec sans plus elle elles sont cette leur leurs nous vous mais apres avant entre chez tous toute toutes comme quoi quel quelle deux trois sera etre fait faire".split(" "));
   const motsT = (t) => new Set(sansAcc(t).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !VIDES.has(x)));
   const nomsVille = new Set([v.nom, v.nom_officiel, ...String(v.alentours || "").split(",")].filter(Boolean).flatMap((x) => [...motsT(x)]));
