@@ -403,5 +403,6 @@ async function lancerRobots(env, ctx) {
     try { const n = await robotDonnees(env, v, moderer); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('donnees',?,1,?)").bind(v.slug, n + " articles").run(); } catch (e) { console.log("donnees : " + e); }
   }
   try { const n = await robotIllustrations(env, 3); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('illustrations','toutes',1,?)").bind(n + " illustrations").run(); } catch (e) { console.log("illustrations : " + e); }
-  try { const n = await robotPhotos(env, 10); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('visuels','toutes',1,?)").bind(n + " photos posées").run(); return n; } catch (e) { console.log("robot photos : " + e); }
+  // Ancien robot des photos Wikimedia coupé (25/11/2026) : il écrasait les illustrations du sujet
+  if (false) try { const n = await robotPhotos(env, 10); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('visuels','toutes',1,?)").bind(n + " photos posées").run(); return n; } catch (e) { console.log("robot photos : " + e); }
 }
