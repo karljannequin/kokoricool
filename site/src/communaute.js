@@ -2,7 +2,7 @@
 // Tout passe par une modération automatique (IA gratuite de Cloudflare) AVANT publication :
 // jamais d'insulte, de racisme, de discrimination, d'accusation ou de moquerie d'une personne, ni de données personnelles d'autrui.
 // On signale des PROBLÈMES (voirie, propreté, danger…), jamais des personnes. Karl peut tout retirer dans /admin/communaute.
-import { esc } from "./media.js";
+import { esc, iaDisponible } from "./media.js";
 
 export const SCHEMA_COMMU = [
   `CREATE TABLE IF NOT EXISTS signalements (id INTEGER PRIMARY KEY AUTOINCREMENT, ville TEXT NOT NULL, categorie TEXT NOT NULL, lieu TEXT, texte TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'publie', raison TEXT, soutiens INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`,
@@ -32,6 +32,7 @@ export async function moderer(env, texte, contexte) {
   if (/(\+33|0)[1-9](?:[\s.-]?\d{2}){4}/.test(t) && contexte !== "contact") return { ok: false, raison: "Pas de numéro de téléphone dans le texte public." };
   if (/https?:\/\/|www\./i.test(t)) return { ok: false, raison: "Les liens ne sont pas acceptés." };
   if (!env.AI) return { ok: true, raison: "" };
+  if (!(await iaDisponible(env, 15))) return { ok: false, raison: "Modération indisponible pour aujourd'hui (quota), réessayez demain." };
   const consigne = `Tu es le modérateur d'un média local français bienveillant. Contexte : ${contexte}. Refuse le texte s'il contient : une insulte ou un propos grossier visant quelqu'un, du racisme ou une discrimination (origine, religion, sexe, handicap, orientation, âge, apparence), une moquerie d'une personne, une accusation ou une mise en cause d'une personne nommée ou reconnaissable (nom, surnom, adresse, plaque d'immatriculation, commerce nommé accusé de faute), des données personnelles d'autrui, du harcèlement, de la haine, du contenu sexuel, de la publicité ou de l'arnaque, l'incitation à la violence ou à un délit. Accepte les avis francs, les critiques d'une situation, d'un service public ou d'une décision, l'humour bienveillant. Réponds uniquement en JSON : {"ok":true ou false,"raison":"en une phrase courte, en français, adressée à l'auteur"}`;
   for (const m of MODELES) {
     try {

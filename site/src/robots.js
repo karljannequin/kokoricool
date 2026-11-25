@@ -558,7 +558,7 @@ export async function robotArticlesVeille(env, v, moderer, max = 4) {
     const brut = `Informations publiées au sujet de ${v.nom} (${toutes.length} source${toutes.length > 1 ? "s" : ""}). Écris NOTRE article Kokoricool, un vrai article complet qui rassemble tous les faits de ces sources : réécris ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase, ne garde pas leur plan), avec notre angle et notre ton. Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français (gouaille bon enfant, jeux de mots, clins d'œil) : choisis toujours l'angle utile et encourageant (ce qu'on peut faire, la bonne nouvelle, l'initiative), jamais anxiogène, jamais méchant. Titre accrocheur et taquin qui donne envie de cliquer, ponctuation expressive (« ! », « ?! »). N'ajoute AUCUN fait absent des textes ci-dessous ; n'écris jamais « n'a pas commenté », « n'a pas répondu » ni aucune supposition. Fait divers : ne nomme jamais une personne mise en cause. Ajoute dans le JSON un champ "motcles" : 3 mots-clés concrets et visuels pour trouver une photo du sujet, et un champ "commune" : le nom de la commune où se passe l'info.
 ${textes.join("\n\n").slice(0, 11000)}`;
     const ia = await rediger(env, brut, { long: true });
-    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 600) { console.log("veille : article trop court, ignoré"); continue; }
+    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 300) { console.log("veille : article trop court, ignoré"); continue; }
     const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
     if (!m.ok) { console.log("veille refusée : " + m.raison); continue; }
     let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
@@ -676,7 +676,7 @@ export async function robotDonnees(env, v, moderer) {
     if (n >= 6) break;
     if (await dejaVu(env, `donnees:${s.cle}:${v.slug}`)) continue;
     const ia = await rediger(env, `Écris un article Kokoricool sur ${nomV} à partir de ces faits officiels (uniquement eux, n'invente rien, aucun chiffre en plus). Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français. Titre accrocheur avec ponctuation expressive, qui nomme précisément le sujet.\n${s.faits}`, { long: true });
-    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 500) continue;
+    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 300) continue;
     const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
     if (!m.ok) continue;
     let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
@@ -687,7 +687,7 @@ export async function robotDonnees(env, v, moderer) {
   for (const s of sujets) {
     if (await dejaVu(env, `donnees:${s.cle}:${v.slug}:${semaine}`)) continue;
     const ia = await rediger(env, `Écris un article Kokoricool sur ${nomV} à partir de ces faits officiels (uniquement eux, n'invente rien, aucun chiffre en plus). Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français. Titre accrocheur avec ponctuation expressive.\n${s.faits}`, { long: true });
-    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 500) continue;
+    if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 300) continue;
     const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
     if (!m.ok) continue;
     let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
