@@ -60,7 +60,7 @@ const affiche = (a, cls = "", typo = false) => {
   // Plusieurs images possibles par rubrique (elles tournent) ; « |i » = l'étiquette rubrique + ville est déjà dessinée sur l'image (format carré de Karl)
   // 1) L'illustration propre au sujet (générée sans texte), charte « magazine » posée par-dessus (modèle validé par Karl le 25/11/2026) :
   //    logo Kokoricool en haut à gauche, famille en haut à droite, grand titre blanc en bas, trait rouge + commune, « Illustration IA »
-  if (/^art\/ill[23]?-/.test(a.image || "") && !typo) return `<div class="kk-affiche photo v3 r-${esc(a.rubrique || "actu")} ${cls}" style="--img:url('/visuel/${esc(a.image)}')" aria-hidden="true"><span class="ka-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span><span class="ka-fam">${esc(MOT_RUB[a.rubrique] || "Actu")}</span><span class="ka-bas"><span class="ka-titre3">${esc(a.titre)}</span><span class="ka-lieu"><i></i>${esc(lieu)}</span></span><span class="ka-ill">Illustration IA</span></div>`;
+  if (/^art\/ill[23]?-/.test(a.image || "") && !typo) return `<div class="kk-affiche photo v3 r-${esc(a.rubrique || "actu")} ${cls}" style="--img:url('/visuel/${esc(a.image)}')" aria-hidden="true">${enteteFamille(a.rubrique, "sur-image")}<span class="ka-bas"><span class="ka-titre3">${esc(a.titre)}</span></span></div>`;
   const fd = FONDS[a.ville] || {}, choix = [].concat(fd[a.rubrique] || fd["*"] || []), brut = choix.length ? choix[hashS(a.slug || a.titre) % choix.length] : "";
   const integre = /\|i$/.test(brut), img = brut.replace(/\|i$/, "");
   if (img && !typo && lieu === NOMS_VILLES[a.ville]) return `<div class="kk-affiche photo r-${esc(a.rubrique || "actu")} ${integre ? "integre" : "p" + v} ${cls}" style="--img:url('/visuel/${esc(img)}')" aria-hidden="true">${integre ? "" : tamp}<span class="ka-titre">${esc(a.titre)}</span></div>`;
@@ -125,7 +125,7 @@ export async function pageArticle(env, ville, slug, gabarit) {
   const liees = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville = ? AND statut = 'publie' AND slug != ? ORDER BY (rubrique = ?) DESC, publie_le DESC LIMIT 4").bind(ville, slug, a.rubrique).all()).results;
   const corps = `<section class="wrap" style="padding-block:28px;max-width:820px"><p><a href="/${ville}" style="color:var(--rouge);font-weight:700">← Toute l'actualité</a></p>
     <p class="sur" style="margin-top:14px"><a href="/${ville}/rubrique-${esc(a.rubrique)}">${esc((RUBRIQUES[a.rubrique] || "Actualité").split(" · ")[0])}</a></p><h1 style="font-size:clamp(28px,3.6vw,42px);margin:8px 0 12px">${esc(a.titre)}</h1>
-    <figure class="art-img">${affiche(a, "grand")}</figure>
+    <figure class="art-img">${affiche(a, "grand")}</figure>${/^art\/ill/.test(a.image || "") ? `<p class="art-leg">Image d’illustration générée par IA, ce n’est pas une photo de l’événement.</p>` : ""}
     ${a.chapo ? `<p class="chapo" style="font-weight:600">${esc(a.chapo)}</p>` : ""}
     <div style="display:grid;gap:12px;margin-top:16px;font-size:17px">${corpsArticle(a.texte)}</div>
     <p class="meta" style="margin-top:18px">${a.source_url ? `Source : <a href="${esc(a.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(a.source_nom || a.source_url)}</a> · ` : a.source_nom ? `Source : ${esc(a.source_nom)} · ` : ""}Publié ${depuis(a.publie_le)}</p>
