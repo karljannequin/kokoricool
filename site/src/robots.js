@@ -80,7 +80,7 @@ export async function robotVeille(env, v, f = fetch, forceTranche = null) {
         if (/immobilier|seloger|leboncoin|logic-immo|bienici|emploi|indeed|jobs?\b|hellowork|pagesjaunes|entrevue|voici|gala|closer|purepeople/i.test(hote)) continue;
         // Vraiment chez nous : le nom de la ville, ou une commune voisine ET un indice du secteur (département, ville, média local)
         const chezNous = villeSeule.test(sansAccent) || (local.test(sansAccent) && (secteur.test(sansAccent) || MEDIAS_LOCAUX.test(hote)));
-        if (!chezNous && (estBing || s.nom.endsWith("Actualités"))) continue;
+        if (!chezNous) continue; // on ne garde que ce qui se passe chez nous (les flux nationaux ramènent surtout autre chose)
         await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local, resume) VALUES (?,?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, chezNous ? 1 : 0, String(it.texte || "").slice(0, 1500)).run();
       }
     } catch (e) { console.log("veille " + s.nom + " : " + e); }
