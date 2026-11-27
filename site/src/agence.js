@@ -133,7 +133,7 @@ export async function pageAccueil(env, origine) {
 <div class="i-c c3"><b>RI</b><p>Ça, c'est juste parce qu'on aime bien <strong>le riz</strong>.</p></div>
 <div class="i-c c4"><b>COOL</b><p>Parce que la com, ça doit rester <strong>cool</strong>.</p></div>
 </div>
-<div class="i-mot"><div class="i-bloc"><span class="i-sur"><span class="i-sur-hp">${MEGA}</span>La boîte de com</span><div class="i-ligne"><span class="m1">KOK</span><span class="m2">O</span><span class="m3">RI</span><span class="m4">COOL</span></div><div class="i-base"><span class="i-base-t"></span><span class="i-stylo">✒️</span></div></div><span class="i-hp">${MEGA}</span></div></div>
+<div class="i-mot"><div class="i-bloc"><span class="i-sur">La boîte de com</span><div class="i-ligne"><span class="m1">KOK</span><span class="m2">O</span><span class="m3">RI</span><span class="m4">COOL</span></div><div class="i-base"><span class="i-base-t"></span><span class="i-stylo">✒️</span></div></div><span class="i-hp">${MEGA}</span></div></div>
 <style>
 #intro{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity .7s,visibility .7s}
 #intro.fini{opacity:0;visibility:hidden}
@@ -159,7 +159,7 @@ export async function pageAccueil(env, origine) {
 .i-mot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .i-bloc{display:flex;flex-direction:column;align-items:flex-start}
 .i-ligne{font:900 clamp(52px,12vw,190px)/1 Figtree,system-ui,sans-serif;letter-spacing:-.05em;white-space:nowrap}
-.i-sur{display:inline-flex;align-items:center;gap:.45em;font:800 clamp(13px,1.5vw,20px) Figtree,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#0b2a8a;margin:0 0 .3em .3em;opacity:0}
+.i-sur{display:inline-flex;align-items:center;gap:.45em;font:800 clamp(18px,2.5vw,34px) Figtree,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#0b2a8a;margin:0 0 .2em .2em;opacity:0}
 .i-sur-hp{display:inline-block;width:1.6em}.i-sur-hp svg{width:100%;display:block}
 #intro.mot .i-sur{animation:e-haut .6s .9s both}
 .i-base{align-self:center;margin-top:.25em;font:700 clamp(22px,3.2vw,46px)/1.2 Kalam,cursive;color:#d7141a;min-height:1.3em;white-space:nowrap}
@@ -175,6 +175,19 @@ export async function pageAccueil(env, origine) {
 .i-hp{position:fixed!important;width:clamp(28px,5.2vw,84px);top:0;left:0;opacity:0}.i-hp svg{width:100%;display:block}
 #intro .i-hp.pose{animation:i-hp .7s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes i-hp{0%{opacity:0;transform:translateY(-90px) rotate(-40deg) scale(.5)}100%{opacity:1;transform:none}}
+#intro .i-hp.pose.bouge{opacity:1;animation:i-bouge .42s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes i-bouge{from{transform:translateX(-9px) rotate(-12deg)}to{transform:translateX(9px) rotate(12deg)}}
+#intro .i-hp.pose.part{opacity:0;transition:opacity .25s}
+.i-boule{position:absolute;z-index:6;width:clamp(150px,24vw,320px);height:clamp(150px,24vw,320px);left:0;top:calc(50% - clamp(75px,12vw,160px) + 30px);transform:translateX(-120%);animation:i-roule 2.1s linear forwards;pointer-events:none}
+.i-boule>div{width:100%;height:100%;animation:i-rebond 2.1s ease-in-out forwards}
+.i-boule svg{width:100%;height:100%;display:block;animation:i-tourne 2.1s linear forwards;filter:drop-shadow(0 18px 10px rgba(110,82,48,.25))}
+@keyframes i-roule{to{transform:translateX(calc(100vw + 20%))}}
+@keyframes i-rebond{0%,30%,62%,100%{transform:none;animation-timing-function:ease-out}15%{transform:translateY(-70px);animation-timing-function:ease-in}46%{transform:translateY(-40px);animation-timing-function:ease-in}81%{transform:translateY(-22px)}}
+@keyframes i-tourne{to{transform:rotate(1000deg)}}
+.i-sable{position:absolute;z-index:5;border-radius:50%;background:radial-gradient(circle,rgba(201,168,118,.75),rgba(201,168,118,0) 70%);pointer-events:none;animation:i-sable 1.3s ease-out forwards}
+@keyframes i-sable{from{transform:scale(.4);opacity:1}to{transform:scale(2.2) translateY(-40px);opacity:0}}
+#intro.balaye .i-bloc{animation:i-balaye .95s .5s linear forwards}
+@keyframes i-balaye{from{clip-path:inset(-30% -5% -30% 0)}to{clip-path:inset(-30% -5% -30% 105%)}}
 #intro.boum .i-mot{animation:i-boum .9s cubic-bezier(.3,0,.2,1) forwards}#intro.boum{background:#fff}
 @keyframes i-boum{0%{transform:scale(1)}25%{transform:scale(1.18) rotate(-2deg)}45%{transform:scale(.96)}100%{transform:scale(3.2);opacity:0;filter:blur(6px)}}
 .conf{position:fixed;top:50%;left:50%;width:14px;height:14px;border-radius:3px;z-index:120;pointer-events:none;animation:conf 1.4s cubic-bezier(.15,.8,.3,1) forwards}
@@ -196,9 +209,16 @@ at(11500,function(){g.classList.add('aspire')});at(12000,function(){i.classList.
 at(13000,function(){var t=i.querySelector('.m3').firstChild,hp=i.querySelector('.i-hp'),r=document.createRange();r.setStart(t,1);r.setEnd(t,2);var b=r.getBoundingClientRect(),w=hp.getBoundingClientRect().width||60;hp.style.left=(b.left+b.width/2-w/2)+'px';hp.style.top=(b.top-w*0.95)+'px';hp.classList.add('pose')});
 // la baseline s'écrit au stylo
 at(13300,function(){i.classList.add('ecrit');var el=i.querySelector('.i-base-t'),txt="Faites du bruit, pas des dépenses !",k=0;(function w(){el.textContent=txt.slice(0,++k);if(k<txt.length)T.push(setTimeout(w,k%6?55:95));else T.push(setTimeout(function(){i.classList.remove('ecrit')},300))})()});
-at(16300,function(){i.classList.add('boum');var cols=['#d7141a','#0b2a8a','#ffffff','#ffd23a'];for(var k=0;k<90;k++){var c=document.createElement('i');c.className='conf';var a=Math.random()*6.283,d=200+Math.random()*700;c.style.setProperty('--x',Math.cos(a)*d+'px');c.style.setProperty('--y',Math.sin(a)*d+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.background=cols[k%4];if(k%4==2)c.style.boxShadow='0 0 0 1px #cdd5e6';c.style.animationDelay=(Math.random()*.15)+'s';document.body.appendChild(c);setTimeout(function(x){return function(){x.remove()}}(c),1800)}
-  var o=document.createElement('div');o.className='onde';o.innerHTML='<b>KOKORICOOL !</b>';document.body.appendChild(o);setTimeout(function(){o.remove()},1200)});
-at(17200,fin)})();</script>
+at(13800,function(){i.querySelector('.i-hp').classList.add('bouge')});
+// on laisse le haut-parleur se dandiner, puis une boule de poussière du désert traverse et balaie le nom
+at(18000,function(){var NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg'),cols=['#8a6a3f','#b48a55','#6e5230','#c9a876'];sv.setAttribute('viewBox','-110 -110 220 220');
+  for(var k=0;k<85;k++){var a1=Math.random()*6.283,a2=a1+1+Math.random()*2.5,r1=30+Math.random()*72,r2=30+Math.random()*72,cr=Math.random()*90,ca=Math.random()*6.283,pa=document.createElementNS(NS,'path');
+    pa.setAttribute('d','M'+(Math.cos(a1)*r1).toFixed(1)+' '+(Math.sin(a1)*r1).toFixed(1)+' Q'+(Math.cos(ca)*cr).toFixed(1)+' '+(Math.sin(ca)*cr).toFixed(1)+' '+(Math.cos(a2)*r2).toFixed(1)+' '+(Math.sin(a2)*r2).toFixed(1));
+    pa.setAttribute('fill','none');pa.setAttribute('stroke',cols[k%4]);pa.setAttribute('stroke-width',(1.5+Math.random()*2.5).toFixed(1));pa.setAttribute('stroke-linecap','round');sv.appendChild(pa)}
+  var bo=document.createElement('div');bo.className='i-boule';var inn=document.createElement('div');inn.appendChild(sv);bo.appendChild(inn);i.appendChild(bo);i.classList.add('balaye');
+  T.push(setTimeout(function(){i.querySelector('.i-hp').classList.add('part')},1000));
+  var n=0,id=setInterval(function(){var r=sv.getBoundingClientRect();if(++n>34){clearInterval(id);return}var d=document.createElement('i'),z=r.width*(.5+Math.random()*.6);d.className='i-sable';d.style.width=d.style.height=z+'px';d.style.left=(r.left+r.width*.2-z/2)+'px';d.style.top=(r.bottom-z*.6)+'px';i.appendChild(d);setTimeout(function(){d.remove()},1400)},60)});
+at(20200,fin)})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
 .k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
