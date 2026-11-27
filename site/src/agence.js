@@ -183,8 +183,35 @@ main.secoue{animation:kok-secoue .45s}
 <p style="margin-top:26px"><a class="btn bleu" href="/contact">Parlons de votre projet</a></p>
 <p class="k-texte" style="color:var(--encre);margin-top:34px;font-size:clamp(16px,1.8vw,21px)">On ne fait pas de <b>vidéo</b> ni de <b>reportage en hauteur</b>.<br><span style="color:var(--doux)">Pourquoi ? La vidéo, ça nous gonfle. Et la hauteur… on a le vertige. Pour tout le reste, on est dispo !</span></p></div></section>
 
-<section><div class="wrap"><p class="sur">Le menu de la maison</p><h2>On fait tout votre marketing. Sauf la vidéo.</h2>
-<div class="menu-coq">${SERVICES.map((s) => `<a href="/${s.slug}"><span style="font-size:26px">${s.ico}</span><b>${esc(s.court)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>
+<style>
+.savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sf{border:2px solid #0b1a3f;border-radius:20px;padding:22px;background:#fff;box-shadow:6px 6px 0 #0b1a3f;display:flex;flex-direction:column;gap:8px}
+.sf .t{font:900 21px/1.15 Figtree,sans-serif;color:#0b2a8a}.sf .q{font:800 13px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#d7141a}
+.sf ul{margin:4px 0 0;padding-left:18px;color:var(--encre);font-size:15px}.sf li{margin:3px 0}
+.sf .preuve{margin-top:auto;padding-top:10px;border-top:1px dashed #cdd5e6;font-size:14px;color:var(--doux)}.sf .preuve a{color:#0b2a8a;font-weight:800}
+.realis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.re{background:#0b1a3f;color:#fff;border-radius:20px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:transform .15s}.re:hover{transform:translateY(-4px)}
+.re b{font:900 22px Figtree,sans-serif}.re span{font-size:15px;opacity:.88}.re em{font-style:normal;margin-top:auto;padding-top:8px;font:800 13px Figtree,sans-serif;color:#ffd23a}
+@media (max-width:900px){.savoir,.realis{grid-template-columns:1fr 1fr}}@media (max-width:560px){.savoir,.realis{grid-template-columns:1fr}}
+</style>
+<section><div class="wrap"><p class="sur">Ce qu'on sait faire (pour de vrai)</p><h2>Pas de blabla : voilà ce qu'on fabrique.</h2>
+<div class="savoir">
+<div class="sf"><span class="q">💻 Sites internet</span><span class="t">Des sites rapides, beaux sur téléphone, qui font venir des clients</span><ul><li>Site vitrine, e-commerce, réservation</li><li>Back-office simple pour tout modifier vous-même</li><li>Hébergement rapide et sécurisé</li></ul><span class="preuve">La preuve : <a href="https://yellowimmo.fr/" target="_blank" rel="noopener">Yellow Immo</a>, <a href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener">Hébergements insolites</a>, <a href="https://www.speedypizz.fr/" target="_blank" rel="noopener">Speedy Pizz</a></span></div>
+<div class="sf"><span class="q">🔎 Référencement Google</span><span class="t">Être trouvé quand on vous cherche, près de chez vous</span><ul><li>Pages par ville et par service, générées automatiquement</li><li>Fiche Google et collecte d'avis</li><li>Blog qui s'écrit tout seul chaque jour</li></ul><span class="preuve">La preuve : ce site, avec plus de 1 000 pages et un article par jour</span></div>
+<div class="sf"><span class="q">⚙️ Automatisation</span><span class="t">Ce qui peut tourner tout seul tourne tout seul</span><ul><li>Relances clients, rappels, e-mails automatiques</li><li>Robots qui collectent et publient l'info</li><li>Outils sur mesure pour vos équipes (QR codes, pointage, check-lists)</li></ul><span class="preuve">La preuve : <a href="https://controlator.fr/" target="_blank" rel="noopener">CONTROLATOR</a></span></div>
+<div class="sf"><span class="q">🎮 Jeux et fidélité</span><span class="t">Faire revenir vos clients en les faisant gagner</span><ul><li>Jeux-concours et roue des cadeaux par QR code</li><li>Récupération des contacts clients (RGPD)</li><li>Campagnes pour chaque fête de l'année</li></ul><span class="preuve">La preuve : <a href="https://zebooster.fr/" target="_blank" rel="noopener">ZeBooster</a></span></div>
+<div class="sf"><span class="q">🎨 Visuels et réseaux sociaux</span><span class="t">Des visuels qui claquent, à votre charte, prêts à publier</span><ul><li>Logo, charte, flyers, affiches</li><li>Visuels de publications et de pub</li><li>Calendrier de publications</li></ul><span class="preuve">La preuve : tous les visuels de nos sites et de nos campagnes</span></div>
+<div class="sf"><span class="q">✉️ E-mails, SMS et pub</span><span class="t">Le bon message, au bon moment, à la bonne personne</span><ul><li>Newsletters et campagnes e-mail</li><li>SMS de rappel et d'offres</li><li>Publicité Facebook, Instagram et Google ciblée sur votre zone</li></ul><span class="preuve">Pour vous, comme pour nos propres activités</span></div>
+</div></div></section>
+<section style="background:var(--fond)"><div class="wrap"><p class="sur">Nos réalisations</p><h2>On se l'applique d'abord à nous-mêmes</h2><p style="color:var(--doux);font-size:17px;max-width:760px">Avant de vous le vendre, on l'a construit pour nos propres entreprises. Allez voir, c'est en ligne.</p>
+<div class="realis">
+<a class="re" href="https://zebooster.fr/" target="_blank" rel="noopener"><b>ZeBooster</b><span>Jeux-concours par QR code pour les commerçants : plus d'avis, plus de contacts, des clients qui reviennent.</span><em>Voir le site →</em></a>
+<a class="re" href="https://controlator.fr/" target="_blank" rel="noopener"><b>CONTROLATOR</b><span>Pointage, check-lists et suivi des équipes par QR code, avec alertes et archives automatiques.</span><em>Voir le site →</em></a>
+<a class="re" href="https://yellowimmo.fr/" target="_blank" rel="noopener"><b>Yellow Immo</b><span>Site d'un réseau immobilier : agents, annonces, demandes dirigées vers le bon agent.</span><em>Voir le site →</em></a>
+<a class="re" href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener"><b>Hébergements insolites</b><span>Site de réservation de gîtes insolites près de Vendôme.</span><em>Voir le site →</em></a>
+<a class="re" href="https://www.speedypizz.fr/" target="_blank" rel="noopener"><b>Speedy Pizz &amp; Co</b><span>Site et com d'une pizzeria : commandes, fidélité, avis Google.</span><em>Voir le site →</em></a>
+<a class="re" href="/blog"><b>Ce site</b><span>Plus de 1 000 pages de référencement et un blog qui s'écrit tout seul chaque jour.</span><em>Voir le blog →</em></a>
+</div></div></section>
 ${arts.length ? `<section style="background:var(--fond)"><div class="wrap"><p class="sur">Actu &amp; blog</p><h2>Les conseils du matin</h2><div class="blog-grille">${arts.map(carteArt).join("")}</div><p style="margin-top:18px"><a class="btn bleu" href="/blog">Tout le blog</a></p></div></section>` : ""}
 <section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
 `;
