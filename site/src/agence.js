@@ -326,9 +326,8 @@ export async function robotBlog(env, force = false) {
   for (const [cat, q] of SUJETS_BLOG) {
     const cle = "blog-sujet:" + slugify(q);
     if (await env.DB.prepare("SELECT 1 FROM robot_vus WHERE cle = ?").bind(cle).first()) continue;
-    await env.DB.prepare("INSERT OR IGNORE INTO robot_vus (cle) VALUES (?)").bind(cle).run();
     const id = await publierBlog(env, await ecrireBlog(env, `Sujet de l'article (catégorie ${cat}) : ${q}\nÉcris le guide pratique qui répond le mieux à cette question pour un commerçant ou un artisan français.`), null);
-    if (id) n++;
+    if (id) { n++; await env.DB.prepare("INSERT OR IGNORE INTO robot_vus (cle) VALUES (?)").bind(cle).run(); } // sujet gardé pour demain si le quota du jour est atteint
     break;
   }
   // 2) L'actu du marketing : un article d'une source fiable, réécrit avec nos mots et cité
