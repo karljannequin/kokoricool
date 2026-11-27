@@ -159,7 +159,7 @@ export default {
       const H = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" };
       const o = url.origin, p = url.pathname.replace(/\/+$/, "") || "/";
       if (request.method === "GET") {
-        if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o), { headers: H }); }
+        if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
         if (p === "/blog") return new Response(await agBlog(env, o, url.searchParams.get("cat")), { headers: H });
         let mm = p.match(/^\/blog\/([a-z0-9-]{1,90})$/); if (mm) { const r = await agArticle(env, mm[1], o); if (r) return new Response(r, { headers: H }); }
