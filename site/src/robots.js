@@ -781,3 +781,81 @@ export async function robotIllustrations(env, max = 8, rubrique = null) {
   }
   return n;
 }
+
+// ===== L'agenda des sorties (Karl, 27/11/2026) : agenda officiel des offices de tourisme (plateforme Tourinsoft) =====
+// Source réglée dans la table `sources` (type 'agenda-tourinsoft', url = point d'accès de recherche, nom = « Office de tourisme … »,
+// paramètres syndication et règle d'affichage dans l'url). Aucune IA : fiches rédigées par modèle (gratuit).
+// Le robots.txt du site demande 10 s entre deux pages : on respecte (liste 1 fois par jour, 5 fiches détaillées par passage).
+const MOIS = { janvier: 0, fevrier: 1, mars: 2, avril: 3, mai: 4, juin: 5, juillet: 6, aout: 7, septembre: 8, octobre: 9, novembre: 10, decembre: 11 };
+function dateFr(j, m, a) { const mi = MOIS[sansAcc(m)]; if (mi === undefined) return null; const now = new Date(); let an = a ? Number(a) : now.getUTCFullYear(); if (!a && mi < now.getUTCMonth() - 1) an++; return `${an}-${String(mi + 1).padStart(2, "0")}-${String(Number(j)).padStart(2, "0")}`; }
+function plageFr(t) {
+  const s = sansAcc(t).replace(/\s+/g, " ");
+  let m = s.match(/du (\d{1,2}) ?([a-z]*) ?(\d{4})? au (\d{1,2}) ([a-z]+) ?(\d{4})?/);
+  if (m) { const fin = dateFr(m[4], m[5], m[6]); const deb = dateFr(m[1], m[2] || m[5], m[3] || (m[6] && (m[2] || m[5]) === m[5] ? m[6] : undefined)); return [deb, fin]; }
+  m = s.match(/(\d{1,2}) ([a-z]+) ?(\d{4})?/);
+  if (m) { const d = dateFr(m[1], m[2], m[3]); return [d, d]; }
+  return [null, null];
+}
+const txtH = (s) => String(s || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&#0?39;|&rsquo;/g, "’").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&eacute;/g, "é").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function robotAgenda(env, v, parPassage = 5) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS evenements (url TEXT PRIMARY KEY, ville TEXT NOT NULL, titre TEXT NOT NULL, quand TEXT, date_debut TEXT, date_fin TEXT, commune TEXT, categorie TEXT, image TEXT,
+    description TEXT, horaires TEXT, prix TEXT, adresse TEXT, contact TEXT, source TEXT, detail INTEGER NOT NULL DEFAULT 0, article_id INTEGER, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`).run();
+  const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'agenda-tourinsoft'").bind(v.slug).all()).results;
+  let nouveaux = 0, fiches = 0, articles = 0;
+  for (const s of sources) {
+    // 1) La liste (une fois par jour) : toutes les pages
+    if (!(await dejaVu(env, `agenda-liste:${s.url}:${new Date().toISOString().slice(0, 10)}`))) {
+      for (let p = 1; p <= 15; p++) {
+        let d; try { const r = await fetch(s.url + "&page=" + p, { headers: UA }); if (!r.ok) break; d = await r.json(); } catch (e) { break; }
+        const cards = [...String(d.cards || "").matchAll(/tourinsoft-card__link" href="([^"]+)"[\s\S]*?(?:data-lazy-src|src)="(https:[^"]+?\.(?:jpe?g|png|webp))"[\s\S]*?content-range">\s*([\s\S]*?)\s*<\/span>[\s\S]*?content-title">([\s\S]*?)<\/h3>[\s\S]*?content-content">([\s\S]*?)<\/p>(?:[\s\S]*?content-location">([\s\S]*?)<\/span>)?/g)];
+        if (!cards.length) break;
+        for (const c of cards) {
+          const [deb, fin] = plageFr(txtH(c[3]));
+          const r = await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, quand, date_debut, date_fin, commune, categorie, image, source) VALUES (?,?,?,?,?,?,?,?,?,?)")
+            .bind(c[1], v.slug, txtH(c[4]).slice(0, 200), txtH(c[3]), deb, fin, txtH(c[6] || "").replace(/-/g, " ").replace(/\b\w/g, (x) => x.toUpperCase()), txtH(c[5]), c[2], s.nom).run();
+          nouveaux += r.meta?.changes || 0;
+        }
+        await attendre(10000);
+      }
+    }
+    // 2) Les fiches détaillées : 5 par passage, 10 s d'écart
+    const aFaire = (await env.DB.prepare("SELECT * FROM evenements WHERE ville = ? AND detail = 0 AND (date_fin IS NULL OR date_fin >= date('now')) ORDER BY date_debut LIMIT ?").bind(v.slug, parPassage).all()).results;
+    for (const e of aFaire) {
+      try {
+        const h = await (await fetch(e.url, { headers: UA })).text();
+        const txtN = (s) => String(s || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/g, "").replace(/<[^>]+>/g, "\n").replace(/&nbsp;/g, " ").replace(/&#0?39;|&rsquo;/g, "’").replace(/&amp;/g, "&").replace(/&quot;/g, '"').split("\n").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
+        const bloc = (cls) => { const i = h.indexOf('class="' + cls); return i < 0 ? "" : txtN(h.slice(i, i + 4000).replace(/^[^>]*>/, "")); };
+        const about = bloc("tourinsoft-activity-detail-about__description");
+        const desc = about.split(/\n(?:Prix|Ouverture|Tarifs?)\n/)[0].slice(0, 1500);
+        const ouv = ((about + "\n" + bloc("tourinsoft-activity-detail-opening")).match(/Ouverture\n([\s\S]*?)(?:\nÀ partir|\nFermé|\nOuvert aujourd|\nVoir l|\nAdresse|\nPrix|$)/) || [])[1] || "";
+        const prix = ((about + "\n" + bloc("tourinsoft-activity-detail-rates")).match(/Prix\n(?:Prix\n)?([\s\S]*?)(?:\nOuverture|\nÀ partir|$)/) || [])[1] || (/gratuit/i.test(h) ? "Gratuit" : "");
+        const adr = (bloc("tourinsoft-activity-aside__map-details").match(/Adresse\n([\s\S]*?)(?:\nContact|\nMail|\nÀ propos|\nT[ée]l|$)/) || [])[1] || "";
+        const tel = (h.match(/href="tel:([^"]+)"/) || [])[1] || "";
+        await env.DB.prepare("UPDATE evenements SET description = ?, horaires = ?, prix = ?, adresse = ?, contact = ?, detail = 1 WHERE url = ?")
+          .bind(desc, ouv.replace(/\s*\n\s*/g, " ").trim().slice(0, 300), prix.replace(/\s*\n\s*/g, " ").replace(/Prix\s*/, "").trim().slice(0, 200), adr.replace(/\s*\n\s*/g, ", ").trim().slice(0, 250), tel, e.url).run();
+        fiches++;
+      } catch (err) { await env.DB.prepare("UPDATE evenements SET detail = 1 WHERE url = ?").bind(e.url).run(); }
+      await attendre(10000);
+    }
+    // 3) Une fiche Kokoricool (article « Agenda Sorties ») par événement à venir, rédigée par modèle (sans IA)
+    const prets = (await env.DB.prepare("SELECT * FROM evenements WHERE ville = ? AND detail = 1 AND article_id IS NULL AND (date_fin IS NULL OR date_fin >= date('now')) ORDER BY date_debut LIMIT 60").bind(v.slug).all()).results;
+    for (const e of prets) {
+      const noms = [v.nom, ...String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean)];
+      const lieu = noms.find((n) => sansAcc(n).replace(/[^a-z]/g, "") === sansAcc(e.commune || "").replace(/[^a-z]/g, "")) || e.commune || v.nom;
+      const quand = e.quand ? e.quand.replace(/^Le /, "le ").replace(/^Du /, "du ") : "";
+      const accroches = ["Notez-le dans l'agenda !", "Une bonne idée de sortie près de chez vous !", "On y va ?", "À ne pas rater !", "Ça vous tente ?"];
+      const acc = accroches[e.titre.length % accroches.length];
+      const desc = String(e.description || "").split("\n").filter((x) => x.length > 25 && !/@|https?:|\b0\d([ .]?\d\d){4}\b/.test(x)).slice(0, 3).join(" ").slice(0, 600);
+      const chapo = `${e.titre} : rendez-vous à ${lieu}${quand ? ", " + quand : ""}. ${acc}`;
+      const pratique = [quand && `- Quand : ${quand}${e.horaires ? " · " + e.horaires : ""}`, `- Où : ${e.adresse || lieu}`, e.prix && `- Tarif : ${e.prix}`, e.contact && `- Renseignements : ${e.contact}`].filter(Boolean).join("\n");
+      const texte = `${desc ? "## Au programme\n" + desc + "\n\n" : ""}## En pratique\n${pratique}\n\nInformations publiées par ${e.source || "l'office de tourisme"} : vérifiez les horaires avant de vous déplacer.\n\nEt vous, vous y allez ? Dites-le en commentaire !`;
+      let slug = slugify(e.titre + "-" + lieu + (e.date_debut ? "-" + e.date_debut : "")); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
+      const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, publie_le, motcles) VALUES (?,?,?,?,?,?,?,?,?,?, datetime('now'), ?)")
+        .bind(v.slug, slug, "sorties", `${e.titre} à ${lieu}`.slice(0, 140), chapo.slice(0, 400), texte, e.source || "Office de tourisme", e.url, "publie", "robot:agenda", e.titre).run();
+      await env.DB.prepare("UPDATE evenements SET article_id = ? WHERE url = ?").bind(ins.meta.last_row_id, e.url).run();
+      articles++;
+    }
+  }
+  return { nouveaux, fiches, articles };
+}

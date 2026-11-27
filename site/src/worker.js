@@ -2,7 +2,7 @@
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, blocPratique } from "./robots.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, blocAccueilV2, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
@@ -208,6 +208,7 @@ export default {
         }
         return Response.json(out);
       }
+      if (tr && tr.startsWith("agenda")) { const out = {}; for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) out[v.slug] = await robotAgenda(env, v, Number(tr.split(":")[1]) || 5); return Response.json(out); }
       if (tr === "tuiles") { // images des 5 tuiles du haut (sans texte, sujet seul)
         const T = { agenda: "festive outdoor summer evening concert in a French village square, string lights, musicians on a small stage seen from behind the crowd", barbec: "friendly outdoor barbecue in a green park, grill with sausages and vegetables, picnic table with salads and drinks, hands serving food", marche: "group of friends hiking seen from behind on a countryside path among wheat fields, backpacks, sunny day, picnic basket", boeuf: "acoustic guitars, a violin and a djembe drum resting on green grass in a park at golden hour, picnic blanket" };
         const out = {};
@@ -399,6 +400,7 @@ async function lancerRobots(env, ctx) {
       attendre(tache("carburant", () => robotCarburant(env, v)));
       attendre(tache("veille", async () => { await robotVeille(env, v); return robotArticlesVeille(env, v, moderer, 6); }));
       attendre(tache("assos", () => robotAssos(env, v)));
+      attendre(tache("agenda", () => robotAgenda(env, v)));
       if (!(await env.DB.prepare("SELECT 1 FROM photos WHERE ville = ? LIMIT 1").bind(v.slug).first()) || new Date().getUTCDate() === 15) attendre(tache("photos", () => robotStockPhotos(env, v)));
       attendre(tache("marches", () => robotMarches(env, v)));
       attendre(tache("histoire", async () => { if (!(await env.DB.prepare("SELECT 1 FROM patrimoine WHERE ville = ? LIMIT 1").bind(v.slug).first())) await robotPatrimoine(env, v); return robotHistoire(env, v); }));
