@@ -90,7 +90,7 @@ export function gabarit({ titre, description, chemin, corps, origine, ld }) {
 <link rel="icon" href="/img/pin.webp"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800;900&family=Inter:wght@400;600;700&family=Roboto+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>${CSS}</style>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body>
 <header class="top"><div class="wrap"><a href="/" style="text-decoration:none"><div>${LOGO}</div><div class="base">Agence de com · Sites · Visuels · Réseaux · <b>100 % français</b></div></a>
-<nav class="menu"><a href="/creation-site-internet">Sites</a><a href="/referencement-seo">Référencement</a><a href="/community-manager-reseaux-sociaux">Réseaux sociaux</a><a href="/campagne-emailing">E-mails &amp; SMS</a><a href="/blog">Actu &amp; blog</a><a class="cta" href="/contact">Parlons-en</a></nav></div></header>
+<nav class="menu"><a href="/blog">Actu &amp; blog</a><a class="cta" href="/contact">Parlons-en</a></nav></div></header>
 <main>${corps}</main>${piedDePage()}</body></html>`;
 }
 
