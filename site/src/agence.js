@@ -241,7 +241,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-<section class="k-acte a4 vu" style="min-height:78vh"><div><div class="k-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${MEGA}</span></span><span class="lk-r">cool</span></div>
+<section class="k-acte a4 vu" style="min-height:78vh"><div>
 <p class="k-texte" style="color:var(--encre)">L'agence de com qui fait chanter vos clients.<br><span style="color:var(--doux);font-size:.8em">Sites · Google · Visuels · Réseaux · Pub · E-mails · SMS · Automatisation</span></p>
 <p style="margin-top:26px"><a class="btn bleu" href="/contact">Parlons de votre projet</a></p>
 <p class="k-texte" style="color:var(--encre);margin-top:34px;font-size:clamp(16px,1.8vw,21px)">On ne fait pas de <b>vidéo</b> ni de <b>reportage en hauteur</b>.<br><span style="color:var(--doux)">Pourquoi ? La vidéo, ça nous gonfle. Et la hauteur… on a le vertige. Pour tout le reste, on est dispo !</span></p></div></section>
