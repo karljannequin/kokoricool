@@ -133,7 +133,7 @@ export async function pageAccueil(env, origine) {
 <div class="i-c c3"><b>RI</b><p>Ça, c'est juste parce qu'on aime bien <strong>le riz</strong>.</p></div>
 <div class="i-c c4"><b>COOL</b><p>Parce que la com, ça doit rester <strong>cool</strong>.</p></div>
 </div>
-<div class="i-mot"><div class="i-bloc"><span class="i-sur">La boîte de com</span><div class="i-ligne"><span class="m1">KOK</span><span class="m2">O</span><span class="m3">RI</span><span class="m4">COOL</span></div><div class="i-base"><span class="i-base-t"></span><span class="i-stylo">✒️</span></div></div><span class="i-hp">${MEGA}</span></div></div>
+<div class="i-mot"><div class="i-bloc"><span class="i-sur">La boîte de com</span><div class="i-ligne"><span class="m1">KOK</span><span class="m2">O</span><span class="m3">RI</span><span class="m4">COOL</span></div><div class="i-base"><span class="i-base-t"></span></div></div><span class="i-hp">${MEGA}</span></div></div>
 <style>
 #intro{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity .7s,visibility .7s}
 #intro.fini{opacity:0;visibility:hidden}
@@ -162,7 +162,7 @@ export async function pageAccueil(env, origine) {
 .i-sur{display:inline-flex;align-items:center;gap:.45em;font:800 clamp(18px,2.5vw,34px) Figtree,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#0b2a8a;margin:0 0 .2em .2em;opacity:0}
 .i-sur-hp{display:inline-block;width:1.6em}.i-sur-hp svg{width:100%;display:block}
 #intro.mot .i-sur{animation:e-haut .6s .9s both}
-.i-base{align-self:center;margin-top:.25em;font:700 clamp(22px,3.2vw,46px)/1.2 Kalam,cursive;color:#d7141a;min-height:1.3em;white-space:nowrap}
+.i-base{align-self:center;margin-top:.25em;font:800 clamp(20px,2.8vw,40px)/1.2 Figtree,system-ui,sans-serif;letter-spacing:-.01em;color:#d7141a;min-height:1.3em;white-space:nowrap}
 .i-stylo{display:inline-block;opacity:0;margin-left:.1em;transform:rotate(-15deg)}#intro.ecrit .i-stylo{opacity:1;animation:i-stylo .25s infinite alternate}
 @keyframes i-stylo{to{transform:rotate(-5deg) translateY(-3px)}}
 .i-mot span{display:inline-block;opacity:0}.i-mot .i-base-t,.i-mot .i-sur-hp{opacity:1}
