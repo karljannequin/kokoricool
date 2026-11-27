@@ -198,7 +198,7 @@ at(11500,function(){g.classList.add('aspire')});at(12000,function(){i.classList.
 // le haut-parleur se pose pile au-dessus du « I » de RI
 at(13000,function(){var t=i.querySelector('.m3').firstChild,hp=i.querySelector('.i-hp'),r=document.createRange();r.setStart(t,1);r.setEnd(t,2);var b=r.getBoundingClientRect(),w=hp.getBoundingClientRect().width||60;hp.style.left=(b.left+b.width/2-w/2)+'px';hp.style.top=(b.top-w*0.95)+'px';hp.classList.add('pose')});
 // la baseline s'écrit au stylo
-at(13300,function(){i.classList.add('ecrit');var el=i.querySelector('.i-base-t'),txt="Faites du bruit, pas des dépenses !",k=0;(function w(){el.textContent=txt.slice(0,++k);if(k<txt.length)T.push(setTimeout(w,k%6?55:95));else T.push(setTimeout(function(){i.classList.remove('ecrit')},300))})()});
+at(13300,function(){i.classList.add('ecrit');var el=i.querySelector('.i-base-t'),txt="Vous ne passez plus inaperçu !",k=0;(function w(){el.textContent=txt.slice(0,++k);if(k<txt.length)T.push(setTimeout(w,k%6?55:95));else T.push(setTimeout(function(){i.classList.remove('ecrit')},300))})()});
 at(13800,function(){i.querySelector('.i-hp').classList.add('bouge')});
 // 2 secondes après, le nom tombe en miettes au sol, puis fondu vers l'accueil
 at(17600,function(){var H=window.innerHeight,els=[i.querySelector('.i-sur'),i.querySelector('.i-base-t')].concat([].slice.call(i.querySelectorAll('.i-ligne span')));
