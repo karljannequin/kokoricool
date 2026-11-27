@@ -175,19 +175,9 @@ export async function pageAccueil(env, origine) {
 .i-hp{position:fixed!important;width:clamp(28px,5.2vw,84px);top:0;left:0;opacity:0}.i-hp svg{width:100%;display:block}
 #intro .i-hp.pose{animation:i-hp .7s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes i-hp{0%{opacity:0;transform:translateY(-90px) rotate(-40deg) scale(.5)}100%{opacity:1;transform:none}}
-#intro .i-hp.pose.bouge{opacity:1;animation:i-bouge .42s ease-in-out infinite alternate;transform-origin:50% 90%}
-@keyframes i-bouge{from{transform:translateX(-9px) rotate(-12deg)}to{transform:translateX(9px) rotate(12deg)}}
-#intro .i-hp.pose.part{opacity:0;transition:opacity .25s}
-.i-boule{position:absolute;z-index:6;width:clamp(150px,24vw,320px);height:clamp(150px,24vw,320px);left:0;top:calc(50% - clamp(75px,12vw,160px) + 30px);transform:translateX(-120%);animation:i-roule 2.1s linear forwards;pointer-events:none}
-.i-boule>div{width:100%;height:100%;animation:i-rebond 2.1s ease-in-out forwards}
-.i-boule svg{width:100%;height:100%;display:block;animation:i-tourne 2.1s linear forwards;filter:drop-shadow(0 18px 10px rgba(110,82,48,.25))}
-@keyframes i-roule{to{transform:translateX(calc(100vw + 20%))}}
-@keyframes i-rebond{0%,30%,62%,100%{transform:none;animation-timing-function:ease-out}15%{transform:translateY(-70px);animation-timing-function:ease-in}46%{transform:translateY(-40px);animation-timing-function:ease-in}81%{transform:translateY(-22px)}}
-@keyframes i-tourne{to{transform:rotate(1000deg)}}
-.i-sable{position:absolute;z-index:5;border-radius:50%;background:radial-gradient(circle,rgba(201,168,118,.75),rgba(201,168,118,0) 70%);pointer-events:none;animation:i-sable 1.3s ease-out forwards}
-@keyframes i-sable{from{transform:scale(.4);opacity:1}to{transform:scale(2.2) translateY(-40px);opacity:0}}
-#intro.balaye .i-bloc{animation:i-balaye .95s .5s linear forwards}
-@keyframes i-balaye{from{clip-path:inset(-30% -5% -30% 0)}to{clip-path:inset(-30% -5% -30% 105%)}}
+#intro .i-hp.pose.bouge{opacity:1;animation:i-bouge 1.8s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes i-bouge{0%,100%{transform:rotate(0)}25%{transform:rotate(6deg)}75%{transform:rotate(-6deg)}}
+.i-mot span.ch{opacity:1;display:inline-block}.miette{position:absolute;z-index:6;border-radius:2px;pointer-events:none}
 #intro.boum .i-mot{animation:i-boum .9s cubic-bezier(.3,0,.2,1) forwards}#intro.boum{background:#fff}
 @keyframes i-boum{0%{transform:scale(1)}25%{transform:scale(1.18) rotate(-2deg)}45%{transform:scale(.96)}100%{transform:scale(3.2);opacity:0;filter:blur(6px)}}
 .conf{position:fixed;top:50%;left:50%;width:14px;height:14px;border-radius:3px;z-index:120;pointer-events:none;animation:conf 1.4s cubic-bezier(.15,.8,.3,1) forwards}
@@ -210,15 +200,17 @@ at(13000,function(){var t=i.querySelector('.m3').firstChild,hp=i.querySelector('
 // la baseline s'écrit au stylo
 at(13300,function(){i.classList.add('ecrit');var el=i.querySelector('.i-base-t'),txt="Faites du bruit, pas des dépenses !",k=0;(function w(){el.textContent=txt.slice(0,++k);if(k<txt.length)T.push(setTimeout(w,k%6?55:95));else T.push(setTimeout(function(){i.classList.remove('ecrit')},300))})()});
 at(13800,function(){i.querySelector('.i-hp').classList.add('bouge')});
-// on laisse le haut-parleur se dandiner, puis une boule de poussière du désert traverse et balaie le nom
-at(18000,function(){var NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg'),cols=['#8a6a3f','#b48a55','#6e5230','#c9a876'];sv.setAttribute('viewBox','-110 -110 220 220');
-  for(var k=0;k<85;k++){var a1=Math.random()*6.283,a2=a1+1+Math.random()*2.5,r1=30+Math.random()*72,r2=30+Math.random()*72,cr=Math.random()*90,ca=Math.random()*6.283,pa=document.createElementNS(NS,'path');
-    pa.setAttribute('d','M'+(Math.cos(a1)*r1).toFixed(1)+' '+(Math.sin(a1)*r1).toFixed(1)+' Q'+(Math.cos(ca)*cr).toFixed(1)+' '+(Math.sin(ca)*cr).toFixed(1)+' '+(Math.cos(a2)*r2).toFixed(1)+' '+(Math.sin(a2)*r2).toFixed(1));
-    pa.setAttribute('fill','none');pa.setAttribute('stroke',cols[k%4]);pa.setAttribute('stroke-width',(1.5+Math.random()*2.5).toFixed(1));pa.setAttribute('stroke-linecap','round');sv.appendChild(pa)}
-  var bo=document.createElement('div');bo.className='i-boule';var inn=document.createElement('div');inn.appendChild(sv);bo.appendChild(inn);i.appendChild(bo);i.classList.add('balaye');
-  T.push(setTimeout(function(){i.querySelector('.i-hp').classList.add('part')},1000));
-  var n=0,id=setInterval(function(){var r=sv.getBoundingClientRect();if(++n>34){clearInterval(id);return}var d=document.createElement('i'),z=r.width*(.5+Math.random()*.6);d.className='i-sable';d.style.width=d.style.height=z+'px';d.style.left=(r.left+r.width*.2-z/2)+'px';d.style.top=(r.bottom-z*.6)+'px';i.appendChild(d);setTimeout(function(){d.remove()},1400)},60)});
-at(20200,fin)})();</script>
+// 2 secondes après, le nom tombe en miettes au sol, puis fondu vers l'accueil
+at(17600,function(){var H=window.innerHeight,els=[i.querySelector('.i-sur'),i.querySelector('.i-base-t')].concat([].slice.call(i.querySelectorAll('.i-ligne span')));
+  els.forEach(function(el){if(!el||el.querySelector('.ch'))return;el.innerHTML=el.textContent.replace(/./g,function(c){return '<span class="ch">'+(c==' '?'&nbsp;':c)+'</span>'})});
+  function tombe(el,big){var r=el.getBoundingClientRect(),col=el.classList.contains('i-hp')?'#d7141a':getComputedStyle(el).color,d=Math.random()*450,n=big?14:4;
+    el.animate([{transform:'none',opacity:1},{transform:'translate('+(Math.random()*40-20)+'px,'+(r.height*.5)+'px) rotate('+(Math.random()*30-15)+'deg) scale(.9)',opacity:0}],{duration:420,delay:d,easing:'ease-in',fill:'forwards'});
+    for(var k=0;k<n;k++){var m=document.createElement('i'),z=big?4+Math.random()*9:2+Math.random()*5,x=r.left+Math.random()*r.width,y=r.top+Math.random()*r.height,f=H-z-Math.random()*14-y,dx=Math.random()*90-45;
+      m.className='miette';m.style.cssText='left:'+x+'px;top:'+y+'px;width:'+z+'px;height:'+(z*(.6+Math.random()*.8))+'px;background:'+col;i.appendChild(m);
+      m.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate('+dx+'px,'+f+'px) rotate('+(Math.random()*540)+'deg)',offset:.72,easing:'ease-out'},{transform:'translate('+(dx*1.15)+'px,'+(f-10-Math.random()*14)+'px) rotate('+(Math.random()*600)+'deg)',offset:.86,easing:'ease-in'},{transform:'translate('+(dx*1.25)+'px,'+f+'px) rotate('+(Math.random()*640)+'deg)'}],{duration:900+Math.random()*400,delay:d+80,easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'})}}
+  i.querySelectorAll('.i-ligne .ch').forEach(function(c){tombe(c,true)});i.querySelectorAll('.i-sur .ch,.i-base-t .ch').forEach(function(c){tombe(c,false)});
+  var hp=i.querySelector('.i-hp');hp.style.animation='none';hp.style.opacity=1;tombe(hp,true)});
+at(19700,fin)})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
 .k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
