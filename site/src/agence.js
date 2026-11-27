@@ -255,9 +255,50 @@ main.secoue{animation:kok-secoue .45s}
 .realis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .re{background:#0b1a3f;color:#fff;border-radius:20px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:transform .15s}.re:hover{transform:translateY(-4px)}
 .re b{font:900 22px Figtree,sans-serif}.re span{font-size:15px;opacity:.88}.re em{font-style:normal;margin-top:auto;padding-top:8px;font:800 13px Figtree,sans-serif;color:#ffd23a}
+
+/* « Montez le son » : la table de mixage de ce qu'on sait faire */
+.mix{background:#0b1a3f;color:#fff;border-radius:26px;padding:26px 28px;margin:6px 0 26px;display:grid;grid-template-columns:auto 1fr;gap:18px 30px;align-items:center;box-shadow:0 14px 40px rgba(11,26,63,.25)}
+.mix-vu{display:flex;gap:5px;align-items:flex-end;height:78px}
+.mix-vu i{width:12px;border-radius:4px;background:#22305a;transition:background .2s,transform .2s}
+.mix-vu i.on{background:#3ad16f}.mix-vu i.on.j{background:#ffd23a}.mix-vu i.on.r{background:#ff3b43}
+.mix-txt{font:900 clamp(20px,2.6vw,30px)/1.2 Figtree,sans-serif;min-height:2.4em;display:flex;align-items:center}
+.mix-reg{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.mix-reg span{font:800 13px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.75;white-space:nowrap}
+.mix input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:14px;border-radius:999px;background:linear-gradient(90deg,#3ad16f,#ffd23a 60%,#ff3b43);outline:none;cursor:pointer}
+.mix input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;border:6px solid #d7141a;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.mix input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:6px solid #d7141a}
+.mix-max{border:0;background:#d7141a;color:#fff;font:900 14px Figtree,sans-serif;padding:11px 18px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.js-son .savoir .sf{opacity:.28;filter:grayscale(1);transform:scale(.96);transition:opacity .35s,filter .35s,transform .45s cubic-bezier(.2,1.6,.4,1)}
+.js-son .savoir .sf.on{opacity:1;filter:none;transform:none}
+.js-son .savoir .sf.on.pop{animation:sf-pop .5s}
+@keyframes sf-pop{40%{transform:scale(1.05) rotate(-1deg)}}
+.son-fin{display:none;text-align:center;margin-top:24px}.son-fin.on{display:block;animation:e-haut .6s both}
+@media (max-width:640px){.mix{grid-template-columns:1fr;padding:22px}.mix-vu{height:50px}.mix-reg{flex-wrap:wrap}.mix input[type=range]{min-width:60%}}
+
+/* ils font déjà du bruit avec nous : bandeau défilant de logos en gris */
+.marques{overflow:hidden;padding:8px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marques-piste{display:flex;gap:64px;width:max-content;animation:marques 28s linear infinite;align-items:center}
+.marques:hover .marques-piste{animation-play-state:paused}
+@keyframes marques{to{transform:translateX(-50%)}}
+.mq{color:#9aa3b5;text-decoration:none;white-space:nowrap;filter:grayscale(1);opacity:.8;transition:color .25s,opacity .25s,filter .25s,transform .25s}
+.mq:hover{opacity:1;filter:none;transform:scale(1.06)}
+.mq1{font:900 30px Figtree,sans-serif;letter-spacing:-.03em}.mq1:hover{color:#7b2ff7}
+.mq2{font:800 24px 'Roboto Condensed',sans-serif;letter-spacing:.12em}.mq2:hover{color:#d7141a}
+.mq3{font:900 28px Figtree,sans-serif}.mq3:hover{color:#e0b800}
+.mq4{font:700 26px Georgia,serif;font-style:italic}.mq4:hover{color:#2f7d4a}
+.mq5{font:900 28px 'Roboto Condensed',sans-serif;text-transform:uppercase}.mq5:hover{color:#e2541b}
+/* qui sommes-nous */
+.qui{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center}
+.qui p{font-size:17px;line-height:1.65;color:var(--encre);margin:0 0 14px}
+.qui-cartes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qui-cartes div{background:var(--fond);border-radius:18px;padding:16px 18px;font:800 15px/1.35 Figtree,sans-serif;color:#0b1a3f}
+.qui-cartes b{display:block;font-size:24px;margin-bottom:4px}
+@media (max-width:800px){.qui{grid-template-columns:1fr}.marques-piste{gap:40px}.mq1,.mq3,.mq5{font-size:24px}.mq2,.mq4{font-size:20px}}
 @media (max-width:900px){.savoir,.realis{grid-template-columns:1fr 1fr}}@media (max-width:560px){.savoir,.realis{grid-template-columns:1fr}}
 </style>
-<section><div class="wrap"><p class="sur">Ce qu'on sait faire (pour de vrai)</p><h2>Pas de blabla : voilà ce qu'on fabrique.</h2>
+<section id="son"><div class="wrap"><p class="sur">Ce qu'on sait faire (pour de vrai)</p><h2>Votre com est à 0 décibel. Montez le son.</h2>
+<div class="mix" aria-label="Montez le son pour découvrir ce qu'on sait faire"><div class="mix-vu">${'<i></i>'.repeat(14)}</div><div class="mix-txt" aria-live="polite">🔇 Chut… votre com fait la sieste.</div>
+<div class="mix-reg"><span>🔈 Volume</span><input type="range" min="0" max="6" step="1" value="0" aria-label="Volume"><button type="button" class="mix-max">📢 À fond !</button></div></div>
 <div class="savoir">
 <div class="sf"><span class="q">💻 Sites internet</span><span class="t">Des sites rapides, beaux sur téléphone, qui font venir des clients</span><ul><li>Site vitrine, e-commerce, réservation</li><li>Back-office simple pour tout modifier vous-même</li><li>Hébergement rapide et sécurisé</li></ul><span class="preuve">La preuve : <a href="https://yellowimmo.fr/" target="_blank" rel="noopener">Yellow Immo</a>, <a href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener">Hébergements insolites</a>, <a href="https://www.speedypizz.fr/" target="_blank" rel="noopener">Speedy Pizz</a></span></div>
 <div class="sf"><span class="q">🔎 Référencement Google</span><span class="t">Être trouvé quand on vous cherche, près de chez vous</span><ul><li>Pages par ville et par service, générées automatiquement</li><li>Fiche Google et collecte d'avis</li><li>Blog qui s'écrit tout seul chaque jour</li></ul><span class="preuve">La preuve : ce site, avec plus de 1 000 pages et un article par jour</span></div>
@@ -265,7 +306,16 @@ main.secoue{animation:kok-secoue .45s}
 <div class="sf"><span class="q">🎮 Jeux et fidélité</span><span class="t">Faire revenir vos clients en les faisant gagner</span><ul><li>Jeux-concours et roue des cadeaux par QR code</li><li>Récupération des contacts clients (RGPD)</li><li>Campagnes pour chaque fête de l'année</li></ul><span class="preuve">La preuve : <a href="https://zebooster.fr/" target="_blank" rel="noopener">ZeBooster</a></span></div>
 <div class="sf"><span class="q">🎨 Visuels et réseaux sociaux</span><span class="t">Des visuels qui claquent, à votre charte, prêts à publier</span><ul><li>Logo, charte, flyers, affiches</li><li>Visuels de publications et de pub</li><li>Calendrier de publications</li></ul><span class="preuve">La preuve : tous les visuels de nos sites et de nos campagnes</span></div>
 <div class="sf"><span class="q">✉️ E-mails, SMS et pub</span><span class="t">Le bon message, au bon moment, à la bonne personne</span><ul><li>Newsletters et campagnes e-mail</li><li>SMS de rappel et d'offres</li><li>Publicité Facebook, Instagram et Google ciblée sur votre zone</li></ul><span class="preuve">Pour vous, comme pour nos propres activités</span></div>
-</div></div></section>
+</div><div class="son-fin"><a class="btn" href="/contact">On en parle ? C'est gratuit.</a></div></div></section>
+<script>(function(){var s=document.getElementById('son');if(!s)return;s.classList.add('js-son');var r=s.querySelector('input'),t=s.querySelector('.mix-txt'),cs=s.querySelectorAll('.sf'),vu=s.querySelectorAll('.mix-vu i'),fin=s.querySelector('.son-fin'),der=0,cri=false;
+var P=['🔇 Chut… votre com fait la sieste.','🔈 Tiens, un site qui se réveille…','🔈 Google commence à tendre l’oreille.','🔉 Ça tourne tout seul, même la nuit.','🔉 Vos clients reviennent pour jouer.','🔊 Vos visuels font tourner les têtes.','📢 KOKORICOOL ! Là, on vous entend.'];
+vu.forEach(function(b,k){b.style.height=(18+k*6)+'%';if(k>=8)b.classList.add('j');if(k>=11)b.classList.add('r')});
+function maj(v){v=+v;t.textContent=P[v];cs.forEach(function(c,k){var on=k<v;if(on&&!c.classList.contains('on')){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}c.classList.toggle('on',on)});
+  vu.forEach(function(b,k){b.classList.toggle('on',k<Math.round(v*vu.length/6))});fin.classList.toggle('on',v==6);
+  if(v==6&&!cri){cri=true;var m=document.querySelector('main');if(m){m.classList.remove('secoue');void m.offsetWidth;m.classList.add('secoue')}var o=document.createElement('div');o.className='onde';o.innerHTML='<b>KOKORICOOL !</b>';document.body.appendChild(o);setTimeout(function(){o.remove()},1200)}if(v<6)cri=false;der=v}
+r.addEventListener('input',function(){maj(r.value)});
+s.querySelector('.mix-max').onclick=function(){var v=+r.value;(function up(){if(v<6){r.value=++v;maj(v);setTimeout(up,260)}})()};
+maj(0)})();</script>
 <section style="background:var(--fond)"><div class="wrap"><p class="sur">Nos réalisations</p><h2>On se l'applique d'abord à nous-mêmes</h2><p style="color:var(--doux);font-size:17px;max-width:760px">Avant de vous le vendre, on l'a construit pour nos propres entreprises. Allez voir, c'est en ligne.</p>
 <div class="realis">
 <a class="re" href="https://zebooster.fr/" target="_blank" rel="noopener"><b>ZeBooster</b><span>Jeux-concours par QR code pour les commerçants : plus d'avis, plus de contacts, des clients qui reviennent.</span><em>Voir le site →</em></a>
@@ -275,6 +325,12 @@ main.secoue{animation:kok-secoue .45s}
 <a class="re" href="https://www.speedypizz.fr/" target="_blank" rel="noopener"><b>Speedy Pizz &amp; Co</b><span>Site et com d'une pizzeria : commandes, fidélité, avis Google.</span><em>Voir le site →</em></a>
 <a class="re" href="/blog"><b>Ce site</b><span>Plus de 1 000 pages de référencement et un blog qui s'écrit tout seul chaque jour.</span><em>Voir le blog →</em></a>
 </div></div></section>
+<section><div class="wrap"><p class="sur">Ils font déjà du bruit avec nous</p>
+<div class="marques"><div class="marques-piste"><a class="mq mq1" href="https://zebooster.fr/" target="_blank" rel="noopener">ZeBooster</a><a class="mq mq2" href="https://controlator.fr/" target="_blank" rel="noopener">CONTROLATOR</a><a class="mq mq3" href="https://yellowimmo.fr/" target="_blank" rel="noopener">Yellow Immo</a><a class="mq mq4" href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener">Hébergements insolites</a><a class="mq mq5" href="https://www.speedypizz.fr/" target="_blank" rel="noopener">Speedy Pizz &amp; Co</a><a tabindex="-1" class="mq mq1" href="https://zebooster.fr/" target="_blank" rel="noopener">ZeBooster</a><a tabindex="-1" class="mq mq2" href="https://controlator.fr/" target="_blank" rel="noopener">CONTROLATOR</a><a tabindex="-1" class="mq mq3" href="https://yellowimmo.fr/" target="_blank" rel="noopener">Yellow Immo</a><a tabindex="-1" class="mq mq4" href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener">Hébergements insolites</a><a tabindex="-1" class="mq mq5" href="https://www.speedypizz.fr/" target="_blank" rel="noopener">Speedy Pizz &amp; Co</a></div></div></div></section>
+<section><div class="wrap qui"><div><p class="sur">Qui sommes-nous ?</p><h2>Des entrepreneurs, pas des donneurs de leçons.</h2>
+<p>Kokoricool, c'est la boîte de com fondée par <strong>Karl</strong>. Entrepreneur avant d'être communicant : restauration, hébergement, immobilier… Il a d'abord construit ses propres outils pour ses propres affaires : sites, jeux-concours, automatisations, visuels. Ça a marché. Alors on a décidé d'en faire profiter les autres.</p>
+<p>Kokoricool est une marque <strong>Meddley</strong>. Notre équipe est française, on parle cash, on ne vend pas du vent et <strong>le prix est annoncé avant</strong>, jamais de surprise après.</p></div>
+<div class="qui-cartes"><div><b>🇫🇷</b>Une équipe 100 % française</div><div><b>💬</b>Un seul interlocuteur, qui répond vite</div><div><b>🧾</b>Prix annoncés avant, sans surprise</div><div><b>🛠️</b>Testé d'abord sur nos propres entreprises</div></div></div></section>
 ${arts.length ? `<section style="background:var(--fond)"><div class="wrap"><p class="sur">Actu &amp; blog</p><h2>Les conseils du matin</h2><div class="blog-grille">${arts.map(carteArt).join("")}</div><p style="margin-top:18px"><a class="btn bleu" href="/blog">Tout le blog</a></p></div></section>` : ""}
 <section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
 `;
