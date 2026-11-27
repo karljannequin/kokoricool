@@ -137,7 +137,7 @@ export function savoirCorps(accueil = false) {
   const ecrans = SAVOIRS.map((s) => `<div class="ecr" data-k="${s[0]}">${ECRANS[s[0]]}</div>`).join("");
   const pts = [[8, 10, ""], [92, 18, "b"], [4, 70, "b"], [96, 76, ""], [50, 2, ""], [20, 92, ""], [80, 94, "b"]]
     .map(([x, y, c], k) => `<span class="sv-pt ${c}" style="left:${x}%;top:${y}%;animation-delay:${k * .35}s">★</span>`).join("");
-  return `<section class="sv" id="savoir"><div class="sv-tete"><p class="sur">Ce qu'on sait faire (pour de vrai)</p><${T}>Tout pour faire du bruit, <span>sur tous les écrans.</span></${T}></div>
+  return `<section class="sv" id="savoir"><div class="sv-tete"><p class="sur">Que savons-nous faire ?</p><${T}>Tout pour faire du bruit, <span>sur tous les écrans.</span></${T}></div>
 <div class="sv-scene"><div class="sv-col g">${g}</div>
 <div class="sv-centre">${pts}<svg class="sv-etoile" viewBox="-100 -100 200 200" aria-hidden="true"><path fill="#d7141a" d="M0,-96 L22,-30 L92,-30 L36,10 L58,80 L0,38 L-58,80 L-36,10 L-92,-30 L-22,-30 Z"/></svg>
 <div class="pc"><div class="pc-ecr"><div class="pc-in"><div class="pc-bar"><i></i><i></i><i></i></div>${ecrans}</div></div><div class="pc-bas"></div><div class="pc-ombre"></div></div></div>
