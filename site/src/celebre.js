@@ -101,11 +101,11 @@ const METIERS_CEL = [
   ["autre", "Autre activité", "⭐", "#0b2a8a", "Nous contacter", "une surprise pour nos clients fidèles"],
 ];
 
-export function pageCelebre(gabarit, origine) {
+export function celebreCorps() {
   const opts = METIERS_CEL.map((m) => `<option value="${m[0]}">${m[2]} ${m[1]}</option>`).join("");
   const qr = Array.from({ length: 49 }, (_, k) => `<i class="${[0,1,2,7,14,15,16,4,5,6,13,20,19,18,28,29,30,35,42,43,44,24,10,38,46,32,26].includes(k) ? "" : "b"}"></i>`).join("");
   const corps = `<div class="cel" id="cel">
-<section class="q0"><div><h1>Et vous, c'est quoi <span>votre boîte&nbsp;?</span></h1>
+<section class="q0"><div><p style="font:800 14px Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:0 0 18px">Kokoricool · agence de communication 100 % française</p><h1>Et vous, c'est quoi <span>votre boîte&nbsp;?</span></h1>
 <form id="cel-f" autocomplete="off"><input name="nom" maxlength="40" placeholder="Le nom de votre boîte (ex. : Chez Mario)" required>
 <div class="ligne2"><select name="metier">${opts}</select><input name="ville" maxlength="30" placeholder="Votre ville"></div>
 <button class="go" type="submit">📢 Rendez-moi célèbre&nbsp;!</button></form>
@@ -129,8 +129,8 @@ export function pageCelebre(gabarit, origine) {
 <section class="s6" style="background:#f4f6fb"><div class="sc inv"><div class="rev"><span class="eti">📣 Résultat</span><h2>Et à la fin… <em>toute la ville en parle</em>.</h2><p class="dit">C'est ça, ne plus passer inaperçu. On s'occupe du bruit, vous vous occupez de vos clients.</p></div>
 <div class="rev"><div class="journal"><div class="j-titre">Le Petit <span data-k="ville">Journal</span></div><div class="j-date"><span id="cel-jd"></span><span>Édition spéciale</span></div><p class="j-une"><span data-k="nom">Votre boîte</span> : toute la ville en parle&nbsp;!</p><div class="j-cols">Impossible de la rater : depuis quelques semaines, <span data-k="nom">Votre boîte</span> est partout. En haut de Google, sur les téléphones, sur les murs et dans les conversations. Les habitants de <span data-k="ville">votre ville</span> s'arrêtent, regardent, et poussent la porte. « On ne voyait qu'eux », confie un passant. Le secret ? Une com qui fait du bruit, sans faire de dépenses folles.</div></div><p class="apercu" style="text-align:center">Aperçu : faux journal, pour rire.</p></div></div></section>
 
-<section class="fin"><div class="rev" style="max-width:760px"><h2>Ça vous plaît&nbsp;? On le fait <u>pour de vrai</u>.</h2><p class="dit">Sites, Google, visuels, réseaux, e-mails, SMS, automatisation. Une équipe française, un seul interlocuteur, le prix annoncé avant.</p>
-<a class="a1" id="cel-contact" href="/contact">📢 On en parle ?</a><a class="a2" href="/#son">Voir nos vraies réalisations</a><br><button class="refaire" type="button" id="cel-refaire">↺ Essayer avec un autre nom</button></div></section>
+<section class="fin"><div class="rev" style="max-width:760px"><h2>Ça vous plaît&nbsp;? On le fait <u>pour de vrai</u>.</h2><p class="dit">Sites, Google, visuels, réseaux, e-mails, SMS, automatisation. Une équipe française, un seul interlocuteur, le prix annoncé avant.</p><p class="dit" style="font-size:16px">On ne fait pas de <b>vidéo</b> ni de <b>reportage en hauteur</b>. La vidéo, ça nous gonfle. Et la hauteur… on a le vertige. Pour tout le reste, on est dispo !</p>
+<a class="a1" id="cel-contact" href="/contact">📢 On en parle ?</a><a class="a2" href="/#realisations">Voir nos vraies réalisations</a><br><button class="refaire" type="button" id="cel-refaire">↺ Essayer avec un autre nom</button></div></section>
 </div>
 <style>${CELEBRE_CSS}</style>
 <script>(function(){var M=${JSON.stringify(METIERS_CEL)},R=document.getElementById('cel'),f=document.getElementById('cel-f'),D={};
@@ -150,6 +150,11 @@ function jouer(s){if(s.joue)return;s.joue=1;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');jouer(e.target)}})},{threshold:.35});
 R.querySelectorAll('section').forEach(function(s){io.observe(s)});
 })();</script>`;
+  return corps;
+}
+
+export function pageCelebre(gabarit, origine) {
+  const corps = celebreCorps();
   return gabarit({ titre: "Vous êtes déjà célèbre · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-celebre", corps, origine })
     .replace("<head>", '<head><meta name="robots" content="noindex,nofollow">');
 }

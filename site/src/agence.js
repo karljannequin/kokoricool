@@ -1,3 +1,4 @@
+import { celebreCorps } from "./celebre.js";
 // ===== Kokoricool, l'agence de communication taquine, pro et 100 % française (Karl, 27/11/2026) =====
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
@@ -241,10 +242,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-<section class="k-acte a4 vu" style="min-height:78vh"><div>
-<p class="k-texte" style="color:var(--encre)">L'agence de com qui fait chanter vos clients.<br><span style="color:var(--doux);font-size:.8em">Sites · Google · Visuels · Réseaux · Pub · E-mails · SMS · Automatisation</span></p>
-<p style="margin-top:26px"><a class="btn bleu" href="/contact">Parlons de votre projet</a></p>
-<p class="k-texte" style="color:var(--encre);margin-top:34px;font-size:clamp(16px,1.8vw,21px)">On ne fait pas de <b>vidéo</b> ni de <b>reportage en hauteur</b>.<br><span style="color:var(--doux)">Pourquoi ? La vidéo, ça nous gonfle. Et la hauteur… on a le vertige. Pour tout le reste, on est dispo !</span></p></div></section>
+${celebreCorps()}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -296,27 +294,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:800px){.qui{grid-template-columns:1fr}.marques-piste{gap:40px}.mq1,.mq3,.mq5{font-size:24px}.mq2,.mq4{font-size:20px}}
 @media (max-width:900px){.savoir,.realis{grid-template-columns:1fr 1fr}}@media (max-width:560px){.savoir,.realis{grid-template-columns:1fr}}
 </style>
-<section id="son"><div class="wrap"><p class="sur">Ce qu'on sait faire (pour de vrai)</p><h2>Votre com est à 0 décibel. Montez le son.</h2>
-<div class="mix" aria-label="Montez le son pour découvrir ce qu'on sait faire"><div class="mix-vu">${'<i></i>'.repeat(14)}</div><div class="mix-txt" aria-live="polite">🔇 Chut… votre com fait la sieste.</div>
-<div class="mix-reg"><span>🔈 Volume</span><input type="range" min="0" max="6" step="1" value="0" aria-label="Volume"><button type="button" class="mix-max">📢 À fond !</button></div></div>
-<div class="savoir">
-<div class="sf"><span class="q">💻 Sites internet</span><span class="t">Des sites rapides, beaux sur téléphone, qui font venir des clients</span><ul><li>Site vitrine, e-commerce, réservation</li><li>Back-office simple pour tout modifier vous-même</li><li>Hébergement rapide et sécurisé</li></ul><span class="preuve">La preuve : <a href="https://yellowimmo.fr/" target="_blank" rel="noopener">Yellow Immo</a>, <a href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener">Hébergements insolites</a>, <a href="https://www.speedypizz.fr/" target="_blank" rel="noopener">Speedy Pizz</a></span></div>
-<div class="sf"><span class="q">🔎 Référencement Google</span><span class="t">Être trouvé quand on vous cherche, près de chez vous</span><ul><li>Pages par ville et par service, générées automatiquement</li><li>Fiche Google et collecte d'avis</li><li>Blog qui s'écrit tout seul chaque jour</li></ul><span class="preuve">La preuve : ce site, avec plus de 1 000 pages et un article par jour</span></div>
-<div class="sf"><span class="q">⚙️ Automatisation</span><span class="t">Ce qui peut tourner tout seul tourne tout seul</span><ul><li>Relances clients, rappels, e-mails automatiques</li><li>Robots qui collectent et publient l'info</li><li>Outils sur mesure pour vos équipes (QR codes, pointage, check-lists)</li></ul><span class="preuve">La preuve : <a href="https://controlator.fr/" target="_blank" rel="noopener">CONTROLATOR</a></span></div>
-<div class="sf"><span class="q">🎮 Jeux et fidélité</span><span class="t">Faire revenir vos clients en les faisant gagner</span><ul><li>Jeux-concours et roue des cadeaux par QR code</li><li>Récupération des contacts clients (RGPD)</li><li>Campagnes pour chaque fête de l'année</li></ul><span class="preuve">La preuve : <a href="https://zebooster.fr/" target="_blank" rel="noopener">ZeBooster</a></span></div>
-<div class="sf"><span class="q">🎨 Visuels et réseaux sociaux</span><span class="t">Des visuels qui claquent, à votre charte, prêts à publier</span><ul><li>Logo, charte, flyers, affiches</li><li>Visuels de publications et de pub</li><li>Calendrier de publications</li></ul><span class="preuve">La preuve : tous les visuels de nos sites et de nos campagnes</span></div>
-<div class="sf"><span class="q">✉️ E-mails, SMS et pub</span><span class="t">Le bon message, au bon moment, à la bonne personne</span><ul><li>Newsletters et campagnes e-mail</li><li>SMS de rappel et d'offres</li><li>Publicité Facebook, Instagram et Google ciblée sur votre zone</li></ul><span class="preuve">Pour vous, comme pour nos propres activités</span></div>
-</div><div class="son-fin"><a class="btn" href="/contact">On en parle ? C'est gratuit.</a></div></div></section>
-<script>(function(){var s=document.getElementById('son');if(!s)return;s.classList.add('js-son');var r=s.querySelector('input'),t=s.querySelector('.mix-txt'),cs=s.querySelectorAll('.sf'),vu=s.querySelectorAll('.mix-vu i'),fin=s.querySelector('.son-fin'),der=0,cri=false;
-var P=['🔇 Chut… votre com fait la sieste.','🔈 Tiens, un site qui se réveille…','🔈 Google commence à tendre l’oreille.','🔉 Ça tourne tout seul, même la nuit.','🔉 Vos clients reviennent pour jouer.','🔊 Vos visuels font tourner les têtes.','📢 KOKORICOOL ! Là, on vous entend.'];
-vu.forEach(function(b,k){b.style.height=(18+k*6)+'%';if(k>=8)b.classList.add('j');if(k>=11)b.classList.add('r')});
-function maj(v){v=+v;t.textContent=P[v];cs.forEach(function(c,k){var on=k<v;if(on&&!c.classList.contains('on')){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}c.classList.toggle('on',on)});
-  vu.forEach(function(b,k){b.classList.toggle('on',k<Math.round(v*vu.length/6))});fin.classList.toggle('on',v==6);
-  if(v==6&&!cri){cri=true;var m=document.querySelector('main');if(m){m.classList.remove('secoue');void m.offsetWidth;m.classList.add('secoue')}var o=document.createElement('div');o.className='onde';o.innerHTML='<b>KOKORICOOL !</b>';document.body.appendChild(o);setTimeout(function(){o.remove()},1200)}if(v<6)cri=false;der=v}
-r.addEventListener('input',function(){maj(r.value)});
-s.querySelector('.mix-max').onclick=function(){var v=+r.value;(function up(){if(v<6){r.value=++v;maj(v);setTimeout(up,260)}})()};
-maj(0)})();</script>
-<section style="background:var(--fond)"><div class="wrap"><p class="sur">Nos réalisations</p><h2>On se l'applique d'abord à nous-mêmes</h2><p style="color:var(--doux);font-size:17px;max-width:760px">Avant de vous le vendre, on l'a construit pour nos propres entreprises. Allez voir, c'est en ligne.</p>
+<section id="realisations" style="background:var(--fond)"><div class="wrap"><p class="sur">Nos réalisations</p><h2>On se l'applique d'abord à nous-mêmes</h2><p style="color:var(--doux);font-size:17px;max-width:760px">Avant de vous le vendre, on l'a construit pour nos propres entreprises. Allez voir, c'est en ligne.</p>
 <div class="realis">
 <a class="re" href="https://zebooster.fr/" target="_blank" rel="noopener"><b>ZeBooster</b><span>Jeux-concours par QR code pour les commerçants : plus d'avis, plus de contacts, des clients qui reviennent.</span><em>Voir le site →</em></a>
 <a class="re" href="https://controlator.fr/" target="_blank" rel="noopener"><b>CONTROLATOR</b><span>Pointage, check-lists et suivi des équipes par QR code, avec alertes et archives automatiques.</span><em>Voir le site →</em></a>
