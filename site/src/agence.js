@@ -127,27 +127,37 @@ export async function pageAccueil(env, origine) {
   const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
   const MEGA = LOGO_DETAILS.hautparleur;
   const corps = `<div id="intro" aria-hidden="true"><button id="intro-passer" type="button">Passer →</button>
-<div class="i-scene i1"><div class="i-l" style="color:#0b2a8a">K</div><p>comme <b>Karl</b>, le fondateur.</p></div>
-<div class="i-scene i2"><div class="i-l" style="color:#d7141a">KOK</div><p>comme le coq. Il ne passe <b>jamais inaperçu</b>.</p></div>
-<div class="i-scene i3"><div class="i-l" style="color:#d7141a">COOL</div><p>parce que la com, ça doit rester <b>cool</b>.</p></div>
-<div class="i-scene i4"><div class="i-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${MEGA}</span></span><span class="lk-r">cool</span></div></div></div>
+<div class="i-mot"><span class="p1">K</span><span class="p2">OK</span><span class="p3">O</span><span class="p4">RI</span><span class="p5">COOL</span><span class="i-mega">${MEGA}</span></div>
+<div class="i-legende"><p class="l1">K comme <b>Karl</b>, le fondateur.</p><p class="l2">KOK, comme le coq. Il ne passe <b>jamais inaperçu</b>.</p><p class="l3">Oh là… votre com <b>s'apprête à décoller</b> !</p><p class="l4">RI… ça, c'est juste parce qu'on aime bien <b>le riz</b>.</p><p class="l5">Et COOL, parce que la com, ça doit rester <b>cool</b>.</p></div></div>
 <style>
-#intro{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;overflow:hidden;transition:opacity .6s,visibility .6s}
+#intro{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-content:center;justify-items:center;gap:26px;overflow:hidden;transition:opacity .8s,visibility .8s;padding:20px}
 #intro.fini{opacity:0;visibility:hidden}
 #intro-passer{position:absolute;top:18px;right:18px;z-index:3;border:0;background:#f1f3f9;color:#0b2a8a;font:800 14px Figtree,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
-.i-scene{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none}
-.i-l{font:900 clamp(140px,32vw,420px)/.82 Figtree,system-ui,sans-serif;letter-spacing:-.06em}
-.i-scene p{font:700 clamp(18px,2.4vw,30px)/1.3 Figtree,sans-serif;color:#16203a;margin:14px 20px 0}
-.i2{background:#0b1a3f}.i2 p{color:#fff}
-.i1{animation:i-voir 1.5s .1s both}.i2{animation:i-voir 1.5s 1.5s both}.i2 .i-l{animation:kok-secoue .45s 2s 2}.i3{animation:i-voir 1.5s 2.9s both}.i4{animation:i-fin 1.6s 4.3s both}
-@keyframes i-voir{0%{opacity:0;transform:scale(.92)}15%{opacity:1;transform:none}85%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.04)}}
-@keyframes i-fin{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.04)}45%{transform:none}100%{opacity:1}}
-.i-logo{font:900 clamp(60px,13vw,170px)/1 Figtree,sans-serif;letter-spacing:-.05em;display:inline-flex;align-items:baseline}.i-logo .lk-b{color:#0b2a8a}.i-logo .lk-i,.i-logo .lk-r{color:#d7141a}.i-logo .lk-i{position:relative}.i-logo .lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block;animation:mega-crie .7s 4.9s}
+.i-mot{position:relative;font:900 clamp(54px,12.5vw,190px)/1 Figtree,system-ui,sans-serif;letter-spacing:-.05em;white-space:nowrap;display:flex;align-items:baseline}
+.i-mot span{display:inline-block;opacity:0;max-width:0;overflow:visible;transform:translateY(40px) scale(.7)}
+.i-mot .p1,.i-mot .p2,.i-mot .p3{color:#0b2a8a}.i-mot .p4,.i-mot .p5{color:#d7141a}
+.p1{animation:i-arrive .9s .2s forwards}.p2{animation:i-arrive .9s 2.6s forwards}.p3{animation:i-arrive .9s 5s forwards}.p4{animation:i-arrive .9s 7.4s forwards}.p5{animation:i-arrive .9s 9.8s forwards}
+@keyframes i-arrive{0%{opacity:0;max-width:0;transform:translateY(40px) scale(.7)}60%{opacity:1;max-width:3em;transform:translateY(-6px) scale(1.06)}100%{opacity:1;max-width:3em;transform:none}}
+.i-mot .p2{animation-name:i-arrive,kok-secoue;animation-duration:.9s,.45s;animation-delay:2.6s,3.5s;animation-iteration-count:1,2;animation-fill-mode:forwards,none}
+.i-mot .p3{animation-name:i-arrive,i-decolle;animation-duration:.9s,1.2s;animation-delay:5s,5.9s;animation-fill-mode:forwards,none}
+@keyframes i-decolle{0%,100%{transform:none}40%{transform:translateY(-.35em) rotate(-6deg)}70%{transform:translateY(-.15em)}}
+.i-mega{position:absolute!important;width:.42em;left:calc(var(--ix,0) * 1px);top:-.38em;opacity:0;max-width:none!important;transform:none!important;animation:i-mega .8s 12s forwards!important}
+.i-mega svg{width:100%}
+@keyframes i-mega{0%{opacity:0;transform:translateY(-30px) rotate(-30deg)}60%{opacity:1;transform:translateY(4px) rotate(8deg)}100%{opacity:1;transform:none}}
+.i-legende{position:relative;height:3.2em;width:min(900px,92vw);text-align:center}
+.i-legende p{position:absolute;inset:0;margin:0;font:700 clamp(18px,2.4vw,30px)/1.3 Figtree,sans-serif;color:#16203a;opacity:0}
+.l1{animation:i-leg 2.4s .4s both}.l2{animation:i-leg 2.4s 2.8s both}.l3{animation:i-leg 2.4s 5.2s both}.l4{animation:i-leg 2.4s 7.6s both}.l5{animation:i-leg-fin 3.4s 10s both}
+@keyframes i-leg{0%{opacity:0;transform:translateY(12px)}15%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes i-leg-fin{0%{opacity:0;transform:translateY(12px)}15%,100%{opacity:1;transform:none}}
+@keyframes kok-secoue{0%,100%{transform:none}20%{transform:translateX(-14px) rotate(-2deg)}40%{transform:translateX(12px) rotate(2deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 <script>(function(){var i=document.getElementById('intro');var vu=false;try{vu=sessionStorage.getItem('kk_intro')}catch(e){}
 function fin(){i.classList.add('fini');document.documentElement.style.overflow='';try{sessionStorage.setItem('kk_intro','1')}catch(e){}}
-if(vu){i.remove();return}document.documentElement.style.overflow='hidden';document.getElementById('intro-passer').onclick=fin;setTimeout(fin,6200)})();</script>
+if(vu){i.remove();return}document.documentElement.style.overflow='hidden';document.getElementById('intro-passer').onclick=fin;
+// le haut-parleur se pose sur le « i » de RI une fois le mot assemblé
+setTimeout(function(){var r=i.querySelector('.p4'),m=i.querySelector('.i-mega'),w=i.querySelector('.i-mot');if(r&&m&&w){var x=r.getBoundingClientRect(),y=w.getBoundingClientRect();m.style.left=(x.right-y.left-x.width*.32-m.getBoundingClientRect().width*.5)+'px'}},11500);
+setTimeout(fin,14200)})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
 .k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
