@@ -103,7 +103,29 @@ export async function pageAccueil(env, origine) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
   const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
   const MEGA = LOGO_DETAILS.hautparleur;
-  const corps = `<style>
+  const corps = `<div id="intro" aria-hidden="true"><button id="intro-passer" type="button">Passer →</button>
+<div class="i-scene i1"><div class="i-l" style="color:#0b2a8a">K</div><p>comme <b>Karl</b>, le fondateur.</p></div>
+<div class="i-scene i2"><div class="i-l" style="color:#d7141a">KOK</div><p>comme le coq. Il ne passe <b>jamais inaperçu</b>.</p></div>
+<div class="i-scene i3"><div class="i-l" style="color:#d7141a">COOL</div><p>parce que la com, ça doit rester <b>cool</b>.</p></div>
+<div class="i-scene i4"><div class="i-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${MEGA}</span></span><span class="lk-r">cool</span></div></div></div>
+<style>
+#intro{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;overflow:hidden;transition:opacity .6s,visibility .6s}
+#intro.fini{opacity:0;visibility:hidden}
+#intro-passer{position:absolute;top:18px;right:18px;z-index:3;border:0;background:#f1f3f9;color:#0b2a8a;font:800 14px Figtree,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
+.i-scene{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none}
+.i-l{font:900 clamp(140px,32vw,420px)/.82 Figtree,system-ui,sans-serif;letter-spacing:-.06em}
+.i-scene p{font:700 clamp(18px,2.4vw,30px)/1.3 Figtree,sans-serif;color:#16203a;margin:14px 20px 0}
+.i2{background:#0b1a3f}.i2 p{color:#fff}
+.i1{animation:i-voir 1.5s .1s both}.i2{animation:i-voir 1.5s 1.5s both}.i2 .i-l{animation:kok-secoue .45s 2s 2}.i3{animation:i-voir 1.5s 2.9s both}.i4{animation:i-fin 1.6s 4.3s both}
+@keyframes i-voir{0%{opacity:0;transform:scale(.92)}15%{opacity:1;transform:none}85%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.04)}}
+@keyframes i-fin{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.04)}45%{transform:none}100%{opacity:1}}
+.i-logo{font:900 clamp(60px,13vw,170px)/1 Figtree,sans-serif;letter-spacing:-.05em;display:inline-flex;align-items:baseline}.i-logo .lk-b{color:#0b2a8a}.i-logo .lk-i,.i-logo .lk-r{color:#d7141a}.i-logo .lk-i{position:relative}.i-logo .lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block;animation:mega-crie .7s 4.9s}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+<script>(function(){var i=document.getElementById('intro');var vu=false;try{vu=sessionStorage.getItem('kk_intro')}catch(e){}
+function fin(){i.classList.add('fini');document.documentElement.style.overflow='';try{sessionStorage.setItem('kk_intro','1')}catch(e){}}
+if(vu){i.remove();return}document.documentElement.style.overflow='hidden';document.getElementById('intro-passer').onclick=fin;setTimeout(fin,6200)})();</script>
+<style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
 .k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
 .k-acte .k-texte{font:700 clamp(19px,2.4vw,28px)/1.35 Figtree,sans-serif;max-width:760px;margin:18px auto 0;opacity:0;transform:translateY(24px);transition:opacity .8s .35s,transform .8s .35s}
@@ -133,10 +155,7 @@ body.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-<section class="k-acte a1"><div><small>Acte I</small><div class="k-lettres">K</div><p class="k-texte">K comme <b>Karl</b>. Le fondateur. Celui qui a eu l'idée un matin, très tôt, avant tout le monde.</p></div><span class="k-defile">Faites défiler ↓</span></section>
-<section class="k-acte a2"><div><small>Acte II</small><div class="k-lettres">KOK</div><p class="k-texte">Comme le coq. Il ne passe <b>jamais inaperçu</b>.<br>Vous non plus, désormais.</p></div></section>
-<section class="k-acte a3"><div><small>Acte III</small><div class="k-lettres">COOL</div><p class="k-texte">Parce que la com, ça doit rester <b>cool</b>. Simple, drôle, efficace. Sans jargon et sans prise de tête.</p></div></section>
-<section class="k-acte a4"><div><div class="k-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${MEGA}</span></span><span class="lk-r">cool</span></div>
+<section class="k-acte a4 vu" style="min-height:78vh"><div><div class="k-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${MEGA}</span></span><span class="lk-r">cool</span></div>
 <p class="k-texte" style="color:var(--encre)">L'agence de com qui fait chanter vos clients.<br><span style="color:var(--doux);font-size:.8em">Sites · Google · Visuels · Réseaux · Pub · E-mails · SMS · Automatisation</span></p>
 <p style="margin-top:26px"><a class="btn" href="#chante">Essayez le bouton ↓</a> <a class="btn bleu" href="/contact">Parlons de votre projet</a></p></div></section>
 <section class="chante" id="chante"><div class="wrap"><h2>Faites du bruit pour votre com</h2><p style="font-size:19px;opacity:.9">Un seul bouton. Appuyez. Vous verrez bien.</p>
