@@ -1,6 +1,7 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
+import { SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog } from "./agence.js";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
@@ -108,10 +109,10 @@ const MENTIONS = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><me
 <dt>Directeur de la publication</dt><dd>Karl Jannequin, gérant</dd>
 <dt>Contact</dt><dd>par les formulaires du site, ou par courrier au siège social</dd></dl>
 <h2>Hébergement</h2><p>Le site est hébergé par <b>Cloudflare, Inc.</b>, 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
-<h2>Le réseau KokoriCool</h2><p>Chaque agence KokoriCool est une entreprise indépendante, licenciée de la marque. Les prestations sont réalisées et facturées par l'agence de votre secteur.</p>
-<h2>Données personnelles</h2><p>Les informations envoyées par les formulaires servent uniquement à vous recontacter. Elles sont transmises à l'agence KokoriCool de votre secteur et ne sont jamais revendues. Vous pouvez demander leur consultation, correction ou suppression par courrier au siège social.</p>
+<h2>Activité</h2><p>Kokoricool est une agence de communication : création de sites internet, référencement, création visuelle, réseaux sociaux, publicité en ligne, e-mailing, SMS et automatisation marketing.</p>
+<h2>Données personnelles</h2><p>Les informations envoyées par les formulaires servent uniquement à vous recontacter. Elles ne sont jamais revendues. Vous pouvez demander leur consultation, correction ou suppression par courrier au siège social.</p>
 <h2>Propriété intellectuelle</h2><p>La marque KokoriCool, le logo, les textes, visuels et le code du site sont la propriété de MEDDLEY ou font l'objet d'une autorisation d'utilisation. Icônes : Fluent Emoji © Microsoft, licence MIT.</p>
-<h2>Crédit d'impôt</h2><p>Article 199 sexdecies du Code général des impôts, pour les services éligibles, dans les conditions et limites en vigueur.</p>
+<h2>Images</h2><p>Certaines illustrations du blog sont générées par intelligence artificielle ; elles ne représentent pas des personnes ou des événements réels.</p>
 <h2>Droit applicable</h2><p>Le présent site est soumis au droit français.</p></body></html>`;
 
 const escH = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -151,6 +152,35 @@ export default {
       const NOMS = { rappels: "⚠️ Rappels de produits", bodacc: "🛍️ Ils ouvrent, ils ferment", fils: "📡 Actus de la mairie", carburant: "⛽ Carburant", veille: "👀 Veille des médias", histoire: "📜 Histoire du jour", sante: "🩺 Santé", immo: "🏠 Immobilier", assos: "🤝 Associations", marches: "🏗️ Appels d'offres", visuels: "🖼️ Illustrations" };
       const lignes = j.map((x) => { const h = vieux(x.quand), bon = x.ok && h < 3; return `<tr><td>${bon ? "🟢" : x.ok ? "🟠" : "🔴"}</td><td><b>${escH(NOMS[x.robot] || x.robot)}</b></td><td>${escH(x.ville)}</td><td>il y a ${h < 1 ? Math.round(h * 60) + " min" : Math.round(h) + " h"}</td><td>${escH(x.detail || "")}</td></tr>`; }).join("");
       return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>État des robots · Kokoricool</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb;color:#10203f}.w{max-width:960px;margin:0 auto;padding:22px 16px}h1{color:#003087;margin:0 0 6px}.c{background:#fff;border-radius:18px;padding:16px;margin-top:14px;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{padding:8px;border-bottom:1px solid #e4e9f2;text-align:left}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.k{background:#fff;border-radius:16px;padding:14px}.k b{display:block;font-size:28px;color:#e30613}p{color:#5f6b88}</style></head><body><div class="w"><h1>🤖 État des robots Kokoricool</h1><p>🟢 a tourné il y a moins de 3 h · 🟠 a tourné mais pas récemment · 🔴 en panne. Les robots passent toutes les heures de 6 h à 22 h.</p><div class="g">${chiffres.map(([t, n]) => `<div class="k"><b>${n}</b>${t}</div>`).join("")}</div><div class="c"><table><tr><th></th><th>Robot</th><th>Ville</th><th>Dernier passage</th><th>Résultat</th></tr>${lignes || "<tr><td colspan=5>Pas encore de passage enregistré.</td></tr>"}</table></div></div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
+
+    // ===== Kokoricool, l'agence de communication (Karl, 27/11/2026) : remplace le média =====
+    {
+      const H = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" };
+      const o = url.origin, p = url.pathname.replace(/\/+$/, "") || "/";
+      if (request.method === "GET") {
+        if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o), { headers: H }); }
+        if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
+        if (p === "/blog") return new Response(await agBlog(env, o, url.searchParams.get("cat")), { headers: H });
+        let mm = p.match(/^\/blog\/([a-z0-9-]{1,90})$/); if (mm) { const r = await agArticle(env, mm[1], o); if (r) return new Response(r, { headers: H }); }
+        if (p === "/contact") return new Response(agContact(o, url.searchParams).replace("</h1>", url.searchParams.has("merci") ? "</h1><p class=\"carte\" style=\"max-width:620px\"><b>Merci, c'est bien reçu !</b><span>On revient vers vous très vite.</span></p>" : "</h1>"), { headers: { ...H, "cache-control": "no-store" } });
+        mm = p.match(/^\/agence-de-communication\/([a-z-]+)$/); if (mm) { const r = agVille(mm[1], o); if (r) return new Response(r, { headers: H }); }
+        mm = p.match(/^\/communication\/([a-z-]+)$/); if (mm) { const r = agMetier(mm[1], o); if (r) return new Response(r, { headers: H }); }
+        mm = p.match(/^\/([a-z-]+)(?:\/([a-z-]+))?$/);
+        if (mm) { const s = AG_SERVICES.find((x) => x.slug === mm[1]); if (s) { const r = agService(s, mm[2] || null, o); if (r) return new Response(r, { headers: H }); } }
+        // L'ancien média est arrêté : ses pages renvoient vers l'agence
+        if (/^\/(chateaudun|vendome)(\/|$)/.test(p)) return Response.redirect(o + "/", 301);
+      }
+      if (request.method === "POST" && p === "/api/agence-contact") {
+        const f = await request.formData().catch(() => null); if (!f) return new Response("Demande illisible", { status: 400 });
+        if (f.get("site_web")) return Response.redirect(o + "/contact?merci=1", 303);
+        const v = (k, n) => String(f.get(k) || "").trim().slice(0, n);
+        if (!v("nom", 80) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email", 120))) return Response.redirect(o + "/contact?erreur=1", 303);
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS contacts_agence (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT, entreprise TEXT, email TEXT, tel TEXT, service TEXT, ville TEXT, message TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')))").run();
+        await env.DB.prepare("INSERT INTO contacts_agence (nom, entreprise, email, tel, service, ville, message) VALUES (?,?,?,?,?,?,?)").bind(v("nom", 80), v("entreprise", 100), v("email", 120), v("tel", 30), v("service", 60), v("ville", 60), v("message", 2000)).run();
+        ctx.waitUntil(alerter(env, "Nouvelle demande Kokoricool agence", [["Nom", v("nom", 80)], ["Entreprise", v("entreprise", 100)], ["E-mail", v("email", 120)], ["Téléphone", v("tel", 30)], ["Besoin", v("service", 60)], ["Ville", v("ville", 60)], ["Message", v("message", 2000)]]));
+        return Response.redirect(o + "/contact?merci=1", 303);
+      }
     }
 
     // ===== Référencement : robots.txt, plan du site, plan Google Actualités =====
@@ -208,6 +238,8 @@ export default {
         }
         return Response.json(out);
       }
+      if (tr === "blog") return Response.json(await robotBlog(env, true));
+      if (tr === "blogimg") return Response.json({ images: await refaireImagesBlog(env) });
       if (tr && tr.startsWith("agenda")) { const out = {}; for (const v of (await env.DB.prepare("SELECT * FROM villes").all()).results) out[v.slug] = await robotAgenda(env, v, Number(tr.split(":")[1]) || 5); return Response.json(out); }
       if (tr === "tuiles") { // images des 5 tuiles du haut (sans texte, sujet seul)
         const T = { agenda: "festive outdoor summer evening concert in a French village square, string lights, musicians on a small stage seen from behind the crowd", barbec: "friendly outdoor barbecue in a green park, grill with sausages and vegetables, picnic table with salads and drinks, hands serving food", marche: "group of friends hiking seen from behind on a countryside path among wheat fields, backpacks, sunny day, picnic basket", boeuf: "acoustic guitars, a violin and a djembe drum resting on green grass in a park at golden hour, picnic blanket" };
@@ -378,7 +410,10 @@ export default {
 
   // Tâche planifiée (chaque jour) : les robots du média
   async scheduled(event, env, ctx) {
-    await lancerRobots(env, ctx);
+    // Média arrêté (Karl, 27/11/2026) : seul le blog de l'agence tourne (2 articles par jour, quota gratuit)
+    await ensureSchema(env.DB);
+    try { const r = await robotBlog(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('blog','agence',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("blog : " + e); }
+    return;
   },
 };
 
