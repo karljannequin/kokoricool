@@ -34,8 +34,8 @@ const CSS = `
 .sv{position:relative;background:radial-gradient(circle at 50% 45%,#fff 0,#f4f6fb 60%);padding:80px 20px 70px;overflow:hidden}
 .sv-tete{text-align:center;max-width:820px;margin:0 auto 10px}
 .sv-tete .sur{display:inline-block;font:800 13px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d7141a;margin:0 0 10px}
-.sv-tete h2{font:900 clamp(30px,4.6vw,58px)/1.05 Figtree,sans-serif;letter-spacing:-.03em;color:#0b1a3f;margin:0}
-.sv-tete h2 span{color:#d7141a}
+.sv-tete h1,.sv-tete h2{font:900 clamp(30px,4.6vw,58px)/1.05 Figtree,sans-serif;letter-spacing:-.03em;color:#0b1a3f;margin:0}
+.sv-tete h1 span,.sv-tete h2 span{color:#d7141a}
 .sv-scene{position:relative;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr minmax(320px,560px) 1fr;align-items:center;gap:10px;min-height:600px}
 .sv-col{display:flex;flex-direction:column;gap:14px;position:relative;z-index:3}
 .sv-col.g{align-items:flex-end}.sv-col.d{align-items:flex-start}
@@ -129,19 +129,20 @@ const CSS = `
 @media (max-width:560px){.sv{padding:56px 14px}.e-lg{font-size:44px}.e-not b{font-size:42px}}
 `;
 
-export function savoirCorps() {
+export function savoirCorps(accueil = false) {
+  const T = accueil ? "h1" : "h2";
   const pil = (s, k) => `<button type="button" class="pil" data-k="${s[0]}" style="--k:${k}"><i>${s[3]}</i><span><b>${s[1]}</b><small>${s[2]}</small></span></button>`;
   const g = SAVOIRS.slice(0, 6).map((s, k) => pil(s, k)).join("");
   const d = SAVOIRS.slice(6).map((s, k) => pil(s, k + 6)).join("");
   const ecrans = SAVOIRS.map((s) => `<div class="ecr" data-k="${s[0]}">${ECRANS[s[0]]}</div>`).join("");
   const pts = [[8, 10, ""], [92, 18, "b"], [4, 70, "b"], [96, 76, ""], [50, 2, ""], [20, 92, ""], [80, 94, "b"]]
     .map(([x, y, c], k) => `<span class="sv-pt ${c}" style="left:${x}%;top:${y}%;animation-delay:${k * .35}s">★</span>`).join("");
-  return `<section class="sv" id="savoir"><div class="sv-tete"><p class="sur">Ce qu'on sait faire (pour de vrai)</p><h2>Tout pour faire du bruit, <span>sur tous les écrans.</span></h2></div>
+  return `<section class="sv" id="savoir"><div class="sv-tete"><p class="sur">Ce qu'on sait faire (pour de vrai)</p><${T}>Tout pour faire du bruit, <span>sur tous les écrans.</span></${T}></div>
 <div class="sv-scene"><div class="sv-col g">${g}</div>
 <div class="sv-centre">${pts}<svg class="sv-etoile" viewBox="-100 -100 200 200" aria-hidden="true"><path fill="#d7141a" d="M0,-96 L22,-30 L92,-30 L36,10 L58,80 L0,38 L-58,80 L-36,10 L-92,-30 L-22,-30 Z"/></svg>
 <div class="pc"><div class="pc-ecr"><div class="pc-in"><div class="pc-bar"><i></i><i></i><i></i></div>${ecrans}</div></div><div class="pc-bas"></div><div class="pc-ombre"></div></div></div>
 <div class="sv-col d">${d}</div></div>
-<div class="sv-pied"><p id="sv-txt">Cliquez sur un savoir-faire pour le voir à l'écran.</p><a id="sv-go" href="/contact">📢 Je veux ça !</a></div></section>
+<div class="sv-pied"><p id="sv-txt">Cliquez sur un savoir-faire pour le voir à l'écran.</p><a id="sv-go" href="/contact">📢 Je veux ça !</a>${accueil ? '<p style="margin:22px auto 0;max-width:640px;font-weight:600">On ne fait pas de <b>vidéo</b> ni de <b>reportage en hauteur</b>. La vidéo, ça nous gonfle. Et la hauteur… on a le vertige. Pour tout le reste, on est dispo !</p>' : ""}</div></section>
 <style>${CSS}</style>
 <script>(function(){var S=document.getElementById('savoir');if(!S)return;var P=S.querySelectorAll('.pil'),E=S.querySelectorAll('.ecr'),go=document.getElementById('sv-go'),txt=document.getElementById('sv-txt'),D=${JSON.stringify(Object.fromEntries(SAVOIRS.map((s) => [s[0], [s[1], s[2], s[4]]])))},ks=[].map.call(P,function(p){return p.getAttribute('data-k')}),n=0,auto=null,att=null;
 function voir(k){P.forEach(function(p){p.classList.toggle('on',p.getAttribute('data-k')==k)});E.forEach(function(e){e.classList.remove('on');if(e.getAttribute('data-k')==k){void e.offsetWidth;e.classList.add('on')}});
