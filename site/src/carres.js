@@ -2,15 +2,15 @@
 // Chaque carré surgit en rebondissant ; au survol (ou au toucher) il se retourne et montre le détail.
 
 const CARRES = [
-  // [fond, icône, titre, phrase taquine, [détails], slug du service]
-  ["blanc", "💻", "Site internet", "Beau, rapide… et il bosse même la nuit.", ["Site vitrine ou réservation", "Parfait sur téléphone", "Vous modifiez tout vous-même"], "creation-site-internet"],
-  ["bleu", "🛒", "Commande en ligne", "Vos clients commandent, vous encaissez.", ["Click & collect, livraison", "Paiement en ligne sécurisé", "Commandes reçues en direct"], "creation-site-internet"],
-  ["rouge", "🔎", "Référencement", "En haut de Google. Pas en page 12.", ["Pages par ville et par service", "Fiche Google soignée", "Blog qui s'écrit tout seul"], "referencement-seo"],
-  ["nuit", "📱", "Réseaux sociaux", "Des publications qui font parler (en bien).", ["Visuels à votre image", "Calendrier de publications", "Gestion de vos pages"], "community-manager-reseaux-sociaux"],
-  ["rouge", "🎁", "Jeu‑concours", "Ils jouent, ils gagnent, ils reviennent.", ["Roue des cadeaux par QR code", "Contacts clients (RGPD)", "Plus d'avis Google"], "marketing-automation"],
-  ["nuit", "🎨", "Logo & charte", "Une image qu'on reconnaît de loin.", ["Logo et couleurs", "Polices et règles d'usage", "Cartes de visite"], "creation-logo-identite-visuelle"],
-  ["blanc", "🪧", "Flyers & affichage", "Même dans la rue, on ne voit que vous.", ["Flyers et affiches", "Panneaux et vitrines", "QR code vers chez vous"], "creation-logo-identite-visuelle"],
-  ["bleu", "🎯", "Pub, e-mails & IA", "Des nouveaux clients, pas juste des clics.", ["Pub Facebook, Instagram, Google", "E-mails et SMS qui font revenir", "Tâches automatisées par l'IA"], "publicite-facebook-google-ads"],
+  // [fond, icône, titre, phrase taquine, [3 étapes], slug du service, prix « à partir de » (null = pas encore fixé par Karl), libellé du lien réalisations]
+  ["blanc", "💻", "Site internet", "Beau, rapide… et il bosse même la nuit.", ["On échange 20 minutes", "On crée, vous validez", "En ligne, vous gérez tout"], "creation-site-internet", 500, "Voir nos sites"],
+  ["bleu", "🛒", "Commande en ligne", "Vos clients commandent, vous encaissez.", ["Votre carte ou vos produits", "Paiement et commandes installés", "Vos clients commandent"], "creation-site-internet", null, "Voir nos sites"],
+  ["rouge", "🔎", "Référencement", "En haut de Google. Pas en page 12.", ["On regarde où vous en êtes", "Pages et fiche Google optimisées", "Vous montez sur Google"], "referencement-seo", null, "Voir nos réalisations"],
+  ["nuit", "📱", "Réseaux sociaux", "Des publications qui font parler (en bien).", ["Votre ton, vos couleurs", "On prépare le calendrier", "On publie, vous suivez"], "community-manager-reseaux-sociaux", null, "Voir nos réalisations"],
+  ["rouge", "🎁", "Jeu\u2011concours", "Ils jouent, ils gagnent, ils reviennent.", ["On choisit les lots avec vous", "Roue et QR code installés", "Vos clients jouent et reviennent"], "marketing-automation", null, "Voir nos réalisations"],
+  ["nuit", "🎨", "Logo & charte", "Une image qu'on reconnaît de loin.", ["On écoute votre histoire", "On vous propose des pistes", "Votre charte prête à l'emploi"], "creation-logo-identite-visuelle", null, "Voir nos réalisations"],
+  ["blanc", "🪧", "Flyers & affichage", "Même dans la rue, on ne voit que vous.", ["Votre message, votre offre", "On crée le visuel", "Fichiers prêts à imprimer"], "creation-logo-identite-visuelle", null, "Voir nos réalisations"],
+  ["bleu", "🎯", "Pub, e-mails & IA", "Des nouveaux clients, pas juste des clics.", ["On cible vos futurs clients", "On lance les campagnes", "On suit et on ajuste"], "publicite-facebook-google-ads", null, "Voir nos réalisations"],
 ];
 
 const CSS = `
@@ -33,9 +33,12 @@ const CSS = `
 .k8-f p{font:800 clamp(14px,1.25vw,17px)/1.3 Figtree,sans-serif;margin:8px 0 0;opacity:.9}
 .k8-f em{position:absolute;top:18px;right:20px;font:900 14px Figtree,sans-serif;font-style:normal;opacity:.45}
 .k8-d b{font:900 clamp(18px,1.8vw,24px)/1.05 Figtree,sans-serif;text-transform:uppercase}
-.k8-d ul{margin:0;padding:0;list-style:none;font:700 clamp(13px,1.2vw,16px)/1.35 Figtree,sans-serif}
-.k8-d li{padding:4px 0 4px 22px;position:relative}.k8-d li:before{content:"✔";position:absolute;left:0;font-weight:900}
-.k8-d a{align-self:flex-start;margin-top:6px;font:900 14px Figtree,sans-serif;text-decoration:none;padding:10px 16px;border-radius:999px}
+.k8-d ol{margin:0;padding:0;list-style:none;counter-reset:et;font:700 clamp(13px,1.15vw,15px)/1.3 Figtree,sans-serif}
+.k8-d li{padding:4px 0 4px 30px;position:relative;counter-increment:et}.k8-d li:before{content:counter(et);position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font:900 12px Figtree,sans-serif}
+.k8-d b small{font-size:.62em;opacity:.85;white-space:nowrap}.k8-bt{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.k8-prix{display:inline-block;margin-top:12px;font:800 13px Figtree,sans-serif;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18)}.k8-prix strong{font-size:16px;font-weight:900}
+.k8c.blanc .k8-prix{background:#fff;color:#d7141a}.k8c.blanc .k8-d li:before{background:#fff}
+.k8-d a{align-self:flex-start;font:900 14px Figtree,sans-serif;text-decoration:none;padding:10px 16px;border-radius:999px}.k8-d a.voir{background:none!important;padding:2px 4px;color:inherit!important;text-decoration:underline;font-weight:800}
 .k8c.blanc .k8-f,.k8c.blanc .k8-d{background:#f1f3f9;color:#0b2a8a}.k8c.blanc .k8-f p{color:#16203a}.k8c.blanc .k8-d li:before{color:#d7141a}.k8c.blanc .k8-d a{background:#d7141a;color:#fff}
 .k8c.bleu .k8-f,.k8c.bleu .k8-d{background:#0b2a8a;color:#fff}.k8c.bleu .k8-d a{background:#fff;color:#0b2a8a}
 .k8c.rouge .k8-f,.k8c.rouge .k8-d{background:#d7141a;color:#fff}.k8c.rouge .k8-d a{background:#fff;color:#d7141a}
@@ -45,17 +48,18 @@ const CSS = `
 .k8-pied a{display:inline-block;background:#d7141a;color:#fff;font:900 17px Figtree,sans-serif;padding:15px 26px;border-radius:999px;text-decoration:none;box-shadow:0 8px 20px rgba(215,20,26,.3)}
 .k8-pied p{font:600 15px Figtree,sans-serif;color:#45506b;margin:22px auto 0;max-width:640px}
 @media (max-width:980px){.k8-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.k8c{aspect-ratio:4/5}}
+@media (max-width:560px){.k8c{aspect-ratio:3/4}.k8-f b{font-size:clamp(16px,4.9vw,22px)}.k8-d{gap:6px}.k8-d li{padding:2px 0 2px 26px}.k8-d li:before{width:19px;height:19px}}
 @media (max-width:420px){.k8-grille{gap:10px}.k8-f,.k8-d{border-radius:18px;padding:14px}.k8-f p{font-size:13px}.k8-d li{font-size:12.5px;padding:2px 0 2px 18px}.k8-d a{font-size:12px;padding:8px 12px}.k8-d b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.k8c{opacity:1;transform:none;animation:none!important}}
 `;
 
 export function carresCorps(accueil = false) {
   const T = accueil ? "h1" : "h2";
-  const cases = CARRES.map(([fond, ico, titre, phrase, det, slug], k) => `<div class="k8c ${fond}" style="--k:${k}"><div class="k8-in" tabindex="0">
-<div class="k8-f"><em>0${k + 1}</em><i>${ico}</i><div><b>${titre}</b><p>${phrase}</p></div></div>
-<div class="k8-d"><b>${titre}</b><ul>${det.map((d) => `<li>${d}</li>`).join("")}</ul><a href="/contact?service=${slug}">Je veux ça →</a></div></div></div>`).join("");
-  return `<section class="k8" id="savoir"><div class="k8-tete"><p class="sur">Que savons-nous faire ?</p><${T}>8 façons de faire du bruit. <span>Choisissez la vôtre.</span></${T}></div>
+  const prix = (p) => p ? `<span class="k8-prix">dès <strong>${p} €</strong></span>` : `<span class="k8-prix">prix annoncé avant</span>`;
+  const cases = CARRES.map(([fond, ico, titre, phrase, etapes, slug, p, voir], k) => `<div class="k8c ${fond}" style="--k:${k}"><div class="k8-in" tabindex="0">
+<div class="k8-f"><em>0${k + 1}</em><i>${ico}</i><div><b>${titre}</b><p>${phrase}</p>${prix(p)}</div></div>
+<div class="k8-d"><b>${titre}${p ? ` <small>dès ${p} €</small>` : ""}</b><ol>${etapes.map((d) => `<li>${d}</li>`).join("")}</ol><div class="k8-bt"><a class="cmd" href="/contact?service=${slug}&commande=1">🛒 Je commande en ligne</a><a class="voir" href="/#realisations">${voir} →</a></div></div></div></div>`).join("");
+  return `<section class="k8" id="savoir"><div class="k8-tete"><p class="sur">Que savons-nous faire ?</p><${T}>À ce prix-là, <span>on s'est même permis d'arrondir les prix.</span></${T}></div>
 <div class="k8-grille">${cases}</div><p class="k8-astuce">Passez la souris (ou touchez) un carré pour le retourner.</p>
 <div class="k8-pied"><a href="/contact">📢 On en parle ?</a>${accueil ? '<p>On ne fait pas de <b>vidéo</b> ni de <b>reportage en hauteur</b>. La vidéo, ça nous gonfle. Et la hauteur… on a le vertige. Pour tout le reste, on est dispo !</p>' : ""}</div></section>
 <style>${CSS}</style>
