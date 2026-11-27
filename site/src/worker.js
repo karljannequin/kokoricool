@@ -171,6 +171,10 @@ export default {
         // L'ancien média est arrêté : ses pages renvoient vers l'agence
         if (/^\/(chateaudun|vendome)(\/|$)/.test(p)) return Response.redirect(o + "/", 301);
       }
+      if (request.method === "POST" && p === "/api/cocorico") { // compteur réel des clics sur le bouton (jamais un faux chiffre)
+        const r = await env.DB.prepare("INSERT INTO cache (cle, valeur, expire) VALUES ('cocorico', '1', 9999999999999) ON CONFLICT(cle) DO UPDATE SET valeur = CAST(valeur AS INTEGER) + 1 RETURNING valeur").first();
+        return Response.json({ n: Number(r?.valeur || 0) });
+      }
       if (request.method === "POST" && p === "/api/agence-contact") {
         const f = await request.formData().catch(() => null); if (!f) return new Response("Demande illisible", { status: 400 });
         if (f.get("site_web")) return Response.redirect(o + "/contact?merci=1", 303);

@@ -101,17 +101,67 @@ export const CAT_NOM = { site: "Sites internet", seo: "Référencement", visuel:
 
 export async function pageAccueil(env, origine) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
-  const corps = `<section class="hero"><div class="wrap"><p class="sur">Agence de communication · Vendôme et partout en France</p>
-<h1>La com qui vous fait chanter<br>vos clients. Cocoricool !</h1>
-<p class="intro">Sites internet, référencement, logos, réseaux sociaux, publicité, e-mails, SMS et automatisation : on s'occupe de tout, avec le sourire et sans jargon. Vous, vous faites votre métier.</p>
-<div class="ligne"><a class="btn" href="/contact">Parlons de votre projet</a><a class="btn bleu" href="#services">Voir nos services</a></div></div></section>
-<section id="services"><div class="wrap"><p class="sur">Ce qu'on fait (et bien)</p><h2>Tout votre marketing, sauf la vidéo</h2>
-<div class="grille">${SERVICES.map((s) => `<a class="carte" href="/${s.slug}"><span class="ico">${s.ico}</span><b>${esc(s.nom)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>
-<section style="background:var(--fond)"><div class="wrap"><p class="sur">Pourquoi Kokoricool ?</p><h2>Pro sur le fond, taquin sur la forme</h2>
-<div class="grille"><div class="carte"><b>100 % français</b><span>Une équipe en France, des réponses claires, pas de sous-traitance à l'autre bout du monde.</span></div><div class="carte"><b>Des prix annoncés avant</b><span>Pas de surprise après. On vous dit ce que ça coûte et ce que ça peut rapporter.</span></div><div class="carte"><b>De l'automatisation partout</b><span>Relances, avis, publications : ce qui peut tourner tout seul tourne tout seul.</span></div></div></div></section>
-<section><div class="wrap"><p class="sur">Pour qui ?</p><h2>On parle votre langue</h2><div class="grille">${METIERS.map(([m, n, t]) => `<a class="carte" href="/communication/${m}"><b>${esc(n)}</b><span>${esc(t)}</span></a>`).join("")}</div></div></section>
-${arts.length ? `<section><div class="wrap"><p class="sur">Actu &amp; blog</p><h2>Nos derniers conseils</h2><div class="blog-grille">${arts.map(carteArt).join("")}</div><p style="margin-top:18px"><a class="btn bleu" href="/blog">Tout le blog</a></p></div></section>` : ""}`;
-  return gabarit({ titre: "Kokoricool · Agence de communication taquine, pro et 100 % française", description: "Agence de communication à Vendôme et partout en France : création de site internet, référencement, logo, réseaux sociaux, publicité, e-mailing, SMS et automatisation marketing.", chemin: "/", corps, origine, ld: ORG(origine) });
+  const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
+  const MEGA = LOGO_DETAILS.hautparleur;
+  const corps = `<style>
+.k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
+.k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
+.k-acte .k-texte{font:700 clamp(19px,2.4vw,28px)/1.35 Figtree,sans-serif;max-width:760px;margin:18px auto 0;opacity:0;transform:translateY(24px);transition:opacity .8s .35s,transform .8s .35s}
+.k-acte.vu .k-lettres,.k-acte.vu .k-texte{opacity:1;transform:none}
+.k-acte small{display:block;font:800 13px Figtree,sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+.a1{background:#fff;color:#0b2a8a}.a1 .k-lettres{color:#0b2a8a}
+.a2{background:#0b1a3f;color:#fff}.a2 .k-lettres{color:#d7141a;text-shadow:0 0 0 #fff}.a2.vu .k-lettres{animation:kok-secoue .5s .9s 2}
+@keyframes kok-secoue{0%,100%{transform:none}20%{transform:translateX(-14px) rotate(-2deg)}40%{transform:translateX(12px) rotate(2deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.a3{background:linear-gradient(180deg,#eaf1ff,#fff);color:#0b1a3f}.a3 .k-lettres{color:#d7141a;transition-duration:1.6s}
+.a4{background:#fff}.a4 .k-logo{font:900 clamp(64px,13vw,170px)/1 Figtree,sans-serif;letter-spacing:-.05em;display:inline-flex;align-items:baseline;opacity:0;transform:scale(.6);transition:opacity .8s,transform .9s cubic-bezier(.2,1.4,.3,1)}.a4.vu .k-logo{opacity:1;transform:none}
+.a4 .k-logo .lk-b{color:#0b2a8a}.a4 .k-logo .lk-i,.a4 .k-logo .lk-r{color:#d7141a}.a4 .k-logo .lk-i{position:relative}.a4 .k-logo .lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block}
+.k-defile{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:800 13px Figtree,sans-serif;letter-spacing:.15em;text-transform:uppercase;opacity:.55;animation:k-haut 1.6s ease-in-out infinite}
+@keyframes k-haut{50%{transform:translate(-50%,8px)}}
+.chante{background:#d7141a;color:#fff;text-align:center;padding:80px 20px}
+.chante h2{color:#fff;font-size:clamp(30px,5vw,56px);margin:0 0 10px}
+.bouton-coq{margin:30px auto 18px;width:min(280px,70vw);aspect-ratio:1;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 14px 0 #8f0c11,0 30px 60px rgba(0,0,0,.25);transition:transform .08s}
+.bouton-coq:active{transform:translateY(10px);box-shadow:0 4px 0 #8f0c11}
+.bouton-coq svg{width:58%;transition:transform .2s}.bouton-coq.crie svg{animation:mega-crie .6s}
+.bouton-coq span{display:block;font:900 22px Figtree,sans-serif;color:#0b2a8a;margin-top:-18%}
+@keyframes mega-crie{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.25) rotate(-12deg)}60%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1)}}
+#coq-msg{font:800 clamp(20px,2.6vw,30px)/1.3 Figtree,sans-serif;min-height:2.6em;max-width:820px;margin:0 auto}
+.coq-cpt{opacity:.85;font-weight:600}
+.onde{position:fixed;inset:0;pointer-events:none;z-index:50;display:grid;place-items:center}.onde b{font:900 clamp(60px,14vw,200px)/1 Figtree,sans-serif;color:#d7141a;letter-spacing:-.04em;animation:onde 1.1s ease-out forwards;text-shadow:6px 6px 0 #0b2a8a}
+@keyframes onde{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+body.secoue{animation:kok-secoue .45s}
+.menu-coq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.menu-coq a{background:#fff;border:2px solid #0b1a3f;border-radius:18px;padding:18px;text-decoration:none;box-shadow:6px 6px 0 #0b1a3f;transition:transform .15s,box-shadow .15s}.menu-coq a:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #d7141a}.menu-coq b{display:block;font:900 18px Figtree,sans-serif;color:#0b2a8a;margin:6px 0}.menu-coq span{font-size:14.5px;color:var(--doux)}
+@media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
+</style>
+<section class="k-acte a1"><div><small>Acte I</small><div class="k-lettres">K</div><p class="k-texte">K comme <b>Karl</b>. Le fondateur. Celui qui a eu l'idée un matin, très tôt, avant tout le monde.</p></div><span class="k-defile">Faites défiler ↓</span></section>
+<section class="k-acte a2"><div><small>Acte II</small><div class="k-lettres">KOK</div><p class="k-texte">Comme le coq. Il ne passe <b>jamais inaperçu</b>.<br>Vous non plus, désormais.</p></div></section>
+<section class="k-acte a3"><div><small>Acte III</small><div class="k-lettres">COOL</div><p class="k-texte">Parce que la com, ça doit rester <b>cool</b>. Simple, drôle, efficace. Sans jargon et sans prise de tête.</p></div></section>
+<section class="k-acte a4"><div><div class="k-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${MEGA}</span></span><span class="lk-r">cool</span></div>
+<p class="k-texte" style="color:var(--encre)">L'agence de com qui fait chanter vos clients.<br><span style="color:var(--doux);font-size:.8em">Sites · Google · Visuels · Réseaux · Pub · E-mails · SMS · Automatisation</span></p>
+<p style="margin-top:26px"><a class="btn" href="#chante">Essayez le bouton ↓</a> <a class="btn bleu" href="/contact">Parlons de votre projet</a></p></div></section>
+<section class="chante" id="chante"><div class="wrap"><h2>Faites du bruit pour votre com</h2><p style="font-size:19px;opacity:.9">Un seul bouton. Appuyez. Vous verrez bien.</p>
+<button class="bouton-coq" id="coq" type="button" aria-label="Cocorico !">${MEGA}<span>Cocorico !</span></button>
+<p id="coq-msg">Allez, n'ayez pas peur. Il ne mord pas.</p><p class="coq-cpt"><b id="coq-n">${cpt.toLocaleString("fr-FR")}</b> cocoricos lancés depuis le premier matin.</p></div></section>
+<section><div class="wrap"><p class="sur">Le menu de la maison</p><h2>On fait tout votre marketing. Sauf la vidéo.</h2>
+<div class="menu-coq">${SERVICES.map((s) => `<a href="/${s.slug}"><span style="font-size:26px">${s.ico}</span><b>${esc(s.court)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>
+${arts.length ? `<section style="background:var(--fond)"><div class="wrap"><p class="sur">Actu &amp; blog</p><h2>Les conseils du matin</h2><div class="blog-grille">${arts.map(carteArt).join("")}</div><p style="margin-top:18px"><a class="btn bleu" href="/blog">Tout le blog</a></p></div></section>` : ""}
+<section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
+<script>
+(function(){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('vu')})},{threshold:.35});
+  document.querySelectorAll('.k-acte').forEach(function(s){io.observe(s)});
+  var M=["Voilà. Tout le quartier vous a entendu. Imaginez avec un vrai site.","Cocorico ! Même votre concurrent a sursauté.","Joli coffre. Votre fiche Google, elle, chuchote encore.","Ça, c'est de la visibilité. Et on n'a même pas encore commencé.","Encore ? Vous êtes fait pour la com, vous.","Si vos clients étaient aussi réveillés que vous, vous seriez complet.","On ne passe jamais inaperçu chez Kokoricool. La preuve.","Bravo. Prochaine étape : le faire avec vos clients.","Votre voisin a ouvert sa fenêtre. C'est bon signe.","C'est ça, l'esprit Kokoricool : du bruit, mais du bon."],i=0;
+  var b=document.getElementById('coq'),m=document.getElementById('coq-msg'),n=document.getElementById('coq-n');
+  b.addEventListener('click',function(){
+    b.classList.remove('crie');void b.offsetWidth;b.classList.add('crie');
+    document.body.classList.remove('secoue');void document.body.offsetWidth;document.body.classList.add('secoue');
+    var o=document.createElement('div');o.className='onde';o.innerHTML='<b>KOKORICOOL !</b>';document.body.appendChild(o);setTimeout(function(){o.remove()},1200);
+    m.textContent=M[i++%M.length];
+    fetch('/api/cocorico',{method:'POST'}).then(function(r){return r.json()}).then(function(d){if(d&&d.n)n.textContent=Number(d.n).toLocaleString('fr-FR')}).catch(function(){});
+  });
+})();
+</script>`;
+  return gabarit({ titre: "Kokoricool · L'agence de com qui ne passe jamais inaperçue", description: "Kokoricool, agence de communication 100 % française au ton taquin : création de site internet, référencement, logo, réseaux sociaux, publicité, e-mailing, SMS et automatisation marketing.", chemin: "/", corps, origine, ld: ORG(origine) });
 }
 
 export function pageService(s, ville, origine) {
