@@ -1,7 +1,8 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
-import { SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog, pageToutesVilles as agToutes } from "./agence.js";
+import { pageCelebre } from "./celebre.js";
+import { gabarit as agGabarit, SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog, pageToutesVilles as agToutes } from "./agence.js";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
@@ -161,6 +162,7 @@ export default {
       if (request.method === "GET") {
         if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
+        if (p === "/essai-celebre") return new Response(pageCelebre(agGabarit, o), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/blog") return new Response(await agBlog(env, o, url.searchParams.get("cat")), { headers: H });
         let mm = p.match(/^\/blog\/([a-z0-9-]{1,90})$/); if (mm) { const r = await agArticle(env, mm[1], o); if (r) return new Response(r, { headers: H }); }
         if (p === "/contact") return new Response(agContact(o, url.searchParams).replace("</h1>", url.searchParams.has("merci") ? "</h1><p class=\"carte\" style=\"max-width:620px\"><b>Merci, c'est bien reçu !</b><span>On revient vers vous très vite.</span></p>" : "</h1>"), { headers: { ...H, "cache-control": "no-store" } });
