@@ -1,7 +1,7 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
-import { SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog } from "./agence.js";
+import { SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog, pageToutesVilles as agToutes } from "./agence.js";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
@@ -164,6 +164,7 @@ export default {
         if (p === "/blog") return new Response(await agBlog(env, o, url.searchParams.get("cat")), { headers: H });
         let mm = p.match(/^\/blog\/([a-z0-9-]{1,90})$/); if (mm) { const r = await agArticle(env, mm[1], o); if (r) return new Response(r, { headers: H }); }
         if (p === "/contact") return new Response(agContact(o, url.searchParams).replace("</h1>", url.searchParams.has("merci") ? "</h1><p class=\"carte\" style=\"max-width:620px\"><b>Merci, c'est bien reçu !</b><span>On revient vers vous très vite.</span></p>" : "</h1>"), { headers: { ...H, "cache-control": "no-store" } });
+        if (p === "/agence-de-communication") return new Response(agToutes(o), { headers: H });
         mm = p.match(/^\/agence-de-communication\/([a-z-]+)$/); if (mm) { const r = agVille(mm[1], o); if (r) return new Response(r, { headers: H }); }
         mm = p.match(/^\/communication\/([a-z-]+)$/); if (mm) { const r = agMetier(mm[1], o); if (r) return new Response(r, { headers: H }); }
         mm = p.match(/^\/([a-z-]+)(?:\/([a-z-]+))?$/);
@@ -240,6 +241,11 @@ export default {
             if (bytes) { const k = "art/test-" + (d.tag || "") + m.split("/").pop() + ".jpg"; await env.IMAGES.put(k, bytes, { httpMetadata: { contentType: "image/jpeg" } }); out[m] = k; } else out[m] = "pas d'image";
           } catch (e) { out[m] = String(e).slice(0, 200); }
         }
+        return Response.json(out);
+      }
+      if (tr === "geofr") { // liste officielle des grandes villes (geo.api.gouv.fr), pour les pages SEO
+        const deps = await (await fetch("https://geo.api.gouv.fr/departements?fields=code")).json(); const out = [];
+        for (const d of deps) { try { const c = await (await fetch(`https://geo.api.gouv.fr/departements/${d.code}/communes?fields=nom,code,population,departement,region,centre`)).json(); for (const x of c) if ((x.population || 0) >= 20000 || ["41269", "41194", "28088", "41018", "28085"].includes(x.code)) out.push(x); } catch (e) {} }
         return Response.json(out);
       }
       if (tr === "blog") return Response.json(await robotBlog(env, true));

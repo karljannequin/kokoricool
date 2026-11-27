@@ -1,6 +1,7 @@
 // ===== Kokoricool, l'agence de communication taquine, pro et 100 % française (Karl, 27/11/2026) =====
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
+import { VILLES_FR } from "./villes-fr.js";
 
 export const SERVICES = [
   { slug: "creation-site-internet", nom: "Création de site internet", court: "Sites internet", ico: "💻", mot: "création site internet",
@@ -28,11 +29,18 @@ export const SERVICES = [
     accroche: "Vos relances, vos avis Google et vos messages de fidélité partent tout seuls, pendant que vous travaillez.",
     points: ["Relances automatiques (devis, panier, rendez-vous)", "Collecte d'avis Google", "Scénarios de fidélisation", "Branchement à vos outils (site, caisse, agenda)"] },
 ];
-export const VILLES = [
-  ["vendome", "Vendôme", "Loir-et-Cher"], ["blois", "Blois", "Loir-et-Cher"], ["romorantin-lanthenay", "Romorantin-Lanthenay", "Loir-et-Cher"],
-  ["chateaudun", "Châteaudun", "Eure-et-Loir"], ["chartres", "Chartres", "Eure-et-Loir"], ["tours", "Tours", "Indre-et-Loire"],
-  ["orleans", "Orléans", "Loiret"], ["le-mans", "Le Mans", "Sarthe"],
-];
+export const VILLES = VILLES_FR.map(([slug, nom, dep, depn, region, pop, vois]) => [slug, nom, dep, depn, region, pop, vois]);
+export const PROCHES = VILLES.slice(0, 8);
+const DEP_ART = { "Paris": "de Paris", "Loiret": "du Loiret", "La Réunion": "de La Réunion", "Mayotte": "de Mayotte", "Martinique": "de la Martinique", "Guyane": "de la Guyane", "Bouches-du-Rhône": "des Bouches-du-Rhône", "Alpes-Maritimes": "des Alpes-Maritimes", "Pyrénées-Orientales": "des Pyrénées-Orientales", "Pyrénées-Atlantiques": "des Pyrénées-Atlantiques", "Hauts-de-Seine": "des Hauts-de-Seine", "Yvelines": "des Yvelines", "Deux-Sèvres": "des Deux-Sèvres", "Côte-d'Or": "de la Côte-d'Or" };
+const pDep = (dep) => DEP_ART[dep] || (/^[AEIOUYÂÉÈÊÎÔH]/i.test(dep) && !/^Haut|^Hau/.test(dep) ? "de l'" + dep : /^(Haute|Charente|Corse|Drôme|Gironde|Loire|Manche|Marne|Meurthe|Moselle|Sarthe|Savoie|Seine|Somme|Vienne|Haute-Vienne|Aube|Aude)/.test(dep) ? "de la " + dep : "du " + dep);
+const taille = (pop) => pop >= 200000 ? "une grande métropole" : pop >= 80000 ? "une grande ville" : pop >= 30000 ? "une ville moyenne dynamique" : "une ville à taille humaine";
+const enjeu = (pop) => pop >= 200000 ? "la concurrence est forte : il faut sortir du lot sur Google, soigner sa fiche et viser son quartier plutôt que toute la ville" : pop >= 80000 ? "les clients comparent beaucoup en ligne : avis Google, site rapide et présence régulière sur les réseaux font la différence" : "le bouche-à-oreille compte, mais il passe désormais par Google et Facebook : une fiche soignée et des avis suffisent souvent à prendre la tête";
+const voisines = (v, chemin) => (v[6] || []).map(([k, n, km]) => VILLES.some((x) => x[0] === k) ? `<a class="carte" style="padding:10px 16px" href="${chemin}/${k}">${esc(n)} <small style="color:var(--doux)">· ${km} km</small></a>` : `<span class="carte" style="padding:10px 16px">${esc(n)} <small style="color:var(--doux)">· ${km} km</small></span>`).join("");
+const blocLocal = (v, quoi) => `<section style="background:var(--fond)"><div class="wrap"><h2>${esc(quoi)} à ${esc(v[1])} : ce qu'il faut savoir</h2>
+<p>${esc(v[1])}, ${taille(v[5])} ${pDep(v[2])} (${esc(v[3])}) en région ${esc(v[4])}, compte environ ${Number(v[5]).toLocaleString("fr-FR")} habitants (Insee). Pour une entreprise d'ici, ${enjeu(v[5])}.</p>
+<p>Kokoricool travaille à distance avec les entreprises de ${esc(v[1])} et de tout le département : visio, téléphone, et des rendus que vous validez en ligne. Prix annoncés avant, sans surprise après.</p>
+${(v[6] || []).length ? `<h3 style="margin-top:22px">Aussi autour de ${esc(v[1])}</h3><div class="ligne">${voisines(v, "")}</div>` : ""}</div></section>`;
+
 export const METIERS = [
   ["restaurants", "Restaurants et pizzerias", "Remplir la salle et les commandes à emporter : fiche Google, avis, réseaux sociaux, SMS les soirs creux."],
   ["artisans", "Artisans du bâtiment", "Être trouvé quand on cherche un artisan près de chez soi, inspirer confiance avec un site et des avis."],
@@ -75,9 +83,9 @@ footer.bas{background:#0b1a3f;color:#dfe5f5;padding:44px 0 26px;margin-top:40px;
 
 const piedDePage = () => `<footer class="bas"><div class="wrap"><div class="cols">
 <div><h4>Nos services</h4><ul>${SERVICES.map((s) => `<li><a href="/${s.slug}">${esc(s.nom)}</a></li>`).join("")}</ul></div>
-<div><h4>Agence de communication</h4><ul>${VILLES.map(([v, n]) => `<li><a href="/agence-de-communication/${v}">Agence de communication à ${esc(n)}</a></li>`).join("")}</ul></div>
-<div><h4>Création de site internet</h4><ul>${VILLES.map(([v, n]) => `<li><a href="/creation-site-internet/${v}">Création de site à ${esc(n)}</a></li>`).join("")}</ul></div>
-<div><h4>Par métier</h4><ul>${METIERS.map(([m, n]) => `<li><a href="/communication/${m}">${esc(n)}</a></li>`).join("")}<li><a href="/blog">Actu &amp; blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/mentions-legales">Mentions légales</a></li></ul></div>
+<div><h4>Agence de communication</h4><ul>${PROCHES.map(([v, n]) => `<li><a href="/agence-de-communication/${v}">Agence de communication à ${esc(n)}</a></li>`).join("")}</ul></div>
+<div><h4>Création de site internet</h4><ul>${PROCHES.map(([v, n]) => `<li><a href="/creation-site-internet/${v}">Création de site à ${esc(n)}</a></li>`).join("")}</ul></div>
+<div><h4>Par métier</h4><ul>${METIERS.map(([m, n]) => `<li><a href="/communication/${m}">${esc(n)}</a></li>`).join("")}<li><a href="/agence-de-communication">Toutes nos villes</a></li><li><a href="/blog">Actu &amp; blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/mentions-legales">Mentions légales</a></li></ul></div>
 </div>
 <nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">CONTROLATOR</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowimmo.fr/">Yellow Immo</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
 <div class="copy">© 2026 Kokoricool · une marque Meddley · Agence de communication 100 % française, basée à Vendôme (Loir-et-Cher).</div></div></footer>`;
@@ -172,7 +180,8 @@ main.secoue{animation:kok-secoue .45s}
 </style>
 <section class="k-acte a4 vu" style="min-height:78vh"><div><div class="k-logo"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${MEGA}</span></span><span class="lk-r">cool</span></div>
 <p class="k-texte" style="color:var(--encre)">L'agence de com qui fait chanter vos clients.<br><span style="color:var(--doux);font-size:.8em">Sites · Google · Visuels · Réseaux · Pub · E-mails · SMS · Automatisation</span></p>
-<p style="margin-top:26px"><a class="btn bleu" href="/contact">Parlons de votre projet</a></p></div></section>
+<p style="margin-top:26px"><a class="btn bleu" href="/contact">Parlons de votre projet</a></p>
+<p class="k-texte" style="color:var(--encre);margin-top:34px;font-size:clamp(16px,1.8vw,21px)">On ne fait pas de <b>vidéo</b> ni de <b>reportage en hauteur</b>.<br><span style="color:var(--doux)">Pourquoi ? La vidéo, ça nous gonfle. Et la hauteur… on a le vertige. Pour tout le reste, on est dispo !</span></p></div></section>
 
 <section><div class="wrap"><p class="sur">Le menu de la maison</p><h2>On fait tout votre marketing. Sauf la vidéo.</h2>
 <div class="menu-coq">${SERVICES.map((s) => `<a href="/${s.slug}"><span style="font-size:26px">${s.ico}</span><b>${esc(s.court)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>
@@ -186,14 +195,14 @@ export function pageService(s, ville, origine) {
   const v = ville ? VILLES.find(([k]) => k === ville) : null;
   if (ville && !v) return null;
   const lieu = v ? ` à ${v[1]}` : "";
-  const titre = `${s.nom}${lieu}${v ? ` (${v[2]})` : ""} · Kokoricool`;
+  const titre = `${s.nom}${lieu}${v ? ` (${v[3]})` : ""} · Kokoricool`;
   const corps = `<section class="hero"><div class="wrap"><p class="fil"><a href="/">Accueil</a> › <a href="/${s.slug}">${esc(s.court)}</a>${v ? ` › ${esc(v[1])}` : ""}</p><p class="sur">${s.ico} ${esc(s.court)}${lieu}</p>
-<h1>${esc(s.nom)}${esc(lieu)}</h1><p class="intro">${esc(s.accroche)}${v ? ` Kokoricool accompagne les entreprises de ${esc(v[1])} et de tout le département ${v[2] === "Loir-et-Cher" || v[2] === "Loiret" ? "du" : "de l'"} ${esc(v[2])}, à distance ou sur rendez-vous.` : ""}</p>
+<h1>${esc(s.nom)}${esc(lieu)}</h1><p class="intro">${esc(s.accroche)}${v ? ` Kokoricool accompagne les entreprises de ${esc(v[1])} et de tout le département ${pDep(v[2])}.` : ""}</p>
 <div class="ligne"><a class="btn" href="/contact?service=${s.slug}${v ? "&ville=" + v[0] : ""}">Demander un devis gratuit</a></div></div></section>
 <section><div class="wrap"><h2>Ce qu'on vous apporte</h2><ul class="points">${s.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
 <h2>Comment ça se passe ?</h2><ol class="points"><li>On échange 20 minutes sur votre activité et vos objectifs.</li><li>On vous envoie une proposition claire, prix compris.</li><li>On réalise, vous validez, on met en ligne.</li><li>On mesure et on améliore, chaque mois si vous le souhaitez.</li></ol></div></section>
 <section style="background:var(--fond)"><div class="wrap"><h2>Nos autres services${esc(lieu)}</h2><div class="grille">${SERVICES.filter((x) => x.slug !== s.slug).map((x) => `<a class="carte" href="/${x.slug}${v ? "/" + v[0] : ""}"><span class="ico">${x.ico}</span><b>${esc(x.nom)}</b></a>`).join("")}</div>
-${v ? "" : `<h2 style="margin-top:34px">${esc(s.nom)} près de chez vous</h2><div class="ligne">${VILLES.map(([k, n]) => `<a class="carte" style="padding:10px 16px" href="/${s.slug}/${k}">${esc(n)}</a>`).join("")}</div>`}</div></section>`;
+${v ? "" : `<h2 style="margin-top:34px">${esc(s.nom)} près de chez vous</h2><div class="ligne">${PROCHES.map(([k, n]) => `<a class="carte" style="padding:10px 16px" href="/${s.slug}/${k}">${esc(n)}</a>`).join("")}<a class="carte" style="padding:10px 16px" href="/agence-de-communication">Toutes les villes →</a></div>`}</div></section>${v ? blocLocal(v, s.nom).replace(/href="\/([a-z-]+)"/g, `href="/${s.slug}/$1"`) : ""}`;
   const ld = { ...ORG(origine), "@type": "Service", serviceType: s.nom, provider: ORG(origine), areaServed: v ? v[1] : "France" };
   return gabarit({ titre, description: `${s.nom}${lieu} : ${s.accroche} Devis gratuit, prix annoncés avant, équipe 100 % française.`, chemin: `/${s.slug}${v ? "/" + v[0] : ""}`, corps, origine, ld });
 }
@@ -203,10 +212,16 @@ export function pageAgenceVille(ville, origine) {
   const corps = `<section class="hero"><div class="wrap"><p class="fil"><a href="/">Accueil</a> › Agence de communication à ${esc(v[1])}</p><p class="sur">📍 ${esc(v[1])} · ${esc(v[2])}</p>
 <h1>Agence de communication à ${esc(v[1])}</h1><p class="intro">Vous êtes à ${esc(v[1])} ou alentour et vous voulez plus de clients ? Site, Google, réseaux sociaux, publicité, e-mails et SMS : Kokoricool s'occupe de toute votre com, avec des prix annoncés avant.</p>
 <a class="btn" href="/contact?ville=${v[0]}">Parlons de votre projet</a></div></section>
-<section><div class="wrap"><h2>Nos services à ${esc(v[1])}</h2><div class="grille">${SERVICES.map((s) => `<a class="carte" href="/${s.slug}/${v[0]}"><span class="ico">${s.ico}</span><b>${esc(s.nom)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>`;
-  return gabarit({ titre: `Agence de communication à ${v[1]} (${v[2]}) · Kokoricool`, description: `Agence de communication à ${v[1]} : création de site internet, référencement local, logo, réseaux sociaux, publicité, e-mailing et SMS. Devis gratuit.`, chemin: `/agence-de-communication/${v[0]}`, corps, origine, ld: { ...ORG(origine), areaServed: v[1] } });
+<section><div class="wrap"><h2>Nos services à ${esc(v[1])}</h2><div class="grille">${SERVICES.map((s) => `<a class="carte" href="/${s.slug}/${v[0]}"><span class="ico">${s.ico}</span><b>${esc(s.nom)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>${blocLocal(v, "Communication").replace(/href="\/([a-z-]+)"/g, 'href="/agence-de-communication/$1"')}`;
+  return gabarit({ titre: `Agence de communication à ${v[1]} (${v[3]}) · Kokoricool`, description: `Agence de communication à ${v[1]} : création de site internet, référencement local, logo, réseaux sociaux, publicité, e-mailing et SMS. Devis gratuit.`, chemin: `/agence-de-communication/${v[0]}`, corps, origine, ld: { ...ORG(origine), areaServed: v[1] } });
 }
 
+export function pageToutesVilles(origine) {
+  const reg = {}; for (const v of VILLES) (reg[v[4]] = reg[v[4]] || []).push(v);
+  const corps = `<section class="hero"><div class="wrap"><p class="fil"><a href="/">Accueil</a> › Toutes nos villes</p><p class="sur">Partout en France</p><h1>Agence de communication près de chez vous</h1><p class="intro">Kokoricool travaille avec les entreprises de toute la France, à distance. Choisissez votre ville.</p></div></section>
+<section><div class="wrap">${Object.keys(reg).sort((x, y) => x.localeCompare(y, "fr")).map((r) => `<h2 style="font-size:24px;margin-top:30px">${esc(r)}</h2><div class="ligne">${reg[r].sort((x, y) => x[1].localeCompare(y[1], "fr")).map((v) => `<a class="carte" style="padding:10px 16px" href="/agence-de-communication/${v[0]}">${esc(v[1])}</a>`).join("")}</div>`).join("")}</div></section>`;
+  return gabarit({ titre: "Agence de communication partout en France · Kokoricool", description: "Kokoricool, agence de communication 100 % française : sites internet, référencement, réseaux sociaux, publicité, e-mailing et SMS dans plus de 100 villes de France.", chemin: "/agence-de-communication", corps, origine, ld: ORG(origine) });
+}
 export function pageMetier(metier, origine) {
   const m = METIERS.find(([k]) => k === metier); if (!m) return null;
   const corps = `<section class="hero"><div class="wrap"><p class="fil"><a href="/">Accueil</a> › ${esc(m[1])}</p><p class="sur">Communication pour ${esc(m[1].toLowerCase())}</p><h1>La com des ${esc(m[1].toLowerCase())}</h1><p class="intro">${esc(m[2])}</p><a class="btn" href="/contact?metier=${m[0]}">Parlons-en</a></div></section>
@@ -252,7 +267,7 @@ export function pageContact(origine, q) {
 }
 
 export function plansDuSite(origine, arts) {
-  const urls = ["/", "/blog", "/contact", ...SERVICES.map((s) => "/" + s.slug), ...SERVICES.flatMap((s) => VILLES.map(([v]) => `/${s.slug}/${v}`)), ...VILLES.map(([v]) => "/agence-de-communication/" + v), ...METIERS.map(([m]) => "/communication/" + m), ...arts.map((a) => "/blog/" + a.slug)];
+  const urls = ["/", "/blog", "/contact", "/agence-de-communication", ...SERVICES.map((s) => "/" + s.slug), ...SERVICES.flatMap((s) => VILLES.map(([v]) => `/${s.slug}/${v}`)), ...VILLES.map(([v]) => "/agence-de-communication/" + v), ...METIERS.map(([m]) => "/communication/" + m), ...arts.map((a) => "/blog/" + a.slug)];
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${origine}${u}</loc></url>`).join("")}</urlset>`;
 }
 
