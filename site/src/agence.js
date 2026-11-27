@@ -231,7 +231,7 @@ export function pageMetier(metier, origine) {
 
 export async function pageBlog(env, origine, cat) {
   const arts = (await env.DB.prepare(`SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ${cat ? "AND rubrique = ?" : ""} ORDER BY publie_le DESC LIMIT 60`).bind(...(cat ? [cat] : [])).all()).results;
-  const corps = `<section class="hero"><div class="wrap"><p class="sur">Actu &amp; blog</p><h1>Les conseils com de Kokoricool</h1><p class="intro">Sites, Google, réseaux sociaux, e-mails, SMS, automatisation : chaque jour, un conseil concret et l'actu du marketing, sans jargon.</p>
+  const corps = `<section class="hero"><div class="wrap"><p class="sur">Actu &amp; blog</p><h1>Ça, c'est cadeau !</h1><p style="font:900 clamp(20px,2.6vw,30px) Figtree,sans-serif;color:var(--rouge);margin:0">Merci qui ? Merci Kokoricool !</p><p class="intro">Sites, Google, réseaux sociaux, e-mails, SMS, automatisation : chaque jour, un conseil concret et l'actu du marketing, sans jargon.</p>
 <div class="ligne">${Object.entries(CAT_NOM).map(([k, n]) => `<a class="carte" style="padding:8px 14px${cat === k ? ";background:var(--bleu);color:#fff" : ""}" href="/blog${k === cat ? "" : "?cat=" + k}">${esc(n)}</a>`).join("")}</div></div></section>
 <section><div class="wrap">${arts.length ? `<div class="blog-grille">${arts.map(carteArt).join("")}</div>` : `<p>Les premiers articles arrivent très vite.</p>`}</div></section>`;
   return gabarit({ titre: "Actu & blog marketing · Kokoricool", description: "Conseils et actualités du marketing pour TPE, artisans et commerçants : site internet, référencement, réseaux sociaux, e-mailing, SMS et automatisation.", chemin: "/blog", corps, origine });
