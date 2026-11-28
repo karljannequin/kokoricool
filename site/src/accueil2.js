@@ -39,11 +39,11 @@ const CSS = `
 .ac-bt{display:inline-block;background:#d7141a;color:#fff;text-decoration:none;font:800 16px Figtree,sans-serif;padding:16px 30px;border-radius:999px;box-shadow:0 10px 24px rgba(215,20,26,.25);transition:transform .2s}.ac-bt:hover{transform:translateY(-2px)}
 .ac-bt.b{background:#fff;color:#0b1a3f;box-shadow:inset 0 0 0 2px #0b1a3f}
 .ac-vis{position:relative}
-.ac-vis img{width:100%;display:block;mix-blend-mode:multiply}
-.ac-bulle{position:absolute;background:#fff;border-radius:16px;box-shadow:0 16px 36px rgba(11,26,63,.16);padding:10px 14px;font:700 13px Figtree,sans-serif;display:flex;gap:10px;align-items:center;animation:ac-flot 4s ease-in-out infinite}
-.ac-bulle small{display:block;font:600 11.5px Figtree,sans-serif;color:#5b6478;background:none;padding:0}
-.ac-bulle.b1{left:-2%;top:12%}.ac-bulle.b2{right:2%;bottom:10%;animation-delay:-2s}.ac-bulle .et{color:#f4b400;letter-spacing:1px}
-@keyframes ac-flot{50%{transform:translateY(-8px)}}
+.ac-lap{width:100%;display:block;mix-blend-mode:multiply}
+.ac-clip{position:absolute;inset:0;clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);animation:ac-clip 6.5s ease-in-out infinite}
+.ac-man{width:100%;display:block;transform-origin:50% 80%;animation:ac-sort 6.5s infinite}
+@keyframes ac-clip{0%,50%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}56%,86%{clip-path:polygon(5.5% 19.8%,65.7% 22.6%,74.7% 77.2%,10.1% 80%)}90%,100%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}}
+@keyframes ac-sort{0%,56%{transform:none;animation-timing-function:ease-in}68%,80%{transform:translateY(72%) scale(.9);animation-timing-function:cubic-bezier(.2,1.4,.4,1)}88%{transform:translateY(-3%) scale(1.03)}92%,100%{transform:none}}
 .ac-sep{display:flex;align-items:center;gap:14px;margin:36px 0 6px}.ac-sep span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfe2e8 20%,#dfe2e8 80%,transparent)}.ac-sep i{font-style:normal;font-size:13px;color:#d7141a}.ac-sep i:nth-child(3){color:#0b2a8a;font-size:16px}
 /* six cartes */
 .ac-six{padding:40px 0 30px}
@@ -116,7 +116,7 @@ export function accueil2Corps() {
   const etapes = [["Vous repérez", "ce dont vous avez besoin."], ["Vous expliquez", "votre projet en deux mots."], ["Nous validons", "la faisabilité, honnêtement."], ["Vous choisissez", "et payez en ligne, prix annoncé avant."], ["Nous lançons", "la production. Vous validez, c'est en ligne."]];
   return `<div class="ac" id="savoir"><div class="ac-w">
 <section class="ac-hero"><div><small>🇫🇷 Agence de com 100 % française</small><h1>Bienvenue chez Kokoricool. Nous allons faire <em>décoller votre com.</em></h1><p>Sites, Google, pub, jeux-concours, automatisation et IA : on s'occupe de tout le bruit, vous vous occupez de vos clients. Pas de vidéo (ça nous gonfle), pas de jargon (ça nous endort).</p><div class="ac-bts"><a class="ac-bt" href="#six">Voir ce qu'on sait faire</a><a class="ac-bt b" href="/contact">Parlons-en</a></div></div>
-<div class="ac-vis"><img src="/visuel/photo/offre-site.webp?v=${VISUELS_V}" alt="Un boulanger sort de l'écran d'un ordinateur, le pouce levé"><div class="ac-bulle b1"><span class="et">★★★★★</span><span>Nouvel avis<small>« On ne voit que vous ! »</small></span></div><div class="ac-bulle b2">✉️<span>Nouveau client<small>via votre site</small></span></div></div></section>
+<div class="ac-vis" aria-label="Un boulanger sort de l'écran d'un ordinateur, le pouce levé, puis y retourne" role="img"><img class="ac-lap" src="/visuel/photo/anim-lap.webp?v=1" alt=""><div class="ac-clip"><img class="ac-man" src="/visuel/photo/anim-man.webp?v=1" alt=""></div></div></div></div></section>
 <div class="ac-sep" aria-hidden="true"><span></span><i>★</i><i>★</i><i>★</i><span></span></div><section class="ac-six" id="six"><h2>Et pour y arriver, voici <em>ce que nous savons faire.</em></h2><div class="ac-g">${SIX.map(([k, n, t, p, c]) => `<a class="ac-c ${c}" href="/offre/${k}"><div class="ac-s">${ANIM[k]}</div><div class="ac-t"><b>${esc(n)}</b><span>${esc(t)}</span><em>${esc(p)}<i>→</i></em></div></a>`).join("")}</div></section>
 <section class="ac-et"><h2>Comment ça marche ?</h2><div class="ac-ets">${etapes.map(([b, s], k) => `<div class="ac-e"><i>${k + 1}</i><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div></section>
 </div></div><style>${CSS}</style>`;
