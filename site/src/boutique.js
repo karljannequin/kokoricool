@@ -5,8 +5,8 @@
 
 export const OFFRES = [
   {
-    cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet qui sortent du cadre !", voir: ["Voir nos sites", "/#realisations"], ico: "💻", slug: "creation-site-internet",
-    accroche: "Votre vitrine, belle sur téléphone, qui bosse même la nuit.",
+    cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet [qui sortent du cadre] !", voir: ["Voir nos sites", "/#realisations"], points: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Vous modifiez tout vous-même"], ico: "💻", slug: "creation-site-internet",
+    accroche: "Une vitrine soignée, rapide et parfaite sur téléphone, qui travaille pour vous jour et nuit.",
     formules: [
       { id: "site-classique", nom: "Site classique", prix: 500, mois: 49,
         inclus: ["Une page d'accueil à vos couleurs (logo, textes, photos)", "Deux pages à votre charte (vos services, qui vous êtes…)", "Une page contact : formulaire, téléphone, horaires, plan", "Beau sur téléphone, sécurisé (cadenas https)", "Les bases de Google : titres, descriptions, fiche bien remplie", "Mentions légales et page confidentialité", "Deux allers-retours de corrections avant la mise en ligne", "Votre espace : vous modifiez vos textes et photos, et ajoutez des pages vous-même"],
