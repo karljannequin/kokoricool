@@ -3,6 +3,9 @@
 // Au survol, l'objet s'anime, le prix apparaît, on ouvre l'offre. Une page par offre, un panier.
 // Seuls les prix donnés par Karl sont affichés ; sinon « prix annoncé avant » (jamais de prix inventé).
 
+// à augmenter à chaque nouveau visuel (sinon les navigateurs gardent l'ancienne image en mémoire)
+export const VISUELS_V = "3";
+
 export const OFFRES = [
   {
     cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet [qui sortent du cadre] !", voir: ["Voir nos sites", "/#realisations"], points: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Vous modifiez tout vous-même"], ico: "💻", slug: "creation-site-internet",
@@ -30,7 +33,7 @@ export const OFFRES = [
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const prixMin = (o) => o.formules.length ? Math.min(...o.formules.map((f) => f.prix)) : null;
-export const visuel = (o, cls = "") => `<img class="bq-img ${cls}" src="/visuel/photo/offre-${o.cle}.webp" alt="${esc(o.nom)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;bq-ico ${cls}&quot;>${o.ico}</span>'">`;
+export const visuel = (o, cls = "") => `<img class="bq-img ${cls}" src="/visuel/photo/offre-${o.cle}.webp?v=${VISUELS_V}" alt="${esc(o.nom)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;bq-ico ${cls}&quot;>${o.ico}</span>'">`;
 
 export const BQ_CSS = `
 .bq{padding:80px 20px 70px;background:#fff}
