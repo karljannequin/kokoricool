@@ -2,9 +2,11 @@
 // Bandeau d'accueil avec le visuel du boulanger, puis 6 cartes colorées, chacune avec une petite animation vivante
 // du savoir-faire (site qui se construit, montée sur Google, roue qui tourne, assistant qui répond…).
 import { OFFRES, VISUELS_V } from "./boutique.js";
+import { LOGO } from "./agence.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fs = OFFRES.find((o) => o.cle === "site").formules[0];
+const f500 = () => fs.prix;
 
 const ANIM = {
   site: `<div class="an an-site"><div class="nav"><i></i><i></i><i></i></div><div class="b1"></div><div class="b2"></div><div class="b3"><i></i><i></i><i></i></div><div class="bt">Réserver</div></div>`,
@@ -45,6 +47,27 @@ const CSS = `
 @keyframes ac-clip{0%,64%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}68%,84%{clip-path:polygon(5.5% 19.8%,65.7% 22.6%,74.7% 77.2%,10.1% 80%)}87%,100%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}}
 @keyframes ac-sort{0%,68%{transform:none;animation-timing-function:ease-in}75%,78%{transform:translateY(72%) scale(.9);animation-timing-function:cubic-bezier(.2,1.4,.4,1)}85%{transform:translateY(-3%) scale(1.03)}89%,100%{transform:none}}
 .ac-sep{display:flex;align-items:center;gap:14px;margin:36px 0 6px}.ac-sep span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfe2e8 20%,#dfe2e8 80%,transparent)}.ac-sep i{font-style:normal;font-size:13px;color:#d7141a}.ac-sep i:nth-child(3){color:#0b2a8a;font-size:16px}
+
+/* bandeau d'accueil épuré, façon startup (Karl, 28/11/2026) */
+header.top{display:none}
+.hx{position:relative;text-align:center;padding:70px 0 40px;min-height:min(760px,92vh);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hx-logo{display:inline-block;text-decoration:none;margin-bottom:34px}.hx-logo .lk{font-size:40px}
+.hx h1{font:800 clamp(34px,4.6vw,60px)/1.1 Figtree,sans-serif;letter-spacing:-.035em;color:#0b1a3f;margin:0;max-width:880px}
+.hx h1 s{white-space:nowrap;color:#b3b9c6;text-decoration-color:#d7141a;text-decoration-thickness:3px;font-weight:700}
+.hx p{font:500 18px/1.6 Figtree,sans-serif;color:#5b6478;margin:22px auto 22px;max-width:520px}
+.hx-badge{display:inline-flex;align-items:center;gap:8px;font:700 13.5px Figtree,sans-serif;color:#0b2a8a;background:#f1f4fb;border:1px solid #e3e8f3;border-radius:999px;padding:7px 14px}
+.hx-bt{display:inline-flex;align-items:center;gap:12px;margin-top:34px;background:#0b1a3f;color:#fff;text-decoration:none;font:800 16px Figtree,sans-serif;padding:17px 30px;border-radius:999px;box-shadow:0 14px 30px rgba(11,26,63,.25);transition:transform .2s,background .2s}
+.hx-bt span{font-weight:600;opacity:.6}.hx-bt:hover{transform:translateY(-2px);background:#d7141a}.hx-bt:hover span{opacity:.85}
+.hx-note{display:block;margin-top:16px;font:600 13px Figtree,sans-serif;color:#9aa3b5}
+.hx-t{position:absolute;width:92px;height:92px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#fff;box-shadow:0 18px 34px rgba(11,26,63,.18),inset 0 -4px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.25);transform:rotate(var(--r));animation:hx-flot 6s ease-in-out infinite;transition:box-shadow .2s}
+.hx-t i{font-style:normal;font-size:34px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.hx-t span{font:800 11px Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.hx-t:hover{box-shadow:0 24px 40px rgba(11,26,63,.28)}
+@keyframes hx-flot{0%,100%{transform:rotate(var(--r)) translateY(0)}50%{transform:rotate(var(--r)) translateY(-12px)}}
+.t1{left:4%;top:16%;background:linear-gradient(145deg,#ff4a4f,#d7141a)}.t2{right:5%;top:14%;background:linear-gradient(145deg,#3d63d8,#0b2a8a);animation-delay:-1.5s}
+.t3{left:0;top:46%;background:linear-gradient(145deg,#ffcf4d,#f2a900);animation-delay:-3s}.t4{right:1%;top:47%;background:linear-gradient(145deg,#1d3a8a,#0b1a3f);animation-delay:-4.5s}
+.t5{left:9%;top:74%;background:linear-gradient(145deg,#4cc987,#22985a);animation-delay:-2s}.t6{right:9%;top:76%;background:linear-gradient(145deg,#a07bff,#6a3fd8);animation-delay:-3.8s}
+@media (max-width:900px){.hx{padding:46px 0 30px;min-height:0}.hx-t{width:62px;height:62px;border-radius:17px}.hx-t i{font-size:24px}.hx-t span{display:none}.t1{left:0;top:3%}.t2{right:0;top:2%}.t3,.t4,.t5,.t6{display:none}.hx-logo{margin-bottom:24px}.hx h1 br{display:none}.hx-logo .lk{font-size:32px}}
 /* six cartes */
 .ac-six{padding:40px 0 30px}
 .ac-six h2{font:800 clamp(28px,3.2vw,42px)/1.08 Figtree,sans-serif;letter-spacing:-.03em;margin:0 auto 30px;text-align:center;max-width:760px}.ac-six h2 em{font-style:normal;color:#d7141a}
@@ -115,8 +138,13 @@ const CSS = `
 export function accueil2Corps() {
   const etapes = [["Vous repérez", "ce dont vous avez besoin."], ["Vous expliquez", "votre projet en deux mots."], ["Nous validons", "la faisabilité, honnêtement."], ["Vous choisissez", "et payez en ligne, prix annoncé avant."], ["Nous lançons", "la production. Vous validez, c'est en ligne."]];
   return `<div class="ac" id="savoir"><div class="ac-w">
-<section class="ac-hero"><div><small>🇫🇷 Agence de com 100 % française</small><h1>Bienvenue chez Kokoricool. Nous allons faire <em>décoller votre com.</em></h1><p>Sites, Google, pub, jeux-concours, automatisation et IA : on s'occupe de tout le bruit, vous vous occupez de vos clients. Pas de vidéo (ça nous gonfle), pas de jargon (ça nous endort).</p><div class="ac-bts"><a class="ac-bt" href="#six">Voir ce qu'on sait faire</a><a class="ac-bt b" href="/contact">Parlons-en</a></div></div>
-<div class="ac-vis" aria-label="Un boulanger sort de l'écran d'un ordinateur, le pouce levé, puis y retourne" role="img"><img class="ac-lap" src="/visuel/photo/anim-lap.webp?v=1" alt=""><div class="ac-clip"><img class="ac-man" src="/visuel/photo/anim-man.webp?v=2" alt=""></div></div></section>
+<section class="hx"><a class="hx-logo" href="/" aria-label="Kokoricool">${LOGO}</a>
+<a class="hx-t t1" href="/offre/site" style="--r:-12deg"><i>💻</i><span>Sites</span></a><a class="hx-t t2" href="/offre/seo" style="--r:10deg"><i>🔎</i><span>Google</span></a><a class="hx-t t3" href="/offre/pub" style="--r:8deg"><i>📣</i><span>Pub</span></a><a class="hx-t t4" href="/offre/jeu" style="--r:-9deg"><i>🎡</i><span>Jeux</span></a><a class="hx-t t5" href="/offre/auto" style="--r:-6deg"><i>⚙️</i><span>Auto</span></a><a class="hx-t t6" href="/offre/ia" style="--r:11deg"><i>🧠</i><span>IA</span></a>
+<h1>Votre com qui fait du bruit,<br>prête en quelques jours. <s>Pas des mois.</s></h1>
+<p>Sites, Google, pub, jeux-concours, automatisation et IA : faits main par une équipe 100 % française, au ton taquin et au travail sérieux.</p>
+<span class="hx-badge">🇫🇷 Agence de com 100 % française</span>
+<a class="hx-bt" href="/offre/site">Commander mon site <span>dès ${f500()} €</span></a>
+<small class="hx-note">Prix annoncé avant, jamais de surprise après · Pas de vidéo (ça nous gonfle)</small></section>
 <div class="ac-sep" aria-hidden="true"><span></span><i>★</i><i>★</i><i>★</i><span></span></div><section class="ac-six" id="six"><h2>Et pour y arriver, voici <em>ce que nous savons faire.</em></h2><div class="ac-g">${SIX.map(([k, n, t, p, c]) => `<a class="ac-c ${c}" href="/offre/${k}"><div class="ac-s">${ANIM[k]}</div><div class="ac-t"><b>${esc(n)}</b><span>${esc(t)}</span><em>${esc(p)}<i>→</i></em></div></a>`).join("")}</div></section>
 <section class="ac-et"><h2>Comment ça marche ?</h2><div class="ac-ets">${etapes.map(([b, s], k) => `<div class="ac-e"><i>${k + 1}</i><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div></section>
 </div></div><style>${CSS}</style>`;

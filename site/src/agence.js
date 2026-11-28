@@ -51,7 +51,7 @@ export const METIERS = [
   ["hebergements", "Gîtes et hébergements", "Réservations en direct, photos qui donnent envie, avis et relances automatiques."],
 ];
 
-const LOGO = `<span class="lk"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${LOGO_DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span>`;
+export const LOGO = `<span class="lk"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${LOGO_DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span>`;
 const CSS = `:root{--bleu:#0b2a8a;--rouge:#d7141a;--encre:#16203a;--doux:#5b6478;--fond:#f4f6fb;--trait:#e3e7f0}
 *{box-sizing:border-box}body{margin:0;font:400 16px/1.6 Inter,system-ui,sans-serif;color:var(--encre);background:#fff}a{color:inherit}
 .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
