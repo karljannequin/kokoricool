@@ -27,11 +27,11 @@ const SIX = [
 const CSS = `
 .ac{background:#fff;color:#0b1a3f;font-family:Figtree,system-ui,sans-serif}
 .ac *{box-sizing:border-box}
-.ac-w{max-width:1180px;margin:0 auto;padding:0 22px}
+.ac-w{max-width:1060px;margin:0 auto;padding:0 22px}
 /* bandeau */
 .ac-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;padding:40px 0 20px}
 .ac-hero small{display:inline-flex;align-items:center;gap:8px;font:700 14px Figtree,sans-serif;color:#0b2a8a;background:#eef2ff;border-radius:999px;padding:7px 14px}
-.ac-hero h1{font:800 clamp(38px,4.9vw,66px)/1.02 Figtree,sans-serif;letter-spacing:-.04em;margin:18px 0 0}
+.ac-hero h1{font:800 clamp(36px,4.6vw,60px)/1.03 Figtree,sans-serif;letter-spacing:-.04em;margin:18px 0 0}
 .ac-hero h1 em{font-style:normal;color:#d7141a;position:relative;white-space:nowrap}
 .ac-hero h1 em:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7 Q 50 1 100 6 T 198 4' fill='none' stroke='%23d7141a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .ac-hero p{font:500 18px/1.6 Figtree,sans-serif;color:#5b6478;margin:24px 0 28px;max-width:520px}
@@ -47,7 +47,7 @@ const CSS = `
 .ac-sep{display:flex;align-items:center;gap:14px;margin:36px 0 6px}.ac-sep span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfe2e8 20%,#dfe2e8 80%,transparent)}.ac-sep i{font-style:normal;font-size:13px;color:#d7141a}.ac-sep i:nth-child(3){color:#0b2a8a;font-size:16px}
 /* six cartes */
 .ac-six{padding:40px 0 30px}
-.ac-six h2{font:800 clamp(28px,3.2vw,42px)/1.08 Figtree,sans-serif;letter-spacing:-.03em;margin:0 0 26px}.ac-six h2 em{font-style:normal;color:#d7141a}
+.ac-six h2{font:800 clamp(28px,3.2vw,42px)/1.08 Figtree,sans-serif;letter-spacing:-.03em;margin:0 auto 30px;text-align:center;max-width:760px}.ac-six h2 em{font-style:normal;color:#d7141a}
 .ac-g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .ac-c{display:flex;flex-direction:column;text-decoration:none;color:#0b1a3f;border-radius:24px;overflow:hidden;background:#fff;border:1px solid #eceef3;transition:transform .3s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
 .ac-c:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(11,26,63,.12)}
@@ -102,7 +102,7 @@ const CSS = `
 @keyframes an-montre{0%,35%{display:none}36%,100%{display:inline}}
 /* étapes */
 .ac-et{padding:34px 0 50px}
-.ac-et h2{font:800 clamp(26px,2.8vw,36px) Figtree,sans-serif;letter-spacing:-.03em;margin:0 0 20px}
+.ac-et h2{text-align:center;font:800 clamp(26px,2.8vw,36px) Figtree,sans-serif;letter-spacing:-.03em;margin:0 0 20px}
 .ac-ets{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 .ac-e{background:#f7f8fb;border-radius:18px;padding:18px}
 .ac-e i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#d7141a;color:#fff;font:800 14px Figtree,sans-serif}
@@ -116,7 +116,7 @@ export function accueil2Corps() {
   const etapes = [["Vous repérez", "ce dont vous avez besoin."], ["Vous expliquez", "votre projet en deux mots."], ["Nous validons", "la faisabilité, honnêtement."], ["Vous choisissez", "et payez en ligne, prix annoncé avant."], ["Nous lançons", "la production. Vous validez, c'est en ligne."]];
   return `<div class="ac" id="savoir"><div class="ac-w">
 <section class="ac-hero"><div><small>🇫🇷 Agence de com 100 % française</small><h1>Bienvenue chez Kokoricool. Nous allons faire <em>décoller votre com.</em></h1><p>Sites, Google, pub, jeux-concours, automatisation et IA : on s'occupe de tout le bruit, vous vous occupez de vos clients. Pas de vidéo (ça nous gonfle), pas de jargon (ça nous endort).</p><div class="ac-bts"><a class="ac-bt" href="#six">Voir ce qu'on sait faire</a><a class="ac-bt b" href="/contact">Parlons-en</a></div></div>
-<div class="ac-vis" aria-label="Un boulanger sort de l'écran d'un ordinateur, le pouce levé, puis y retourne" role="img"><img class="ac-lap" src="/visuel/photo/anim-lap.webp?v=1" alt=""><div class="ac-clip"><img class="ac-man" src="/visuel/photo/anim-man.webp?v=1" alt=""></div></div></div></div></section>
+<div class="ac-vis" aria-label="Un boulanger sort de l'écran d'un ordinateur, le pouce levé, puis y retourne" role="img"><img class="ac-lap" src="/visuel/photo/anim-lap.webp?v=1" alt=""><div class="ac-clip"><img class="ac-man" src="/visuel/photo/anim-man.webp?v=2" alt=""></div></div></section>
 <div class="ac-sep" aria-hidden="true"><span></span><i>★</i><i>★</i><i>★</i><span></span></div><section class="ac-six" id="six"><h2>Et pour y arriver, voici <em>ce que nous savons faire.</em></h2><div class="ac-g">${SIX.map(([k, n, t, p, c]) => `<a class="ac-c ${c}" href="/offre/${k}"><div class="ac-s">${ANIM[k]}</div><div class="ac-t"><b>${esc(n)}</b><span>${esc(t)}</span><em>${esc(p)}<i>→</i></em></div></a>`).join("")}</div></section>
 <section class="ac-et"><h2>Comment ça marche ?</h2><div class="ac-ets">${etapes.map(([b, s], k) => `<div class="ac-e"><i>${k + 1}</i><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div></section>
 </div></div><style>${CSS}</style>`;

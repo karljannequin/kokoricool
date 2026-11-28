@@ -54,7 +54,7 @@ export const METIERS = [
 const LOGO = `<span class="lk"><span class="lk-b">Kokor</span><span class="lk-i">ı<span class="lk-d">${LOGO_DETAILS.hautparleur}</span></span><span class="lk-r">cool</span></span>`;
 const CSS = `:root{--bleu:#0b2a8a;--rouge:#d7141a;--encre:#16203a;--doux:#5b6478;--fond:#f4f6fb;--trait:#e3e7f0}
 *{box-sizing:border-box}body{margin:0;font:400 16px/1.6 Inter,system-ui,sans-serif;color:var(--encre);background:#fff}a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
 header.top{border-bottom:1px solid var(--trait);background:#fff;position:sticky;top:0;z-index:5}header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
 .lk{font:900 34px/1 Figtree,system-ui,sans-serif;letter-spacing:-1px;display:inline-flex;align-items:baseline;text-decoration:none;padding-top:10px}.lk-b{color:var(--bleu)}.lk-i,.lk-r{color:var(--rouge)}.lk-i{position:relative}.lk-d{position:absolute;left:50%;bottom:.66em;transform:translateX(-42%);width:.6em;display:block}
 .base{font:800 11px Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--bleu);margin-top:4px}.base b{color:var(--rouge)}

@@ -11,13 +11,13 @@ const SITES = [
 const CSS = `
 .rl{background:#fff;padding:60px 0 80px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
 .rl *{box-sizing:border-box}
-.rl-tete{max-width:1180px;margin:0 auto 30px;padding:0 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.rl-tete{max-width:1060px;margin:0 auto 30px;padding:0 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 .rl-tete .sur{display:flex;align-items:center;gap:12px;font:800 13px Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#d7141a;margin:0 0 12px}.rl-tete .sur:before{content:"";width:30px;height:2px;background:#d7141a}
-.rl-tete h2{font:800 clamp(30px,3.6vw,48px)/1.05 Figtree,sans-serif;letter-spacing:-.035em;margin:0}.rl-tete h2 em{font-style:normal;color:#d7141a}
+.rl-tete h2{text-align:left;font:800 clamp(30px,3.6vw,48px)/1.05 Figtree,sans-serif;letter-spacing:-.035em;margin:0}.rl-tete h2 em{font-style:normal;color:#d7141a}
 .rl-fl{display:flex;gap:10px;flex:none}
 .rl-fl button{width:46px;height:46px;border-radius:50%;border:1px solid #dfe2e8;background:#fff;color:#0b1a3f;font:800 18px Figtree,sans-serif;cursor:pointer;transition:background .2s,color .2s,opacity .2s}
 .rl-fl button:hover{background:#0b1a3f;color:#fff}.rl-fl button:disabled{opacity:.35;cursor:default;background:#fff;color:#0b1a3f}
-.rl-piste{max-width:1180px;margin:0 auto;padding:10px 22px 20px;display:flex;gap:40px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.rl-piste{max-width:1060px;margin:0 auto;padding:10px 22px 20px;display:flex;gap:40px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
 .rl-piste::-webkit-scrollbar{display:none}
 .rl-c{flex:0 0 calc((100% - 120px) / 4);min-width:240px;scroll-snap-align:start;text-decoration:none;color:#0b1a3f;text-align:center}
 .rl-tel{position:relative;width:100%;max-width:260px;margin:0 auto;aspect-ratio:9/18.5;border-radius:40px;background:#0b1a3f;padding:10px;box-shadow:0 26px 50px rgba(11,26,63,.22);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
