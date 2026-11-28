@@ -1,4 +1,4 @@
-import { carresCorps } from "./carres.js";
+import { cartesCorps } from "./cartes.js";
 // ===== Kokoricool, l'agence de communication taquine, pro et 100 % française (Karl, 27/11/2026) =====
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
@@ -211,7 +211,7 @@ at(17600,function(){var H=window.innerHeight,els=[i.querySelector('.i-sur'),i.qu
       m.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate('+dx+'px,'+f+'px) rotate('+(Math.random()*540)+'deg)',offset:.72,easing:'ease-out'},{transform:'translate('+(dx*1.15)+'px,'+(f-10-Math.random()*14)+'px) rotate('+(Math.random()*600)+'deg)',offset:.86,easing:'ease-in'},{transform:'translate('+(dx*1.25)+'px,'+f+'px) rotate('+(Math.random()*640)+'deg)'}],{duration:900+Math.random()*400,delay:d+80,easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'})}}
   i.querySelectorAll('.i-ligne .ch').forEach(function(c){tombe(c,true)});i.querySelectorAll('.i-sur .ch,.i-base-t .ch').forEach(function(c){tombe(c,false)});
   var hp=i.querySelector('.i-hp');hp.style.animation='none';hp.style.opacity=1;tombe(hp,true)});
-at(19700,fin)})();</script>
+at(17850,fin)})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
 .k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
@@ -242,7 +242,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-${carresCorps(true)}
+${cartesCorps(true)}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
