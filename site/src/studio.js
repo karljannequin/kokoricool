@@ -29,7 +29,7 @@ const CSS = `
 .st-obj{position:absolute;left:50%;bottom:13%;width:66%;height:66%;transform:translateX(-50%);display:grid;place-items:end center;perspective:900px}
 .st-obj .tourne{width:100%;height:100%;display:grid;place-items:center;animation:st-pivote 7s ease-in-out infinite;transform-style:preserve-3d}
 @keyframes st-pivote{0%,100%{transform:rotateY(-18deg) translateY(0)}50%{transform:rotateY(18deg) translateY(-12px)}}
-.st-obj .bq-img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 28px 22px rgba(11,26,63,.22))}
+.st-obj .bq-img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}.st-obj{mix-blend-mode:multiply}
 .st-obj .bq-ico{font-size:clamp(130px,19vw,260px);filter:drop-shadow(0 28px 22px rgba(11,26,63,.22))}
 .st-obj{transition:opacity .4s,transform .5s cubic-bezier(.4,0,.2,1),filter .4s}
 .st.part.g .st-obj{opacity:0;transform:translateX(-110%) scale(.8);filter:blur(6px)}.st.part.d .st-obj{opacity:0;transform:translateX(10%) scale(.8);filter:blur(6px)}

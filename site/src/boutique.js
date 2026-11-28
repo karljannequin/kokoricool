@@ -21,7 +21,7 @@ export const OFFRES = [
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const prixMin = (o) => o.formules.length ? Math.min(...o.formules.map((f) => f.prix)) : null;
-export const visuel = (o, cls = "") => `<img class="bq-img ${cls}" src="/visuel/photo/offre-${o.cle}.png" alt="${esc(o.nom)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;bq-ico ${cls}&quot;>${o.ico}</span>'">`;
+export const visuel = (o, cls = "") => `<img class="bq-img ${cls}" src="/visuel/photo/offre-${o.cle}.webp" alt="${esc(o.nom)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;bq-ico ${cls}&quot;>${o.ico}</span>'">`;
 
 export const BQ_CSS = `
 .bq{padding:80px 20px 70px;background:#fff}
@@ -32,7 +32,7 @@ export const BQ_CSS = `
 .bq-grille{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}
 .bq-case{display:block;text-decoration:none;color:#0b1a3f;text-align:center}
 .bq-boite{position:relative;aspect-ratio:1;border-radius:26px;background:#fff;border:1px solid #eceef3;box-shadow:0 2px 10px rgba(11,26,63,.04);display:grid;place-items:center;overflow:hidden;transition:box-shadow .3s,transform .3s}
-.bq-img{width:78%;height:78%;object-fit:contain;transition:transform .5s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 14px 18px rgba(11,26,63,.12))}
+.bq-img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
 .bq-ico{font-size:clamp(70px,9vw,120px);line-height:1;transition:transform .5s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 14px 18px rgba(11,26,63,.12))}
 .bq-prix{position:absolute;top:16px;left:16px;background:#d7141a;color:#fff;font:900 14px Figtree,sans-serif;padding:7px 13px;border-radius:999px;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s}
 .bq-prix.gris{background:#0b1a3f}
