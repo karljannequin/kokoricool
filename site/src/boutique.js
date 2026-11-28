@@ -8,7 +8,10 @@ export const OFFRES = [
     cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet qui sortent du cadre !", voir: ["Voir nos sites", "/#realisations"], ico: "💻", slug: "creation-site-internet",
     accroche: "Votre vitrine, belle sur téléphone, qui bosse même la nuit.",
     formules: [
-      { id: "site-classique", nom: "Site classique", prix: 500, mois: 49, inclus: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Deux pages à votre charte"], abo: [] },
+      { id: "site-classique", nom: "Site classique", prix: 500, mois: 49,
+        inclus: ["Une page d'accueil à vos couleurs (logo, textes, photos)", "Deux pages à votre charte (vos services, qui vous êtes…)", "Une page contact : formulaire, téléphone, horaires, plan", "Beau sur téléphone, sécurisé (cadenas https)", "Les bases de Google : titres, descriptions, fiche bien remplie", "Mentions légales et page confidentialité", "Deux allers-retours de corrections avant la mise en ligne", "Votre espace : vous modifiez vos textes et photos, et ajoutez des pages vous-même"],
+        abo: ["Hébergement et nom de domaine branché", "Sécurité, sauvegardes et mises à jour", "Votre espace pour tout modifier, pages illimitées", "Assistance par e-mail, réponse rapide"],
+        pas: "Non compris : le nom de domaine (environ 10 € par an, à votre nom), la rédaction de vos textes, les photos professionnelles, le logo et la boutique en ligne (sur devis, prix annoncé avant)." },
     ],
     etapes: ["On échange 20 minutes sur votre activité", "On crée votre site, vous validez", "C'est en ligne, et vous gérez tout"],
   },
@@ -61,7 +64,7 @@ export const BQ_CSS = `
 .of-form{border:1px solid #eceef3;border-radius:22px;padding:22px;margin-bottom:16px}
 .of-form .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .of-form .h b{font:900 22px Figtree,sans-serif;color:#0b1a3f}.of-form .h span{font:900 26px Figtree,sans-serif;color:#d7141a;white-space:nowrap}.of-form .h small{font-size:14px;color:#8a93a8;font-weight:700}
-.of-mois{margin:4px 0 0;text-align:right;font:800 15px Figtree,sans-serif;color:#0b1a3f}.of-mois strong{color:#d7141a;font-size:18px}.of-abo-t{font:800 14px Figtree,sans-serif;color:#45506b;margin:0 0 4px}
+.of-mois{margin:4px 0 0;text-align:right;font:800 15px Figtree,sans-serif;color:#0b1a3f}.of-mois strong{color:#d7141a;font-size:18px}.of-pas{font:600 13px/1.5 Figtree,sans-serif;color:#8a93a8;margin:0 0 16px}.of-abo-t{font:800 14px Figtree,sans-serif;color:#45506b;margin:0 0 4px}
 .of-form ul{list-style:none;margin:14px 0 18px;padding:0}.of-form li{padding:5px 0 5px 26px;position:relative;font:600 16px Figtree,sans-serif;color:#16203a}.of-form li:before{content:"✔";position:absolute;left:0;color:#d7141a;font-weight:900}
 .of-bt{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;background:#d7141a;color:#fff;font:900 16px Figtree,sans-serif;padding:14px 22px;border-radius:999px;text-decoration:none}
 .of-bt.bleu{background:#0b1a3f}.of-bt.ok{background:#2f9e5a}
@@ -109,7 +112,7 @@ export function pageOffre(gabarit, cle, origine) {
   const o = OFFRES.find((x) => x.cle === cle);
   if (!o) return null;
   const formules = o.formules.length
-    ? o.formules.map((f) => `<div class="of-form"><div class="h"><b>${esc(f.nom)}</b><span><small>à partir de</small> ${f.prix} €</span></div>${f.mois ? `<p class="of-mois">puis <strong>${f.mois} € / mois</strong>${f.abo && f.abo.length ? "" : " d'abonnement"}</p>` : ""}<ul>${f.inclus.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>${f.mois && f.abo && f.abo.length ? `<p class="of-abo-t">L'abonnement de ${f.mois} € / mois comprend :</p><ul class="of-abo">${f.abo.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}<button type="button" class="of-bt" data-ajout='${esc(JSON.stringify({ id: f.id, nom: f.nom, prix: f.prix, mois: f.mois || 0, service: o.slug }))}'>🛒 Ajouter au panier</button></div>`).join("")
+    ? o.formules.map((f) => `<div class="of-form"><div class="h"><b>${esc(f.nom)}</b><span><small>à partir de</small> ${f.prix} €</span></div>${f.mois ? `<p class="of-mois">puis <strong>${f.mois} € / mois</strong>${f.abo && f.abo.length ? "" : " d'abonnement"}</p>` : ""}<ul>${f.inclus.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>${f.mois && f.abo && f.abo.length ? `<p class="of-abo-t">L'abonnement de ${f.mois} € / mois comprend :</p><ul class="of-abo">${f.abo.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${f.pas ? `<p class="of-pas">${esc(f.pas)}</p>` : ""}<button type="button" class="of-bt" data-ajout='${esc(JSON.stringify({ id: f.id, nom: f.nom, prix: f.prix, mois: f.mois || 0, service: o.slug }))}'>🛒 Ajouter au panier</button></div>`).join("")
     : `<div class="of-form"><div class="h"><b>${esc(o.nom)}</b><span style="font-size:18px">prix annoncé avant</span></div><ul><li>Une proposition claire, adaptée à votre activité</li><li>Le prix annoncé avant, sans surprise</li></ul><a class="of-bt bleu" href="/contact?service=${o.slug}">Demander mon prix</a></div>`;
   const corps = `<section class="of"><div class="of-in"><div class="of-vis">${visuel(o)}</div>
 <div><p class="of-fil"><a href="/">Accueil</a> › Nos offres › ${esc(o.nom)}</p><h1>${esc(o.nom)}</h1><p class="acc">${esc(o.accroche)}</p>${formules}
