@@ -40,10 +40,10 @@ const CSS = `
 .ac-bt.b{background:#fff;color:#0b1a3f;box-shadow:inset 0 0 0 2px #0b1a3f}
 .ac-vis{position:relative}
 .ac-lap{width:100%;display:block;mix-blend-mode:multiply}
-.ac-clip{position:absolute;inset:0;clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);animation:ac-clip 6.5s ease-in-out infinite}
-.ac-man{width:100%;display:block;transform-origin:50% 80%;animation:ac-sort 6.5s infinite}
-@keyframes ac-clip{0%,50%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}56%,86%{clip-path:polygon(5.5% 19.8%,65.7% 22.6%,74.7% 77.2%,10.1% 80%)}90%,100%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}}
-@keyframes ac-sort{0%,56%{transform:none;animation-timing-function:ease-in}68%,80%{transform:translateY(72%) scale(.9);animation-timing-function:cubic-bezier(.2,1.4,.4,1)}88%{transform:translateY(-3%) scale(1.03)}92%,100%{transform:none}}
+.ac-clip{position:absolute;inset:0;clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);animation:ac-clip 7s ease-in-out infinite}
+.ac-man{width:100%;display:block;transform-origin:50% 80%;animation:ac-sort 7s infinite}
+@keyframes ac-clip{0%,64%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}68%,84%{clip-path:polygon(5.5% 19.8%,65.7% 22.6%,74.7% 77.2%,10.1% 80%)}87%,100%{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)}}
+@keyframes ac-sort{0%,68%{transform:none;animation-timing-function:ease-in}75%,78%{transform:translateY(72%) scale(.9);animation-timing-function:cubic-bezier(.2,1.4,.4,1)}85%{transform:translateY(-3%) scale(1.03)}89%,100%{transform:none}}
 .ac-sep{display:flex;align-items:center;gap:14px;margin:36px 0 6px}.ac-sep span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfe2e8 20%,#dfe2e8 80%,transparent)}.ac-sep i{font-style:normal;font-size:13px;color:#d7141a}.ac-sep i:nth-child(3){color:#0b2a8a;font-size:16px}
 /* six cartes */
 .ac-six{padding:40px 0 30px}
