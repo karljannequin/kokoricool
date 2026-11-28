@@ -6,6 +6,7 @@ import { savoirCorps } from "./savoir.js";
 import { carresCorps } from "./carres.js";
 import { pinceCorps } from "./pince.js";
 import { inapercuCorps } from "./inapercu.js";
+import { boutiqueCorps, pageOffre, pagePanier } from "./boutique.js";
 import { gabarit as agGabarit, SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog, pageToutesVilles as agToutes } from "./agence.js";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
@@ -166,6 +167,9 @@ export default {
       if (request.method === "GET") {
         if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
+        if (p === "/essai-boutique") return new Response(agGabarit({ titre: "Nos offres · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-boutique", corps: boutiqueCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
+        { const mo = p.match(/^\/offre\/([a-z]{2,10})$/); if (mo) { const r = pageOffre(agGabarit, mo[1], o); if (r) return new Response(r, { headers: { ...H, "cache-control": "no-cache" } }); } }
+        if (p === "/panier") return new Response(pagePanier(agGabarit, o), { headers: { ...H, "cache-control": "no-store", "x-robots-tag": "noindex" } });
         if (p === "/essai-inapercu") return new Response(agGabarit({ titre: "La page qui passe inaperçue · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-inapercu", corps: inapercuCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-pince") return new Response(agGabarit({ titre: "La machine à pince · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-pince", corps: pinceCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-carres") return new Response(agGabarit({ titre: "Que savons-nous faire ? · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-carres", corps: carresCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
