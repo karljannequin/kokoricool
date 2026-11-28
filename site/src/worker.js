@@ -9,6 +9,7 @@ import { inapercuCorps } from "./inapercu.js";
 import { boutiqueCorps, pageOffre, pagePanier } from "./boutique.js";
 import { studioCorps } from "./studio.js";
 import { vitrineCorps } from "./vitrine.js";
+import { phraseCorps } from "./phrase.js";
 import { gabarit as agGabarit, SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog, pageToutesVilles as agToutes } from "./agence.js";
 import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
@@ -169,6 +170,7 @@ export default {
       if (request.method === "GET") {
         if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
+        if (p === "/essai-phrase") return new Response(agGabarit({ titre: "Kokoricool · la phrase (essai)", description: "Version de test.", chemin: "/essai-phrase", corps: phraseCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-site") return new Response(agGabarit({ titre: "Kokoricool · nouveau site (essai)", description: "Version de test.", chemin: "/essai-site", corps: vitrineCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-studio") return new Response(agGabarit({ titre: "Le studio · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-studio", corps: studioCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-boutique") return new Response(agGabarit({ titre: "Nos offres · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-boutique", corps: boutiqueCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
