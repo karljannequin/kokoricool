@@ -15,10 +15,10 @@ const ICO = {
 const METIERS = [["site", "Sites internet", "/offre/site"], ["seo", "Référencement Google", "/offre/seo"], ["res", "Pub & réseaux sociaux", "/offre/pub"], ["ia", "IA & automatisations", "/offre/ia"], ["jeu", "Jeux & animations", "/offre/jeu"]];
 
 const CSS = `
-.k4{position:relative;overflow:hidden;background:#1a2235 url('/visuel/photo/fond-bureau.webp?v=1') center 40%/cover no-repeat;font-family:Figtree,system-ui,sans-serif;color:#fff}
-.k4:before{content:"";position:absolute;inset:0;background:radial-gradient(260px 120px at 88% 18%,rgba(255,196,120,.45),rgba(255,196,120,0)),radial-gradient(200px 110px at 6% 30%,rgba(255,190,110,.3),rgba(255,190,110,0)),linear-gradient(90deg,rgba(10,16,30,.55),rgba(10,16,30,.8) 45%,rgba(10,16,30,.72))}
+.k4{position:relative;overflow:hidden;background:#f4f6fa url('/visuel/photo/fond-bureau.webp?v=1') center 40%/cover no-repeat;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
+.k4:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.72),rgba(255,255,255,.86) 45%,rgba(255,255,255,.82));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 header.top{display:none}
-.k4-nav{position:relative;z-index:5;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.k4-nav{position:relative;z-index:5;background:#fff;border-bottom:1px solid #e9edf4}
 .k4-nav-in{max-width:1240px;margin:0 auto;padding:0 22px;height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .k4-nav .lk{font-size:40px}
 .k4-nav nav{display:flex;align-items:center;gap:30px}
@@ -30,20 +30,20 @@ header.top{display:none}
 @media (max-width:1000px){.k4-nav nav a:not(.k4-devis){display:none}.k4-nav-in{height:68px}.k4-nav .lk{font-size:30px}.k4-nav nav a.k4-devis{padding:10px 16px;font-size:14px;white-space:nowrap}.k4 h1,.k4 h2{font-size:31px}.k4-pin{padding:4px 14px 8px}}
 .k4-in{position:relative;max-width:1240px;margin:0 auto;padding:0 22px;min-height:min(660px,calc(100vh - 74px));display:grid;grid-template-columns:.85fr 1.15fr;align-items:center}
 .k4-vis{position:relative;align-self:end;height:100%;min-height:560px}
-.k4-photo{position:absolute;left:-90px;right:-70px;bottom:0;top:0;background:url('/visuel/photo/karl-blanc.webp?v=2') left bottom/contain no-repeat;-webkit-mask:linear-gradient(to top,transparent 0,#000 6%);mask:linear-gradient(to top,transparent 0,#000 6%);filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.k4-photo{position:absolute;left:-90px;right:-70px;bottom:0;top:0;background:url('/visuel/photo/karl-blanc.webp?v=2') left bottom/contain no-repeat;-webkit-mask:linear-gradient(to top,transparent 0,#000 6%);mask:linear-gradient(to top,transparent 0,#000 6%);filter:drop-shadow(0 18px 30px rgba(11,26,63,.18))}
 .k4-txt{position:relative;z-index:2;text-align:center;padding:50px 0}
-.k4 h1,.k4 h2{margin:0;font:italic 900 clamp(36px,4.8vw,66px)/1.08 Figtree,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.35);transform:rotate(-2deg)}
-.k4-pin{position:relative;display:inline-block;padding:4px 22px 10px;margin-top:6px;z-index:0}
+.k4 h1,.k4 h2{margin:0;font:italic 900 clamp(36px,4.8vw,66px)/1.08 Figtree,sans-serif;letter-spacing:-.02em;color:#0b1a3f;transform:rotate(-2deg)}
+.k4-pin{position:relative;color:#fff;display:inline-block;padding:4px 22px 10px;margin-top:6px;z-index:0}
 .k4-pin svg{position:absolute;inset:-4px -10px -2px;width:calc(100% + 20px);height:calc(100% + 6px);z-index:-1}
 .k4-trait{display:block;margin:4px auto 0;width:min(340px,60%);height:14px}
 .k4-met{display:flex;justify-content:center;margin:30px auto 0;max-width:620px}
-.k4-met a{flex:1;color:#fff;text-decoration:none;padding:6px 8px;border-left:1px solid rgba(255,255,255,.25);font:700 14.5px/1.25 Figtree,sans-serif;transition:color .2s}
-.k4-met a:first-child{border-left:0}.k4-met a:hover{color:#ff8c90}
-.k4-met svg{display:block;width:40px;height:40px;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.k4-met a{flex:1;color:#0b1a3f;text-decoration:none;padding:6px 8px;border-left:1px solid rgba(11,26,63,.15);font:700 14.5px/1.25 Figtree,sans-serif;transition:color .2s}
+.k4-met a:first-child{border-left:0}.k4-met a:hover{color:#d7141a}
+.k4-met svg{display:block;width:40px;height:40px;margin:0 auto 8px;fill:none;stroke:#0b2a8a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .k4-bt{display:inline-flex;white-space:nowrap;gap:14px;align-items:center;margin-top:34px;background:linear-gradient(180deg,#e8222a,#c40f15);color:#fff;text-decoration:none;font:800 21px Figtree,sans-serif;padding:18px 40px;box-shadow:0 14px 30px rgba(215,20,26,.4);border-radius:999px;transition:background .2s,transform .2s}
 .k4-bt span{font-weight:600;opacity:.8;font-size:15px}.k4-bt:hover{background:#b80f14;transform:translateY(-2px)}
 .k4-fus-g{width:26px;height:26px}
-.k4-note{margin:16px 0 0;font:italic 500 15px/1.5 Figtree,sans-serif;color:rgba(255,255,255,.85)}
+.k4-note{margin:16px 0 0;font:italic 500 15px/1.5 Figtree,sans-serif;color:#5b6478}
 @media (max-width:900px){.k4-in{grid-template-columns:1fr;padding:0}.k4-txt{padding:40px 18px 10px;order:-1}.k4-vis{min-height:0;height:96vw;max-height:460px}.k4-photo{left:50%;right:auto;top:0;width:96vw;max-width:460px;transform:translateX(-50%);background-position:center bottom}
 .k4-met{flex-wrap:wrap;gap:14px 0}.k4-met a{flex:0 0 33.3%;border-left:0;font-size:13px}.k4-met svg{width:34px;height:34px}.k4-bt{font-size:16px;padding:15px 22px;gap:8px}.k4-bt span{font-size:13px}}
 `;
@@ -54,7 +54,7 @@ export function karl4Corps(accueil = false) {
   return `<div class="k4-nav"><div class="k4-nav-in"><a href="/" aria-label="Kokoricool, accueil" style="text-decoration:none">${LOGO}</a><nav><a class="on" href="/">Accueil</a><a href="#savoir">Nos services</a><a href="/offre/site">Nos offres</a><a href="/#realisations">Réalisations</a><a href="/contact">Contact</a><a class="k4-devis" href="/contact"><svg class="k4-fus" viewBox="0 0 24 24"><path d="M14 4c3-1 5-1 6 0 1 1 1 3 0 6l-6 6-4-4z"/><path d="M10 12l-4 1-3 3 4 1M12 14l-1 4-3 3-1-4"/><circle cx="16" cy="8" r="1.5"/></svg>Demander un devis</a></nav></div></div><section class="k4"><div class="k4-in">
 <div class="k4-vis"><div class="k4-photo" role="img" aria-label="Karl, fondateur de Kokoricool, bras croisés en sweat Kokoricool"></div></div>
 <div class="k4-txt"><${T}>Nous allons faire<br><span class="k4-pin">${pinceau}décoller votre com&nbsp;!</span></${T}>
-<svg class="k4-trait" viewBox="0 0 340 14" aria-hidden="true"><path d="M4 10 C80 2 220 0 336 6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
+<svg class="k4-trait" viewBox="0 0 340 14" aria-hidden="true"><path d="M4 10 C80 2 220 0 336 6" fill="none" stroke="#0b1a3f" stroke-width="3.5" stroke-linecap="round"/></svg>
 <nav class="k4-met">${METIERS.map(([k, t, h]) => `<a href="${h}"><svg viewBox="0 0 32 32">${ICO[k]}</svg>${t}</a>`).join("")}</nav>
 <a class="k4-bt" href="/contact"><svg class="k4-fus k4-fus-g" viewBox="0 0 24 24"><path d="M14 4c3-1 5-1 6 0 1 1 1 3 0 6l-6 6-4-4z"/><path d="M10 12l-4 1-3 3 4 1M12 14l-1 4-3 3-1-4"/><circle cx="16" cy="8" r="1.5"/></svg>Lancer mon projet →</a>
 <p class="k4-note">(et dire que je ne touche rien pour cette pub, c'est frustrant ! 😉)</p></div>
