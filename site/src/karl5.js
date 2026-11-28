@@ -1,6 +1,6 @@
 // Essai « maquette complète de Karl » (Karl, 28/11/2026 : « je veux vraiment ça ») :
 // menu complet, Karl à gauche, titre « Votre com qui fait vraiment la différence ! », 6 tuiles métiers,
-// fusée Kokoricool animée à droite (elle tremble, le fond tremble, elle décolle, elle revient),
+// fond : vraie photo de bureau (salon, fauteuils cuir) floutée, CC0 rawpixel n° 3283151 (la fusée a été retirée à la demande de Karl),
 // 4 blocs à dérouler (qui sommes-nous, d'où venons-nous, objectif, différence), « Pour quels métiers ? ».
 import { LOGO } from "./agence.js";
 
@@ -33,7 +33,7 @@ const METIERS = [
   ["E-commerce", "&amp; réseaux", SV(R, '<path d="M3 5h4l3 15h15l3-10H9"/><circle cx="12" cy="25" r="2"/><circle cx="23" cy="25" r="2"/>')],
 ];
 
-const FUSEE = `<svg class="k6-fusee" viewBox="0 0 120 260" aria-hidden="true">
+const _FUSEE_RETIREE = `<svg class="k6-fusee" viewBox="0 0 120 260" aria-hidden="true">
 <g class="k6-flamme"><path d="M44 196 Q60 262 76 196 Z" fill="#ffb02e"/><path d="M50 196 Q60 240 70 196 Z" fill="#fff3c4"/></g>
 <path d="M28 150 L6 200 L36 186 Z" fill="#d7141a"/><path d="M92 150 L114 200 L84 186 Z" fill="#d7141a"/>
 <path d="M60 4 C92 34 98 90 92 192 L28 192 C22 90 28 34 60 4 Z" fill="#ffffff" stroke="#dfe5f0" stroke-width="2"/>
@@ -58,9 +58,9 @@ header.top{display:none}
 @media (max-width:1100px){.k6n nav a:not(.dv){display:none}.k6n-in{height:68px}.k6n .lk{font-size:30px}.k6n nav a.dv{padding:10px 16px;font-size:14px}}
 
 .k6{position:relative;overflow:hidden;font-family:Figtree,system-ui,sans-serif;color:#fff;isolation:isolate}
-.k6-bg{position:absolute;inset:-20px;z-index:-1;background:url('/visuel/photo/fond-bureau.webp?v=1') center 40%/cover no-repeat;filter:blur(3px);animation:k6-sol 9s infinite}
-.k6-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(240px 120px at 14% 22%,rgba(255,200,120,.35),transparent),linear-gradient(90deg,rgba(11,26,63,.55),rgba(11,42,138,.66) 50%,rgba(11,42,138,.45))}
-.k6-in{position:relative;max-width:1280px;margin:0 auto;padding:0 22px;min-height:560px;display:grid;grid-template-columns:.62fr 1.75fr .55fr;align-items:center}
+.k6-bg{position:absolute;inset:-20px;z-index:-1;background:url('/visuel/photo/fond-salon.webp?v=1') center 55%/cover no-repeat}
+.k6-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,16,32,.25) 0,rgba(9,16,32,.55) 42%,rgba(9,16,32,.5) 100%),linear-gradient(0deg,rgba(9,16,32,.3),rgba(9,16,32,0) 40%)}
+.k6-in{position:relative;max-width:1280px;margin:0 auto;padding:0 22px;min-height:560px;display:grid;grid-template-columns:.85fr 1.6fr;align-items:center}
 .k6-karl{align-self:end;position:relative;height:100%;min-height:520px}
 .k6-karl div{position:absolute;left:-110px;right:-80px;top:10px;bottom:0;background:url('/visuel/photo/karl-blanc.webp?v=2') left bottom/contain no-repeat;filter:drop-shadow(0 18px 34px rgba(0,0,0,.35));-webkit-mask:linear-gradient(to top,transparent 0,#000 5%);mask:linear-gradient(to top,transparent 0,#000 5%)}
 .k6-txt{position:relative;z-index:3;text-align:center;padding:40px 0 46px}
@@ -132,7 +132,6 @@ export function karl5Corps(accueil = false) {
 <svg class="k6-trait" viewBox="0 0 440 16" aria-hidden="true"><path d="M4 12 C100 2 300 0 436 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
 <nav class="k6-tu">${SERVICES.map(([t, h, i]) => `<a href="${h}">${i}${t}</a>`).join("")}</nav>
 <a class="k6-bt" href="#qui">${fus}Découvrir nos services →</a></div>
-<div class="k6-ciel"><span class="k6-nuage n1"></span><span class="k6-nuage n2"></span><span class="k6-nuage n3"></span><span class="k6-nuage n4"></span><span class="k6-nuage n5"></span><span class="k6-nuage n6"></span>${FUSEE}</div>
 </div></section>
 <section class="k6b" id="qui"><div class="k6b-in">${BLOCS.map(([t, a, p, i]) => `<details><summary>${i}<b>${t}</b><span>${a}</span><i><em>Lire la suite</em><u>Réduire</u></i></summary><p>${p}</p></details>`).join("")}</div></section>
 <section class="k6m" id="metiers"><div class="k6m-in"><h2>Pour quels métiers&nbsp;?</h2>
