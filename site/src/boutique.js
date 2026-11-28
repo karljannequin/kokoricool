@@ -41,14 +41,14 @@ export const BQ_CSS = `
 .bq-grille{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}
 .bq-case{display:block;text-decoration:none;color:#0b1a3f;text-align:center}
 .bq-boite{position:relative;aspect-ratio:1;border-radius:26px;background:#fff;border:1px solid #eceef3;box-shadow:0 2px 10px rgba(11,26,63,.04);display:grid;place-items:center;overflow:hidden;transition:box-shadow .3s,transform .3s}
-.bq-img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.bq-img{width:92%;height:92%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
 .bq-ico{font-size:clamp(70px,9vw,120px);line-height:1;transition:transform .5s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 14px 18px rgba(11,26,63,.12))}
 .bq-prix{position:absolute;top:16px;left:16px;background:#d7141a;color:#fff;font:900 14px Figtree,sans-serif;padding:7px 13px;border-radius:999px;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s}
 .bq-prix.gris{background:#0b1a3f}
 .bq-voir{position:absolute;left:50%;bottom:16px;transform:translate(-50%,10px);background:#0b1a3f;color:#fff;font:800 14px Figtree,sans-serif;padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap}
 .bq-case b{display:block;margin-top:14px;font:800 20px Figtree,sans-serif;letter-spacing:-.01em}
 .bq-case:hover .bq-boite,.bq-case:focus-visible .bq-boite{box-shadow:0 18px 40px rgba(11,26,63,.12);transform:translateY(-4px)}
-.bq-case:hover .bq-img,.bq-case:hover .bq-ico{transform:translateY(-10px) rotate(-4deg) scale(1.06)}
+.bq-case:hover .bq-ico{transform:translateY(-10px) rotate(-4deg) scale(1.06)}
 .bq-case:hover .bq-prix,.bq-case:hover .bq-voir,.bq-case:focus-visible .bq-prix,.bq-case:focus-visible .bq-voir{opacity:1;transform:none}
 .bq-case:hover .bq-voir{transform:translate(-50%,0)}
 @media (hover:none){.bq-prix{opacity:1;transform:none}}
@@ -62,7 +62,7 @@ export const BQ_CSS = `
 .of{padding:50px 20px 80px;background:#fff}
 .of-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
 .of-vis{position:sticky;top:90px;aspect-ratio:1;border-radius:30px;border:1px solid #eceef3;display:grid;place-items:center;background:#fff}
-.of-vis .bq-img{animation:of-flotte 5s ease-in-out infinite}.of-vis .bq-ico{font-size:160px;animation:of-flotte 5s ease-in-out infinite}
+.of-vis .bq-img{width:96%;height:96%}.of-vis .bq-ico{font-size:160px;animation:of-flotte 5s ease-in-out infinite}
 @keyframes of-flotte{50%{transform:translateY(-12px) rotate(-2deg)}}
 .of-fil{font:700 14px Figtree,sans-serif;color:#8a93a8;margin:0 0 14px}.of-fil a{color:#0b2a8a}
 .of h1{font:900 clamp(34px,4.6vw,56px)/1.02 Figtree,sans-serif;letter-spacing:-.03em;color:#0b1a3f;margin:0 0 12px}

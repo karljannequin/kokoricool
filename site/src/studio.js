@@ -6,7 +6,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 const CSS = `
 .st{position:relative;min-height:calc(100vh - 72px);background:#fff;overflow:hidden;display:grid;align-items:center;padding:50px 20px 70px}
-.st-in{max-width:1180px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:center}
+.st-in{max-width:1280px;margin:0 auto;width:100%;display:grid;grid-template-columns:.85fr 1.4fr;gap:30px;align-items:center}
 .st-txt{position:relative;z-index:2}
 .st-sur{font:800 13px Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d7141a;margin:0 0 14px}
 .st-num{font:800 14px Figtree,sans-serif;color:#8a93a8;letter-spacing:.1em;margin-bottom:8px}
@@ -19,7 +19,7 @@ const CSS = `
 .st-bt .a1{background:#d7141a;color:#fff;box-shadow:0 10px 24px rgba(215,20,26,.3)}.st-bt .a1.ok{background:#2f9e5a}
 .st-bt .a2{background:#fff;color:#0b1a3f;box-shadow:0 0 0 2px #0b1a3f inset}
 .st-txt .chg{transition:opacity .35s,transform .45s}.st.part .st-txt .chg{opacity:0;transform:translateY(16px)}
-.st-scene{position:relative;aspect-ratio:1;max-height:72vh;margin:0 auto;width:100%}
+.st-scene{position:relative;aspect-ratio:1287/928;margin:0 auto;width:100%}.st-sur,.st-num{display:none}.st-obj .tourne{animation:none!important}
 .st-spot{position:absolute;left:50%;top:-30%;width:80%;height:120%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);pointer-events:none;mix-blend-mode:screen}
 .st-cone{position:absolute;left:50%;top:-12%;width:64%;height:86%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,244,214,.55),rgba(255,244,214,0));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(6px);opacity:.8;pointer-events:none}
 .st-plateau{position:absolute;left:50%;bottom:9%;width:74%;height:16%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ffffff,#e4e7ee 60%,#cfd4de);box-shadow:0 26px 40px rgba(11,26,63,.18),inset 0 -8px 14px rgba(11,26,63,.08)}
@@ -37,7 +37,7 @@ const CSS = `
 .st-nav button.f{width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;background:#fff;color:#0b1a3f;font:900 20px Figtree,sans-serif;box-shadow:0 6px 18px rgba(11,26,63,.14)}
 .st-nav button.f:hover{background:#0b1a3f;color:#fff}
 .st-pts{display:flex;gap:8px}.st-pts button{width:10px;height:10px;border-radius:999px;border:0;padding:0;background:#c9ceda;cursor:pointer;transition:width .3s,background .3s}.st-pts button.on{width:28px;background:#d7141a}
-@media (max-width:860px){.st{padding:30px 16px 100px;min-height:0}.st-in{grid-template-columns:1fr;gap:0}.st-scene{order:-1;max-width:460px;max-height:none;aspect-ratio:16/11}.st-txt{text-align:center}.st-acc{margin-left:auto;margin-right:auto}.st-bt{justify-content:center}}
+@media (max-width:860px){.st{padding:30px 16px 100px;min-height:0}.st-in{grid-template-columns:1fr;gap:0}.st-scene{order:-1;max-width:none;max-height:none}.st-txt{text-align:center}.st-acc{margin-left:auto;margin-right:auto}.st-bt{justify-content:center}}
 `;
 
 export function studioCorps(accueil = false) {
