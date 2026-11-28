@@ -5,7 +5,7 @@ import { OFFRES, visuel, BQ_CSS, SCRIPT_PANIER, PANIER_BT } from "./boutique.js"
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const CSS = `
-.st{position:relative;min-height:calc(100vh - 72px);background:radial-gradient(ellipse at 62% 30%,#ffffff 0,#f3f4f8 55%,#e7e9ef 100%);overflow:hidden;display:grid;align-items:center;padding:50px 20px 70px}
+.st{position:relative;min-height:calc(100vh - 72px);background:#fff;overflow:hidden;display:grid;align-items:center;padding:50px 20px 70px}
 .st-in{max-width:1180px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:center}
 .st-txt{position:relative;z-index:2}
 .st-sur{font:800 13px Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d7141a;margin:0 0 14px}
@@ -26,18 +26,18 @@ const CSS = `
 .st-plateau:before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(100deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 65%);background-size:300% 100%;animation:st-tour 4s linear infinite}
 .st-plateau:after{content:"";position:absolute;left:6%;right:6%;top:58%;height:42%;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(#cfd4de,#b9bfcc);z-index:-1;transform:translateY(40%)}
 @keyframes st-tour{from{background-position:100% 0}to{background-position:-50% 0}}
-.st-obj{position:absolute;left:50%;bottom:13%;width:66%;height:66%;transform:translateX(-50%);display:grid;place-items:end center;perspective:900px}
+.st-obj{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);display:grid;place-items:center}
 .st-obj .tourne{width:100%;height:100%;display:grid;place-items:center;animation:st-pivote 7s ease-in-out infinite;transform-style:preserve-3d}
-@keyframes st-pivote{0%,100%{transform:rotateY(-18deg) translateY(0)}50%{transform:rotateY(18deg) translateY(-12px)}}
+@keyframes st-pivote{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .st-obj .bq-img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}.st-obj{mix-blend-mode:multiply}
 .st-obj .bq-ico{font-size:clamp(130px,19vw,260px);filter:drop-shadow(0 28px 22px rgba(11,26,63,.22))}
 .st-obj{transition:opacity .4s,transform .5s cubic-bezier(.4,0,.2,1),filter .4s}
-.st.part.g .st-obj{opacity:0;transform:translateX(-110%) scale(.8);filter:blur(6px)}.st.part.d .st-obj{opacity:0;transform:translateX(10%) scale(.8);filter:blur(6px)}
+.st.part.g .st-obj{opacity:0;transform:translate(-110%,-50%) scale(.8);filter:blur(6px)}.st.part.d .st-obj{opacity:0;transform:translate(10%,-50%) scale(.8);filter:blur(6px)}
 .st-nav{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:3}
 .st-nav button.f{width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;background:#fff;color:#0b1a3f;font:900 20px Figtree,sans-serif;box-shadow:0 6px 18px rgba(11,26,63,.14)}
 .st-nav button.f:hover{background:#0b1a3f;color:#fff}
 .st-pts{display:flex;gap:8px}.st-pts button{width:10px;height:10px;border-radius:999px;border:0;padding:0;background:#c9ceda;cursor:pointer;transition:width .3s,background .3s}.st-pts button.on{width:28px;background:#d7141a}
-@media (max-width:860px){.st{padding:30px 16px 100px;min-height:0}.st-in{grid-template-columns:1fr;gap:0}.st-scene{order:-1;max-width:420px;max-height:none}.st-txt{text-align:center}.st-acc{margin-left:auto;margin-right:auto}.st-bt{justify-content:center}}
+@media (max-width:860px){.st{padding:30px 16px 100px;min-height:0}.st-in{grid-template-columns:1fr;gap:0}.st-scene{order:-1;max-width:460px;max-height:none;aspect-ratio:16/11}.st-txt{text-align:center}.st-acc{margin-left:auto;margin-right:auto}.st-bt{justify-content:center}}
 `;
 
 export function studioCorps(accueil = false) {
@@ -49,7 +49,7 @@ export function studioCorps(accueil = false) {
   const o0 = data[0];
   return `<section class="st" id="savoir"><div class="st-in">
 <div class="st-txt"><p class="st-sur">Que savons-nous faire ?</p><div class="chg"><div class="st-num">01 / ${String(data.length).padStart(2, "0")}</div><${T} class="st-nom">${esc(o0.nom)}</${T}><p class="st-acc">${esc(o0.acc)}</p><div class="st-prix"></div><div class="st-bt"></div></div></div>
-<div class="st-scene"><div class="st-spot"></div><div class="st-cone"></div><div class="st-plateau"></div><div class="st-obj"><div class="tourne">${o0.vis}</div></div></div>
+<div class="st-scene"><div class="st-obj"><div class="tourne">${o0.vis}</div></div></div>
 </div><div class="st-nav"><button type="button" class="f g" aria-label="Offre précédente">←</button><div class="st-pts">${data.map((d, k) => `<button type="button" aria-label="${esc(d.nom)}"${k ? "" : ' class="on"'}></button>`).join("")}</div><button type="button" class="f d" aria-label="Offre suivante">→</button></div></section>
 ${PANIER_BT}<style>${BQ_CSS}${CSS}</style>${SCRIPT_PANIER}
 <script>(function(){var S=document.getElementById('savoir');if(!S)return;var D=${JSON.stringify(data).replace(/</g, "\\u003c")},n=0,auto=null,occ=false,
