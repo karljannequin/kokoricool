@@ -1,5 +1,5 @@
 // Essai « Karl, version claire » (Karl, 28/11/2026 : « essaie autre chose ») :
-// fond blanc, Karl détouré (sweat blanc) qui sort d'un grand rond bleu, une bulle qui parle, le titre à gauche.
+// fond blanc, Karl détouré (sweat blanc) sur un halo gris très clair, fondu en bas et à gauche, une bulle qui parle, le titre à gauche.
 import { OFFRES } from "./boutique.js";
 const fs = OFFRES.find((o) => o.cle === "site").formules[0];
 
@@ -18,11 +18,9 @@ const CSS = `
 .k2-bt span{font-weight:600;opacity:.6}.k2-bt:hover{background:#d7141a;transform:translateY(-2px)}
 .k2-lien{color:#0b1a3f;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#d7141a;text-decoration-thickness:2px;font:800 15px Figtree,sans-serif}
 .k2-vis{position:relative;aspect-ratio:1/1;max-width:500px;margin-left:auto;width:100%}
-.k2-rond{position:absolute;left:7%;right:7%;bottom:0;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d47c9,#0b2a8a 70%);box-shadow:0 30px 60px rgba(11,42,138,.28)}
-.k2-rond:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px dashed #d7141a;opacity:.35;animation:k2-tourne 40s linear infinite}
-@keyframes k2-tourne{to{transform:rotate(360deg)}}
-.k2-photo{position:absolute;inset:0;-webkit-mask:radial-gradient(43% 43% at 50% 57%,#000 99.4%,transparent 100%),linear-gradient(#000 50%,transparent 50%);mask:radial-gradient(43% 43% at 50% 57%,#000 99.4%,transparent 100%),linear-gradient(#000 50%,transparent 50%)}
-.k2-photo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
+.k2-rond{position:absolute;inset:4% -6% -4% -6%;border-radius:50%;background:radial-gradient(closest-side,#e4eaf6 0,#eef2fa 55%,rgba(255,255,255,0) 100%)}
+.k2-photo{position:absolute;inset:0;-webkit-mask:linear-gradient(to top,transparent 0,#000 24%),linear-gradient(to right,transparent 0,#000 14%);-webkit-mask-composite:source-in;mask:linear-gradient(to top,transparent 0,#000 24%),linear-gradient(to right,transparent 0,#000 14%);mask-composite:intersect}
+.k2-photo img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 6px 14px rgba(11,26,63,.14))}
 .k2-bulle{position:absolute;right:-14px;top:5%;background:#fff;border-radius:20px 20px 6px 20px;box-shadow:0 18px 38px rgba(11,26,63,.18);padding:14px 18px;font:800 17px Figtree,sans-serif;color:#0b1a3f;transform:rotate(4deg);animation:k2-bulle 4s ease-in-out infinite}
 .k2-bulle small{display:block;font:600 13px Figtree,sans-serif;color:#5b6478;margin-top:2px}
 @keyframes k2-bulle{50%{transform:rotate(4deg) translateY(-8px)}}
