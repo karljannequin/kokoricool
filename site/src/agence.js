@@ -1,4 +1,4 @@
-import { cartesCorps } from "./cartes.js";
+import { phraseCorps } from "./phrase.js";
 // ===== Kokoricool, l'agence de communication taquine, pro et 100 % française (Karl, 27/11/2026) =====
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
@@ -242,7 +242,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-${cartesCorps(true)}
+${phraseCorps(true)}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
