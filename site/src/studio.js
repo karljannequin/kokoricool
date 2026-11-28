@@ -44,7 +44,7 @@ export function studioCorps(accueil = false) {
   const T = accueil ? "h1" : "h2";
   const data = OFFRES.map((o) => {
     const f = o.formules[0];
-    return { cle: o.cle, nom: o.nom, titre: o.titre || "", voir: o.voir || null, acc: o.accroche, prix: f ? f.prix : null, ajout: f ? { id: f.id, nom: f.nom, prix: f.prix, service: o.slug } : null, slug: o.slug, vis: visuel(o) };
+    return { cle: o.cle, nom: o.nom, titre: o.titre || "", voir: o.voir || null, acc: o.accroche, prix: f ? f.prix : null, mois: f && f.mois ? f.mois : 0, ajout: f ? { id: f.id, nom: f.nom, prix: f.prix, mois: f.mois || 0, service: o.slug } : null, slug: o.slug, vis: visuel(o) };
   });
   const o0 = data[0];
   return `<section class="st" id="savoir"><div class="st-in">
@@ -55,7 +55,7 @@ ${PANIER_BT}<style>${BQ_CSS}${CSS}</style>${SCRIPT_PANIER}
 <script>(function(){var S=document.getElementById('savoir');if(!S)return;var D=${JSON.stringify(data).replace(/</g, "\\u003c")},n=0,auto=null,occ=false,
 num=S.querySelector('.st-num'),nom=S.querySelector('.st-nom'),acc=S.querySelector('.st-acc'),px=S.querySelector('.st-prix'),bt=S.querySelector('.st-bt'),ob=S.querySelector('.tourne'),pts=S.querySelectorAll('.st-pts button');
 function rendre(){var d=D[n];num.textContent=String(n+1).padStart(2,'0')+' / '+String(D.length).padStart(2,'0')+(d.titre?' · '+d.nom:'');nom.textContent=d.titre||d.nom;nom.classList.toggle('long',!!d.titre);acc.textContent=d.acc;
-  if(d.prix){px.className='st-prix';px.innerHTML='<small>à partir de</small>'+d.prix+' €'}else{px.className='st-prix sans';px.innerHTML='<small>prix</small>annoncé avant, sans surprise'}
+  if(d.prix){px.className='st-prix';px.innerHTML='<small>à partir de</small>'+d.prix+' €'+(d.mois?' <span style="font-size:.45em;color:#0b1a3f;white-space:nowrap">+ '+d.mois+' € / mois</span>':'')}else{px.className='st-prix sans';px.innerHTML='<small>prix</small>annoncé avant, sans surprise'}
   bt.innerHTML='';var a2=document.createElement('a');a2.className='a2';a2.href='/offre/'+d.cle;a2.textContent="Voir l'offre";
   if(d.voir){var v1=document.createElement('a');v1.className='a1';v1.href=d.voir[1];v1.textContent=d.voir[0];bt.appendChild(v1);a2.textContent='Voir les prix';bt.appendChild(a2);ob.innerHTML=d.vis;pts.forEach(function(p,k){p.classList.toggle('on',k==n)});return}
   if(d.ajout){var a1=document.createElement('button');a1.type='button';a1.className='a1';a1.textContent='🛒 Ajouter au panier';a1.onclick=function(){kkPanier.ajouter(d.ajout);a1.classList.add('ok');a1.textContent='✔ Ajouté au panier'};bt.appendChild(a1)}
