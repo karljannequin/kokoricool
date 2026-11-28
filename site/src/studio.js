@@ -11,7 +11,7 @@ const CSS = `
 .st-sur{font:800 13px Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d7141a;margin:0 0 14px}
 .st-num{font:800 14px Figtree,sans-serif;color:#8a93a8;letter-spacing:.1em;margin-bottom:8px}
 .st h1,.st h2{font:900 clamp(40px,6vw,84px)/.95 Figtree,sans-serif;letter-spacing:-.045em;color:#0b1a3f;margin:0 0 16px}
-.st-acc{font:600 clamp(17px,1.6vw,21px)/1.5 Figtree,sans-serif;color:#45506b;margin:0 0 24px;max-width:30em;min-height:3em}
+.st-nom.long{font-size:clamp(32px,4vw,58px)!important;line-height:1.02!important}.st-acc{font:600 clamp(17px,1.6vw,21px)/1.5 Figtree,sans-serif;color:#45506b;margin:0 0 24px;max-width:30em;min-height:3em}
 .st-prix{font:900 clamp(30px,3.4vw,46px)/1 Figtree,sans-serif;color:#d7141a;margin:0 0 26px}.st-prix small{display:block;font:800 13px Figtree,sans-serif;color:#8a93a8;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
 .st-prix.sans{font-size:clamp(22px,2.4vw,30px);color:#0b1a3f}
 .st-bt{display:flex;flex-wrap:wrap;gap:12px}
@@ -44,7 +44,7 @@ export function studioCorps(accueil = false) {
   const T = accueil ? "h1" : "h2";
   const data = OFFRES.map((o) => {
     const f = o.formules[0];
-    return { cle: o.cle, nom: o.nom, acc: o.accroche, prix: f ? f.prix : null, ajout: f ? { id: f.id, nom: f.nom, prix: f.prix, service: o.slug } : null, slug: o.slug, vis: visuel(o) };
+    return { cle: o.cle, nom: o.nom, titre: o.titre || "", voir: o.voir || null, acc: o.accroche, prix: f ? f.prix : null, ajout: f ? { id: f.id, nom: f.nom, prix: f.prix, service: o.slug } : null, slug: o.slug, vis: visuel(o) };
   });
   const o0 = data[0];
   return `<section class="st" id="savoir"><div class="st-in">
@@ -54,9 +54,10 @@ export function studioCorps(accueil = false) {
 ${PANIER_BT}<style>${BQ_CSS}${CSS}</style>${SCRIPT_PANIER}
 <script>(function(){var S=document.getElementById('savoir');if(!S)return;var D=${JSON.stringify(data).replace(/</g, "\\u003c")},n=0,auto=null,occ=false,
 num=S.querySelector('.st-num'),nom=S.querySelector('.st-nom'),acc=S.querySelector('.st-acc'),px=S.querySelector('.st-prix'),bt=S.querySelector('.st-bt'),ob=S.querySelector('.tourne'),pts=S.querySelectorAll('.st-pts button');
-function rendre(){var d=D[n];num.textContent=String(n+1).padStart(2,'0')+' / '+String(D.length).padStart(2,'0');nom.textContent=d.nom;acc.textContent=d.acc;
+function rendre(){var d=D[n];num.textContent=String(n+1).padStart(2,'0')+' / '+String(D.length).padStart(2,'0')+(d.titre?' · '+d.nom:'');nom.textContent=d.titre||d.nom;nom.classList.toggle('long',!!d.titre);acc.textContent=d.acc;
   if(d.prix){px.className='st-prix';px.innerHTML='<small>à partir de</small>'+d.prix+' €'}else{px.className='st-prix sans';px.innerHTML='<small>prix</small>annoncé avant, sans surprise'}
   bt.innerHTML='';var a2=document.createElement('a');a2.className='a2';a2.href='/offre/'+d.cle;a2.textContent="Voir l'offre";
+  if(d.voir){var v1=document.createElement('a');v1.className='a1';v1.href=d.voir[1];v1.textContent=d.voir[0];bt.appendChild(v1);a2.textContent='Voir les prix';bt.appendChild(a2);ob.innerHTML=d.vis;pts.forEach(function(p,k){p.classList.toggle('on',k==n)});return}
   if(d.ajout){var a1=document.createElement('button');a1.type='button';a1.className='a1';a1.textContent='🛒 Ajouter au panier';a1.onclick=function(){kkPanier.ajouter(d.ajout);a1.classList.add('ok');a1.textContent='✔ Ajouté au panier'};bt.appendChild(a1)}
   else{var a3=document.createElement('a');a3.className='a1';a3.href='/contact?service='+d.slug;a3.textContent='Demander mon prix';bt.appendChild(a3)}bt.appendChild(a2);
   ob.innerHTML=d.vis;pts.forEach(function(p,k){p.classList.toggle('on',k==n)})}

@@ -5,7 +5,7 @@
 
 export const OFFRES = [
   {
-    cle: "site", nom: "Sites internet", ico: "💻", slug: "creation-site-internet",
+    cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet qui sortent du cadre !", voir: ["Voir nos sites", "/#realisations"], ico: "💻", slug: "creation-site-internet",
     accroche: "Votre vitrine, belle sur téléphone, qui bosse même la nuit.",
     formules: [
       { id: "site-vitrine", nom: "Site vitrine", prix: 500, inclus: ["Design à vos couleurs", "Parfait sur téléphone et ordinateur", "Formulaire de contact", "Vous modifiez vos textes et photos vous-même", "Mise en ligne comprise"] },
