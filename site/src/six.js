@@ -45,7 +45,7 @@ const CSS = `
 
 export function sixCorps(accueil = false) {
   const T = accueil ? "h1" : "h2";
-  return `<section class="sx" id="savoir"><div class="sx-in"><div class="sx-tete"><${T}>Six choses.<br><em>Très bien faites.</em></${T}><p>Pas de vidéo (ça nous gonfle), pas de reportage en hauteur (on a le vertige), pas de jargon (ça nous endort). Pour tout le reste, c'est ici :</p></div>
+  return `<section class="sx" id="savoir"><div class="sx-in"><div class="sx-tete"><${T}>Bienvenue chez Kokoricool.<br><em>Nous allons faire décoller votre com.</em></${T}><p>Et pour y arriver, voici ce que nous savons faire. Pas de vidéo (ça nous gonfle), pas de jargon (ça nous endort) : juste ça, très bien fait.</p></div>
 <div class="sx-g">${SIX.map(([k, mot, sous, phrase, prix], n) => `<a class="sx-c${mot.length > 8 ? " long" : ""}" href="/offre/${k}"><span class="sx-n">0${n + 1}</span><span class="sx-mot">${esc(mot)}<small>${esc(sous)}</small></span><span class="sx-plus"><span>${esc(phrase)}</span><b>${esc(prix)} →</b></span></a>`).join("")}</div>
 <div class="sx-et"><b>Comment ça marche :</b><span><i>1</i>Vous repérez</span><span><i>2</i>Vous expliquez votre projet</span><span><i>3</i>Nous validons la faisabilité</span><span><i>4</i>Vous choisissez et payez en ligne</span><span><i>5</i>Nous lançons la production</span></div><div class="sx-pied"><span>Agence de com 100 % française · un seul interlocuteur · prix annoncé avant</span><a href="/contact">Parlons de votre projet →</a></div></div></section>
 <style>${CSS}</style>
