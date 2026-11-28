@@ -66,12 +66,12 @@ header.top{display:none}
 @media (max-width:1100px){.k6n nav a:not(.dv){display:none}.k6n-in{height:68px}.k6n .lk{font-size:30px}.k6n nav a.dv{padding:10px 16px;font-size:14px}}
 
 .k6{position:relative;overflow:hidden;font-family:Figtree,system-ui,sans-serif;color:#fff;isolation:isolate}
-.k6-bg{position:absolute;inset:0;z-index:-1;background:#0f1a2c url('/visuel/photo/fond-karl.webp?v=3') left center/cover no-repeat}
+.k6-bg{position:absolute;inset:0;z-index:-1;background:#0f1a2c url('/visuel/photo/fond-karl3.webp?v=4') left bottom/cover no-repeat}
 .k6-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 64% 45%,rgba(10,16,30,.35),rgba(10,16,30,0))}
 .k6-in{position:relative;max-width:1280px;margin:0 auto;padding:0 22px;min-height:max(560px,calc(100vw * 834 / 1671));display:grid;grid-template-columns:.85fr 1.6fr;align-items:center}
 .k6-karl{align-self:end;position:relative;height:100%;min-height:520px}
 .k6-karl div{display:none;position:absolute;left:-110px;right:-80px;top:10px;bottom:0;background:url('/visuel/photo/karl-blanc.webp?v=2') left bottom/contain no-repeat;filter:drop-shadow(0 18px 34px rgba(0,0,0,.35));-webkit-mask:linear-gradient(to top,transparent 0,#000 5%);mask:linear-gradient(to top,transparent 0,#000 5%)}
-.k6-txt{position:relative;z-index:3;text-align:center;padding:40px 0 46px}
+.k6-txt{position:relative;z-index:3;text-align:center;padding:24px 0 28px}
 .k6-sur{display:flex;align-items:center;justify-content:center;gap:16px;font:800 15px Figtree,sans-serif;letter-spacing:.32em;text-transform:uppercase}
 .k6-sur:before,.k6-sur:after{content:"";width:60px;height:2px;background:rgba(255,255,255,.8)}
 .k6 h1,.k6 h2{margin:12px 0 0;font:italic 900 clamp(34px,3.9vw,58px)/1.06 Figtree,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.3);transform:rotate(-2deg)}
@@ -151,7 +151,7 @@ html{scroll-behavior:smooth}
 
 @media (max-width:1000px){.k6-in{grid-template-columns:1fr;padding:0;min-height:0}.k6-txt{padding:30px 16px 10px;order:-1}.k6 h1,.k6 h2{font-size:27px}.k6-pin{white-space:normal;padding:2px 12px 8px}
 .k6-ciel{position:absolute;inset:0;pointer-events:none}.k6-fusee{width:78px;right:14px;top:auto;bottom:70px}.k6-nuage{display:none}
-.k6-bg{display:none}.k6{background:#111a2b}.k6-karl{min-height:0;height:72vw;background:url('/visuel/photo/fond-karl.webp?v=3') 6% 50%/auto 100% no-repeat}
+.k6-bg{display:none}.k6{background:#111a2b}.k6-karl{min-height:0;height:72vw;background:url('/visuel/photo/fond-karl3.webp?v=4') 6% 50%/auto 100% no-repeat}
 .k6-tu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 0}.k6-tu a{border-left:0;font-size:13.5px;white-space:normal}.k6-tu svg{width:38px;height:38px}.k6-bt{font-size:18px;padding:14px 26px}.k6-sur{font-size:11px;letter-spacing:.2em}.k6-sur:before,.k6-sur:after{width:24px}
 .k6b-in{grid-template-columns:1fr;gap:18px}.k6b details{border-left:0;padding:0;border-top:1px solid #eef1f6;padding-top:16px}.k6b details:first-child{border-top:0;padding-top:0}
 .k6m-g{grid-template-columns:repeat(2,1fr)}}
