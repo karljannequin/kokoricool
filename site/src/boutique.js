@@ -21,9 +21,9 @@ export const OFFRES = [
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const prixMin = (o) => o.formules.length ? Math.min(...o.formules.map((f) => f.prix)) : null;
-const visuel = (o, cls = "") => `<img class="bq-img ${cls}" src="/visuel/photo/offre-${o.cle}.png" alt="${esc(o.nom)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;bq-ico ${cls}&quot;>${o.ico}</span>'">`;
+export const visuel = (o, cls = "") => `<img class="bq-img ${cls}" src="/visuel/photo/offre-${o.cle}.png" alt="${esc(o.nom)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;bq-ico ${cls}&quot;>${o.ico}</span>'">`;
 
-const CSS = `
+export const BQ_CSS = `
 .bq{padding:80px 20px 70px;background:#fff}
 .bq-tete{text-align:center;max-width:820px;margin:0 auto 40px}
 .bq-tete .sur{display:inline-block;font:800 13px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d7141a;margin:0 0 10px}
@@ -81,14 +81,14 @@ const CSS = `
 .pn-note{font:600 14px/1.5 Figtree,sans-serif;color:#8a93a8;margin-top:14px}
 `;
 
-const SCRIPT_PANIER = `<script>(function(){function lire(){try{return JSON.parse(localStorage.getItem('kk_panier')||'[]')}catch(e){return[]}}
+export const SCRIPT_PANIER = `<script>(function(){function lire(){try{return JSON.parse(localStorage.getItem('kk_panier')||'[]')}catch(e){return[]}}
 function ecrire(p){try{localStorage.setItem('kk_panier',JSON.stringify(p))}catch(e){}maj()}
 function maj(){var p=lire(),b=document.querySelector('.bq-panier');if(b){b.classList.toggle('on',p.length>0);b.querySelector('em').textContent=p.length}}
 window.kkPanier={lire:lire,ecrire:ecrire,ajouter:function(x){var p=lire();if(!p.some(function(y){return y.id==x.id}))p.push(x);ecrire(p);var b=document.querySelector('.bq-panier');if(b){b.classList.remove('bat');void b.offsetWidth;b.classList.add('bat')}}};
 document.querySelectorAll('[data-ajout]').forEach(function(bt){bt.onclick=function(){kkPanier.ajouter(JSON.parse(bt.getAttribute('data-ajout')));bt.classList.add('ok');bt.innerHTML='✔ Ajouté au panier';setTimeout(function(){location.href='/panier'},700)}});
 maj()})();</script>`;
 
-const PANIER_BT = `<a class="bq-panier" href="/panier">🛒 Mon panier <em>0</em></a>`;
+export const PANIER_BT = `<a class="bq-panier" href="/panier">🛒 Mon panier <em>0</em></a>`;
 
 export function boutiqueGrille(liste = OFFRES) {
   return `<div class="bq-grille">${liste.map((o) => {
@@ -101,7 +101,7 @@ export function boutiqueCorps(accueil = false) {
   const T = accueil ? "h1" : "h2";
   return `<section class="bq" id="savoir"><div class="bq-tete"><p class="sur">Que savons-nous faire ?</p><${T}>À ce prix-là, <span>on s'est même permis d'arrondir les prix.</span></${T}></div>
 ${boutiqueGrille()}<p class="bq-pied">Le prix est annoncé avant, jamais de surprise après. Une équipe française, un seul interlocuteur.</p></section>
-${PANIER_BT}<style>${CSS}</style>${SCRIPT_PANIER}`;
+${PANIER_BT}<style>${BQ_CSS}</style>${SCRIPT_PANIER}`;
 }
 
 export function pageOffre(gabarit, cle, origine) {
@@ -114,12 +114,12 @@ export function pageOffre(gabarit, cle, origine) {
 <div><p class="of-fil"><a href="/">Accueil</a> › Nos offres › ${esc(o.nom)}</p><h1>${esc(o.nom)}</h1><p class="acc">${esc(o.accroche)}</p>${formules}
 <div class="of-et"><h2>Comment ça se passe ?</h2><ol>${o.etapes.map((e) => `<li>${esc(e)}</li>`).join("")}</ol></div>
 <p style="margin-top:18px"><a href="/#realisations" style="font:800 15px Figtree,sans-serif;color:#0b2a8a">Voir nos réalisations →</a></p></div></div>
-<div class="of-autres"><h2>Nos autres offres</h2>${boutiqueGrille(OFFRES.filter((x) => x.cle !== cle))}</div></section>${PANIER_BT}<style>${CSS}</style>${SCRIPT_PANIER}`;
+<div class="of-autres"><h2>Nos autres offres</h2>${boutiqueGrille(OFFRES.filter((x) => x.cle !== cle))}</div></section>${PANIER_BT}<style>${BQ_CSS}</style>${SCRIPT_PANIER}`;
   return gabarit({ titre: `${o.nom} · Kokoricool`, description: o.accroche, chemin: "/offre/" + o.cle, corps, origine });
 }
 
 export function pagePanier(gabarit, origine) {
-  const corps = `<section class="pn"><div class="pn-in"><h1>🛒 Mon panier</h1><div id="pn"></div></div></section>${PANIER_BT}<style>${CSS}</style>${SCRIPT_PANIER}
+  const corps = `<section class="pn"><div class="pn-in"><h1>🛒 Mon panier</h1><div id="pn"></div></div></section>${PANIER_BT}<style>${BQ_CSS}</style>${SCRIPT_PANIER}
 <script>(function(){var Z=document.getElementById('pn');function rendu(){var p=kkPanier.lire();if(!p.length){Z.innerHTML='<p class="pn-vide">Votre panier est vide… pour l\\'instant.</p><p><a class="of-bt" href="/#savoir">Voir nos offres</a></p>';return}
 var t=0,h='';p.forEach(function(x,k){t+=x.prix;h+='<div class="pn-l"><b></b><span>'+x.prix+' €</span><button type="button" data-k="'+k+'" aria-label="Retirer">✕</button></div>'});
 h+='<div class="pn-tot"><span>Total</span><span>à partir de '+t+' €</span></div><a class="of-bt" id="pn-go" href="#">✔ Valider ma commande</a><p class="pn-note">Le paiement en ligne arrive très bientôt. En attendant, validez votre commande : on vous recontacte vite pour la confirmer avec vous, prix annoncé avant.</p>';
