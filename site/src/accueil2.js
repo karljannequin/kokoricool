@@ -44,6 +44,7 @@ const CSS = `
 .ac-bulle small{display:block;font:600 11.5px Figtree,sans-serif;color:#5b6478;background:none;padding:0}
 .ac-bulle.b1{left:-2%;top:12%}.ac-bulle.b2{right:2%;bottom:10%;animation-delay:-2s}.ac-bulle .et{color:#f4b400;letter-spacing:1px}
 @keyframes ac-flot{50%{transform:translateY(-8px)}}
+.ac-sep{display:flex;align-items:center;gap:14px;margin:36px 0 6px}.ac-sep span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfe2e8 20%,#dfe2e8 80%,transparent)}.ac-sep i{font-style:normal;font-size:13px;color:#d7141a}.ac-sep i:nth-child(3){color:#0b2a8a;font-size:16px}
 /* six cartes */
 .ac-six{padding:40px 0 30px}
 .ac-six h2{font:800 clamp(28px,3.2vw,42px)/1.08 Figtree,sans-serif;letter-spacing:-.03em;margin:0 0 26px}.ac-six h2 em{font-style:normal;color:#d7141a}
@@ -116,7 +117,7 @@ export function accueil2Corps() {
   return `<div class="ac" id="savoir"><div class="ac-w">
 <section class="ac-hero"><div><small>🇫🇷 Agence de com 100 % française</small><h1>Bienvenue chez Kokoricool. Nous allons faire <em>décoller votre com.</em></h1><p>Sites, Google, pub, jeux-concours, automatisation et IA : on s'occupe de tout le bruit, vous vous occupez de vos clients. Pas de vidéo (ça nous gonfle), pas de jargon (ça nous endort).</p><div class="ac-bts"><a class="ac-bt" href="#six">Voir ce qu'on sait faire</a><a class="ac-bt b" href="/contact">Parlons-en</a></div></div>
 <div class="ac-vis"><img src="/visuel/photo/offre-site.webp?v=${VISUELS_V}" alt="Un boulanger sort de l'écran d'un ordinateur, le pouce levé"><div class="ac-bulle b1"><span class="et">★★★★★</span><span>Nouvel avis<small>« On ne voit que vous ! »</small></span></div><div class="ac-bulle b2">✉️<span>Nouveau client<small>via votre site</small></span></div></div></section>
-<section class="ac-six" id="six"><h2>Et pour y arriver, voici <em>ce que nous savons faire.</em></h2><div class="ac-g">${SIX.map(([k, n, t, p, c]) => `<a class="ac-c ${c}" href="/offre/${k}"><div class="ac-s">${ANIM[k]}</div><div class="ac-t"><b>${esc(n)}</b><span>${esc(t)}</span><em>${esc(p)}<i>→</i></em></div></a>`).join("")}</div></section>
+<div class="ac-sep" aria-hidden="true"><span></span><i>★</i><i>★</i><i>★</i><span></span></div><section class="ac-six" id="six"><h2>Et pour y arriver, voici <em>ce que nous savons faire.</em></h2><div class="ac-g">${SIX.map(([k, n, t, p, c]) => `<a class="ac-c ${c}" href="/offre/${k}"><div class="ac-s">${ANIM[k]}</div><div class="ac-t"><b>${esc(n)}</b><span>${esc(t)}</span><em>${esc(p)}<i>→</i></em></div></a>`).join("")}</div></section>
 <section class="ac-et"><h2>Comment ça marche ?</h2><div class="ac-ets">${etapes.map(([b, s], k) => `<div class="ac-e"><i>${k + 1}</i><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div></section>
 </div></div><style>${CSS}</style>`;
 }
