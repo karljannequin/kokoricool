@@ -11,6 +11,7 @@ import { studioCorps } from "./studio.js";
 import { vitrineCorps } from "./vitrine.js";
 import { carteCorps } from "./carte.js";
 import { karlCorps } from "./karl.js";
+import { karl2Corps } from "./karl2.js";
 import { phraseCorps } from "./phrase.js";
 import { sixCorps } from "./six.js";
 import { gabarit as agGabarit, SERVICES as AG_SERVICES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog, pageToutesVilles as agToutes } from "./agence.js";
@@ -175,6 +176,7 @@ export default {
         if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
         if (p === "/essai-six") return new Response(agGabarit({ titre: "Kokoricool · six (essai)", description: "Version de test.", chemin: "/essai-six", corps: sixCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-phrase") return new Response(agGabarit({ titre: "Kokoricool · la phrase (essai)", description: "Version de test.", chemin: "/essai-phrase", corps: phraseCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
+        if (p === "/essai-karl2") return new Response(agGabarit({ titre: "Kokoricool · Karl 2 (essai)", description: "Version de test.", chemin: "/essai-karl2", corps: karl2Corps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-karl") return new Response(agGabarit({ titre: "Kokoricool · Karl (essai)", description: "Version de test.", chemin: "/essai-karl", corps: karlCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-carte") return new Response(agGabarit({ titre: "Kokoricool · la carte (essai)", description: "Version de test.", chemin: "/essai-carte", corps: carteCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-site") return new Response(agGabarit({ titre: "Kokoricool · nouveau site (essai)", description: "Version de test.", chemin: "/essai-site", corps: vitrineCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
