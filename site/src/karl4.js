@@ -1,5 +1,5 @@
 // Essai « Karl, maquette de Karl » (Karl, 28/11/2026 : image faite par IA, « un truc comme ça mais qui fasse moins IA ») :
-// fond bureau flou assombri, Karl détouré à gauche, à droite le titre avec un vrai coup de pinceau rouge, 5 métiers en icônes au trait, bouton rouge.
+// fond : vraie photo de bureau (loft) floutée, libre de droits CC0 (rawpixel n° 3282681), assombrie, Karl détouré à gauche, à droite le titre avec un vrai coup de pinceau rouge, 5 métiers en icônes au trait, bouton rouge.
 // Tout est en vrai texte (pas d'image avec du texte), sans effets brillants.
 import { OFFRES } from "./boutique.js";
 const fs = OFFRES.find((o) => o.cle === "site").formules[0];
@@ -14,8 +14,8 @@ const ICO = {
 const METIERS = [["site", "Sites internet", "/offre/site"], ["seo", "Référencement Google", "/offre/seo"], ["res", "Pub & réseaux sociaux", "/offre/pub"], ["ia", "IA & automatisations", "/offre/ia"], ["jeu", "Jeux & animations", "/offre/jeu"]];
 
 const CSS = `
-.k4{position:relative;overflow:hidden;background:#1a2235 url('/visuel/photo/fond-flou.webp?v=1') center/cover no-repeat;font-family:Figtree,system-ui,sans-serif;color:#fff}
-.k4:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,16,36,.55),rgba(8,16,36,.82) 50%,rgba(8,16,36,.7))}
+.k4{position:relative;overflow:hidden;background:#1a2235 url('/visuel/photo/fond-bureau.webp?v=1') center 40%/cover no-repeat;font-family:Figtree,system-ui,sans-serif;color:#fff}
+.k4:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,16,36,.35),rgba(8,16,36,.72) 50%,rgba(8,16,36,.6))}
 .k4-in{position:relative;max-width:1180px;margin:0 auto;padding:0 22px;min-height:min(640px,calc(100vh - 74px));display:grid;grid-template-columns:.8fr 1.2fr;align-items:center}
 .k4-vis{position:relative;align-self:end;height:100%;min-height:560px}
 .k4-photo{position:absolute;left:-60px;right:-40px;bottom:0;top:30px;background:url('/visuel/photo/karl-blanc.webp?v=2') left bottom/contain no-repeat;-webkit-mask:linear-gradient(to top,transparent 0,#000 10%),linear-gradient(to right,transparent 0,#000 8%);-webkit-mask-composite:source-in;mask:linear-gradient(to top,transparent 0,#000 10%),linear-gradient(to right,transparent 0,#000 8%);mask-composite:intersect}
