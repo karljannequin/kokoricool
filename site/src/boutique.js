@@ -179,6 +179,34 @@ const OF_CSS = `
  .cf-barre{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#0b1a3f;color:#fff;padding:12px 16px;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 20px rgba(11,26,63,.2)}
  .cf-barre b{font:900 22px Figtree,sans-serif}.cf-barre small{display:block;font:600 12px Figtree,sans-serif;opacity:.75}.cf-barre button{border:0;background:#d7141a;color:#fff;font:800 16px Figtree,sans-serif;padding:13px 20px;border-radius:12px}
  .cf{padding-bottom:110px}.bq-panier{bottom:84px}}
+.ep{background:#fff;padding:46px 20px 90px}
+.ep-in{max-width:720px;margin:0 auto}
+.ep .sc{font-family:Caveat,cursive;font-weight:700;color:#d7141a;letter-spacing:0}
+.ep-fil{font:600 13px Figtree,sans-serif;color:#9aa3b5;margin:0 0 26px}.ep-fil a{color:#9aa3b5}
+.ep h1{font:800 clamp(34px,4.4vw,52px)/1.05 Figtree,sans-serif;letter-spacing:-.03em;color:#0b1a3f;margin:0}
+.ep h1 .sc{font-size:1.12em;margin-left:4px;white-space:nowrap}
+.ep-acc{font:500 17px/1.6 Figtree,sans-serif;color:#5b6478;margin:12px 0 0}
+.ep-bloc{margin-top:40px}
+.ep-bloc h2{font-size:30px;line-height:1;margin:0 0 14px}
+.ep-plus{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0;font:700 19px/1.5 Figtree,sans-serif;color:#0b1a3f}
+.ep-plus i{font-style:normal;color:#d7141a;font-weight:800}
+.ep-puis{margin:12px 0 0;font:500 15px/1.6 Figtree,sans-serif;color:#7a8296}
+.ep-opts{display:grid}
+.ep-opt{display:flex;align-items:baseline;gap:12px;padding:12px 0;cursor:pointer}
+.ep-opt input{flex:none;align-self:center;width:20px;height:20px;margin:0;accent-color:#d7141a;cursor:pointer}
+.ep-opt .n{font:600 17px Figtree,sans-serif;color:#0b1a3f;transition:color .2s}
+.ep .pt{flex:1;border-bottom:2px dotted #d5d9e2;transform:translateY(-4px);min-width:20px}
+.ep-opt .p{font:700 16px Figtree,sans-serif;color:#0b1a3f;white-space:nowrap}
+.ep-opt:has(input:checked) .n{color:#d7141a}
+.ep-tot{display:flex;align-items:baseline;gap:12px;margin-top:40px;padding-top:24px;border-top:1px solid #eceef3}
+.ep-tot .sc{font-size:34px;line-height:1}
+.ep-tot .v{text-align:right}.ep-tot b{font:800 38px/1 Figtree,sans-serif;letter-spacing:-.02em;color:#0b1a3f}.ep-tot small{display:block;font:600 14px Figtree,sans-serif;color:#7a8296;margin-top:4px}
+.ep-act{display:flex;align-items:center;justify-content:flex-end;gap:18px;flex-wrap:wrap;margin-top:22px}
+.ep-cmd{border:0;cursor:pointer;background:#d7141a;color:#fff;font:800 17px Figtree,sans-serif;padding:16px 44px;border-radius:999px;box-shadow:0 10px 24px rgba(215,20,26,.22);transition:transform .2s,box-shadow .2s}.ep-cmd:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(215,20,26,.3)}
+.ep-pan{border:0;background:none;cursor:pointer;font:600 15px Figtree,sans-serif;color:#7a8296;text-decoration:underline;text-underline-offset:4px;padding:0}
+.ep-gar{text-align:right;margin:22px 0 0;font:600 13.5px Figtree,sans-serif;color:#9aa3b5}
+.ep-pas{margin:30px 0 0;font:500 12.5px/1.6 Figtree,sans-serif;color:#aab1c0}
+@media (max-width:640px){.ep{padding:28px 18px 70px}.ep-plus{font-size:17px}.ep-opt .n{font-size:16px}.ep-act{justify-content:stretch}.ep-cmd{width:100%}.ep-pan{width:100%;text-align:center}.ep-gar{text-align:center}}
 `;
 
 export function pageOffre(gabarit, cle, origine) {
@@ -189,26 +217,26 @@ export function pageOffre(gabarit, cle, origine) {
   let corps;
   if (f) {
     const base = { id: f.id, nom: f.nom, prix: f.prix, mois: f.mois || 0, service: o.slug };
-    const opts = (f.options || []).map((x) => `<label class="cf-ligopt"><span class="n">${x.ico} ${esc(x.nom)}</span><span class="p">${x.prix ? x.prix + " €" : x.mois ? x.mois + " €/mois" : "sur devis"}</span><input type="checkbox" value='${esc(JSON.stringify({ id: x.id, nom: x.nom, prix: x.prix, mois: x.mois || 0, service: o.slug, option: 1 }))}'></label>`).join("");
-    corps = `<section class="cf"><div class="cf-in"><p class="cf-fil"><a href="/">Accueil</a> › <a href="/#savoir">Nos offres</a> › ${esc(o.nom)}</p>
-<div class="cf-tete"><div><h1>Votre site internet, simplement.</h1><p>${esc(o.accroche)}</p></div></div>
-<div class="cf-g" data-base='${esc(JSON.stringify(base))}'><div>
-<div class="cf-b"><h2>La formule à ${f.prix} € comprend :</h2><div class="cf-plus">${(f.resume || f.inclus.slice(0, 3)).map((x) => `<span>${esc(x)}</span>`).join('<i>+</i>')}</div>${f.mois ? `<p class="cf-puis">Puis <strong>${f.mois} € / mois</strong> : ${(f.abo || []).map((x) => esc(x).toLowerCase()).join(", ")}.</p>` : ""}<details class="cf-det"><summary>Voir tout le détail</summary><ul class="cf-incl">${f.inclus.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></details></div>
-${opts ? `<div class="cf-b"><h2>Les options <small>cochez celles que vous voulez</small></h2><div class="cf-liste">${opts}</div></div>` : ""}${f.pas ? `<p class="cf-pas">${esc(f.pas)}</p>` : ""}</div>
-<aside class="cf-res"><h2>Votre commande</h2><div class="cf-lignes"></div><div class="cf-tot"><span>Total</span><b class="t1">${f.prix} €</b></div>${f.mois ? `<div class="cf-mois t2">puis ${f.mois} € / mois</div>` : ""}<div class="cf-sd t3" hidden>+ options : prix annoncé avant</div>
-<button type="button" class="cf-cmd">✔ Commander</button><button type="button" class="cf-pan">🛒 Ajouter au panier</button>
-<ul><li>Prix annoncé avant, sans surprise</li><li>Une équipe française, un seul interlocuteur</li><li>Votre site en ligne rapidement</li></ul>
-</aside></div></div></section>
-<div class="cf-barre"><div><b class="t1b">${f.prix} €</b><small>${f.mois ? `puis ${f.mois} € / mois` : ""}</small></div><button type="button" class="cf-cmd2">✔ Commander</button></div>
+    const opts = (f.options || []).map((x) => `<label class="ep-opt"><input type="checkbox" value='${esc(JSON.stringify({ id: x.id, nom: x.nom, prix: x.prix, mois: x.mois || 0, service: o.slug, option: 1 }))}'><span class="n">${esc(x.nom)}</span><span class="pt"></span><span class="p">${x.prix ? x.prix + " €" : x.mois ? x.mois + " €/mois" : "sur devis"}</span></label>`).join("");
+    corps = `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet"><section class="ep" data-base='${esc(JSON.stringify(base))}'><div class="ep-in">
+<p class="ep-fil"><a href="/">Accueil</a> › <a href="/#savoir">Nos offres</a> › ${esc(o.nom)}</p>
+<h1>Votre site internet <span class="sc">simplement.</span></h1>
+<p class="ep-acc">${esc(o.accroche)}</p>
+<div class="ep-bloc"><h2 class="sc">La formule à ${f.prix} € comprend :</h2>
+<p class="ep-plus">${(f.resume || f.inclus.slice(0, 3)).map((x) => `<span>${esc(x)}</span>`).join('<i>+</i>')}</p>
+${f.mois ? `<p class="ep-puis">puis ${f.mois} € / mois : ${(f.abo || []).map((x) => esc(x).toLowerCase()).join(", ")}.</p>` : ""}</div>
+${opts ? `<div class="ep-bloc"><h2 class="sc">Les options</h2><div class="ep-opts">${opts}</div></div>` : ""}
+<div class="ep-tot"><span class="sc">Total</span><span class="pt"></span><span class="v"><b class="t1">${f.prix} €</b>${f.mois ? `<small class="t2">puis ${f.mois} € / mois</small>` : ""}<small class="t3" hidden>+ options sur devis</small></span></div>
+<div class="ep-act"><button type="button" class="ep-cmd">Commander</button><button type="button" class="ep-pan">ou ajouter au panier</button></div>
+<p class="ep-gar">Prix annoncé avant, sans surprise · Une équipe française · Un seul interlocuteur</p>
+${f.pas ? `<p class="ep-pas">${esc(f.pas)}</p>` : ""}</div></section>
 ${PANIER_BT}<style>${BQ_CSS}${OF_CSS}</style>${SCRIPT_PANIER}
-<script>(function(){var G=document.querySelector('.cf-g');if(!G)return;var B=JSON.parse(G.getAttribute('data-base')),cs=G.querySelectorAll('.cf-ligopt input'),L=G.querySelector('.cf-lignes');
-function prixTxt(x){return x.prix?x.prix+' €':(x.mois?x.mois+' €/mois':'sur devis')}
+<script>(function(){var G=document.querySelector('.ep');if(!G)return;var B=JSON.parse(G.getAttribute('data-base')),cs=G.querySelectorAll('.ep-opt input');
 function choix(){var l=[B];cs.forEach(function(c){if(c.checked)l.push(JSON.parse(c.value))});return l}
-function maj(){var l=choix(),t=0,m=0,sd=0;L.innerHTML='';l.forEach(function(x){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)sd=1;var d=document.createElement('div');d.className='cf-lig';var a=document.createElement('span');a.textContent=x.nom;var b=document.createElement('span');b.textContent=x===B?x.prix+' €':prixTxt(x);d.appendChild(a);d.appendChild(b);L.appendChild(d)});
-  G.querySelector('.t1').textContent=t+' €';document.querySelector('.t1b').textContent=t+' €';var t2=G.querySelector('.t2');if(t2)t2.textContent='puis '+m+' € / mois';G.querySelector('.t3').hidden=!sd;return{l:l,t:t,m:m}}
+function maj(){var l=choix(),t=0,m=0,sd=0;l.forEach(function(x){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)sd=1});G.querySelector('.t1').textContent=t+' €';var t2=G.querySelector('.t2');if(t2)t2.textContent='puis '+m+' € / mois';G.querySelector('.t3').hidden=!sd;return{l:l,t:t,m:m}}
 function commander(){var r=maj(),msg='Ma commande : '+r.l.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+r.t+' €'+(r.m?' puis '+r.m+' €/mois':'')+'.';location.href='/contact?service='+encodeURIComponent(B.service)+'&commande=1&message='+encodeURIComponent(msg)}
-cs.forEach(function(c){c.onchange=maj});G.querySelector('.cf-cmd').onclick=commander;document.querySelector('.cf-cmd2').onclick=commander;
-G.querySelector('.cf-pan').onclick=function(){choix().forEach(function(x){kkPanier.ajouter(x)});location.href='/panier'};maj()})();</script>`;
+cs.forEach(function(c){c.onchange=maj});G.querySelector('.ep-cmd').onclick=commander;
+G.querySelector('.ep-pan').onclick=function(){choix().forEach(function(x){kkPanier.ajouter(x)});location.href='/panier'};maj()})();</script>`;
   } else {
     corps = `<section class="cf"><div class="cf-in"><p class="cf-fil"><a href="/">Accueil</a> › <a href="/#savoir">Nos offres</a> › ${esc(o.nom)}</p>
 <div class="cf-tete"><div><h1>${esc(o.nom)}</h1><p>${esc(o.accroche)}</p></div></div>
