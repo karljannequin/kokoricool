@@ -1,4 +1,4 @@
-import { phraseCorps } from "./phrase.js";
+import { presentationCorps } from "./presentation.js";
 // ===== Kokoricool, l'agence de communication taquine, pro et 100 % française (Karl, 27/11/2026) =====
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
@@ -242,7 +242,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-${phraseCorps(true)}
+${presentationCorps()}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -303,12 +303,6 @@ ${phraseCorps(true)}
 <a class="re" href="https://www.speedypizz.fr/" target="_blank" rel="noopener"><b>Speedy Pizz &amp; Co</b><span>Site et com d'une pizzeria : commandes, fidélité, avis Google.</span><em>Voir le site →</em></a>
 <a class="re" href="/blog"><b>Ce site</b><span>Plus de 1 000 pages de référencement et un blog qui s'écrit tout seul chaque jour.</span><em>Voir le blog →</em></a>
 </div></div></section>
-<section><div class="wrap"><p class="sur">Ils font déjà du bruit avec nous</p>
-<div class="marques"><div class="marques-piste"><a class="mq mq1" href="https://zebooster.fr/" target="_blank" rel="noopener">ZeBooster</a><a class="mq mq2" href="https://controlator.fr/" target="_blank" rel="noopener">CONTROLATOR</a><a class="mq mq3" href="https://yellowimmo.fr/" target="_blank" rel="noopener">Yellow Immo</a><a class="mq mq4" href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener">Hébergements insolites</a><a class="mq mq5" href="https://www.speedypizz.fr/" target="_blank" rel="noopener">Speedy Pizz &amp; Co</a><a tabindex="-1" class="mq mq1" href="https://zebooster.fr/" target="_blank" rel="noopener">ZeBooster</a><a tabindex="-1" class="mq mq2" href="https://controlator.fr/" target="_blank" rel="noopener">CONTROLATOR</a><a tabindex="-1" class="mq mq3" href="https://yellowimmo.fr/" target="_blank" rel="noopener">Yellow Immo</a><a tabindex="-1" class="mq mq4" href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener">Hébergements insolites</a><a tabindex="-1" class="mq mq5" href="https://www.speedypizz.fr/" target="_blank" rel="noopener">Speedy Pizz &amp; Co</a></div></div></div></section>
-<section><div class="wrap qui"><div><p class="sur">Qui sommes-nous ?</p><h2>Des entrepreneurs, pas des donneurs de leçons.</h2>
-<p>Kokoricool, c'est la boîte de com fondée par <strong>Karl</strong>. Entrepreneur avant d'être communicant : restauration, hébergement, immobilier… Il a d'abord construit ses propres outils pour ses propres affaires : sites, jeux-concours, automatisations, visuels. Ça a marché. Alors on a décidé d'en faire profiter les autres.</p>
-<p>Kokoricool est une marque <strong>Meddley</strong>. Notre équipe est française, on parle cash, on ne vend pas du vent et <strong>le prix est annoncé avant</strong>, jamais de surprise après.</p></div>
-<div class="qui-cartes"><div><b>🇫🇷</b>Une équipe 100 % française</div><div><b>💬</b>Un seul interlocuteur, qui répond vite</div><div><b>🧾</b>Prix annoncés avant, sans surprise</div><div><b>🛠️</b>Testé d'abord sur nos propres entreprises</div></div></div></section>
 ${arts.length ? `<section style="background:var(--fond)"><div class="wrap"><p class="sur">Actu &amp; blog</p><h2>Les conseils du matin</h2><div class="blog-grille">${arts.map(carteArt).join("")}</div><p style="margin-top:18px"><a class="btn bleu" href="/blog">Tout le blog</a></p></div></section>` : ""}
 <section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
 `;
