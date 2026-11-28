@@ -11,7 +11,7 @@ export const OFFRES = [
     cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet [qui sortent du cadre] !", voir: ["Voir nos sites", "/#realisations"], points: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Vous modifiez tout vous-même"], ico: "💻", slug: "creation-site-internet",
     accroche: "Une vitrine soignée, rapide et parfaite sur téléphone, qui travaille pour vous jour et nuit.",
     formules: [
-      { id: "site-classique", nom: "Site classique", prix: 500, mois: 49,
+      { id: "site-classique", nom: "Site classique", prix: 500, mois: 49, resume: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Deux pages à votre charte"],
         inclus: ["Une page d'accueil à vos couleurs (logo, textes, photos)", "Deux pages à votre charte (vos services, qui vous êtes…)", "Une page contact : formulaire, téléphone, horaires, plan", "Beau sur téléphone, sécurisé (cadenas https)", "Les bases de Google : titres, descriptions, fiche bien remplie", "Mentions légales et page confidentialité", "Deux allers-retours de corrections avant la mise en ligne", "Votre espace : vous modifiez vos textes et photos, et ajoutez des pages vous-même"],
         abo: ["Hébergement et nom de domaine branché", "Sécurité, sauvegardes et mises à jour", "Votre espace pour tout modifier, pages illimitées", "Assistance par e-mail, réponse rapide"],
         options: [
@@ -128,25 +128,92 @@ ${boutiqueGrille()}<p class="bq-pied">Le prix est annoncé avant, jamais de surp
 ${PANIER_BT}<style>${BQ_CSS}</style>${SCRIPT_PANIER}`;
 }
 
+const OF_CSS = `
+.cf{padding:34px 20px 70px;background:#f6f7fa}
+.cf-in{max-width:1180px;margin:0 auto}
+.cf-fil{font:700 13px Figtree,sans-serif;color:#8a93a8;margin:0 0 10px}.cf-fil a{color:#0b2a8a}
+.cf-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.cf-tete h1{font:800 clamp(30px,3.4vw,44px)/1.05 Figtree,sans-serif;letter-spacing:-.03em;color:#0b1a3f;margin:0}
+.cf-tete p{font:500 16px/1.5 Figtree,sans-serif;color:#5b6478;margin:6px 0 0;max-width:640px}
+.cf-g{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+.cf-b{background:#fff;border:1px solid #eceef3;border-radius:20px;padding:22px 24px;margin-bottom:16px}
+.cf-b h2{display:flex;align-items:center;justify-content:space-between;gap:10px;font:800 17px Figtree,sans-serif;color:#0b1a3f;margin:0 0 14px}
+.cf-b h2 small{font:700 13px Figtree,sans-serif;color:#8a93a8}
+.cf-base{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:-4px 0 14px}.cf-base b{font:800 20px Figtree,sans-serif;color:#0b1a3f}.cf-base span{font:800 15px Figtree,sans-serif;color:#45506b}.cf-base strong{font:900 22px Figtree,sans-serif;color:#0b1a3f}
+.cf-incl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+.cf-incl li{position:relative;padding-left:26px;font:600 14.5px/1.35 Figtree,sans-serif;color:#16203a}
+.cf-incl li:before,.cf-res li:before{content:"";position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;background:#0b1a3f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.cf-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cf-opt{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;border:1.5px solid #e4e7ee;border-radius:16px;padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;background:#fff}
+.cf-opt:hover{border-color:#c3c9d6}
+.cf-opt input{position:absolute;opacity:0;pointer-events:none}
+.cf-opt .oi{grid-row:span 2;font-size:26px;line-height:1}
+.cf-opt b{font:800 15px Figtree,sans-serif;color:#0b1a3f;padding-right:26px}
+.cf-opt small{font:500 13px/1.4 Figtree,sans-serif;color:#5b6478}
+.cf-opt .op{grid-column:2;font:800 12.5px Figtree,sans-serif;color:#d7141a;margin-top:4px}
+.cf-opt:after{content:"";position:absolute;top:14px;right:14px;width:20px;height:20px;border-radius:6px;border:1.5px solid #c3c9d6;background:#fff center/13px no-repeat}
+.cf-opt:has(input:checked){border-color:#d7141a;background:#fff7f7;box-shadow:0 6px 16px rgba(215,20,26,.08)}
+.cf-opt:has(input:checked):after{background-color:#d7141a;border-color:#d7141a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.cf-et{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cf-et div{display:flex;gap:10px;align-items:flex-start;font:600 14px/1.4 Figtree,sans-serif;color:#45506b}
+.cf-et i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#f1f3f9;color:#0b1a3f;display:grid;place-items:center;font:800 13px Figtree,sans-serif}
+.cf-pas{font:600 12.5px/1.5 Figtree,sans-serif;color:#8a93a8;margin:4px 4px 0}
+.cf-res{position:sticky;top:92px;background:#0b1a3f;color:#fff;border-radius:22px;padding:24px;box-shadow:0 20px 44px rgba(11,26,63,.22)}
+.cf-res h2{font:800 17px Figtree,sans-serif;margin:0 0 14px;color:#fff}
+.cf-lig{display:flex;justify-content:space-between;gap:12px;font:600 14.5px Figtree,sans-serif;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1)}.cf-lig span:last-child{font-weight:800;white-space:nowrap}
+.cf-tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 2px}.cf-tot span{font:800 16px Figtree,sans-serif}.cf-tot b{font:900 36px/1 Figtree,sans-serif;letter-spacing:-.02em}
+.cf-mois{text-align:right;font:700 14px Figtree,sans-serif;color:rgba(255,255,255,.75)}.cf-sd{text-align:right;font:600 12.5px Figtree,sans-serif;color:rgba(255,255,255,.6);margin-top:2px}
+.cf-cmd{display:block;width:100%;margin:18px 0 10px;border:0;cursor:pointer;background:#d7141a;color:#fff;font:800 17px Figtree,sans-serif;padding:16px;border-radius:12px;transition:background .2s,transform .2s}.cf-cmd:hover{background:#ef2329;transform:translateY(-1px)}
+.cf-pan{display:block;width:100%;border:0;background:none;color:#fff;font:700 14px Figtree,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;opacity:.85}
+.cf-res ul{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:8px}
+.cf-res li{position:relative;padding-left:26px;font:600 13px/1.4 Figtree,sans-serif;color:rgba(255,255,255,.85)}.cf-res li:before{background-color:#d7141a}
+.cf-abo{margin-top:14px;font:600 12.5px/1.5 Figtree,sans-serif;color:rgba(255,255,255,.65)}
+.cf-plus{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.cf-plus span{background:#f1f3f9;border-radius:12px;padding:12px 16px;font:800 16px Figtree,sans-serif;color:#0b1a3f}.cf-plus i{font-style:normal;font:900 22px Figtree,sans-serif;color:#d7141a}
+.cf-puis{margin:14px 0 0;font:600 14.5px/1.5 Figtree,sans-serif;color:#45506b}.cf-puis strong{color:#0b1a3f}
+.cf-det{margin-top:12px}.cf-det summary{cursor:pointer;font:700 13.5px Figtree,sans-serif;color:#0b2a8a}.cf-det .cf-incl{margin-top:12px}
+.cf-liste{display:grid}.cf-ligopt{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px;padding:14px 4px;border-top:1px solid #eef0f4;cursor:pointer}.cf-ligopt:first-child{border-top:0}
+.cf-ligopt .n{font:700 16px Figtree,sans-serif;color:#0b1a3f}.cf-ligopt .p{font:800 15px Figtree,sans-serif;color:#d7141a;white-space:nowrap}
+.cf-ligopt input{width:22px;height:22px;accent-color:#d7141a;cursor:pointer;margin:0}.cf-ligopt:has(input:checked) .n{color:#d7141a}
+.cf-barre{display:none}
+@media (max-width:900px){.cf-g{grid-template-columns:1fr}.cf-res{position:relative;top:0}.cf-incl,.cf-opts{grid-template-columns:1fr}.cf-plus{flex-direction:column;align-items:stretch}.cf-plus i{text-align:center;line-height:.6}.cf-et{grid-template-columns:1fr}.cf-tete{display:block}
+ .cf-barre{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#0b1a3f;color:#fff;padding:12px 16px;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 20px rgba(11,26,63,.2)}
+ .cf-barre b{font:900 22px Figtree,sans-serif}.cf-barre small{display:block;font:600 12px Figtree,sans-serif;opacity:.75}.cf-barre button{border:0;background:#d7141a;color:#fff;font:800 16px Figtree,sans-serif;padding:13px 20px;border-radius:12px}
+ .cf{padding-bottom:110px}.bq-panier{bottom:84px}}
+`;
+
 export function pageOffre(gabarit, cle, origine) {
   const o = OFFRES.find((x) => x.cle === cle);
   if (!o) return null;
-  const formules = o.formules.length
-    ? o.formules.map((f) => {
-      const base = { id: f.id, nom: f.nom, prix: f.prix, mois: f.mois || 0, service: o.slug };
-      const opts = (f.options || []).map((x) => `<label class="of-opt"><input type="checkbox" value='${esc(JSON.stringify({ id: x.id, nom: x.nom, prix: x.prix, mois: x.mois || 0, service: o.slug, option: 1 }))}'><span class="oi">${x.ico}</span><span class="ot"><b>${esc(x.nom)}</b><small>${esc(x.desc)}</small></span><span class="op">${x.prix ? "+ " + x.prix + " €" : x.mois ? "+ " + x.mois + " €/mois" : "prix annoncé avant"}</span></label>`).join("");
-      return `<div class="of-form" data-base='${esc(JSON.stringify(base))}'><div class="h"><b>${esc(f.nom)}</b><span><small>à partir de</small> ${f.prix} €</span></div>${f.mois ? `<p class="of-mois">puis <strong>${f.mois} € / mois</strong></p>` : ""}
-${opts ? `<p class="of-abo-t">Ajoutez des options (facultatif) :</p><div class="of-opts">${opts}</div>` : ""}
-<div class="of-tot"><span>Total</span><span><b class="t1">${f.prix} €</b>${f.mois ? `<small class="t2">puis ${f.mois} € / mois</small>` : ""}<small class="t3" hidden>+ options : prix annoncé avant</small></span></div>
-<div class="of-act"><button type="button" class="of-bt of-cmd">✔ Commander</button><button type="button" class="of-lien" data-ajout='${esc(JSON.stringify(base))}'>🛒 Ajouter au panier</button></div>
-<details class="of-det" open><summary>Ce qui est compris</summary><ul>${f.inclus.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>${f.mois && f.abo && f.abo.length ? `<p class="of-abo-t">L'abonnement de ${f.mois} € / mois comprend :</p><ul class="of-abo">${f.abo.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${f.pas ? `<p class="of-pas">${esc(f.pas)}</p>` : ""}</details></div>`;
-    }).join("")
-    : `<div class="of-form"><div class="h"><b>${esc(o.nom)}</b><span style="font-size:18px">prix annoncé avant</span></div><ul><li>Une proposition claire, adaptée à votre activité</li><li>Le prix annoncé avant, sans surprise</li></ul><a class="of-bt bleu" href="/contact?service=${o.slug}">Demander mon prix</a></div>`;
-  const corps = `<section class="of"><div class="of-in"><div class="of-vis">${visuel(o)}</div>
-<div><p class="of-fil"><a href="/">Accueil</a> › Nos offres › ${esc(o.nom)}</p><h1>${esc(o.nom)}</h1><p class="acc">${esc(o.accroche)}</p>${formules}
-<div class="of-et"><h2>Comment ça se passe ?</h2><ol>${o.etapes.map((e) => `<li>${esc(e)}</li>`).join("")}</ol></div>
-<p style="margin-top:18px"><a href="/#realisations" style="font:800 15px Figtree,sans-serif;color:#0b2a8a">Voir nos réalisations →</a></p></div></div>
-<div class="of-autres"><h2>Nos autres offres</h2>${boutiqueGrille(OFFRES.filter((x) => x.cle !== cle))}</div></section>${PANIER_BT}<style>${BQ_CSS}</style>${SCRIPT_PANIER}`;
+  const f = o.formules[0];
+  const etapes = `<div class="cf-b"><h2>Comment ça se passe ?</h2><div class="cf-et">${o.etapes.map((e, k) => `<div><i>${k + 1}</i><span>${esc(e)}</span></div>`).join("")}</div></div>`;
+  let corps;
+  if (f) {
+    const base = { id: f.id, nom: f.nom, prix: f.prix, mois: f.mois || 0, service: o.slug };
+    const opts = (f.options || []).map((x) => `<label class="cf-ligopt"><span class="n">${x.ico} ${esc(x.nom)}</span><span class="p">${x.prix ? x.prix + " €" : x.mois ? x.mois + " €/mois" : "sur devis"}</span><input type="checkbox" value='${esc(JSON.stringify({ id: x.id, nom: x.nom, prix: x.prix, mois: x.mois || 0, service: o.slug, option: 1 }))}'></label>`).join("");
+    corps = `<section class="cf"><div class="cf-in"><p class="cf-fil"><a href="/">Accueil</a> › <a href="/#savoir">Nos offres</a> › ${esc(o.nom)}</p>
+<div class="cf-tete"><div><h1>Votre site internet, simplement.</h1><p>${esc(o.accroche)}</p></div></div>
+<div class="cf-g" data-base='${esc(JSON.stringify(base))}'><div>
+<div class="cf-b"><h2>La formule à ${f.prix} € comprend :</h2><div class="cf-plus">${(f.resume || f.inclus.slice(0, 3)).map((x) => `<span>${esc(x)}</span>`).join('<i>+</i>')}</div>${f.mois ? `<p class="cf-puis">Puis <strong>${f.mois} € / mois</strong> : ${(f.abo || []).map((x) => esc(x).toLowerCase()).join(", ")}.</p>` : ""}<details class="cf-det"><summary>Voir tout le détail</summary><ul class="cf-incl">${f.inclus.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></details></div>
+${opts ? `<div class="cf-b"><h2>Les options <small>cochez celles que vous voulez</small></h2><div class="cf-liste">${opts}</div></div>` : ""}${f.pas ? `<p class="cf-pas">${esc(f.pas)}</p>` : ""}</div>
+<aside class="cf-res"><h2>Votre commande</h2><div class="cf-lignes"></div><div class="cf-tot"><span>Total</span><b class="t1">${f.prix} €</b></div>${f.mois ? `<div class="cf-mois t2">puis ${f.mois} € / mois</div>` : ""}<div class="cf-sd t3" hidden>+ options : prix annoncé avant</div>
+<button type="button" class="cf-cmd">✔ Commander</button><button type="button" class="cf-pan">🛒 Ajouter au panier</button>
+<ul><li>Prix annoncé avant, sans surprise</li><li>Une équipe française, un seul interlocuteur</li><li>Votre site en ligne rapidement</li></ul>
+</aside></div></div></section>
+<div class="cf-barre"><div><b class="t1b">${f.prix} €</b><small>${f.mois ? `puis ${f.mois} € / mois` : ""}</small></div><button type="button" class="cf-cmd2">✔ Commander</button></div>
+${PANIER_BT}<style>${BQ_CSS}${OF_CSS}</style>${SCRIPT_PANIER}
+<script>(function(){var G=document.querySelector('.cf-g');if(!G)return;var B=JSON.parse(G.getAttribute('data-base')),cs=G.querySelectorAll('.cf-ligopt input'),L=G.querySelector('.cf-lignes');
+function prixTxt(x){return x.prix?x.prix+' €':(x.mois?x.mois+' €/mois':'sur devis')}
+function choix(){var l=[B];cs.forEach(function(c){if(c.checked)l.push(JSON.parse(c.value))});return l}
+function maj(){var l=choix(),t=0,m=0,sd=0;L.innerHTML='';l.forEach(function(x){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)sd=1;var d=document.createElement('div');d.className='cf-lig';var a=document.createElement('span');a.textContent=x.nom;var b=document.createElement('span');b.textContent=x===B?x.prix+' €':prixTxt(x);d.appendChild(a);d.appendChild(b);L.appendChild(d)});
+  G.querySelector('.t1').textContent=t+' €';document.querySelector('.t1b').textContent=t+' €';var t2=G.querySelector('.t2');if(t2)t2.textContent='puis '+m+' € / mois';G.querySelector('.t3').hidden=!sd;return{l:l,t:t,m:m}}
+function commander(){var r=maj(),msg='Ma commande : '+r.l.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+r.t+' €'+(r.m?' puis '+r.m+' €/mois':'')+'.';location.href='/contact?service='+encodeURIComponent(B.service)+'&commande=1&message='+encodeURIComponent(msg)}
+cs.forEach(function(c){c.onchange=maj});G.querySelector('.cf-cmd').onclick=commander;document.querySelector('.cf-cmd2').onclick=commander;
+G.querySelector('.cf-pan').onclick=function(){choix().forEach(function(x){kkPanier.ajouter(x)});location.href='/panier'};maj()})();</script>`;
+  } else {
+    corps = `<section class="cf"><div class="cf-in"><p class="cf-fil"><a href="/">Accueil</a> › <a href="/#savoir">Nos offres</a> › ${esc(o.nom)}</p>
+<div class="cf-tete"><div><h1>${esc(o.nom)}</h1><p>${esc(o.accroche)}</p></div></div>
+<div class="cf-g"><div>${etapes}</div><aside class="cf-res"><h2>Votre prix</h2><p style="font:600 15px/1.5 Figtree,sans-serif;color:rgba(255,255,255,.85);margin:0">Une proposition claire, adaptée à votre activité. Le prix est annoncé avant, sans surprise.</p><a class="cf-cmd" style="text-align:center;text-decoration:none" href="/contact?service=${o.slug}">Demander mon prix</a><ul><li>Réponse rapide</li><li>Une équipe française, un seul interlocuteur</li></ul></aside></div></div></section>${PANIER_BT}<style>${BQ_CSS}${OF_CSS}</style>${SCRIPT_PANIER}`;
+  }
   return gabarit({ titre: `${o.nom} · Kokoricool`, description: o.accroche, chemin: "/offre/" + o.cle, corps, origine });
 }
 
