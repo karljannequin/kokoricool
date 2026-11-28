@@ -1,4 +1,5 @@
 import { presentationCorps } from "./presentation.js";
+import { realisationsCorps } from "./realisations.js";
 // ===== Kokoricool, l'agence de communication taquine, pro et 100 % française (Karl, 27/11/2026) =====
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
@@ -294,15 +295,7 @@ ${presentationCorps()}
 @media (max-width:800px){.qui{grid-template-columns:1fr}.marques-piste{gap:40px}.mq1,.mq3,.mq5{font-size:24px}.mq2,.mq4{font-size:20px}}
 @media (max-width:900px){.savoir,.realis{grid-template-columns:1fr 1fr}}@media (max-width:560px){.savoir,.realis{grid-template-columns:1fr}}
 </style>
-<section id="realisations" style="background:var(--fond)"><div class="wrap"><p class="sur">Nos réalisations</p><h2>On se l'applique d'abord à nous-mêmes</h2><p style="color:var(--doux);font-size:17px;max-width:760px">Avant de vous le vendre, on l'a construit pour nos propres entreprises. Allez voir, c'est en ligne.</p>
-<div class="realis">
-<a class="re" href="https://zebooster.fr/" target="_blank" rel="noopener"><b>ZeBooster</b><span>Jeux-concours par QR code pour les commerçants : plus d'avis, plus de contacts, des clients qui reviennent.</span><em>Voir le site →</em></a>
-<a class="re" href="https://controlator.fr/" target="_blank" rel="noopener"><b>CONTROLATOR</b><span>Pointage, check-lists et suivi des équipes par QR code, avec alertes et archives automatiques.</span><em>Voir le site →</em></a>
-<a class="re" href="https://yellowimmo.fr/" target="_blank" rel="noopener"><b>Yellow Immo</b><span>Site d'un réseau immobilier : agents, annonces, demandes dirigées vers le bon agent.</span><em>Voir le site →</em></a>
-<a class="re" href="https://hebergements-insolites-vendome.fr/" target="_blank" rel="noopener"><b>Hébergements insolites</b><span>Site de réservation de gîtes insolites près de Vendôme.</span><em>Voir le site →</em></a>
-<a class="re" href="https://www.speedypizz.fr/" target="_blank" rel="noopener"><b>Speedy Pizz &amp; Co</b><span>Site et com d'une pizzeria : commandes, fidélité, avis Google.</span><em>Voir le site →</em></a>
-<a class="re" href="/blog"><b>Ce site</b><span>Plus de 1 000 pages de référencement et un blog qui s'écrit tout seul chaque jour.</span><em>Voir le blog →</em></a>
-</div></div></section>
+${realisationsCorps()}
 ${arts.length ? `<section style="background:var(--fond)"><div class="wrap"><p class="sur">Actu &amp; blog</p><h2>Les conseils du matin</h2><div class="blog-grille">${arts.map(carteArt).join("")}</div><p style="margin-top:18px"><a class="btn bleu" href="/blog">Tout le blog</a></p></div></section>` : ""}
 <section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
 `;
