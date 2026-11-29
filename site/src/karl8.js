@@ -39,14 +39,12 @@ header.top{display:none}
 @media (max-width:1150px){.k8n nav a:not(.bq-panier){display:none}.k8n-in{height:74px}.k8-logo .lk{font-size:32px}.k8-base{font-size:11px}.k8n nav a.bq-panier{padding:10px 16px;font-size:14px}}
 @media (max-width:520px){.k8-cl2{display:none}.k8n-in{padding:0 14px}.k8-logo .lk{font-size:28px}.k8-base{font-size:10px}}
 
-:root{--h:clamp(520px,42vw,660px)}
-.k8{position:relative;height:var(--h);background:#020d1c url('/visuel/photo/hero8.webp?v=2') right bottom/auto 100% no-repeat;font-family:Figtree,system-ui,sans-serif;color:#fff}
-.k8:before{content:"";position:absolute;top:0;bottom:0;right:calc(var(--h) * 1672 / 810 - 260px);width:260px;background:linear-gradient(90deg,#020d1c,rgba(2,13,28,0))}
-.k8:after{content:"";position:absolute;top:0;bottom:0;left:0;right:calc(var(--h) * 1672 / 810);background:#020d1c}
-.k8-haut{position:absolute;right:0;bottom:0;width:calc(var(--h) * 1672 / 810);height:calc(var(--h) * 81 / 810);background:url('/visuel/photo/hero8-haut.webp?v=1') right bottom/100% 100% no-repeat;z-index:0;pointer-events:none}
+:root{--h:calc(100vw * 533 / 1671)}
+.k8{position:relative;height:var(--h);min-height:560px;background:#121a2a url('/visuel/photo/hero9.webp?v=1') 70% bottom/cover no-repeat;font-family:Figtree,system-ui,sans-serif;color:#fff}
+.k8-haut{position:absolute;right:0;bottom:0;width:100%;height:calc(100vw * 45 / 1671);background:url('/visuel/photo/hero9-haut.webp?v=1') right bottom/100% 100% no-repeat;z-index:0;pointer-events:none}
 .k8n-in{position:relative;z-index:1}
-.k8-in{position:absolute;inset:0;z-index:2;max-width:1320px;margin:0 auto;padding:0 22px}
-.k8-txt{position:absolute;left:22px;top:50%;transform:translateY(-54%);width:min(50%,680px);text-align:center}
+.k8-in{position:absolute;inset:0;z-index:2}
+.k8-txt{position:absolute;left:5vw;top:50%;transform:translateY(-58%);width:50vw;max-width:none;text-align:center}
 .k8-une{display:block;font:700 clamp(46px,5.8vw,96px)/.9 Caveat,cursive;color:#fff;transform:rotate(-5deg);position:relative;width:fit-content;margin:0 auto;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .k8-une svg{position:absolute;left:22%;bottom:-.12em;width:42%;height:.16em}
 .k8 h1,.k8 h2{margin:0}
@@ -61,19 +59,19 @@ header.top{display:none}
 .k8-ico a{flex:1;color:#fff;text-decoration:none;text-align:center;padding:2px 10px;border-left:1px solid rgba(255,255,255,.4);font:600 clamp(12px,1.05vw,17px)/1.25 Figtree,sans-serif;transition:color .2s,transform .2s}
 .k8-ico a:first-child{border-left:0;padding-left:0}.k8-ico a:hover{color:#ffd5d6;transform:translateY(-3px)}
 .k8-ico svg{display:block;width:clamp(30px,2.8vw,46px);height:auto;margin:0 auto 6px}
-@media (max-width:860px){.k8-haut{display:none}.k8{height:auto;background:#020d1c}.k8:before,.k8:after{display:none}.k8-txt{transform:none}.k8-haut{position:absolute;right:0;bottom:0;width:calc(var(--h) * 1672 / 810);height:calc(var(--h) * 81 / 810);background:url('/visuel/photo/hero8-haut.webp?v=1') right bottom/100% 100% no-repeat;z-index:0;pointer-events:none}
-.k8n-in{position:relative;z-index:1}.k8-in{position:relative;padding:28px 18px 0}.k8-txt{position:static;width:auto}
+@media (max-width:860px){.k8-haut{display:none}.k8{height:auto;min-height:0;background:#121a2a}.k8:before,.k8:after{display:none}.k8-txt{transform:none}.k8-haut{position:absolute;right:0;bottom:0;width:100%;height:calc(100vw * 45 / 1671);background:url('/visuel/photo/hero9-haut.webp?v=1') right bottom/100% 100% no-repeat;z-index:0;pointer-events:none}
+.k8n-in{position:relative;z-index:1}.k8-in{position:relative;padding:28px 18px 0}.k8-txt{position:static;width:auto;transform:none}
 .k8-une{font-size:50px}.k8-dif{font-size:46px}.k8-txt{text-align:center}.k8-serv{font-size:16px;margin-top:20px;white-space:normal}.k8-bt{margin-top:22px;font-size:19px}.k8-ico{flex-wrap:wrap;gap:16px 0;margin-top:26px}.k8-ico a{flex:0 0 33.3%;border-left:0;padding:0 4px}
-.k8-photo{height:96vw;max-height:480px;margin-top:20px;background:url('/visuel/photo/hero8.webp?v=2') 74% 100%/auto 100% no-repeat}}
+.k8-photo{height:96vw;max-height:480px;margin-top:20px;background:url('/visuel/photo/hero9.webp?v=1') 80% 100%/auto 100% no-repeat}}
 @media (min-width:861px){.k8-photo{display:none}}
 `;
-const CSS_BAS = `.k7m{padding-top:10px}.k7m-t{justify-content:center}.k7m h2{font:800 clamp(28px,3vw,46px)/1.1 Figtree,sans-serif;font-style:normal;letter-spacing:-.02em}.k7m-g{gap:26px;margin-top:34px}.k7c span{display:none}.k7c b{font-style:normal;font-weight:800;padding:16px 10px 4px}.k7c b:after{content:"";display:block;width:70px;height:4px;border-radius:4px;background:#e8141c;margin:10px auto 18px;transform:rotate(-2deg)}@media (max-width:1000px){.k7m-g{gap:14px}.k7m h2{text-align:center;justify-content:center}}`;
+const CSS_BAS = `.k8q{background:#fff;padding:56px 0 30px;font-family:Figtree,sans-serif}.k8q-in{max-width:1280px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:repeat(4,1fr)}.k8q a{display:grid;grid-template-columns:52px 1fr;gap:2px 12px;padding:0 26px;border-left:2px solid #e8141c;text-decoration:none;color:#0b1a3f}.k8q a:first-child{border-left:0;padding-left:0}.k8q svg{grid-row:span 2;width:50px;height:50px;fill:none;stroke:#e8141c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.k8q b{font:800 21px Figtree,sans-serif;color:#0b2a8a;align-self:end}.k8q span{align-self:start}.k8q span{font:500 15.5px/1.45 Figtree,sans-serif}.k8q strong{font-weight:800}@media (max-width:900px){.k8q-in{grid-template-columns:1fr 1fr;gap:26px 0}.k8q a:nth-child(3){border-left:0;padding-left:0}}@media (max-width:560px){.k8q-in{grid-template-columns:1fr}.k8q a{border-left:0;padding:0}}.k7m{padding-top:50px}.k7m-t{justify-content:center}.k7m h2{font:italic 900 clamp(28px,3vw,46px)/1.1 Figtree,sans-serif;letter-spacing:-.02em}.k7m h2 u{text-decoration:none;background:linear-gradient(transparent 86%,#e8141c 86% 96%,transparent 96%)}.k7m-g{gap:26px;margin-top:34px}.k7c span{display:none}.k7c b{flex-direction:column;font-style:normal;font-weight:800;padding:16px 10px 4px}.k7c b:after{content:"";display:block;width:70px;height:4px;border-radius:4px;background:#e8141c;margin:10px auto 18px;transform:rotate(-2deg)}@media (max-width:1000px){.k7m-g{gap:14px}.k7m h2{text-align:center;justify-content:center}}`;
 
 export function karl8Corps(accueil = false) {
   const T = accueil ? "h1" : "h2";
   const bas = karl6Corps(false, "sourire");
   let suite = bas.slice(bas.indexOf('<section class="k7m"'));
-  suite = suite.replace(/<h2>(.*?)Nos métiers(.*?)<\/h2><p>.*?<\/p>/, '<h2>$1Nos services pour développer votre activité$2</h2>');
+  suite = suite.replace(/<h2>(.*?)Nos métiers(.*?)<\/h2><p>.*?<\/p>/, '<h2>$1Nos services pour <u>développer</u> votre activité$2</h2>');
   return `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <div class="k8n"><div class="k8-haut" aria-hidden="true"></div><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Vous ne passerez plus inaperçu !</span></a><span class="k8-ag">Agence de com' &amp; marketing</span></div>
 <nav><a class="on" href="/">Accueil</a><a href="#nos-services">Nos services ▾</a><a href="#nos-metiers">Nos offres</a><a href="/#realisations">Réalisations</a><a href="/contact">Contact</a><a class="bq-panier" href="/panier">${CADDIE}<span class="k8-cl">Commander</span><span class="k8-cl2">en ligne</span><em>0</em></a></nav></div></div>
@@ -82,5 +80,12 @@ export function karl8Corps(accueil = false) {
 <p class="k8-serv">Sites internet • Référencement (SEO) • Réseaux sociaux<br>Automatisations IA • Jeux &amp; animations</p>
 <a class="k8-bt" href="#nos-metiers">${FUS}Boostez votre visibilité !<span>→</span></a></div></div>
 <svg class="k8-arc" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 L0 60 Q720 -10 1440 60 L1440 90 Z" fill="#fff"/><path d="M60 52 Q720 -6 1380 52" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg><div class="k8-photo" role="img" aria-label="Karl, fondateur de Kokoricool, souriant à son bureau"></div></section>
+
+<section class="k8q"><div class="k8q-in">
+<a href="#qui"><svg viewBox="0 0 32 32"><circle cx="10" cy="10" r="4"/><circle cx="22" cy="10" r="4"/><circle cx="16" cy="13" r="3.5"/><path d="M3 25c0-5 3-8 7-8M29 25c0-5-3-8-7-8M9 27c0-5 3-8 7-8s7 3 7 8"/></svg><b>Qui sommes-nous ?</b><span>Des entrepreneurs au service <strong>des entrepreneurs.</strong></span></a>
+<a href="#qui"><svg viewBox="0 0 32 32"><path d="M14 3l5 3 5-1 1 6 4 4-3 5 1 6-6 1-4 3-5-3-6-1 1-6-3-4 3-4-1-6 6 1z"/></svg><b>D'où venons-nous ?</b><span><strong>Du terrain, du commerce</strong> et de la vraie vie d'entreprise.</span></a>
+<a href="#qui"><svg viewBox="0 0 32 32"><circle cx="15" cy="17" r="11"/><circle cx="15" cy="17" r="6"/><circle cx="15" cy="17" r="1.5"/><path d="M15 17L27 5M23 5h4v4"/></svg><b>Notre objectif</b><span>Développer votre visibilité, attirer plus de clients et simplifier votre communication.</span></a>
+<a href="#qui"><svg viewBox="0 0 32 32"><path d="M9 5h14l6 7-13 16L3 12z"/><path d="M3 12h26M12 5l-3 7 7 16 7-16-3-7"/></svg><b>Notre différence</b><span>Une approche <strong>100 % humaine</strong>, des solutions pro et accessibles, avec l'esprit <strong>Kokoricool</strong> !</span></a>
+</div></section>
 ${suite}<style>${CSS}${CSS_BAS}</style>${SCRIPT_PANIER}`;
 }
