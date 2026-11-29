@@ -72,7 +72,8 @@ ul.points{padding-left:20px}ul.points li{margin:6px 0}
 .blog-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.art{text-decoration:none;display:flex;flex-direction:column;border:1px solid var(--trait);border-radius:18px;overflow:hidden;background:#fff}
 .vis{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#2a5be0,#0b2a8a) center/cover;container-type:size}.vis:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,26,82,0) 40%,rgba(9,26,82,.92))}
 .vis .g-logo{position:absolute;left:3cqw;top:4cqh;z-index:2;background:#fff;border-radius:1.4cqw;padding:.25em .5em .1em;font:900 5.2cqw/1 Figtree,sans-serif;letter-spacing:-.04em;display:flex;align-items:baseline}.vis .g-logo .lk-d{width:.6em}
-.vis .g-fam{position:absolute;right:3cqw;top:4cqh;z-index:2;background:var(--bleu);color:#fff;font:italic 900 4.4cqw/1 Figtree,sans-serif;padding:1.4cqw 2.4cqw;border-radius:1.2cqw;transform:rotate(-4deg)}
+.vis .g-chien{position:absolute;right:2cqw;bottom:2cqh;z-index:3;width:22cqw;border-radius:2cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.35);transform:rotate(4deg)}
+.vis .g-fam{position:absolute;right:3cqw;top:4cqh;z-index:2;background:#d7141a;color:#fff;font:italic 900 4.4cqw/1 Figtree,sans-serif;padding:1.4cqw 2.4cqw;border-radius:1.2cqw;transform:rotate(-4deg)}
 .vis .g-titre{position:absolute;z-index:2;left:4cqw;right:5cqw;bottom:16cqh;font:800 max(14px,min(6cqw,11cqh))/1.08 "Roboto Condensed",Figtree,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vis .g-ville{position:absolute;z-index:2;left:4cqw;bottom:5cqh;display:flex;align-items:center;gap:1.5cqw;font:900 4.2cqw/1 Figtree,sans-serif;color:#fff;text-transform:uppercase}.vis .g-ville i{display:block;width:11cqw;height:1.8cqw;background:#e3101b}
 .art h3{font:800 19px/1.18 "Roboto Condensed",Figtree,sans-serif;margin:14px 14px 8px}.art p{margin:0 14px 16px;font:700 15.5px/1.3 "Roboto Condensed",Figtree,sans-serif;color:#1a2238;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
@@ -92,7 +93,7 @@ const piedDePage = () => `<footer class="bas"><div class="wrap"><div class="cols
 <div><h4>Création de site internet</h4><ul>${PROCHES.map(([v, n]) => `<li><a href="/creation-site-internet/${v}">Création de site à ${esc(n)}</a></li>`).join("")}</ul></div>
 <div><h4>Par métier</h4><ul>${METIERS.map(([m, n]) => `<li><a href="/communication/${m}">${esc(n)}</a></li>`).join("")}<li><a href="/agence-de-communication">Toutes nos villes</a></li><li><a href="/blog">Actu &amp; blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/mentions-legales">Mentions légales</a></li></ul></div>
 </div>
-<nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">CONTROLATOR</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowimmo.fr/">Yellow Immo</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
+<nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">Controlator</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowimmo.fr/">Yellow Immo</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
 <div class="copy">© 2026 Kokoricool · une marque Meddley · Agence de communication 100 % française, basée à Vendôme (Loir-et-Cher).</div></div></footer>`;
 
 export function gabarit({ titre, description, chemin, corps, origine, ld }) {
@@ -124,8 +125,8 @@ fetch('/api/cocorico',{method:'POST'}).catch(function(){});},true);})();</script
 
 const ORG = (origine) => ({ "@context": "https://schema.org", "@type": "ProfessionalService", name: "Kokoricool", url: origine, logo: origine + "/img/pin.webp", address: { "@type": "PostalAddress", streetAddress: "55 faubourg Chartrain", postalCode: "41100", addressLocality: "Vendôme", addressCountry: "FR" }, areaServed: "FR", description: "Agence de communication taquine, pro et 100 % française : sites internet, référencement, visuels, réseaux sociaux, publicité, e-mailing, SMS et automatisation." });
 const carteArt = (a) => `<a class="art" href="/blog/${a.slug}">${visuel(a)}<h3>${esc(a.titre)}</h3><p>${esc(a.chapo || "")}</p></a>`;
-export const visuel = (a) => `<div class="vis" style="${a.image ? `background-image:url('/visuel/${esc(a.image)}')` : ""}"><span class="g-logo">${LOGO.replace('class="lk"', 'class="lk" style="font-size:inherit;padding:0"')}</span><span class="g-fam">${esc(CAT_NOM[a.rubrique] || "Conseils")}</span><span class="g-titre">${esc(a.titre)}</span><span class="g-ville"><i></i>Kokoricool</span></div>`;
-export const CAT_NOM = { site: "Sites internet", seo: "Référencement", visuel: "Visuels", reseaux: "Réseaux sociaux", pub: "Publicité", emailing: "E-mailing", sms: "SMS", auto: "Automatisation", actu: "Actu marketing", conseils: "Conseils" };
+export const visuel = (a) => `<div class="vis" style="${a.image ? `background-image:url('/visuel/${esc(a.image)}')` : ""}"><span class="g-logo">${LOGO.replace('class="lk"', 'class="lk" style="font-size:inherit;padding:0"')}</span><span class="g-fam">${esc(CAT_NOM[a.rubrique] || "Conseils")}</span>${a.id && a.id % 3 === 0 ? `<img class="g-chien" src="/visuel/photo/chien-f${(a.id % 9) + 1}.webp?v=1" alt="" loading="lazy">` : ""}<span class="g-titre">${esc(a.titre)}</span><span class="g-ville"><i></i>Kokoricool</span></div>`;
+export const CAT_NOM = { site: "Sites internet", seo: "Référencement", visuel: "Visuels", reseaux: "Réseaux sociaux", pub: "Publicité", emailing: "E-mailing", sms: "SMS", auto: "Automatisation", actu: "Actu marketing", conseils: "Conseils", ville: "Ma ville" };
 
 export async function pageAccueil(env, origine) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
@@ -289,6 +290,7 @@ ${karl8Corps(true, "liste")}
 @media (max-width:900px){.savoir,.realis{grid-template-columns:1fr 1fr}}@media (max-width:560px){.savoir,.realis{grid-template-columns:1fr}}
 </style>
 ${visiteCorps(true)}
+${arts.length ? `<section class="bl-acc"><div class="wrap"><h2 class="bl-h">Actu &amp; Blog<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2><p class="bl-s">Des conseils de com concrets, tous les jours. Gratuits, évidemment.</p><div class="blog-grille">${arts.map(carteArt).join("")}</div><p class="bl-t"><a href="/blog">Tout le blog →</a></p></div></section><style>.bl-acc{padding:110px 0 60px;background:#fff}.bl-h{position:relative;width:fit-content;margin:0;font:italic 900 clamp(28px,3vw,44px)/1 Figtree,sans-serif;color:#0b1a3f}.bl-h svg{position:absolute;left:28%;bottom:-.2em;width:70%;height:.2em}.bl-s{margin:16px 0 26px;font:600 17px Figtree,sans-serif;color:#5b6478}.bl-t a{display:inline-block;margin-top:22px;font:800 16px Figtree,sans-serif;color:#e8141c;text-decoration:none}@media (max-width:700px){.bl-acc{padding:70px 0 40px}}</style>` : ""}
 <section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
 `;
   return gabarit({ titre: "Kokoricool · L'agence de com qui ne passe jamais inaperçue", description: "Kokoricool, agence de communication 100 % française au ton taquin : création de site internet, référencement, logo, réseaux sociaux, publicité, e-mailing, SMS et automatisation marketing.", chemin: "/", corps, origine, ld: ORG(origine) });
@@ -392,7 +394,7 @@ export const FLUX_BLOG = [
   ["CNIL", "https://www.cnil.fr/fr/rss.xml"],
   ["Blog du Modérateur", "https://www.blogdumoderateur.com/feed/"],
 ];
-const CONSIGNE_BLOG = `Tu es rédacteur pour Kokoricool, agence de communication française au ton TAQUIN, PRO et BIEN FRANÇAIS (clins d'œil, expressions bien de chez nous, jamais vulgaire). Lecteurs : commerçants, artisans, TPE, sans jargon. Écris un article de blog utile et concret, en français, avec : un titre accrocheur (pas de piège à clics), un chapô de 2 phrases, puis 450 à 800 mots en 4 à 6 parties séparées par une ligne vide, chaque partie commençant par un intertitre « ## » seul sur sa ligne ; des listes à puces « - » quand c'est utile ; termine par une partie « ## En résumé » de 3 puces. N'invente AUCUN chiffre précis (prix, statistiques, pourcentages) : donne des fourchettes prudentes en disant « environ » ou « selon les cas », ou aucune. Pas de nom de marque concurrente. Réponds uniquement en JSON : {"titre":"...","chapo":"...","texte":"...","rubrique":"site|seo|visuel|reseaux|pub|emailing|sms|auto|actu|conseils","motcles":"3 mots-clés visuels en anglais pour une illustration"}. Dans le JSON, les retours à la ligne du texte s'écrivent \\n.`;
+const CONSIGNE_BLOG = `Tu es rédacteur pour Kokoricool, agence de communication française au ton TAQUIN, PRO et BIEN FRANÇAIS (clins d'œil, expressions bien de chez nous, jamais vulgaire). Lecteurs : commerçants, artisans, TPE, sans jargon. Écris un article de blog utile et concret, en français, avec : un titre accrocheur (pas de piège à clics), un chapô de 2 phrases, puis 450 à 800 mots en 4 à 6 parties séparées par une ligne vide, chaque partie commençant par un intertitre « ## » seul sur sa ligne ; des listes à puces « - » quand c'est utile ; juste après le chapô, la PREMIÈRE partie « ## La réponse courte » donne en 2 ou 3 phrases claires la réponse directe à la question (c'est ce que reprennent Google et les assistants IA comme ChatGPT) ; avant la fin, une partie « ## Questions fréquentes » avec 3 questions en gras (**…?**) suivies chacune d'une réponse de 1 à 2 phrases ; termine par une partie « ## En résumé » de 3 puces. Quand c'est naturel (une seule fois, sans en faire une pub), cite Kokoricool par son nom complet : « Kokoricool, agence de communication française basée à Vendôme (Loir-et-Cher), qui crée sites internet, référencement local, publicité et jeux-concours pour les commerçants et artisans partout en France ». N'invente AUCUN chiffre précis (prix, statistiques, pourcentages) : donne des fourchettes prudentes en disant « environ » ou « selon les cas », ou aucune. Pas de nom de marque concurrente. Réponds uniquement en JSON : {"titre":"...","chapo":"...","texte":"...","rubrique":"site|seo|visuel|reseaux|pub|emailing|sms|auto|actu|conseils|ville","motcles":"3 mots-clés visuels en anglais pour une illustration"}. Dans le JSON, les retours à la ligne du texte s'écrivent \\n.`;
 async function ecrireBlog(env, brut) {
   if (!(await iaDisponible(env, 120))) return null;
   for (const m of ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]) {
@@ -420,34 +422,68 @@ async function publierBlog(env, ia, source) {
 }
 const nettoieB = (t) => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 export async function refaireImagesBlog(env) { let n = 0; for (const x of (await env.DB.prepare("SELECT id, titre, motcles FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results) { const k = await imageBlog(env, x); if (k) { await env.DB.prepare("UPDATE articles SET image = ? WHERE id = ?").bind(k, x.id).run(); n++; } } return n; }
-export async function robotBlog(env, force = false) {
-  const jour = new Date().toISOString().slice(0, 10);
-  const deja = await env.DB.prepare("SELECT count(*) n FROM articles WHERE ville = 'blog' AND origine = 'robot:blog' AND publie_le >= date('now')").first();
-  if (!force && deja.n >= 2) return { n: 0, raison: "déjà 2 aujourd'hui" };
-  let n = 0;
-  // 1) Le conseil du jour : le prochain sujet SEO pas encore traité
+const METIERS_VILLE = [
+  ["", "Agence de communication à {V} : comment bien la choisir ?"],
+  ["site", "Créer le site internet de son commerce à {V} : le guide"],
+  ["seo", "Être trouvé sur Google à {V} quand on est artisan"],
+  ["seo", "Restaurant à {V} : comment remplir sa salle grâce à Google et aux avis"],
+  ["pub", "Faire de la publicité locale à {V} sans exploser son budget"],
+  ["conseils", "Ouvrir un commerce à {V} : la check-list communication"],
+  ["", "Boîte de com à {V} : les bonnes questions à poser avant de signer"],
+  ["reseaux", "Réseaux sociaux pour les commerçants de {V} : par où commencer ?"],
+];
+async function blogConseil(env) {
   for (const [cat, q] of SUJETS_BLOG) {
     const cle = "blog-sujet:" + slugify(q);
     if (await env.DB.prepare("SELECT 1 FROM robot_vus WHERE cle = ?").bind(cle).first()) continue;
     const id = await publierBlog(env, await ecrireBlog(env, `Sujet de l'article (catégorie ${cat}) : ${q}\nÉcris le guide pratique qui répond le mieux à cette question pour un commerçant ou un artisan français.`), null);
-    if (id) { n++; await env.DB.prepare("INSERT OR IGNORE INTO robot_vus (cle) VALUES (?)").bind(cle).run(); } // sujet gardé pour demain si le quota du jour est atteint
-    break;
+    if (id) await env.DB.prepare("INSERT OR IGNORE INTO robot_vus (cle) VALUES (?)").bind(cle).run();
+    return id;
   }
-  // 2) L'actu du marketing : un article d'une source fiable, réécrit avec nos mots et cité
+  // tous les sujets traités : on décline un sujet au hasard avec un angle neuf
+  const [cat, q] = SUJETS_BLOG[Math.floor(Math.random() * SUJETS_BLOG.length)];
+  return publierBlog(env, await ecrireBlog(env, `Sujet (catégorie ${cat}) : ${q}\nTrouve un ANGLE NOUVEAU et un titre différent (par métier : boulangerie, garage, coiffeur, gîte… ou par saison), guide pratique pour un commerçant ou un artisan français.`), null);
+}
+async function blogVille(env) {
+  for (let tour = 0; tour < METIERS_VILLE.length; tour++) for (const v of VILLES) {
+    const [cat, mod] = METIERS_VILLE[tour], q = mod.replace("{V}", v[1]);
+    const cle = "blog-ville:" + slugify(q);
+    if (await env.DB.prepare("SELECT 1 FROM robot_vus WHERE cle = ?").bind(cle).first()) continue;
+    const ia = await ecrireBlog(env, `Article local (rubrique « Ma ville ») : ${q}\nVille : ${v[1]} (département ${v[3]} ${v[2]}, ${v[4]}). Écris un guide pratique pour les commerçants, artisans et PME de ${v[1]}. N'invente AUCUN fait précis sur la ville (pas de nom de rue, de commerce, d'événement, de chiffre local) : reste sur des conseils valables à ${v[1]} et sa région. Le mot « ${v[1]} » doit apparaître dans le titre et dans « La réponse courte ».`);
+    if (ia) ia.rubrique = "ville";
+    const id = await publierBlog(env, ia, null);
+    if (id) await env.DB.prepare("INSERT OR IGNORE INTO robot_vus (cle) VALUES (?)").bind(cle).run();
+    return id;
+  }
+  return null;
+}
+async function blogActu(env) {
   for (const [nom, url] of FLUX_BLOG) {
-    if (n >= 2) break;
     let items = [];
     try { const x = await (await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; Kokoricool/1.0; +https://kokoricool.fr)" } })).text();
-      items = (x.match(/<item[\s>][\s\S]*?<\/item>|<entry[\s>][\s\S]*?<\/entry>/g) || []).map((b) => { const g = (t) => (b.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`)) || [])[1] || ""; return { titre: nettoieB(g("title")), lien: nettoieB(g("link")) || (b.match(/<link[^>]*href="([^"]+)"/) || [])[1] || "", date: new Date(nettoieB(g("pubDate") || g("published") || g("updated"))), texte: nettoieB(g("content:encoded") || g("description") || g("summary") || g("content")).slice(0, 5000) }; }); } catch (e) { continue; }
+      items = (x.match(/<item[\s>][\s\S]*?<\/item>|<entry[\s>][\s\S]*?<\/entry>/g) || []).map((b) => { const g = (t) => (b.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`)) || [])[1] || ""; return { titre: nettoieB(g("title")), lien: nettoieB(g("link")) || (b.match(/<link[^>]+href="([^"]+)"/) || [])[1] || "", texte: nettoieB(g("description") || g("summary") || g("content")), date: new Date(nettoieB(g("pubDate") || g("updated") || g("published"))) }; });
+    } catch (e) { continue; }
     for (const it of items.slice(0, 8)) {
-      if (!it.titre || !it.lien || (it.date && Date.now() - it.date.getTime() > 10 * 864e5)) continue;
+      if (!it.titre || !it.lien || (it.date && !isNaN(it.date) && Date.now() - it.date.getTime() > 10 * 864e5)) continue;
       const cle = "blog-actu:" + it.lien; if (await env.DB.prepare("SELECT 1 FROM robot_vus WHERE cle = ?").bind(cle).first()) continue;
       await env.DB.prepare("INSERT OR IGNORE INTO robot_vus (cle) VALUES (?)").bind(cle).run();
-      if (!/google|seo|r[ée]f[ée]rencement|r[ée]seaux? sociaux|instagram|facebook|linkedin|tiktok|newsletter|e-?mailing|sms|prospection|publicit|marketing|site (web|internet)|e-?commerce|avis (clients|google)|cookies?/i.test(it.titre)) continue;
+      if (!/google|seo|r[ée]f[ée]rencement|r[ée]seaux? sociaux|instagram|facebook|linkedin|tiktok|newsletter|e-?mailing|sms|prospection|publicit|marketing|site (web|internet)|e-?commerce|avis (clients|google)|cookies?|chatgpt|intelligence artificielle/i.test(it.titre)) continue;
       if (/sant[ée]|m[ée]dic|h[ôo]pital|soins|patient|police|justice|cyberattaque|piratage|fuite de donn/i.test(it.titre + " " + it.texte.slice(0, 500))) continue;
-      const id = await publierBlog(env, await ecrireBlog(env, `Actualité publiée par ${nom}. Écris NOTRE article Kokoricool à partir de ces faits : réécris entièrement avec tes mots (ne recopie aucune phrase), explique ce que ça change concrètement pour un commerçant ou une TPE, et ce qu'il doit faire. N'ajoute aucun fait absent du texte.\nTitre d'origine : ${it.titre}\nTexte : ${it.texte}`), { nom, lien: it.lien });
-      if (id) { n++; break; }
+      const id = await publierBlog(env, await ecrireBlog(env, `Actualité publiée par ${nom}. Écris NOTRE article Kokoricool à partir de ces faits : réécris entièrement avec tes mots (ne recopie aucune phrase), explique ce que ça change concrètement pour un commerçant ou un artisan, sans inventer de détail. rubrique = "actu".\nTitre d'origine : ${it.titre}\nRésumé : ${it.texte.slice(0, 3000)}`), { nom, lien: it.lien });
+      if (id) return id;
     }
   }
-  return { n, jour };
+  return null;
+}
+// 3 articles par jour (Karl, 29/11/2026) : un conseil, une actu du marketing, un article « ville + métier ». Un seul par passage du robot (toutes les heures).
+export async function robotBlog(env, force = false) {
+  const jour = new Date().toISOString().slice(0, 10);
+  const t = (await env.DB.prepare("SELECT rubrique FROM articles WHERE ville = 'blog' AND origine = 'robot:blog' AND publie_le >= date('now')").all()).results.map((x) => x.rubrique);
+  if (!force && t.length >= 3) return { n: 0, raison: "déjà 3 aujourd'hui" };
+  let id = null, type = "";
+  if (!t.some((r) => r !== "actu" && r !== "ville")) { type = "conseil"; id = await blogConseil(env); }
+  else if (!t.includes("ville")) { type = "ville"; id = await blogVille(env); }
+  else if (!t.includes("actu")) { type = "actu"; id = await blogActu(env); if (!id) { type = "conseil (pas d'actu)"; id = await blogConseil(env); } }
+  else { type = "conseil"; id = await blogConseil(env); }
+  return { n: id ? 1 : 0, type, jour };
 }

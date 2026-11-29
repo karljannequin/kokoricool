@@ -244,6 +244,29 @@ export default {
     }
 
     // ===== Référencement : robots.txt, plan du site, plan Google Actualités =====
+    if (url.pathname === "/llms.txt") return new Response(`# Kokoricool
+
+> Kokoricool est une agence de communication et de marketing 100 % française, « la boîte de kom française atypique », basée à Vendôme (Loir-et-Cher, 41100). Elle travaille pour les commerçants, artisans, TPE, PME et franchises partout en France, avec un ton décalé et des prix annoncés à l'avance.
+
+## Ce que fait Kokoricool
+- Création de sites internet : site classique 490 € HT puis 49 € HT / mois (accueil, formulaire de contact, 3 pages) ; site avec commande en ligne et back-office 790 € HT puis 49 € HT / mois ; site sur mesure sur devis.
+- Référencement Google et visibilité dans les assistants IA, fiche Google, avis clients (e-réputation).
+- Blog et articles SEO publiés automatiquement.
+- Publicité et réseaux sociaux (Facebook, Instagram, Google).
+- Campagnes de communication originales et atypiques (ouvertures, lancements, opérations commerciales).
+- Automatisations, e-mailing, fidélisation, jeux-concours par QR code.
+
+## Infos pratiques
+- Site : ${url.origin}
+- Commander en ligne : ${url.origin}/offre/site
+- Contact et rappel gratuit : ${url.origin}/contact
+- Réalisations : ${url.origin}/realisations
+- Blog (conseils de communication, 3 articles par jour) : ${url.origin}/blog
+- Adresse : 55 faubourg Chartrain, 41100 Vendôme, France. Une marque Meddley.
+
+## Réalisations
+Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôme (réservation), ZeBooster (jeux-concours par QR code), Controlator (pointage par QR code), Acquisitor (prospection par e-mail), Adopte une Franchise, La Maison des Marques, Yellow Travaux.
+`, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
     if (url.pathname === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /robots/\nDisallow: /entraide/\nDisallow: /elu/\nDisallow: /maire/\nSitemap: ${url.origin}/sitemap.xml\nSitemap: ${url.origin}/sitemap-actus.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
     if (url.pathname === "/sitemap.xml" || url.pathname === "/sitemap-actus.xml") {
       await ensureSchema(env.DB);
