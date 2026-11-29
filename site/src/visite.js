@@ -5,9 +5,10 @@ const R = [
   ["speedy", "Speedy Pizz & Co", "Ça, c'est Speedy Pizz : la pizza commandée en 3 clics !", "https://www.speedypizz.fr/"],
   ["hebergements", "Hébergements insolites", "Hébergements insolites : on réserve son jacuzzi en direct !", "https://hebergements-insolites-vendome.fr/"],
   ["zebooster", "ZeBooster", "ZeBooster : les clients jouent, les avis Google décollent !", "https://zebooster.fr/"],
-  ["controlator", "CONTROLATOR", "CONTROLATOR : le pointage des équipes par QR code !", "https://controlator.fr/"],
+  ["controlator", "Controlator", "Controlator : le pointage des équipes par QR code !", "https://controlator.fr/"],
   ["maison", "La Maison des Marques", "La Maison des Marques : les franchiseurs recrutent gratis !", "https://lamaisondesmarques.fr/"],
   ["yellowtravaux", "Yellow Travaux", "Yellow Travaux : des artisans au prix clair !", "https://yellowtravaux.fr/"],
+  ["acquisitor", "Acquisitor", "Acquisitor : on trouve vos clients et on leur écrit !", "https://www.acquisitor.fr/"],
   ["adopte", "Adopte une Franchise", "Adopte une Franchise : notre site d'acquisition de franchisés !", "https://adopteunefranchise.fr/"],
 ];
 const CSS = `
@@ -40,7 +41,7 @@ const CSS = `
 .vi-tel{margin-top:130px}.vi-d{align-items:center;padding:0;text-align:center}}
 `;
 export function visiteCorps(extrait = false) {
-  const L = extrait ? R.filter((r) => ["speedy", "hebergements", "zebooster", "controlator", "adopte"].includes(r[0])) : R;
+  const L = extrait ? R.filter((r) => ["speedy", "hebergements", "zebooster", "controlator", "acquisitor", "adopte"].includes(r[0])) : R;
   return `<section class="vi" id="realisations"><div class="vi-in"><h2>Nos réalisations<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2>
 <div class="vi-sc"><div class="vi-chien"><span class="vi-bul on">${esc(R[0][2])}</span><img src="/visuel/photo/chien-f1.webp?v=1" alt="La mascotte Kokoricool qui montre nos réalisations"></div>
 <button type="button" class="vi-tel" aria-label="Réalisation suivante"><div class="vi-ec"><img src="/visuel/photo/real-${R[0][0]}.webp?v=1" alt="Le site ${esc(R[0][1])} sur téléphone"></div></button>
