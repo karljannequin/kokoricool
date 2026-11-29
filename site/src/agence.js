@@ -130,8 +130,8 @@ export async function pageAccueil(env, origine) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
   const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
   const MEGA = LOGO_DETAILS.hautparleur;
-  const corps = `<div id="intro" aria-hidden="true"><div class="i2"><div class="i2-chien" role="button" tabindex="0" aria-label="Le chien Kokoricool : touchez-le !"><img src="/visuel/photo/chien-danse.webp?v=1" alt=""><span class="i2-z">Zzz</span></div><div class="i2-sol"></div>
-<div class="i2-logo">${LOGO}</div><p class="i2-base">La boîte de <b>kom</b> française <span>atypique</span>&nbsp;!</p><button id="intro-passer" type="button">Accéder au site <i>→</i></button><p class="i2-aide">Psst… touchez le chien.</p></div></div>
+  const corps = `<div id="intro" aria-hidden="true"><div class="i2"><div class="i2-chien" role="button" tabindex="0" aria-label="Le chien Kokoricool : touchez-le !"><img src="/visuel/photo/chien-danse.webp?v=1" alt=""></div><div class="i2-sol"></div>
+<div class="i2-logo">${LOGO}</div><p class="i2-base">La boîte de <b>kom</b> française <span>atypique</span>&nbsp;!</p><button id="intro-passer" type="button">Accéder au site <i>→</i></button><p class="i2-aide">Psst… touchez le chien !</p></div></div>
 <style>
 #intro{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity .7s,visibility .7s}
 #intro.fini{visibility:hidden;transition:visibility 0s 1.1s}
@@ -148,7 +148,7 @@ export async function pageAccueil(env, origine) {
 .i2-chien{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
 .i2-chien img{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 .i2-chien.arrete img{animation:none}
-.i2-chien.couche img{transform:translateY(22%) rotate(-82deg) scale(.86)}
+.i2-chien.pop img{animation:i2-tada .5s cubic-bezier(.2,1.6,.4,1)}@keyframes i2-tada{0%{transform:scale(.9)}60%{transform:scale(1.06) rotate(-2deg)}100%{transform:none}}
 .i2-z{position:absolute;right:14%;top:22%;font:700 clamp(26px,4vh,44px) Caveat,cursive;color:#0b2a8a;opacity:0;transition:opacity .3s}
 .i2-chien.couche .i2-z{opacity:1;animation:i2-zz 1.6s ease-in-out infinite}
 @keyframes i2-zz{50%{transform:translate(8px,-12px) rotate(-8deg)}}
@@ -174,9 +174,10 @@ body.entree .mz,body.entree .k8n{animation:i2-fade .8s both}
 <script>(function(){var i=document.getElementById('intro');var vu=false;try{vu=sessionStorage.getItem('kk_intro')}catch(e){}
 var T=[];function fin(){T.forEach(clearTimeout);if(i.classList.contains('sort'))return;i.classList.add('sort');setTimeout(function(){i.classList.add('fini')},50);document.documentElement.style.overflow='';document.body.classList.add('entree');try{sessionStorage.setItem('kk_intro','1')}catch(e){}setTimeout(function(){i.remove()},1200)}
 if(vu){i.remove();return}document.documentElement.style.overflow='hidden';document.getElementById('intro-passer').onclick=fin;
-var C=i.querySelector('.i2-chien'),IM=C.querySelector('img');function arrete(){C.classList.add('arrete');IM.src='/visuel/photo/chien-debout.webp?v=1'}
+var C=i.querySelector('.i2-chien'),IM=C.querySelector('img');function arrete(){et=0;C.classList.add('arrete');IM.src='/visuel/photo/chien-debout.webp?v=1'}
 T.push(setTimeout(arrete,4300));
-function tape(){if(!C.classList.contains('arrete'))arrete();C.classList.toggle('couche')}C.onclick=tape;C.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tape()}};})();</script>
+var et=0,ETATS=[['chien-debout','arrete'],['chien-danse',''],['chien-debout','arrete'],['chien-doigts','arrete pose']];
+function tape(){et=(et+1)%4;var e=ETATS[et];IM.src='/visuel/photo/'+e[0]+'.webp?v=1';C.className='i2-chien '+e[1];if(et===3){C.classList.remove('pop');void C.offsetWidth;C.classList.add('pop')}}C.onclick=tape;C.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tape()}};})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
 .k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
