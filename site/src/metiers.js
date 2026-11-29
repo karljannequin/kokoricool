@@ -74,7 +74,7 @@ const CSS = `
 @media (max-width:800px){.mt-rail .mt-c{flex-basis:calc((100% - 18px) / 2)}.mt-nav{display:none}}
 @media (max-width:540px){.mt-rail .mt-c{flex-basis:82%}}
 .js-mt .mt-rail .mt-c{transition-delay:var(--d)}
-.mt{position:relative;background:#fff;padding:60px 0 120px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
+.mt{position:relative;background:#fff;padding:60px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
 .mt-in{max-width:1320px;margin:0 auto;padding:0 22px}
 .mt-tete{display:flex;align-items:center;gap:40px;flex-wrap:wrap}
 .mt h2{position:relative;margin:0 0 0 46px;font:italic 900 clamp(40px,4.6vw,70px)/1 Figtree,sans-serif;letter-spacing:-.02em}
@@ -174,7 +174,7 @@ export function metiersCorps() {
 <div class="mt-tete"><h2>Nos Métiers<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2><p class="mt-sous">Des solutions concrètes pour <u>développer</u> votre activité&nbsp;!</p></div>
 <div class="mt-cl"><button type="button" class="mt-nav p" aria-label="Précédent">‹</button><div class="mt-rail">${METIERS.map((m, n) => carte(m, n)).join("")}</div><button type="button" class="mt-nav s" aria-label="Suivant">›</button></div><div class="mt-prog"><i></i></div><p class="mt-aide">Faites glisser pour feuilleter →</p>
 <div class="mt-fin"><div class="mt-q">${brosse}Besoin d'une communication<br>qui sort du lot&nbsp;?</div><svg class="mt-fl" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 30 C30 6 56 6 80 22" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round"/><path d="M70 12 L82 23 L68 28" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="mt-bt" data-rappel="Projet de communication">${tel}Être rappelé gratuitement</button></div>
-</div><div class="mt-vague g">${vague}</div><div class="mt-vague d">${vague}</div></section>
+</div></section>
 
 <dialog class="mt-dlg" id="mt-dlg"><button class="mt-x" type="button" aria-label="Fermer">×</button><img alt=""><div class="mt-dlg-c"><h3></h3><p class="mt-d"></p><ul></ul><div class="mt-prix"></div>
 <div class="mt-act"><button class="mt-cmd" type="button">${caddie}<span>Commander en ligne</span></button><button class="mt-rap" type="button">${tel}Être rappelé</button></div>
