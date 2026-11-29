@@ -52,7 +52,7 @@ const CSS = `
 .mz{height:calc(100vh - 92px - 32px);min-height:500px;max-height:900px}
 .mz-g,.mz-l{height:100%;min-height:0}
 .mz-une{height:100%}.mz-une .mz-img{min-height:0!important}
-.mz-une-t{font-size:clamp(17px,2.5vh,25px)!important;line-height:1.2!important;padding:14px 84px 20px 24px!important}
+.mz-une-t{font-size:clamp(20px,3.4vh,32px)!important;line-height:1.15!important;padding:14px 26px 16px 24px!important}.mz .mz-une-t svg{bottom:2px!important}
 .mz-une .mz-fl{bottom:20px!important}
 .mz-l{padding:18px 20px 16px}.mz-lv{min-height:0}
 .mz-lt{margin-bottom:10px;font-size:clamp(22px,3.4vh,32px)}
@@ -116,11 +116,11 @@ const CSS = `
 .mz .mz-c .mz-fl{width:32px;height:32px;font-size:15px;right:10px;bottom:10px}
 .mz-d{gap:16px!important}
 @media (max-width:520px){.mz .mz-c{grid-template-columns:76px 1fr;min-height:0;padding:10px}.mz .mz-c .mz-img{width:76px}.mz-tx{margin-left:10px;padding:2px 36px 2px 10px}.mz .mz-c .mz-fl{position:absolute;width:30px;height:30px;margin:0;right:10px;bottom:10px}.mz-d{grid-template-columns:1fr!important}.mz-h2:before,.mz-h2:after{display:none}}
-.mz{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;margin-top:0;align-items:stretch}
+.mz{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin-top:0;align-items:stretch}
 .mz-g{display:flex}
 .mz-une{position:relative;display:flex;flex-direction:column;width:100%;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(11,26,63,.12);text-decoration:none;color:#0b1a3f;transition:transform .3s,box-shadow .3s}
 .mz-une:hover{transform:translateY(-4px);box-shadow:0 22px 50px rgba(11,26,63,.18)}
-.mz-une .mz-img{display:block;flex:1;min-height:300px;overflow:hidden}.mz-une .mz-img{background:#fff;display:flex;align-items:flex-end}.mz-une .mz-img img{object-fit:cover;object-position:30% 100%}.mz-une:hover .mz-img img{transform:scale(1.04)}
+.mz-une .mz-img{display:block;flex:1;min-height:300px;overflow:hidden}.mz-une .mz-img{background:#fff;display:flex;align-items:flex-end}.mz-une{justify-content:center}.mz .mz-une .mz-fl{position:static!important;align-self:flex-end;margin:-12px 26px 0 0;flex:none}.mz-une .mz-img{flex:none!important;align-items:center!important}.mz-une .mz-img img{object-fit:contain;object-position:50% 50%;height:auto;max-height:100%}.mz-une:hover .mz-img img{transform:scale(1.03)}
 .mz-une-t{position:relative;display:block;padding:22px 100px 30px 30px;font:italic 900 clamp(24px,2.5vw,38px)/1.12 Figtree,sans-serif;letter-spacing:-.01em}
 .mz-une-t svg{position:absolute;left:30%;bottom:16px;width:45%;height:12px}
 .mz-une .mz-fl{width:62px;height:62px;font-size:30px;right:26px;bottom:30px}
