@@ -5,6 +5,7 @@
 import { LOGO } from "./agence.js";
 import { SCRIPT_PANIER } from "./boutique.js";
 import { karl6Corps } from "./karl6.js";
+import { metiersCorps } from "./metiers.js";
 
 const SV = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICONES = [
@@ -73,6 +74,7 @@ export function karl8Corps(accueil = false) {
   const bas = karl6Corps(false, "sourire");
   let suite = bas.slice(bas.indexOf('<section class="k7m"'));
   suite = suite.replace(/<h2>(.*?)Nos métiers(.*?)<\/h2><p>.*?<\/p>/, '<h2>$1Nos services pour <u>développer</u> votre activité$2</h2>');
+  suite = suite.replace(/<section class="k7m" id="nos-metiers">[\s\S]*?<\/div><\/div><\/section>/, metiersCorps());
   suite = suite.replace(/<section class="k6m" id="metiers">[\s\S]*?<\/section>/, "");
   return `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <div class="k8n"><div class="k8-haut" aria-hidden="true"></div><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Agence de com' &amp; Marketing</span></a></div>
