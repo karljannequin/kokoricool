@@ -1,3 +1,4 @@
+import { karl8Corps } from "./karl8.js";
 import { accueil2Corps } from "./accueil2.js";
 import { realisationsCorps } from "./realisations.js";
 // ===== Kokoricool, l'agence de communication taquine, pro et 100 % française (Karl, 27/11/2026) =====
@@ -243,7 +244,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-${accueil2Corps()}
+${karl8Corps(true)}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}

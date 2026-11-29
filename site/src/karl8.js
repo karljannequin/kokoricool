@@ -73,8 +73,9 @@ export function karl8Corps(accueil = false) {
   const bas = karl6Corps(false, "sourire");
   let suite = bas.slice(bas.indexOf('<section class="k7m"'));
   suite = suite.replace(/<h2>(.*?)Nos métiers(.*?)<\/h2><p>.*?<\/p>/, '<h2>$1Nos services pour <u>développer</u> votre activité$2</h2>');
+  suite = suite.replace(/<section class="k6m" id="metiers">[\s\S]*?<\/section>/, "");
   return `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
-<div class="k8n"><div class="k8-haut" aria-hidden="true"></div><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Vous ne passerez plus inaperçu !</span></a><span class="k8-ag">Agence de com' &amp; marketing</span></div>
+<div class="k8n"><div class="k8-haut" aria-hidden="true"></div><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Agence de com' &amp; Marketing</span></a></div>
 <nav><a class="on" href="/">Accueil</a><a href="#nos-services">Nos services ▾</a><a href="#nos-metiers">Nos offres</a><a href="/#realisations">Réalisations</a><a href="/contact">Contact</a><a class="bq-panier" href="/panier">${CADDIE}<span class="k8-cl">Commander</span><span class="k8-cl2">en ligne</span><em>0</em></a></nav></div></div>
 <section class="k8"><div class="k8-in"><div class="k8-txt">
 <${T}><span class="k8-une">Une communication<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14 C80 4 200 4 294 9" fill="none" stroke="#e8141c" stroke-width="8" stroke-linecap="round"/></svg></span><span class="k8-dif"><svg class="k8-pin" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#e8141c" d="M14 34 C90 18 220 22 320 14 C420 8 500 10 584 6 L574 24 L594 34 L576 46 L592 58 L570 66 L588 80 L566 90 L580 100 C480 106 380 102 290 108 C190 114 100 106 22 110 L34 98 L10 90 L28 80 L6 70 L26 60 L4 50 L24 44 Z"/></svg>Différente&nbsp;!</span></${T}>
