@@ -35,21 +35,25 @@ header.top{display:none}
 .k8n nav a.bq-panier em{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#0b2a8a;color:#fff;font:800 12px/22px Figtree,sans-serif;text-align:center;font-style:normal;display:none;border:2px solid #fff}
 .k8n nav a.bq-panier.on em{display:block}
 .k8n nav a.bq-panier.bat{animation:k8-bat .5s}@keyframes k8-bat{40%{transform:scale(1.08)}}
-.k8-fus{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k8-cl2{margin-left:-5px}.k8-fus{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:1150px){.k8n nav a:not(.bq-panier){display:none}.k8n-in{height:74px}.k8-logo .lk{font-size:32px}.k8-base{font-size:11px}.k8n nav a.bq-panier{padding:10px 16px;font-size:14px}}
 @media (max-width:520px){.k8-cl2{display:none}.k8n-in{padding:0 14px}.k8-logo .lk{font-size:28px}.k8-base{font-size:10px}}
 
-.k8{position:relative;aspect-ratio:1672/810;max-height:calc(100vh - 92px);min-height:520px;background:#0e1628 url('/visuel/photo/hero8.webp?v=1') right bottom/cover no-repeat;font-family:Figtree,system-ui,sans-serif;color:#fff}
-.k8-haut{position:absolute;right:0;bottom:100%;width:100%;aspect-ratio:1672/81;background:url('/visuel/photo/hero8-haut.webp?v=1') right bottom/100% 100% no-repeat;z-index:7;pointer-events:none}
-.k8-in{position:absolute;inset:0;max-width:1320px;margin:0 auto;padding:0 22px}
-.k8-txt{position:absolute;left:22px;top:6%;width:min(54%,720px);text-align:center}
+:root{--h:clamp(520px,42vw,660px)}
+.k8{position:relative;height:var(--h);background:#020d1c url('/visuel/photo/hero8.webp?v=2') right bottom/auto 100% no-repeat;font-family:Figtree,system-ui,sans-serif;color:#fff}
+.k8:before{content:"";position:absolute;top:0;bottom:0;right:calc(var(--h) * 1672 / 810 - 260px);width:260px;background:linear-gradient(90deg,#020d1c,rgba(2,13,28,0))}
+.k8:after{content:"";position:absolute;top:0;bottom:0;left:0;right:calc(var(--h) * 1672 / 810);background:#020d1c}
+.k8-haut{position:absolute;right:0;bottom:0;width:calc(var(--h) * 1672 / 810);height:calc(var(--h) * 81 / 810);background:url('/visuel/photo/hero8-haut.webp?v=1') right bottom/100% 100% no-repeat;z-index:0;pointer-events:none}
+.k8n-in{position:relative;z-index:1}
+.k8-in{position:absolute;inset:0;z-index:2;max-width:1320px;margin:0 auto;padding:0 22px}
+.k8-txt{position:absolute;left:22px;top:50%;transform:translateY(-54%);width:min(50%,680px);text-align:center}
 .k8-une{display:block;font:700 clamp(46px,5.8vw,96px)/.9 Caveat,cursive;color:#fff;transform:rotate(-5deg);position:relative;width:fit-content;margin:0 auto;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .k8-une svg{position:absolute;left:22%;bottom:-.12em;width:42%;height:.16em}
 .k8 h1,.k8 h2{margin:0}
 .k8-dif{display:block;position:relative;font:italic 900 clamp(52px,6.6vw,108px)/1 Figtree,sans-serif;letter-spacing:-.02em;text-transform:uppercase;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.35);margin-top:.05em}
 .k8-dif{width:fit-content;margin:.12em auto 0;padding:.1em .45em .16em;z-index:0;transform:rotate(-3deg)}
 .k8-pin{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.k8-serv{margin:4% 0 0;text-shadow:0 2px 10px rgba(0,0,0,.4);font:600 clamp(16px,1.55vw,26px)/1.45 Figtree,sans-serif;color:#fff}
+.k8-serv{white-space:nowrap;margin:4% 0 0;text-shadow:0 2px 10px rgba(0,0,0,.4);font:600 clamp(16px,1.55vw,26px)/1.45 Figtree,sans-serif;color:#fff}
 .k8-bt{display:inline-flex;align-items:center;gap:16px;margin-top:5%;background:linear-gradient(180deg,#f0222a,#c90e15);color:#fff;text-decoration:none;font:800 clamp(18px,1.9vw,30px) Figtree,sans-serif;padding:.55em 1.6em;border-radius:999px;box-shadow:0 14px 30px rgba(0,0,0,.35);white-space:nowrap;transition:transform .2s}
 .k8-bt:hover{transform:translateY(-2px)}.k8-bt .k8-fus{width:1.3em;height:1.3em}
 .k8-arc{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(40px,5.5vw,90px);z-index:3}
@@ -57,9 +61,10 @@ header.top{display:none}
 .k8-ico a{flex:1;color:#fff;text-decoration:none;text-align:center;padding:2px 10px;border-left:1px solid rgba(255,255,255,.4);font:600 clamp(12px,1.05vw,17px)/1.25 Figtree,sans-serif;transition:color .2s,transform .2s}
 .k8-ico a:first-child{border-left:0;padding-left:0}.k8-ico a:hover{color:#ffd5d6;transform:translateY(-3px)}
 .k8-ico svg{display:block;width:clamp(30px,2.8vw,46px);height:auto;margin:0 auto 6px}
-@media (max-width:860px){.k8{aspect-ratio:auto;max-height:none;min-height:0;background:#0e1628}.k8-haut{display:none}.k8-in{position:relative;padding:28px 18px 0}.k8-txt{position:static;width:auto}
-.k8-une{font-size:50px}.k8-dif{font-size:46px}.k8-txt{text-align:center}.k8-serv{font-size:16px;margin-top:20px}.k8-bt{margin-top:22px;font-size:19px}.k8-ico{flex-wrap:wrap;gap:16px 0;margin-top:26px}.k8-ico a{flex:0 0 33.3%;border-left:0;padding:0 4px}
-.k8-photo{height:96vw;max-height:480px;margin-top:20px;background:url('/visuel/photo/hero8.webp?v=1') 74% 100%/auto 100% no-repeat}}
+@media (max-width:860px){.k8-haut{display:none}.k8{height:auto;background:#020d1c}.k8:before,.k8:after{display:none}.k8-txt{transform:none}.k8-haut{position:absolute;right:0;bottom:0;width:calc(var(--h) * 1672 / 810);height:calc(var(--h) * 81 / 810);background:url('/visuel/photo/hero8-haut.webp?v=1') right bottom/100% 100% no-repeat;z-index:0;pointer-events:none}
+.k8n-in{position:relative;z-index:1}.k8-in{position:relative;padding:28px 18px 0}.k8-txt{position:static;width:auto}
+.k8-une{font-size:50px}.k8-dif{font-size:46px}.k8-txt{text-align:center}.k8-serv{font-size:16px;margin-top:20px;white-space:normal}.k8-bt{margin-top:22px;font-size:19px}.k8-ico{flex-wrap:wrap;gap:16px 0;margin-top:26px}.k8-ico a{flex:0 0 33.3%;border-left:0;padding:0 4px}
+.k8-photo{height:96vw;max-height:480px;margin-top:20px;background:url('/visuel/photo/hero8.webp?v=2') 74% 100%/auto 100% no-repeat}}
 @media (min-width:861px){.k8-photo{display:none}}
 `;
 const CSS_BAS = `.k7m{padding-top:10px}.k7m-t{justify-content:center}.k7m h2{font:800 clamp(28px,3vw,46px)/1.1 Figtree,sans-serif;font-style:normal;letter-spacing:-.02em}.k7m-g{gap:26px;margin-top:34px}.k7c span{display:none}.k7c b{font-style:normal;font-weight:800;padding:16px 10px 4px}.k7c b:after{content:"";display:block;width:70px;height:4px;border-radius:4px;background:#e8141c;margin:10px auto 18px;transform:rotate(-2deg)}@media (max-width:1000px){.k7m-g{gap:14px}.k7m h2{text-align:center;justify-content:center}}`;
@@ -70,9 +75,9 @@ export function karl8Corps(accueil = false) {
   let suite = bas.slice(bas.indexOf('<section class="k7m"'));
   suite = suite.replace(/<h2>(.*?)Nos métiers(.*?)<\/h2><p>.*?<\/p>/, '<h2>$1Nos services pour développer votre activité$2</h2>');
   return `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
-<div class="k8n"><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Vous ne passerez plus inaperçu !</span></a><span class="k8-ag">Agence de com' &amp; marketing</span></div>
-<nav><a class="on" href="/">Accueil</a><a href="#nos-services">Nos services ▾</a><a href="#nos-metiers">Nos offres</a><a href="/#realisations">Réalisations</a><a href="/contact">Contact</a><a class="bq-panier" href="/panier">${CADDIE}<span class="k8-cl">Commander</span><span class="k8-cl2">&nbsp;en ligne</span><em>0</em></a></nav></div></div>
-<section class="k8"><div class="k8-haut" aria-hidden="true"></div><div class="k8-in"><div class="k8-txt">
+<div class="k8n"><div class="k8-haut" aria-hidden="true"></div><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Vous ne passerez plus inaperçu !</span></a><span class="k8-ag">Agence de com' &amp; marketing</span></div>
+<nav><a class="on" href="/">Accueil</a><a href="#nos-services">Nos services ▾</a><a href="#nos-metiers">Nos offres</a><a href="/#realisations">Réalisations</a><a href="/contact">Contact</a><a class="bq-panier" href="/panier">${CADDIE}<span class="k8-cl">Commander</span><span class="k8-cl2">en ligne</span><em>0</em></a></nav></div></div>
+<section class="k8"><div class="k8-in"><div class="k8-txt">
 <${T}><span class="k8-une">Une communication<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14 C80 4 200 4 294 9" fill="none" stroke="#e8141c" stroke-width="8" stroke-linecap="round"/></svg></span><span class="k8-dif"><svg class="k8-pin" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#e8141c" d="M14 34 C90 18 220 22 320 14 C420 8 500 10 584 6 L574 24 L594 34 L576 46 L592 58 L570 66 L588 80 L566 90 L580 100 C480 106 380 102 290 108 C190 114 100 106 22 110 L34 98 L10 90 L28 80 L6 70 L26 60 L4 50 L24 44 Z"/></svg>Différente&nbsp;!</span></${T}>
 <p class="k8-serv">Sites internet • Référencement (SEO) • Réseaux sociaux<br>Automatisations IA • Jeux &amp; animations</p>
 <a class="k8-bt" href="#nos-metiers">${FUS}Boostez votre visibilité !<span>→</span></a></div></div>
