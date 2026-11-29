@@ -378,7 +378,7 @@ export function pageContact(origine, q) {
 <div class="cf2-chien"><span class="cf2-bul">Allô ? On vous rappelle&nbsp;!</span><img src="/visuel/photo/chien-tel.webp?v=1" onerror="this.onerror=null;this.src='/visuel/photo/chien-f1.webp?v=1'" alt="Le chien Kokoricool au téléphone"></div>
 <form class="cf2-f" id="cf2"><h1>Parlons de votre projet</h1><p class="cf2-s">Laissez-nous vos coordonnées : Karl vous rappelle vite, gratuitement et sans engagement.</p>
 <div class="cf2-l"><label>Prénom et nom *<input name="nom" required maxlength="80" autocomplete="name"></label><label>Entreprise<input name="entreprise" maxlength="100" autocomplete="organization"></label></div>
-<div class="cf2-l"><label>Téléphone *<input name="tel" type="tel" required maxlength="30" pattern="[0-9 +.()-]{8,}" autocomplete="tel"></label><label>E-mail<input name="email" type="email" maxlength="120" autocomplete="email"></label></div>
+<div class="cf2-l"><label>Téléphone *<input name="tel" type="tel" required maxlength="30" pattern="[0-9 +.()-]{8,}" autocomplete="tel"></label><label>E-mail *<input name="email" type="email" required maxlength="120" autocomplete="email"></label></div>
 <fieldset><legend>Vous avez besoin de… <small>(plusieurs choix possibles)</small></legend><div class="cf2-ch">${besoins.map((t) => `<label><input type="checkbox" name="besoin" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</div></fieldset>
 <label>Votre projet en quelques mots<textarea name="message" rows="4" maxlength="2000">${esc(q.get("message") || "")}</textarea></label>
 <input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
