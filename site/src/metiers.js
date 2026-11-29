@@ -15,8 +15,8 @@ export const METIERS = [
   { k: "articles", c: "Des articles qui tombent tout seuls", f: "Visibilité", g: 1, t: "Blog & articles SEO automatisés", p: "Publication régulière d'articles (actu, conseils, agenda, vie locale…) pour booster votre référencement.", prix: "dès 49 € HT / mois",
     pts: ["De vrais articles publiés régulièrement sur votre site", "Actu, agenda, conseils et vie locale de votre ville", "Plus de visites venues de Google, mois après mois"], art: A("articles", "Blog & articles SEO automatisés", 0, 49),
     i: I('<rect x="4" y="5" width="24" height="22" rx="2"/><path d="M8 10h16M8 15h7M8 19h7M8 23h7"/><rect x="18" y="14" width="6" height="9"/>') },
-  { k: "pub", c: "Facebook, Instagram et Google : 2 publications par mois", f: "Publicité", g: 1, t: "Campagne multicanal", p: "Deux publications par mois, prêtes à l'emploi, pour Facebook, Instagram et votre fiche Google.", prix: "dès 150 € HT",
-    pts: ["2 publications par mois : visuel + texte, à vos couleurs", "Pour Facebook, Instagram et votre fiche Google", "Prêtes à publier : on vous les envoie, vous publiez en 1 clic"], art: A("pub", "Campagne multicanal", 150, 0),
+  { k: "pub", c: "Facebook, Instagram et Google : 2 publications par mois", f: "Publicité", g: 1, t: "Campagne multicanal", p: "Forfait de deux publications par mois, prêtes à l'emploi, pour Facebook, Instagram et votre fiche Google.", prix: "29,90 € HT / mois",
+    pts: ["2 publications par mois : visuel + texte, à vos couleurs", "Pour Facebook, Instagram et votre fiche Google", "Prêtes à publier : on vous les envoie, vous publiez en 1 clic"], art: A("pub", "Campagne multicanal (2 publications / mois)", 0, 29.9),
     i: I('<path d="M4 13v6h4l11 7V6L8 13z"/><path d="M23 11a6 6 0 0 1 0 10M26 8a10 10 0 0 1 0 16M8 19l2 7h4l-2-7"/>') },
   { k: "atypique", c: "Des idées qui font parler de vous", f: "Atypique", g: 1, t: "Campagnes publicitaires originales & atypiques", p: "Opérations événementielles, lancements décalés, animations en point de vente, idées sur-mesure…", prix: "sur devis",
     pts: ["Ouvertures de commerces et lancements de produits", "Opérations qui font parler de vous", "Animations en boutique, idées sur-mesure"], art: A("atypique", "Campagnes originales & atypiques", 0, 0),
@@ -27,8 +27,8 @@ export const METIERS = [
   { k: "email", c: "Vos clients reviennent", f: "Marketing", t: "Email marketing & newsletters", p: "Campagnes, actualités et relances clients.", prix: "dès 24 € HT / mois",
     pts: ["Vos newsletters écrites et envoyées", "Relances automatiques de vos clients", "Des modèles à vos couleurs"], art: A("email", "Email marketing & newsletters", 0, 24),
     i: I('<rect x="4" y="7" width="24" height="18" rx="2"/><path d="M4 9l12 9 12-9"/>') },
-  { k: "vip", c: "Club VIP, carte de fidélité", f: "Fidélisation", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "dès 24 € HT / mois",
-    pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Club VIP pour vos meilleurs clients"], art: A("vip", "Fidélisation digitale", 0, 24),
+  { k: "vip", c: "Club VIP, carte de fidélité", f: "Fidélisation", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "29,90 € HT / mois",
+    pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Club VIP pour vos meilleurs clients"], art: A("vip", "Fidélisation digitale", 0, 29.9),
     i: I('<path d="M4 11l6 5 6-9 6 9 6-5-3 14H7z"/><path d="M7 25h18"/>') },
 ];
 export const FAMILLES = [
