@@ -12,7 +12,7 @@ export const OFFRES = [
     cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet [qui sortent du cadre] !", voir: ["Voir nos sites", "/#realisations"], points: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Vous modifiez tout vous-même"], ico: "💻", slug: "creation-site-internet",
     accroche: "Une vitrine soignée, rapide et parfaite sur téléphone, qui travaille pour vous jour et nuit.",
     formules: [
-      { id: "site-classique", nom: "Site classique", prix: 490, mois: 49, resume: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Trois pages à votre charte"],
+      { id: "site-classique", nom: "Site classique", prix: 490, mois: 29, resume: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Trois pages à votre charte"],
         inclus: ["Une page d'accueil à vos couleurs (logo, textes, photos)", "Trois pages à votre charte (vos services, qui vous êtes…)", "Une page contact : formulaire, téléphone, horaires, plan", "Beau sur téléphone, sécurisé (cadenas https)", "Les bases de Google : titres, descriptions, fiche bien remplie", "Mentions légales et page confidentialité", "Deux allers-retours de corrections avant la mise en ligne", "Votre espace : vous modifiez vos textes et photos, et ajoutez des pages vous-même"],
         abo: ["Engagement 12 mois, puis sans engagement", "Hébergement et nom de domaine branché", "Sécurité, sauvegardes et mises à jour", "Votre espace pour tout modifier, pages illimitées", "Assistance par e-mail, réponse rapide"],
         options: [
@@ -22,7 +22,7 @@ export const OFFRES = [
           { id: "opt-anim", nom: "Animation d'entrée de site", ico: "✨", desc: "Une arrivée animée à votre image, pour marquer les esprits dès la première seconde.", prix: 150, mois: 0 },
         ],
         pas: "Non compris : le nom de domaine (environ 10 € par an, à votre nom), la rédaction de vos textes, les photos professionnelles et le logo (sur devis, prix annoncé avant)." },
-      { id: "site-commande", nom: "Site + commande en ligne", prix: 790, mois: 49, resume: ["Tout le site classique", "La commande en ligne", "Votre back-office pour gérer les commandes"],
+      { id: "site-commande", nom: "Site + commande en ligne", prix: 790, mois: 29, resume: ["Tout le site classique", "La commande en ligne", "Votre back-office pour gérer les commandes"],
         inclus: ["Tout ce que comprend le site classique", "Commande en ligne : vos produits, le panier, la commande", "Votre back-office pour suivre et gérer les commandes"],
         abo: ["Engagement 12 mois, puis sans engagement", "Hébergement et nom de domaine branché", "Sécurité, sauvegardes et mises à jour", "Votre espace pour tout modifier, pages illimitées", "Assistance par e-mail, réponse rapide"] },
       { id: "site-mesure", nom: "Site sur mesure", prix: null, mois: null, resume: ["Vous voulez sortir du cadre ?", "Un site 100 % sur mesure", "Prix annoncé avant, sans surprise"], inclus: [], abo: [] },

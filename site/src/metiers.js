@@ -7,7 +7,7 @@ const I = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="#e8141c" stroke-w
 const A = (id, nom, prix, mois) => ({ id, nom, prix, mois, service: id });
 export const METIERS = [
   { k: "site", c: "Vitrine ou boutique en ligne", f: "Création web", g: 1, t: "Création de sites internet", p: "Site vitrine, e-commerce, réservation, commande en ligne…", prix: "dès 490 € HT",
-    pts: ["Page d’accueil, formulaire de contact et 3 pages à vos couleurs : 490 €", "Avec commande en ligne et back-office : 790 €", "Puis 49 € / mois (hébergement, mises à jour) ; sur mesure : sur devis"], art: A("site-classique", "Site classique", 490, 49),
+    pts: ["Page d’accueil, formulaire de contact et 3 pages à vos couleurs : 490 €", "Avec commande en ligne et back-office : 790 €", "Puis 29 € / mois (hébergement, maintenance, mises à jour) ; sur mesure : sur devis"], art: A("site-classique", "Site classique", 490, 29),
     i: I('<rect x="4" y="5" width="24" height="16" rx="2"/><path d="M12 27h8M16 21v6"/>') },
   { k: "seo", c: "Gagnez en visibilité sur Google", f: "Visibilité", g: 1, t: "Référencement Google & IA", p: "Soyez visible sur Google, Google Maps et sur les nouvelles recherches IA.", prix: "dès 99 € HT / mois",
     pts: ["Des pages par ville et par service", "Votre fiche Google soignée", "Présent aussi dans les réponses des assistants IA"], art: A("seo", "Référencement Google & IA", 0, 99),
@@ -30,9 +30,6 @@ export const METIERS = [
   { k: "vip", c: "Club VIP, carte de fidélité", f: "Fidélisation", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "dès 24 € HT / mois",
     pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Club VIP pour vos meilleurs clients"], art: A("vip", "Fidélisation digitale", 0, 24),
     i: I('<path d="M4 11l6 5 6-9 6 9 6-5-3 14H7z"/><path d="M7 25h18"/>') },
-  { k: "maintenance", c: "Votre site toujours au top", f: "Création web", t: "Maintenance & animations de sites", p: "Hébergement, mises à jour, sécurité, modifications, bannières, pop-ups et comptes à rebours.", prix: "dès 29 € HT / mois",
-    pts: ["Hébergement, sauvegardes, mises à jour et sécurité", "Petites modifications comprises", "Bannières, pop-ups et comptes à rebours pour vos offres"], art: A("maintenance", "Maintenance & animations de sites", 0, 29),
-    i: I('<circle cx="16" cy="16" r="4.5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/>') },
   { k: "audit", c: "On fait le point sur votre visibilité", f: "Visibilité", t: "Audit digital", p: "Analyse de votre visibilité, de votre site et de vos concurrents.", prix: "sur devis",
     pts: ["Votre visibilité sur Google passée au crible", "Votre site et vos concurrents analysés", "Un plan d'action clair"], art: A("audit", "Audit digital", 0, 0),
     i: I('<circle cx="14" cy="14" r="8"/><path d="M20 20l7 7M10 16v-3M14 16v-5M18 16v-2"/>') },
