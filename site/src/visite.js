@@ -42,7 +42,7 @@ const CSS = `
 `;
 export function visiteCorps(extrait = false) {
   const L = extrait ? R.filter((r) => ["speedy", "hebergements", "zebooster", "controlator", "acquisitor", "adopte"].includes(r[0])) : R;
-  return `<section class="vi" id="realisations"><div class="vi-in"><h2>Nos réalisations<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2>
+  return `<section class="vi" id="realisations"><div class="vi-in"><h2>${extrait ? "Un extrait de nos réalisations" : "Nos réalisations"}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2>
 <div class="vi-sc"><div class="vi-chien"><span class="vi-bul on">${esc(R[0][2])}</span><img src="/visuel/photo/chien-f1.webp?v=1" alt="La mascotte Kokoricool qui montre nos réalisations"></div>
 <button type="button" class="vi-tel" aria-label="Réalisation suivante"><div class="vi-ec"><img src="/visuel/photo/real-${R[0][0]}.webp?v=1" alt="Le site ${esc(R[0][1])} sur téléphone"></div></button>
 <div class="vi-d"><span class="vi-n">01 / ${String(L.length).padStart(2, "0")}</span><span class="vi-nom">${esc(R[0][1])}</span><a class="vi-voir" href="${R[0][3]}" target="_blank" rel="noopener">Voir le site →</a><div class="vi-fl"><button type="button" class="p" aria-label="Précédente">←</button><button type="button" class="s" aria-label="Suivante">→</button></div>${extrait ? `<a class="vi-tout" href="/realisations">Voir toutes nos réalisations →</a>` : ""}</div></div>
