@@ -105,7 +105,7 @@ export function gabarit({ titre, description, chemin, corps, origine, ld }) {
 <style>${CSS}</style>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body>
 <header class="top"><div class="wrap"><a href="/" style="text-decoration:none"><div>${LOGO}</div><div class="base">Agence de com · Sites · Visuels · Réseaux · <b>100 % français</b></div></a>
 <nav class="menu"><a href="/blog">Actu &amp; blog</a><a class="cta" href="/contact">Parlons-en</a></nav></div></header>
-<main>${corps}</main>${piedDePage()}<style>
+${chemin !== "/" ? `<button type="button" class="retour" aria-label="Revenir à la page précédente" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1)history.back();else location.href='/'">←</button><style>.retour{position:fixed;left:14px;bottom:16px;z-index:60;width:48px;height:48px;border-radius:50%;border:2.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 24px/1 Figtree,sans-serif;cursor:pointer;box-shadow:4px 4px 0 #0b1a3f;transition:transform .2s,background .2s,color .2s}.retour:hover{background:#0b1a3f;color:#fff;transform:translateY(-2px)}</style>` : ""}<main>${corps}</main>${piedDePage()}<style>
 .lk-d{cursor:pointer;pointer-events:auto}.lk-d svg{transition:transform .2s}.lk-d:hover svg{transform:scale(1.15) rotate(-8deg)}.lk-d.crie svg{animation:mega-crie .6s}
 @keyframes mega-crie{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.35) rotate(-14deg)}60%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1)}}
 @keyframes kok-secoue{0%,100%{transform:none}20%{transform:translateX(-14px) rotate(-1deg)}40%{transform:translateX(12px) rotate(1deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
@@ -291,7 +291,7 @@ ${karl8Corps(true, "liste")}
 </style>
 ${visiteCorps(true)}
 ${arts.length ? `<section class="bl-acc"><div class="wrap"><h2 class="bl-h">Actu &amp; Blog<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2><p class="bl-s">Des conseils de com concrets, tous les jours. Gratuits, évidemment.</p><div class="blog-grille">${arts.map(carteArt).join("")}</div><p class="bl-t"><a href="/blog">Tout le blog →</a></p></div></section><style>.bl-acc{padding:110px 0 60px;background:#fff}.bl-h{position:relative;width:fit-content;margin:0;font:italic 900 clamp(28px,3vw,44px)/1 Figtree,sans-serif;color:#0b1a3f}.bl-h svg{position:absolute;left:28%;bottom:-.2em;width:70%;height:.2em}.bl-s{margin:16px 0 26px;font:600 17px Figtree,sans-serif;color:#5b6478}.bl-t a{display:inline-block;margin-top:22px;font:800 16px Figtree,sans-serif;color:#e8141c;text-decoration:none}@media (max-width:700px){.bl-acc{padding:70px 0 40px}}</style>` : ""}
-<section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
+
 `;
   return gabarit({ titre: "Kokoricool · L'agence de com qui ne passe jamais inaperçue", description: "Kokoricool, agence de communication 100 % française au ton taquin : création de site internet, référencement, logo, réseaux sociaux, publicité, e-mailing, SMS et automatisation marketing.", chemin: "/", corps, origine, ld: ORG(origine) });
 }
@@ -363,12 +363,59 @@ ${autres.length ? `<h2 style="margin-top:40px">À lire aussi</h2><div class="blo
 }
 
 export function pageContact(origine, q) {
-  const corps = `<section class="hero"><div class="wrap"><p class="sur">Contact</p><h1>Parlons de votre projet</h1><p class="intro">Dites-nous en deux mots ce que vous voulez, on vous répond vite avec une proposition claire, prix compris.</p>
-<form class="contact" method="post" action="/api/agence-contact"><input name="nom" placeholder="Votre nom" required maxlength="80"><input name="entreprise" placeholder="Votre entreprise" maxlength="100"><input name="email" type="email" placeholder="Votre e-mail" required maxlength="120"><input name="tel" placeholder="Votre téléphone (facultatif)" maxlength="30">
-<select name="service"><option value="">Votre besoin</option>${SERVICES.map((s) => `<option value="${s.slug}"${q.get("service") === s.slug ? " selected" : ""}>${esc(s.nom)}</option>`).join("")}<option value="autre">Autre chose</option></select>
-<input name="ville" placeholder="Votre ville" value="${esc((VILLES.find(([k]) => k === q.get("ville")) || [])[1] || "")}" maxlength="60"><textarea name="message" rows="5" placeholder="Votre projet en quelques mots" maxlength="2000">${esc(q.get("message") || "")}</textarea><input name="site_web" style="display:none" tabindex="-1" autocomplete="off">
-<button class="btn" type="submit" style="border:0;cursor:pointer">Envoyer ma demande</button><small style="color:var(--doux)">Vos informations servent uniquement à vous répondre. Elles ne sont jamais revendues.</small></form></div></section>`;
-  return gabarit({ titre: "Contact · Kokoricool, agence de communication", description: "Contactez Kokoricool, agence de communication 100 % française : devis gratuit pour votre site, votre référencement, vos visuels, vos réseaux sociaux ou vos campagnes.", chemin: "/contact", corps, origine });
+  // Contact « on discute avec le chien » (Karl, 29/11/2026 : « un super formulaire bien plus atypique, original ; on arrive direct sur le contact »)
+  const pre = esc(q.get("message") || "");
+  const corps = `<section class="ch"><div class="ch-in"><h1 class="ch-h1">Contact Kokoricool</h1>
+<div class="ch-fil" id="ch-fil" aria-live="polite"></div>
+<div class="ch-zone" id="ch-zone"></div></div></section>
+<style>
+.ch{min-height:calc(100vh - 80px);background:#f6f7fb;padding:26px 0 120px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
+.ch-in{max-width:720px;margin:0 auto;padding:0 16px}
+.ch-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ch-fil{display:flex;flex-direction:column;gap:14px}
+.ch-l{display:flex;align-items:flex-end;gap:10px;animation:ch-in .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ch-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.ch-av{flex:none;width:58px;height:58px;border-radius:50%;background:#fff center/cover no-repeat;box-shadow:0 4px 12px rgba(11,26,63,.18);border:3px solid #fff}
+.ch-b{background:#fff;border:3px solid #0b1a3f;border-radius:22px 26px 22px 6px;box-shadow:5px 5px 0 #0b1a3f;padding:12px 16px;font:800 17px/1.35 Figtree,sans-serif;max-width:80%}
+.ch-l.moi{justify-content:flex-end}.ch-l.moi .ch-b{background:#0b1a3f;color:#fff;border-color:#0b1a3f;border-radius:26px 22px 6px 22px;box-shadow:5px 5px 0 #e8141c;font-weight:700}
+.ch-tape{display:inline-flex;gap:5px}.ch-tape i{width:8px;height:8px;border-radius:50%;background:#0b1a3f;opacity:.35;animation:ch-pt 1s infinite}.ch-tape i:nth-child(2){animation-delay:.15s}.ch-tape i:nth-child(3){animation-delay:.3s}
+@keyframes ch-pt{50%{opacity:1;transform:translateY(-3px)}}
+.ch-zone{margin-top:20px;animation:ch-in .35s both}
+.ch-f{display:flex;gap:10px}
+.ch-f input,.ch-f textarea{flex:1;min-width:0;border:2.5px solid #0b1a3f;border-radius:18px;padding:14px 16px;font:600 17px Figtree,sans-serif;color:#0b1a3f;background:#fff;resize:none}
+.ch-f input:focus,.ch-f textarea:focus{outline:none;border-color:#e8141c}
+.ch-ok{flex:none;border:0;cursor:pointer;background:#e8141c;color:#fff;font:900 22px Figtree,sans-serif;width:58px;border-radius:18px;box-shadow:0 8px 18px rgba(215,20,26,.3)}
+.ch-pas{margin-top:10px;border:0;background:none;cursor:pointer;font:700 14px Figtree,sans-serif;color:#7a8296;text-decoration:underline}
+.ch-chips{display:flex;flex-wrap:wrap;gap:10px}
+.ch-chips button{border:2.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 16px Figtree,sans-serif;padding:11px 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.ch-chips button:hover{background:#0b1a3f;color:#fff;transform:translateY(-2px)}
+.ch-fin{display:flex;flex-wrap:wrap;gap:12px}
+.ch-fin a{display:inline-block;text-decoration:none;font:800 16px Figtree,sans-serif;padding:13px 22px;border-radius:999px;background:#e8141c;color:#fff}.ch-fin a+a{background:#fff;color:#0b1a3f;border:2.5px solid #0b1a3f}
+.ch-rgpd{margin-top:12px;font:600 12.5px Figtree,sans-serif;color:#9aa3b5}
+@media (max-width:600px){.ch-av{width:46px;height:46px}.ch-b{font-size:16px;max-width:86%}}
+</style>
+<script>(function(){var F=document.getElementById('ch-fil'),Z=document.getElementById('ch-zone'),D={},PRE=${JSON.stringify(q.get("message") || "")},CAT=${JSON.stringify(q.get("service") || "")};
+var P=['chien-f1','chien-f6','chien-f4','chien-f7','chien-f3','chien-f9','chien-f8'],pi=0;
+function av(){return '/visuel/photo/'+P[(pi++)%P.length]+'.webp?v=1'}
+function dit(t,cb){var l=document.createElement('div');l.className='ch-l';var a=document.createElement('span');a.className='ch-av';a.style.backgroundImage='url('+av()+')';var b=document.createElement('div');b.className='ch-b';b.innerHTML='<span class="ch-tape"><i></i><i></i><i></i></span>';l.appendChild(a);l.appendChild(b);F.appendChild(l);bas();
+setTimeout(function(){b.textContent=t;bas();cb&&cb()},650)}
+function moi(t){var l=document.createElement('div');l.className='ch-l moi';var b=document.createElement('div');b.className='ch-b';b.textContent=t;l.appendChild(b);F.appendChild(l);bas()}
+function bas(){var r=Z.getBoundingClientRect();if(r.bottom>innerHeight-100||r.top<80)window.scrollBy({top:r.bottom-innerHeight+150,behavior:'smooth'})}
+function champ(o,cb){Z.innerHTML='';var f=document.createElement('form');f.className='ch-f';var i=document.createElement(o.multi?'textarea':'input');if(o.multi)i.rows=3;else i.type=o.type||'text';i.placeholder=o.ph;i.maxLength=o.max||100;if(o.val)i.value=o.val;if(o.req)i.required=true;if(o.pattern)i.pattern=o.pattern;i.name=o.nom;i.autocomplete=o.ac||'on';
+var ok=document.createElement('button');ok.className='ch-ok';ok.type='submit';ok.setAttribute('aria-label','Valider');ok.textContent='→';f.appendChild(i);f.appendChild(ok);Z.appendChild(f);
+if(o.pas){var p=document.createElement('button');p.type='button';p.className='ch-pas';p.textContent=o.pas;p.onclick=function(){Z.innerHTML='';moi('(je passe)');cb('')};Z.appendChild(p)}
+f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(!v&&o.req)return;Z.innerHTML='';moi(v||'(je passe)');cb(v)};setTimeout(function(){i.focus({preventScroll:true});bas()},60)}
+function choix(l,cb){Z.innerHTML='';var c=document.createElement('div');c.className='ch-chips';l.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){Z.innerHTML='';moi(t);cb(t)};c.appendChild(b)});Z.appendChild(c);setTimeout(bas,60)}
+dit("Salut ! Moi, c'est le chien de Kokoricool. 🐾",function(){dit("Et toi, c'est quoi ton petit nom ?",function(){champ({nom:'nom',ph:'Ton prénom',req:true,max:80,ac:'given-name'},function(v){D.nom=v;
+dit("Enchanté "+v+" ! Tu bosses dans quelle boîte ?",function(){champ({nom:'entreprise',ph:'Le nom de ton entreprise',max:100,ac:'organization',pas:'Je préfère ne pas dire'},function(v){D.entreprise=v;
+dit("On fait quoi pour toi ?",function(){choix(['Un site internet','Être trouvé sur Google','De la pub / les réseaux','Une campagne atypique','Fidéliser mes clients','Autre chose'],function(v){D.service=v;
+dit(PRE?"J'ai déjà noté ta commande, tu veux ajouter un mot ?":"Raconte-moi ton projet en deux mots.",function(){champ({nom:'message',ph:'Ton projet…',multi:true,max:2000,val:PRE,pas:'On en parlera au téléphone'},function(v){D.message=v;
+dit("Top ! Ton numéro, pour que Karl te rappelle ?",function(){champ({nom:'tel',type:'tel',ph:'06 12 34 56 78',req:true,max:30,pattern:'[0-9 +.()-]{8,}',ac:'tel'},function(v){D.tel=v;
+dit("Et ton e-mail ? (facultatif)",function(){champ({nom:'email',type:'email',ph:'toi@exemple.fr',max:120,ac:'email',pas:'Pas besoin'},function(v){D.email=v;envoi()})})})})})})})})})})})})});
+function envoi(){dit("J'envoie ça à Karl…",function(){fetch('/api/rappel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nom:D.nom,entreprise:D.entreprise,tel:D.tel,email:D.email,service:'Contact : '+D.service,message:D.message,creneau:''})}).then(function(r){if(!r.ok)throw 0;
+dit("C'est dans la boîte ! Karl te rappelle très vite. Prix annoncé avant, promis. 😎",function(){Z.innerHTML='<div class="ch-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div><p class="ch-rgpd">Tes infos servent uniquement à te répondre. Jamais revendues.</p>'})}).catch(function(){dit("Oups, ça n'est pas parti… Vérifie ton numéro et on recommence !",function(){champ({nom:'tel',type:'tel',ph:'06 12 34 56 78',req:true,max:30,pattern:'[0-9 +.()-]{8,}'},function(v){D.tel=v;envoi()})})})})}
+})();</script>`;
+  return gabarit({ titre: "Contact · Kokoricool, agence de communication", description: "Contactez Kokoricool, agence de communication 100 % française : on vous rappelle gratuitement pour votre site, votre référencement, vos réseaux sociaux ou vos campagnes.", chemin: "/contact", corps, origine });
 }
 
 export function plansDuSite(origine, arts) {

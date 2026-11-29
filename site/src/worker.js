@@ -226,9 +226,9 @@ export default {
         const v = (k, n) => String(j[k] || "").trim().slice(0, n);
         if (!v("nom", 80) || !/[0-9]{2}.*[0-9]{2}.*[0-9]{2}/.test(v("tel", 30))) return Response.json({ ok: false }, { status: 400 });
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS contacts_agence (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT, entreprise TEXT, email TEXT, tel TEXT, service TEXT, ville TEXT, message TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')))").run();
-        const msg = "Demande de rappel. " + v("creneau", 40) + (v("panier", 400) ? ". Panier : " + v("panier", 400) : "");
+        const msg = "Demande de rappel. " + v("creneau", 40) + (v("message", 2000) ? " Message : " + v("message", 2000) : "") + (v("panier", 400) ? ". Panier : " + v("panier", 400) : "");
         await env.DB.prepare("INSERT INTO contacts_agence (nom, entreprise, email, tel, service, ville, message) VALUES (?,?,?,?,?,?,?)").bind(v("nom", 80), v("entreprise", 100), v("email", 120), v("tel", 30), v("service", 60), "", msg).run();
-        ctx.waitUntil(alerter(env, "📞 Demande de rappel Kokoricool", [["Nom", v("nom", 80)], ["Téléphone", v("tel", 30)], ["Entreprise", v("entreprise", 100)], ["E-mail", v("email", 120)], ["Pour", v("service", 60)], ["Infos", v("creneau", 40)], ["Panier", v("panier", 400)]]));
+        ctx.waitUntil(alerter(env, "📞 Demande de rappel Kokoricool", [["Nom", v("nom", 80)], ["Téléphone", v("tel", 30)], ["Entreprise", v("entreprise", 100)], ["E-mail", v("email", 120)], ["Pour", v("service", 60)], ["Infos", v("creneau", 40)], ["Message", v("message", 2000)], ["Panier", v("panier", 400)]]));
         return Response.json({ ok: true });
       }
       if (request.method === "POST" && p === "/api/agence-contact") {
