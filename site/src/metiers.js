@@ -21,8 +21,8 @@ export const METIERS = [
   { k: "atypique", c: "Des idées qui font parler de vous", f: "Atypique", g: 1, t: "Campagnes publicitaires originales & atypiques", p: "Opérations événementielles, lancements décalés, animations en point de vente, idées sur-mesure…", prix: "sur devis",
     pts: ["Ouvertures de commerces et lancements de produits", "Opérations qui font parler de vous", "Animations en boutique, idées sur-mesure"], art: A("atypique", "Campagnes originales & atypiques", 0, 0),
     i: I('<circle cx="15" cy="17" r="11"/><circle cx="15" cy="17" r="6.5"/><circle cx="15" cy="17" r="2"/><path d="M15 17L27 5M22 5h5v5"/>') },
-  { k: "avis", c: "Plus d’étoiles, plus de clients", f: "Visibilité", t: "E-réputation & visibilité locale", p: "Avis Google collectés et suivis, fiche Google Business Profile créée et optimisée.", prix: "dès 29 € HT / mois",
-    pts: ["Demande d'avis envoyée après chaque visite, réponses prêtes", "Fiche Google créée ou reprise : photos, horaires, publications", "Mieux placé sur la carte autour de chez vous"], art: A("avis", "E-réputation & visibilité locale", 0, 29),
+  { k: "avis", c: "Plus d’étoiles, plus de clients", f: "Visibilité", t: "E-réputation & visibilité locale", p: "Avis Google collectés et suivis, fiche Google Business Profile créée et optimisée.", prix: "dès 29,90 € HT / mois",
+    pts: ["Demande d'avis envoyée après chaque visite, réponses prêtes", "Fiche Google créée ou reprise : photos, horaires, publications", "Mieux placé sur la carte autour de chez vous"], art: A("avis", "E-réputation & visibilité locale", 0, 29.9),
     i: I('<path d="M16 4l3.6 7.4 8.2 1.2-5.9 5.7 1.4 8.1L16 22.6l-7.3 3.8 1.4-8.1-5.9-5.7 8.2-1.2z"/>') },
   { k: "email", c: "Vos clients reviennent", f: "Marketing", t: "Email marketing & newsletters", p: "Campagnes, actualités et relances clients.", prix: "dès 24 € HT / mois",
     pts: ["Vos newsletters écrites et envoyées", "Relances automatiques de vos clients", "Des modèles à vos couleurs"], art: A("email", "Email marketing & newsletters", 0, 24),
@@ -30,9 +30,6 @@ export const METIERS = [
   { k: "vip", c: "Club VIP, carte de fidélité", f: "Fidélisation", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "dès 24 € HT / mois",
     pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Club VIP pour vos meilleurs clients"], art: A("vip", "Fidélisation digitale", 0, 24),
     i: I('<path d="M4 11l6 5 6-9 6 9 6-5-3 14H7z"/><path d="M7 25h18"/>') },
-  { k: "audit", c: "On fait le point sur votre visibilité", f: "Visibilité", t: "Audit digital", p: "Analyse de votre visibilité, de votre site et de vos concurrents.", prix: "sur devis",
-    pts: ["Votre visibilité sur Google passée au crible", "Votre site et vos concurrents analysés", "Un plan d'action clair"], art: A("audit", "Audit digital", 0, 0),
-    i: I('<circle cx="14" cy="14" r="8"/><path d="M20 20l7 7M10 16v-3M14 16v-5M18 16v-2"/>') },
 ];
 export const FAMILLES = [
   ["Création web", "Sites vitrines, e-commerce, commande en ligne, maintenance et animations de sites."],

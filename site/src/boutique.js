@@ -113,7 +113,7 @@ document.querySelectorAll('.of-form[data-base]').forEach(function(F){var B=JSON.
   function choix(){var l=[B];cs.forEach(function(c){if(c.checked)l.push(JSON.parse(c.value))});return l}
   function tot(){var l=choix(),t=0,m=0,sd=0;l.forEach(function(x){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)sd=1});F.querySelector('.t1').textContent=t+' €';var t2=F.querySelector('.t2');if(t2)t2.textContent='puis '+m+' € / mois';F.querySelector('.t3').hidden=!sd;return{l:l,t:t,m:m}}
   cs.forEach(function(c){c.onchange=tot});
-  F.querySelector('.of-cmd').onclick=function(){var r=tot(),msg='Ma commande : '+r.l.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+r.t+' €'+(r.m?' puis '+r.m+' €/mois':'')+'.';location.href='/contact?service='+encodeURIComponent(B.service)+'&commande=1&message='+encodeURIComponent(msg)};
+  F.querySelector('.of-cmd').onclick=function(){var r=tot(),msg='Ma commande : '+r.l.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+String(x.mois).replace('.',',')+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+r.t+' €'+(r.m?' puis '+r.m+' €/mois':'')+'.';location.href='/contact?service='+encodeURIComponent(B.service)+'&commande=1&message='+encodeURIComponent(msg)};
   F.querySelector('.of-lien').addEventListener('click',function(){cs.forEach(function(c){if(c.checked)kkPanier.ajouter(JSON.parse(c.value))})},true)});
 maj()})();</script>`;
 
@@ -249,7 +249,7 @@ G.querySelectorAll('.ep-f input').forEach(function(r){r.onchange=function(){var 
 function choix(){var l=[B];cs.forEach(function(c){if(c.checked)l.push(JSON.parse(c.value))});return l}
 function choix2(){return B.prix?choix():[B]}
 function maj(){var l=choix2(),t=0,m=0,sd=0;l.forEach(function(x){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)sd=1});G.querySelector('.t1').textContent=B.prix?t+' €':'Sur devis';var t2=G.querySelector('.t2');if(t2){t2.hidden=!B.prix;t2.textContent='puis '+m+' € / mois'};G.querySelector('.t3').hidden=!sd||!B.prix;return{l:l,t:t,m:m}}
-function commander(){var r=maj(),msg='Ma commande : '+r.l.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+r.t+' €'+(r.m?' puis '+r.m+' €/mois':'')+'.';location.href='/contact?service='+encodeURIComponent(B.service)+'&commande=1&message='+encodeURIComponent(msg)}
+function commander(){var r=maj(),msg='Ma commande : '+r.l.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+String(x.mois).replace('.',',')+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+r.t+' €'+(r.m?' puis '+r.m+' €/mois':'')+'.';location.href='/contact?service='+encodeURIComponent(B.service)+'&commande=1&message='+encodeURIComponent(msg)}
 cs.forEach(function(c){c.onchange=maj});G.querySelector('.ep-cmd').onclick=commander;
 G.querySelector('.ep-pan').onclick=function(){choix2().forEach(function(x){kkPanier.ajouter(x)});location.href='/panier'};maj()})();</script>`;
   } else {
@@ -267,8 +267,10 @@ export function pagePanier(gabarit, origine) {
   const site = OFFRES.find((o) => o.cle === "site");
   const lignes = (f) => METIERS.filter((m) => m.f === f).flatMap((m) => m.k === "site"
     ? site.formules.map((g) => ({ k: "site", t: g.nom, c: (g.resume || []).join(" + "), prix: g.prix ? `${g.prix} € HT + ${g.mois} €/mois` : "sur devis", art: { id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: "creation-site-internet" } }))
-    : [m]);
-  const carte = (m) => `<div class="cm-l"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"><div class="cm-t"><b>${esc(m.t)}</b><small>${esc(m.c || "")}</small></div><span class="cm-p">${esc(m.prix)}</span><button type="button" class="cm-add" data-art='${esc(JSON.stringify(m.art))}'>Ajouter</button></div>`;
+    : (["seo", "articles"].includes(m.k) ? [] : [m]));
+  const opts = (site.formules[0].options || []).map((x) => ({ id: x.id, nom: x.nom, prix: x.prix || 0, mois: x.mois || 0, service: "creation-site-internet", option: 1 }));
+  const optLib = (o) => o.prix ? o.prix + " € HT" : o.mois ? o.mois + " € HT / mois" : "sur devis";
+  const carte = (m) => `<div class="cm-l"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"><div class="cm-t"><b>${esc(m.t)}</b><small>${esc(m.c || "")}</small></div><span class="cm-p">${esc(m.prix)}</span><button type="button" class="cm-add" data-art='${esc(JSON.stringify(m.art))}'>Ajouter</button></div>${m.k === "site" && m.art.prix ? `<div class="cm-o"><span class="cm-o-t">Options pour ce site :</span>${opts.map((o) => `<div class="cm-ol"><span>+ ${esc(o.nom)}</span><em>${esc(optLib(o))}</em><button type="button" class="cm-add cm-add-o" data-art='${esc(JSON.stringify(o))}'>Ajouter</button></div>`).join("")}</div>` : ""}`;
   const corps = `<section class="cm"><div class="cm-in"><div class="cm-cat"><h1>Commander en ligne</h1><p class="cm-s">Choisissez ce qui vous fait envie, on s'occupe du reste. Prix annoncés avant, sans surprise.</p>
 ${FAM_PANIER.map(([f, i]) => { const l = lignes(f); return l.length ? `<div class="cm-f"><h2>${i} ${esc(f === "Atypique" ? "Communication atypique" : f)}</h2>${l.map(carte).join("")}</div>` : ""; }).join("")}</div>
 <aside class="cm-pan"><h2>🛒 Mon panier</h2><div id="pn"></div></aside></div></section>${PANIER_BT}<style>${BQ_CSS}
@@ -282,6 +284,9 @@ ${FAM_PANIER.map(([f, i]) => { const l = lignes(f); return l.length ? `<div clas
 .cm-t b{display:block;font:800 16px Figtree,sans-serif}.cm-t small{display:block;font:500 13.5px Figtree,sans-serif;color:#5b6478;margin-top:2px}
 .cm-p{font:800 14px Figtree,sans-serif;color:#0b2a8a;white-space:nowrap}
 .cm-add{border:2px solid #e8141c;background:#fff;color:#e8141c;font:800 14px Figtree,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}.cm-add:hover{background:#e8141c;color:#fff}.cm-add.ok{background:#1a8a4a;border-color:#1a8a4a;color:#fff}
+.cm-o{margin:-2px 0 8px 78px;padding:8px 12px;background:#f6f7fb;border-radius:14px}.cm-o-t{display:block;font:800 12.5px Figtree,sans-serif;color:#5b6478;margin-bottom:4px}
+.cm-ol{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:5px 0;font:700 14px Figtree,sans-serif}.cm-ol em{font-style:normal;font:800 13px Figtree,sans-serif;color:#0b2a8a;white-space:nowrap}.cm-add-o{padding:5px 11px;font-size:12.5px}
+@media (max-width:900px){.cm-o{margin-left:0}}
 .cm-pan{position:sticky;top:104px;background:#fff;border-radius:20px;box-shadow:0 12px 32px rgba(11,26,63,.1);padding:20px}
 .cm-pan h2{margin:0 0 10px;font:900 20px Figtree,sans-serif}
 .cm-pan .pn-vide{font:600 15px Figtree,sans-serif;color:#7a8296;margin:0}
@@ -290,11 +295,11 @@ ${FAM_PANIER.map(([f, i]) => { const l = lignes(f); return l.length ? `<div clas
 </style>${SCRIPT_PANIER}
 <script>(function(){var Z=document.getElementById('pn');function rendu(){var p=kkPanier.lire();document.querySelectorAll('.cm-add').forEach(function(b){var x=JSON.parse(b.getAttribute('data-art'));var on=p.some(function(y){return y.id==x.id});b.classList.toggle('ok',on);b.textContent=on?'✓ Ajouté':'Ajouter'});
 if(!p.length){Z.innerHTML='<p class="pn-vide">Votre panier est vide pour l’instant : cliquez sur « Ajouter » à côté de ce qui vous intéresse.</p>';return}
-var t=0,mo=0,sd=0,h='';p.forEach(function(x,k){t+=x.prix||0;mo+=x.mois||0;if(!x.prix&&!x.mois)sd=1;h+='<div class="pn-l"><b></b><span>'+(x.prix?x.prix+' €':(x.mois?'':'<small style="color:#45506b">sur devis</small>'))+(x.mois?' <small style="color:#45506b">+ '+x.mois+' €/mois</small>':'')+'</span><button type="button" data-k="'+k+'" aria-label="Retirer">✕</button></div>'});
-h+='<div class="pn-tot"><span>Total</span><span>'+t+' €'+(mo?' <small style="display:block;text-align:right;font-size:15px">puis '+mo+' € / mois</small>':'')+(sd?' <small style="display:block;text-align:right;font-size:13px;color:#45506b">+ lignes sur devis</small>':'')+'</span></div><a class="of-bt" id="pn-go" href="#">✔ Valider ma commande</a><p class="pn-note">Le paiement en ligne arrive très bientôt. En attendant, validez : Karl vous rappelle pour finaliser.</p>';
+var t=0,mo=0,sd=0,h='';p.forEach(function(x,k){t+=x.prix||0;mo+=x.mois||0;if(!x.prix&&!x.mois)sd=1;h+='<div class="pn-l"><b></b><span>'+(x.prix?x.prix+' €':(x.mois?'':'<small style="color:#45506b">sur devis</small>'))+(x.mois?' <small style="color:#45506b">+ '+String(x.mois).replace('.',',')+' €/mois</small>':'')+'</span><button type="button" data-k="'+k+'" aria-label="Retirer">✕</button></div>'});
+h+='<div class="pn-tot"><span>Total</span><span>'+t+' €'+(mo?' <small style="display:block;text-align:right;font-size:15px">puis '+String(Math.round(mo*100)/100).replace('.',',')+' € / mois</small>':'')+(sd?' <small style="display:block;text-align:right;font-size:13px;color:#45506b">+ lignes sur devis</small>':'')+'</span></div><a class="of-bt" id="pn-go" href="#">✔ Valider ma commande</a><p class="pn-note">Le paiement en ligne arrive très bientôt. En attendant, validez : Karl vous rappelle pour finaliser.</p>';
 Z.innerHTML=h;Z.querySelectorAll('.pn-l b').forEach(function(b,k){b.textContent=p[k].nom});
 Z.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var q=kkPanier.lire();q.splice(+b.dataset.k,1);kkPanier.ecrire(q);rendu()}});
-var msg='Ma commande : '+p.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'sur devis'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : '+t+' €'+(mo?' puis '+mo+' €/mois':'')+'.';
+var msg='Ma commande : '+p.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'sur devis'))+(x.mois?' + '+String(x.mois).replace('.',',')+' €/mois':'')+')'}).join(', ')+'. Total : '+t+' €'+(mo?' puis '+String(Math.round(mo*100)/100).replace('.',',')+' €/mois':'')+'.';
 document.getElementById('pn-go').href='/contact?message='+encodeURIComponent(msg)}
 document.querySelectorAll('.cm-add').forEach(function(b){b.onclick=function(){var x=JSON.parse(b.getAttribute('data-art'));var p=kkPanier.lire(),k=p.findIndex(function(y){return y.id==x.id});if(k>-1)p.splice(k,1);else p.push(x);kkPanier.ecrire(p);rendu()}});
 rendu()})();</script>`;
