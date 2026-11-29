@@ -8,7 +8,7 @@ const R = [
   ["controlator", "CONTROLATOR", "CONTROLATOR : le pointage des équipes par QR code !", "https://controlator.fr/"],
   ["maison", "La Maison des Marques", "La Maison des Marques : les franchiseurs recrutent gratis !", "https://lamaisondesmarques.fr/"],
   ["yellowtravaux", "Yellow Travaux", "Yellow Travaux : des artisans au prix clair !", "https://yellowtravaux.fr/"],
-  ["adopte", "Adopte une Franchise", "Adopte une Franchise : le site qui fait matcher les franchisés !", "https://adopteunefranchise.fr/"],
+  ["adopte", "Adopte une Franchise", "Adopte une Franchise : notre site d'acquisition de franchisés !", "https://adopteunefranchise.fr/"],
 ];
 const CSS = `
 .vi{background:#fff;padding:40px 0 60px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
@@ -40,7 +40,7 @@ const CSS = `
 .vi-tel{margin-top:130px}.vi-d{align-items:center;padding:0;text-align:center}}
 `;
 export function visiteCorps(extrait = false) {
-  const L = extrait ? R.slice(0, 4) : R;
+  const L = extrait ? R.filter((r) => ["speedy", "hebergements", "zebooster", "controlator", "adopte"].includes(r[0])) : R;
   return `<section class="vi" id="realisations"><div class="vi-in"><h2>Nos réalisations<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2>
 <div class="vi-sc"><div class="vi-chien"><span class="vi-bul on">${esc(R[0][2])}</span><img src="/visuel/photo/chien-doigts.webp?v=1" alt="La mascotte Kokoricool qui montre nos réalisations"></div>
 <a class="vi-tel" href="${R[0][3]}" target="_blank" rel="noopener"><div class="vi-ec"><img src="/visuel/photo/real-${R[0][0]}.webp?v=1" alt="Le site ${esc(R[0][1])} sur téléphone"></div></a>
