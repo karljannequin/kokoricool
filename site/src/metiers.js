@@ -53,6 +53,17 @@ export const FAMILLES = [
 ];
 
 const CSS = `
+.mt-rail{gap:0!important;padding:30px 30px 60px!important}
+.mt-rail .mt-c{flex:0 0 clamp(240px,23vw,330px)!important;margin-right:-26px;z-index:1}
+.mt-rail .mt-c:hover{z-index:5}
+.mt-pola{display:flex;flex-direction:column;background:#fff;padding:12px 12px 16px;box-shadow:0 14px 34px rgba(11,26,63,.2);transform:translateY(var(--y)) rotate(var(--r));transition:transform .4s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
+.mt-c:hover .mt-pola,.mt-c:focus-visible .mt-pola{transform:translateY(calc(var(--y) - 14px)) rotate(0deg) scale(1.06);box-shadow:0 26px 50px rgba(11,26,63,.3)}
+.mt-pola .mt-img{aspect-ratio:5/4;overflow:hidden}
+.mt-pola .mt-img img{width:100%;height:100%;object-fit:cover}
+.mt-pola b{display:block;padding:14px 4px 0;text-align:center;font:800 clamp(15px,1.15vw,18px)/1.2 Figtree,sans-serif;color:#0b1a3f}
+.js-mt .mt-rail .mt-c{opacity:0;transform:translateY(60px)}
+.js-mt .mt-rail .mt-c.vu{opacity:1;transform:none}
+@media (max-width:540px){.mt-rail .mt-c{flex-basis:62%!important;margin-right:-18px}}
 .mt-cl{position:relative;margin-top:30px}
 .mt-rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:34px 4px 30px;-ms-overflow-style:none;scrollbar-width:none;cursor:grab}
 .mt-rail::-webkit-scrollbar{display:none}.mt-rail.tire{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
@@ -168,7 +179,7 @@ export function metiersCorps() {
   const caddie = '<svg viewBox="0 0 24 24"><path d="M2 3h3l2.5 12h11l2.5-8H7"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>';
   const tel = '<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>';
   const vague = `<svg viewBox="0 0 500 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q200 50 500 110 L0 110Z" fill="#0b2a8a"/><path d="M0 40 Q200 58 470 110 L0 110Z" fill="#fff"/><path d="M0 62 Q180 76 400 110 L0 110Z" fill="#e8141c"/></svg>`;
-  const carte = (m, n) => `<button type="button" class="mt-c" data-n="${n}" data-f="${esc(m.f)}" style="--d:${(n % 4) * 0.09}s"><span class="mt-onglet">${esc(m.f)}</span><span class="mt-feuille"><span class="mt-img"><img src="/visuel/photo/met-${m.k}.webp?v=1" alt="" loading="lazy"></span><b>${esc(m.t)}</b><span class="d">${esc(m.p)}</span><span class="mt-voir">Voir le détail →</span></span></button>`;
+  const carte = (m, n) => `<button type="button" class="mt-c" data-n="${n}" data-f="${esc(m.f)}" style="--d:${(n % 4) * 0.09}s;--r:${[-4, 3, -2, 4, -3, 2][n % 6]}deg;--y:${[30, 0, 40, 10, 34, 4][n % 6]}px"><span class="mt-pola"><span class="mt-img"><img src="/visuel/photo/met-${m.k}.webp?v=1" alt="" loading="lazy"></span><b>${esc(m.t)}</b></span></button>`;
   const grands = METIERS.map((m, n) => [m, n]).filter(([m]) => m.g), petits = METIERS.map((m, n) => [m, n]).filter(([m]) => !m.g);
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
 <div class="mt-tete"><h2>Nos Métiers<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2><p class="mt-sous">Des solutions concrètes pour <u>développer</u> votre activité&nbsp;!</p></div>
