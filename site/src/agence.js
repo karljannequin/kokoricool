@@ -372,62 +372,41 @@ ${autres.length ? `<h2 style="margin-top:40px">À lire aussi</h2><div class="blo
 }
 
 export function pageContact(origine, q) {
-  // Contact « on discute avec le chien » (Karl, 29/11/2026 : « un super formulaire bien plus atypique, original ; on arrive direct sur le contact »)
-  const pre = esc(q.get("message") || "");
-  const corps = `<section class="ch"><div class="ch-in"><h1 class="ch-h1">Contact Kokoricool</h1>
-<div class="ch-pg"><span id="ch-et">Étape 1 sur 6</span><i><b id="ch-bar"></b></i><span>⏱ 1 min</span></div><div class="ch-fil" id="ch-fil" aria-live="polite"></div>
-<div class="ch-zone" id="ch-zone"></div></div></section>
+  // Contact (Karl, 29/11/2026 : « la discussion avec le chien, ça fait trop ; un chien qui prend contact, avec un téléphone, et un formulaire plus classique »)
+  const besoins = ["Un site internet", "Être trouvé sur Google", "De la pub / les réseaux", "Une campagne atypique", "Fidéliser mes clients", "Autre chose"];
+  const corps = `<section class="cf2"><div class="cf2-in">
+<div class="cf2-chien"><span class="cf2-bul">Allô ? On vous rappelle&nbsp;!</span><img src="/visuel/photo/chien-tel.webp?v=1" onerror="this.onerror=null;this.src='/visuel/photo/chien-f1.webp?v=1'" alt="Le chien Kokoricool au téléphone"></div>
+<form class="cf2-f" id="cf2"><h1>Parlons de votre projet</h1><p class="cf2-s">Laissez-nous vos coordonnées : Karl vous rappelle vite, gratuitement et sans engagement.</p>
+<div class="cf2-l"><label>Prénom et nom *<input name="nom" required maxlength="80" autocomplete="name"></label><label>Entreprise<input name="entreprise" maxlength="100" autocomplete="organization"></label></div>
+<div class="cf2-l"><label>Téléphone *<input name="tel" type="tel" required maxlength="30" pattern="[0-9 +.()-]{8,}" autocomplete="tel"></label><label>E-mail<input name="email" type="email" maxlength="120" autocomplete="email"></label></div>
+<fieldset><legend>Vous avez besoin de… <small>(plusieurs choix possibles)</small></legend><div class="cf2-ch">${besoins.map((t) => `<label><input type="checkbox" name="besoin" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</div></fieldset>
+<label>Votre projet en quelques mots<textarea name="message" rows="4" maxlength="2000">${esc(q.get("message") || "")}</textarea></label>
+<input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<button type="submit" class="cf2-bt">Être rappelé →</button><p class="cf2-rg">Vos infos servent uniquement à vous répondre. Jamais revendues.</p>
+<div class="cf2-ok" hidden><b>C'est dans la boîte&nbsp;!</b> Karl vous rappelle très vite. Prix annoncé avant, promis.<div class="cf2-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div></div></form></div></section>
 <style>
-.ch{min-height:calc(100vh - 80px);background:#f6f7fb;padding:26px 0 120px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
-.ch-in{max-width:720px;margin:0 auto;padding:0 16px}
-.ch-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.ch-fil{display:flex;flex-direction:column;gap:14px}
-.ch-l{display:flex;align-items:flex-end;gap:10px;animation:ch-in .35s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes ch-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
-.ch-av{flex:none;width:58px;height:58px;border-radius:50%;background:#fff center/cover no-repeat;box-shadow:0 4px 12px rgba(11,26,63,.18);border:3px solid #fff}
-.ch-b{background:#fff;border:3px solid #0b1a3f;border-radius:22px 26px 22px 6px;box-shadow:5px 5px 0 #0b1a3f;padding:12px 16px;font:800 17px/1.35 Figtree,sans-serif;max-width:80%}
-.ch-l.moi{justify-content:flex-end}.ch-l.moi .ch-b{background:#0b1a3f;color:#fff;border-color:#0b1a3f;border-radius:26px 22px 6px 22px;box-shadow:5px 5px 0 #e8141c;font-weight:700}
-.ch-tape{display:inline-flex;gap:5px}.ch-tape i{width:8px;height:8px;border-radius:50%;background:#0b1a3f;opacity:.35;animation:ch-pt 1s infinite}.ch-tape i:nth-child(2){animation-delay:.15s}.ch-tape i:nth-child(3){animation-delay:.3s}
-@keyframes ch-pt{50%{opacity:1;transform:translateY(-3px)}}
-.ch-zone{margin-top:20px;animation:ch-in .35s both}
-.ch-f{display:flex;gap:10px}
-.ch-f input,.ch-f textarea{flex:1;min-width:0;border:2.5px solid #0b1a3f;border-radius:18px;padding:14px 16px;font:600 17px Figtree,sans-serif;color:#0b1a3f;background:#fff;resize:none}
-.ch-f input:focus,.ch-f textarea:focus{outline:none;border-color:#e8141c}
-.ch-ok{flex:none;border:0;cursor:pointer;background:#e8141c;color:#fff;font:900 22px Figtree,sans-serif;width:58px;border-radius:18px;box-shadow:0 8px 18px rgba(215,20,26,.3)}
-.ch-pas{margin-top:10px;border:0;background:none;cursor:pointer;font:700 14px Figtree,sans-serif;color:#7a8296;text-decoration:underline}
-.ch-chips{display:flex;flex-wrap:wrap;gap:10px}
-.ch-chips button{border:2.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 16px Figtree,sans-serif;padding:11px 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
-.ch-chips button:hover{transform:translateY(-2px)}.ch-chips button.pris{background:#0b1a3f;color:#fff}.ch-chips button.pris:before{content:'✓ '}
-.ch-val{margin-top:14px;border:0;cursor:pointer;background:#e8141c;color:#fff;font:800 16px Figtree,sans-serif;padding:13px 22px;border-radius:999px;box-shadow:0 8px 18px rgba(215,20,26,.3)}.ch-val:disabled{opacity:.35;cursor:default;box-shadow:none}.ch-aide{margin:8px 0 0;font:600 13px Figtree,sans-serif;color:#7a8296}
-.ch-pg{position:sticky;top:86px;z-index:5;display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:10px 0;background:#f6f7fb;font:800 13px Figtree,sans-serif;color:#5b6478}.ch-pg i{flex:1;height:6px;border-radius:6px;background:#e3e7f0;overflow:hidden}.ch-pg b{display:block;height:100%;width:0;background:#e8141c;border-radius:6px;transition:width .4s}
-@media (max-width:1150px){.ch-pg{top:72px}}
-.ch-fin{display:flex;flex-wrap:wrap;gap:12px}
-.ch-fin a{display:inline-block;text-decoration:none;font:800 16px Figtree,sans-serif;padding:13px 22px;border-radius:999px;background:#e8141c;color:#fff}.ch-fin a+a{background:#fff;color:#0b1a3f;border:2.5px solid #0b1a3f}
-.ch-rgpd{margin-top:12px;font:600 12.5px Figtree,sans-serif;color:#9aa3b5}
-@media (max-width:600px){.ch-av{width:46px;height:46px}.ch-b{font-size:16px;max-width:86%}}
+.cf2{background:#f6f7fb;padding:40px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
+.cf2-in{max-width:1100px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center}
+.cf2-chien{position:relative;text-align:center}.cf2-chien img{width:100%;max-width:420px;mix-blend-mode:multiply;border-radius:24px}
+.cf2-bul{position:absolute;left:4%;top:2%;z-index:2;background:#fff;border:3.5px solid #0b1a3f;border-radius:26px 30px 24px 28px/30px 24px 30px 26px;box-shadow:6px 6px 0 #0b1a3f;padding:12px 16px;font:italic 900 clamp(15px,1.6vw,20px)/1.1 Figtree,sans-serif;text-transform:uppercase;transform:rotate(-4deg)}
+.cf2-f{position:relative;background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(11,26,63,.1);padding:30px}
+.cf2-f h1{margin:0;font:italic 900 clamp(26px,3vw,38px)/1.05 Figtree,sans-serif}.cf2-s{margin:8px 0 20px;font:500 16px/1.5 Figtree,sans-serif;color:#5b6478}
+.cf2-l{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cf2-f label{display:block;margin-bottom:14px;font:800 14px Figtree,sans-serif}
+.cf2-f input:not([type=checkbox]),.cf2-f textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:2px solid #dfe3ec;border-radius:14px;padding:12px 14px;font:600 16px Figtree,sans-serif;color:#0b1a3f;background:#fff;resize:vertical}
+.cf2-f input:focus,.cf2-f textarea:focus{outline:none;border-color:#0b2a8a}
+.cf2-f fieldset{border:0;padding:0;margin:0 0 14px}.cf2-f legend{font:800 14px Figtree,sans-serif;margin-bottom:8px}.cf2-f legend small{font-weight:600;color:#7a8296}
+.cf2-ch{display:flex;flex-wrap:wrap;gap:8px}.cf2-ch label{margin:0}.cf2-ch input{position:absolute;opacity:0}
+.cf2-ch span{display:inline-block;border:2px solid #0b1a3f;border-radius:999px;padding:9px 14px;font:700 14.5px Figtree,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.cf2-ch input:checked+span{background:#0b1a3f;color:#fff}.cf2-ch input:checked+span:before{content:"✓ "}.cf2-ch input:focus-visible+span{outline:3px solid #e8141c}
+.cf2-bt{border:0;cursor:pointer;background:linear-gradient(180deg,#f0222a,#c90e15);color:#fff;font:800 18px Figtree,sans-serif;padding:15px 30px;border-radius:999px;box-shadow:0 10px 22px rgba(215,20,26,.3)}
+.cf2-rg{margin:10px 0 0;font:600 12.5px Figtree,sans-serif;color:#9aa3b5}
+.cf2-ok{font:600 17px/1.5 Figtree,sans-serif;color:#0b1a3f}.cf2-ok b{display:block;font:italic 900 26px Figtree,sans-serif;color:#1a8a4a;margin-bottom:6px}
+.cf2-fin{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.cf2-fin a{text-decoration:none;font:800 15px Figtree,sans-serif;padding:12px 20px;border-radius:999px;background:#e8141c;color:#fff}.cf2-fin a+a{background:#fff;color:#0b1a3f;border:2px solid #0b1a3f}
+@media (max-width:820px){.cf2-in{grid-template-columns:1fr}.cf2-chien img{max-width:260px}.cf2-l{grid-template-columns:1fr;gap:0}.cf2-f{padding:22px}}
 </style>
-<script>(function(){var F=document.getElementById('ch-fil'),Z=document.getElementById('ch-zone'),D={},PRE=${JSON.stringify(q.get("message") || "")},CAT=${JSON.stringify(q.get("service") || "")};
-var ETAPE=0;function etape(){ETAPE++;document.getElementById('ch-et').textContent=ETAPE>6?'C\u2019est envoyé !':'Étape '+ETAPE+' sur 6';document.getElementById('ch-bar').style.width=Math.min(100,(ETAPE-1)/6*100)+'%'}
-var P=['chien-f1','chien-f6','chien-f4','chien-f7','chien-f3','chien-f9','chien-f8'],pi=0;
-function av(){return '/visuel/photo/'+P[(pi++)%P.length]+'.webp?v=1'}
-function dit(t,cb){var l=document.createElement('div');l.className='ch-l';var a=document.createElement('span');a.className='ch-av';a.style.backgroundImage='url('+av()+')';var b=document.createElement('div');b.className='ch-b';b.innerHTML='<span class="ch-tape"><i></i><i></i><i></i></span>';l.appendChild(a);l.appendChild(b);F.appendChild(l);bas();
-setTimeout(function(){b.textContent=t;bas();cb&&cb()},420)}
-function moi(t){var l=document.createElement('div');l.className='ch-l moi';var b=document.createElement('div');b.className='ch-b';b.textContent=t;l.appendChild(b);F.appendChild(l);bas()}
-function bas(){var r=Z.getBoundingClientRect();if(r.bottom>innerHeight-100||r.top<80)window.scrollBy({top:r.bottom-innerHeight+150,behavior:'smooth'})}
-function champ(o,cb){etape();Z.innerHTML='';var f=document.createElement('form');f.className='ch-f';var i=document.createElement(o.multi?'textarea':'input');if(o.multi)i.rows=3;else i.type=o.type||'text';i.placeholder=o.ph;i.maxLength=o.max||100;if(o.val)i.value=o.val;if(o.req)i.required=true;if(o.pattern)i.pattern=o.pattern;i.name=o.nom;i.autocomplete=o.ac||'on';
-var ok=document.createElement('button');ok.className='ch-ok';ok.type='submit';ok.setAttribute('aria-label','Valider');ok.textContent='→';f.appendChild(i);f.appendChild(ok);Z.appendChild(f);
-if(o.pas){var p=document.createElement('button');p.type='button';p.className='ch-pas';p.textContent=o.pas;p.onclick=function(){Z.innerHTML='';moi('(je passe)');cb('')};Z.appendChild(p)}
-f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(!v&&o.req)return;Z.innerHTML='';moi(v||'(je passe)');cb(v)};setTimeout(function(){i.focus({preventScroll:true});bas()},60)}
-function choix(l,cb){etape();Z.innerHTML='';var c=document.createElement('div');c.className='ch-chips';var pris=[];l.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){var k=pris.indexOf(t);if(k>-1){pris.splice(k,1);b.classList.remove('pris')}else{pris.push(t);b.classList.add('pris')}v.disabled=!pris.length};c.appendChild(b)});Z.appendChild(c);var v=document.createElement('button');v.type='button';v.className='ch-val';v.disabled=true;v.textContent='C\u2019est tout bon →';v.onclick=function(){Z.innerHTML='';var r=pris.join(', ');moi(r);cb(r)};Z.appendChild(v);var a=document.createElement('p');a.className='ch-aide';a.textContent='Plusieurs choix possibles.';Z.appendChild(a);setTimeout(bas,60)}
-dit("Salut ! Moi, c'est le chien de Kokoricool. 🐾 6 petites questions et Karl (un vrai humain, promis) te rappelle.",function(){dit("Et toi, c'est quoi ton petit nom ?",function(){champ({nom:'nom',ph:'Ton prénom',req:true,max:80,ac:'given-name'},function(v){D.nom=v;
-dit("Enchanté "+v+" ! Tu bosses dans quelle boîte ?",function(){champ({nom:'entreprise',ph:'Le nom de ton entreprise',max:100,ac:'organization',pas:'Je préfère ne pas dire'},function(v){D.entreprise=v;
-dit("On fait quoi pour toi ? Coche tout ce qui te tente.",function(){choix(['Un site internet','Être trouvé sur Google','De la pub / les réseaux','Une campagne atypique','Fidéliser mes clients','Autre chose'],function(v){D.service=v;
-dit(PRE?"J'ai déjà noté ta commande, tu veux ajouter un mot ?":"Raconte-moi ton projet en deux mots.",function(){champ({nom:'message',ph:'Ton projet…',multi:true,max:2000,val:PRE,pas:'On en parlera au téléphone'},function(v){D.message=v;
-dit("Top ! Ton numéro, pour que Karl te rappelle ?",function(){champ({nom:'tel',type:'tel',ph:'06 12 34 56 78',req:true,max:30,pattern:'[0-9 +.()-]{8,}',ac:'tel'},function(v){D.tel=v;
-dit("Et ton e-mail ? (facultatif)",function(){champ({nom:'email',type:'email',ph:'toi@exemple.fr',max:120,ac:'email',pas:'Pas besoin'},function(v){D.email=v;envoi()})})})})})})})})})})})})});
-function envoi(){dit("J'envoie ça à Karl…",function(){fetch('/api/rappel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nom:D.nom,entreprise:D.entreprise,tel:D.tel,email:D.email,service:'Contact : '+D.service,message:D.message,creneau:''})}).then(function(r){if(!r.ok)throw 0;
-etape();document.getElementById('ch-bar').style.width='100%';dit("C'est dans la boîte ! Karl te rappelle très vite. Prix annoncé avant, promis. 😎",function(){Z.innerHTML='<div class="ch-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div><p class="ch-rgpd">Tes infos servent uniquement à te répondre. Jamais revendues.</p>'})}).catch(function(){dit("Oups, ça n'est pas parti… Vérifie ton numéro et on recommence !",function(){champ({nom:'tel',type:'tel',ph:'06 12 34 56 78',req:true,max:30,pattern:'[0-9 +.()-]{8,}'},function(v){D.tel=v;envoi()})})})})}
-})();</script>`;
+<script>(function(){var F=document.getElementById('cf2');if(!F)return;F.onsubmit=function(e){e.preventDefault();var d=new FormData(F),o={nom:d.get('nom'),entreprise:d.get('entreprise'),tel:d.get('tel'),email:d.get('email'),message:d.get('message'),site_web:d.get('site_web'),creneau:''};var b=d.getAll('besoin');o.service='Contact : '+(b.join(', ')||'non précisé');
+var bt=F.querySelector('.cf2-bt');bt.disabled=true;bt.textContent='Envoi…';fetch('/api/rappel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;[].forEach.call(F.children,function(x){if(!x.classList.contains('cf2-ok'))x.hidden=true});F.querySelector('.cf2-ok').hidden=false;F.scrollIntoView({behavior:'smooth',block:'center'})}).catch(function(){bt.disabled=false;bt.textContent='Être rappelé →';alert('Oups, ça n’est pas parti. Vérifiez votre numéro et réessayez.')})}})();</script>`;
   return gabarit({ titre: "Contact · Kokoricool, agence de communication", description: "Contactez Kokoricool, agence de communication 100 % française : on vous rappelle gratuitement pour votre site, votre référencement, vos réseaux sociaux ou vos campagnes.", chemin: "/contact", corps, origine });
 }
 
