@@ -6,46 +6,40 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const I = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="#e8141c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const A = (id, nom, prix, mois) => ({ id, nom, prix, mois, service: id });
 export const METIERS = [
-  { k: "site", g: 1, t: "Création de sites internet", p: "Site vitrine, e-commerce, réservation, commande en ligne…", prix: "dès 490 € HT",
+  { k: "site", f: "Création web", g: 1, t: "Création de sites internet", p: "Site vitrine, e-commerce, réservation, commande en ligne…", prix: "dès 490 € HT",
     pts: ["Une page d'accueil à vos couleurs, un formulaire de contact, deux pages", "Hébergement, nom de domaine et mises à jour compris (49 € HT / mois)", "Parfait sur téléphone, rapide, et vous modifiez vous-même"], art: A("site-classique", "Site classique", 490, 49),
     i: I('<rect x="4" y="5" width="24" height="16" rx="2"/><path d="M12 27h8M16 21v6"/>') },
-  { k: "seo", g: 1, t: "Référencement Google & IA", p: "Soyez visible sur Google, Google Maps et sur les nouvelles recherches IA.", prix: "dès 99 € HT / mois",
+  { k: "seo", f: "Visibilité", g: 1, t: "Référencement Google & IA", p: "Soyez visible sur Google, Google Maps et sur les nouvelles recherches IA.", prix: "dès 99 € HT / mois",
     pts: ["Des pages par ville et par service", "Votre fiche Google soignée", "Présent aussi dans les réponses des assistants IA"], art: A("seo", "Référencement Google & IA", 0, 99),
     i: I('<path d="M5 27h22"/><rect x="7" y="18" width="4" height="7"/><rect x="14" y="13" width="4" height="12"/><rect x="21" y="8" width="4" height="17"/><path d="M6 13l7-6 4 3 8-6M21 4h4v4"/>') },
-  { k: "articles", g: 1, t: "Blog & articles SEO automatisés", p: "Publication régulière d'articles (actu, conseils, agenda, vie locale…) pour booster votre référencement.", prix: "dès 49 € HT / mois",
+  { k: "articles", f: "Visibilité", g: 1, t: "Blog & articles SEO automatisés", p: "Publication régulière d'articles (actu, conseils, agenda, vie locale…) pour booster votre référencement.", prix: "dès 49 € HT / mois",
     pts: ["De vrais articles publiés régulièrement sur votre site", "Actu, agenda, conseils et vie locale de votre ville", "Plus de visites venues de Google, mois après mois"], art: A("articles", "Blog & articles SEO automatisés", 0, 49),
     i: I('<rect x="4" y="5" width="24" height="22" rx="2"/><path d="M8 10h16M8 15h7M8 19h7M8 23h7"/><rect x="18" y="14" width="6" height="9"/>') },
-  { k: "pub", g: 1, t: "Publicité & réseaux sociaux", p: "Campagnes publicitaires ciblées et gestion de vos réseaux (Facebook, Instagram, TikTok…).", prix: "dès 150 € HT",
+  { k: "pub", f: "Publicité", g: 1, t: "Publicité & réseaux sociaux", p: "Campagnes publicitaires ciblées et gestion de vos réseaux (Facebook, Instagram, TikTok…).", prix: "dès 150 € HT",
     pts: ["Des pubs ciblées autour de chez vous", "Les visuels et les textes, on s'en occupe", "Des clients, pas juste des clics"], art: A("pub", "Publicité & réseaux sociaux", 150, 0),
     i: I('<path d="M4 13v6h4l11 7V6L8 13z"/><path d="M23 11a6 6 0 0 1 0 10M26 8a10 10 0 0 1 0 16M8 19l2 7h4l-2-7"/>') },
-  { k: "atypique", g: 1, t: "Campagnes publicitaires originales & atypiques", p: "Opérations événementielles, lancements décalés, animations en point de vente, idées sur-mesure…", prix: "sur devis",
+  { k: "atypique", f: "Atypique", g: 1, t: "Campagnes publicitaires originales & atypiques", p: "Opérations événementielles, lancements décalés, animations en point de vente, idées sur-mesure…", prix: "sur devis",
     pts: ["Ouvertures de commerces et lancements de produits", "Opérations qui font parler de vous", "Animations en boutique, idées sur-mesure"], art: A("atypique", "Campagnes originales & atypiques", 0, 0),
     i: I('<circle cx="15" cy="17" r="11"/><circle cx="15" cy="17" r="6.5"/><circle cx="15" cy="17" r="2"/><path d="M15 17L27 5M22 5h5v5"/>') },
-  { k: "avis", t: "E-réputation & avis Google", p: "Collecte d'avis, suivi et réponses automatisées.", prix: "dès 29 € HT / mois",
-    pts: ["Demande d'avis envoyée après chaque visite", "Alerte à chaque nouvel avis", "Réponses prêtes à publier"], art: A("avis", "E-réputation & avis Google", 0, 29),
+  { k: "avis", f: "Visibilité", t: "E-réputation & visibilité locale", p: "Avis Google collectés et suivis, fiche Google Business Profile créée et optimisée.", prix: "dès 29 € HT / mois",
+    pts: ["Demande d'avis envoyée après chaque visite, réponses prêtes", "Fiche Google créée ou reprise : photos, horaires, publications", "Mieux placé sur la carte autour de chez vous"], art: A("avis", "E-réputation & visibilité locale", 0, 29),
     i: I('<path d="M16 4l3.6 7.4 8.2 1.2-5.9 5.7 1.4 8.1L16 22.6l-7.3 3.8 1.4-8.1-5.9-5.7 8.2-1.2z"/>') },
-  { k: "email", t: "Email marketing & newsletters", p: "Campagnes, actualités et relances clients.", prix: "dès 24 € HT / mois",
+  { k: "email", f: "Marketing", t: "Email marketing & newsletters", p: "Campagnes, actualités et relances clients.", prix: "dès 24 € HT / mois",
     pts: ["Vos newsletters écrites et envoyées", "Relances automatiques de vos clients", "Des modèles à vos couleurs"], art: A("email", "Email marketing & newsletters", 0, 24),
     i: I('<rect x="4" y="7" width="24" height="18" rx="2"/><path d="M4 9l12 9 12-9"/>') },
-  { k: "vip", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "dès 24 € HT / mois",
+  { k: "vip", f: "Fidélisation", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "dès 24 € HT / mois",
     pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Club VIP pour vos meilleurs clients"], art: A("vip", "Fidélisation digitale", 0, 24),
     i: I('<path d="M4 11l6 5 6-9 6 9 6-5-3 14H7z"/><path d="M7 25h18"/>') },
-  { k: "prospection", t: "Prospection automatisée", p: "Recherche de prospects B2B et campagnes de prospection (RGPD).", prix: "dès 29 € HT / mois",
+  { k: "prospection", f: "Marketing", t: "Prospection automatisée", p: "Recherche de prospects B2B et campagnes de prospection (RGPD).", prix: "dès 29 € HT / mois",
     pts: ["Fichiers de prospects ciblés", "Campagnes de prospection automatisées", "Dans le respect du RGPD"], art: A("prospection", "Prospection automatisée", 0, 29),
     i: I('<circle cx="11" cy="11" r="4"/><circle cx="22" cy="11" r="4"/><path d="M3 26c0-5 4-8 8-8s8 3 8 8M17 20c1-1 3-2 5-2 4 0 7 3 7 8"/>') },
-  { k: "assistant", t: "Assistants IA & chatbot", p: "Un assistant virtuel à vos couleurs pour renseigner, qualifier et convertir.", prix: "dès 39 € HT / mois",
+  { k: "assistant", f: "IA", t: "Assistants IA & chatbot", p: "Un assistant virtuel à vos couleurs pour renseigner, qualifier et convertir.", prix: "dès 39 € HT / mois",
     pts: ["Répond à vos clients jour et nuit", "Qualifie les demandes et vous les transmet", "À vos couleurs, sur votre site"], art: A("assistant", "Assistants IA & chatbot", 0, 39),
     i: I('<rect x="6" y="9" width="20" height="16" rx="4"/><path d="M16 4v5M3 15v5M29 15v5"/><circle cx="12" cy="16" r="1.6"/><circle cx="20" cy="16" r="1.6"/><path d="M12 21h8"/>') },
-  { k: "animations", t: "Animations de sites", p: "Bannières, pop-ups, jeux, comptes à rebours… pour capter l'attention.", prix: "dès 19 € HT / mois",
-    pts: ["Bannières et pop-ups pour vos offres", "Comptes à rebours et jeux", "Changés selon les saisons"], art: A("animations", "Animations de sites", 0, 19),
-    i: I('<rect x="4" y="5" width="24" height="16" rx="2"/><path d="M12 27h8M16 21v6M14 10v6l5-3z"/>') },
-  { k: "maintenance", t: "Maintenance de sites", p: "Hébergement, mises à jour, sécurité et modifications.", prix: "dès 29 € HT / mois",
-    pts: ["Hébergement et sauvegardes", "Mises à jour et sécurité", "Petites modifications comprises"], art: A("maintenance", "Maintenance de sites", 0, 29),
+  { k: "maintenance", f: "Création web", t: "Maintenance & animations de sites", p: "Hébergement, mises à jour, sécurité, modifications, bannières, pop-ups et comptes à rebours.", prix: "dès 29 € HT / mois",
+    pts: ["Hébergement, sauvegardes, mises à jour et sécurité", "Petites modifications comprises", "Bannières, pop-ups et comptes à rebours pour vos offres"], art: A("maintenance", "Maintenance & animations de sites", 0, 29),
     i: I('<circle cx="16" cy="16" r="4.5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/>') },
-  { k: "local", t: "Visibilité locale", p: "Création et optimisation de votre fiche Google Business Profile.", prix: "dès 29 € HT / mois",
-    pts: ["Fiche Google créée ou reprise", "Photos, horaires et publications à jour", "Mieux placé sur la carte autour de chez vous"], art: A("local", "Visibilité locale", 0, 29),
-    i: I('<path d="M16 28s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15z"/><circle cx="16" cy="13" r="3.5"/>') },
-  { k: "audit", t: "Audit digital", p: "Analyse de votre visibilité, de votre site et de vos concurrents.", prix: "sur devis",
+  { k: "audit", f: "Visibilité", t: "Audit digital", p: "Analyse de votre visibilité, de votre site et de vos concurrents.", prix: "sur devis",
     pts: ["Votre visibilité sur Google passée au crible", "Votre site et vos concurrents analysés", "Un plan d'action clair"], art: A("audit", "Audit digital", 0, 0),
     i: I('<circle cx="14" cy="14" r="8"/><path d="M20 20l7 7M10 16v-3M14 16v-5M18 16v-2"/>') },
 ];
@@ -59,6 +53,27 @@ export const FAMILLES = [
 ];
 
 const CSS = `
+.mt-cl{position:relative;margin-top:30px}
+.mt-rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:34px 4px 30px;-ms-overflow-style:none;scrollbar-width:none;cursor:grab}
+.mt-rail::-webkit-scrollbar{display:none}.mt-rail.tire{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.mt-rail .mt-c{flex:0 0 calc((100% - 54px) / 4);scroll-snap-align:start;position:relative;background:none;box-shadow:none;border-radius:0;overflow:visible;padding:0}
+.mt-rail .mt-c:hover{transform:none;box-shadow:none}
+.mt-onglet{position:absolute;top:-28px;left:var(--o,18px);height:30px;padding:0 16px;border-radius:12px 12px 0 0;background:var(--c,#e8141c);color:#fff;font:800 13px/30px Figtree,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.mt-feuille{display:flex;flex-direction:column;height:100%;background:#fff;border-radius:0 18px 18px 18px;border-top:5px solid var(--c,#e8141c);box-shadow:0 12px 30px rgba(11,26,63,.13);overflow:hidden;transition:transform .35s cubic-bezier(.2,1.3,.4,1),box-shadow .3s}
+.mt-c:hover .mt-feuille{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 22px 40px rgba(11,26,63,.2)}
+.mt-feuille .mt-img{aspect-ratio:517/240}
+.mt-feuille b{padding:16px 18px 0!important;font-size:clamp(18px,1.4vw,22px)!important;text-align:left!important}
+.mt-feuille .d{padding:8px 18px 0!important;font-size:clamp(14px,1.05vw,15.5px)!important;text-align:left!important;flex:1}
+.mt-voir{padding:14px 18px 18px;font:800 14.5px Figtree,sans-serif;color:var(--c,#e8141c)}
+.mt-c[data-f="Création web"]{--c:#e8141c;--o:18px}.mt-c[data-f="Visibilité"]{--c:#0b2a8a;--o:60px}.mt-c[data-f="Publicité"]{--c:#e8a400;--o:100px}.mt-c[data-f="Atypique"]{--c:#7b2ff7;--o:30px}.mt-c[data-f="Marketing"]{--c:#0e8a6a;--o:80px}.mt-c[data-f="Fidélisation"]{--c:#d63384;--o:50px}.mt-c[data-f="IA"]{--c:#1aa3d9;--o:110px}
+.mt-nav{position:absolute;top:50%;z-index:3;width:50px;height:50px;border-radius:50%;border:0;background:#fff;color:#0b1a3f;font:400 34px/1 Figtree,sans-serif;box-shadow:0 8px 22px rgba(11,26,63,.22);cursor:pointer;transform:translateY(-50%);transition:background .2s,color .2s}
+.mt-nav:hover{background:#e8141c;color:#fff}.mt-nav.p{left:-22px}.mt-nav.s{right:-22px}.mt-nav[disabled]{opacity:0;pointer-events:none}
+.mt-prog{height:5px;border-radius:5px;background:#eef1f6;max-width:360px;margin:6px auto 0;overflow:hidden}.mt-prog i{display:block;height:100%;width:30%;background:#e8141c;border-radius:5px;transition:transform .2s}
+.mt-aide{text-align:center;margin:10px 0 0;font:italic 700 14px Figtree,sans-serif;color:#7a8296}
+@media (max-width:1100px){.mt-rail .mt-c{flex-basis:calc((100% - 36px) / 3)}}
+@media (max-width:800px){.mt-rail .mt-c{flex-basis:calc((100% - 18px) / 2)}.mt-nav{display:none}}
+@media (max-width:540px){.mt-rail .mt-c{flex-basis:82%}}
+.js-mt .mt-rail .mt-c{transition-delay:var(--d)}
 .mt{position:relative;background:#fff;padding:60px 0 120px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
 .mt-in{max-width:1320px;margin:0 auto;padding:0 22px}
 .mt-tete{display:flex;align-items:center;gap:40px;flex-wrap:wrap}
@@ -153,12 +168,11 @@ export function metiersCorps() {
   const caddie = '<svg viewBox="0 0 24 24"><path d="M2 3h3l2.5 12h11l2.5-8H7"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>';
   const tel = '<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>';
   const vague = `<svg viewBox="0 0 500 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q200 50 500 110 L0 110Z" fill="#0b2a8a"/><path d="M0 40 Q200 58 470 110 L0 110Z" fill="#fff"/><path d="M0 62 Q180 76 400 110 L0 110Z" fill="#e8141c"/></svg>`;
-  const carte = (m, n) => `<button type="button" class="mt-c" data-n="${n}" style="transition-delay:${(n % 5) * 0.08}s"><div class="mt-img"><img src="/visuel/photo/met-${m.k}.webp?v=1" alt="" loading="lazy"></div><span class="mt-ico">${m.i}</span><b>${esc(m.t)}</b><span class="d">${esc(m.p)}</span><span class="mt-px">${esc(m.prix)} →</span></button>`;
+  const carte = (m, n) => `<button type="button" class="mt-c" data-n="${n}" data-f="${esc(m.f)}" style="--d:${(n % 4) * 0.09}s"><span class="mt-onglet">${esc(m.f)}</span><span class="mt-feuille"><span class="mt-img"><img src="/visuel/photo/met-${m.k}.webp?v=1" alt="" loading="lazy"></span><b>${esc(m.t)}</b><span class="d">${esc(m.p)}</span><span class="mt-voir">Voir le détail →</span></span></button>`;
   const grands = METIERS.map((m, n) => [m, n]).filter(([m]) => m.g), petits = METIERS.map((m, n) => [m, n]).filter(([m]) => !m.g);
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
 <div class="mt-tete"><h2>Nos Métiers<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2><p class="mt-sous">Des solutions concrètes pour <u>développer</u> votre activité&nbsp;!</p></div>
-<div class="mt-g">${grands.map(([m, n]) => carte(m, n)).join("")}</div>
-<div class="mt-g2">${petits.map(([m, n]) => carte(m, n)).join("")}</div>
+<div class="mt-cl"><button type="button" class="mt-nav p" aria-label="Précédent">‹</button><div class="mt-rail">${METIERS.map((m, n) => carte(m, n)).join("")}</div><button type="button" class="mt-nav s" aria-label="Suivant">›</button></div><div class="mt-prog"><i></i></div><p class="mt-aide">Faites glisser pour feuilleter →</p>
 <div class="mt-fin"><div class="mt-q">${brosse}Besoin d'une communication<br>qui sort du lot&nbsp;?</div><svg class="mt-fl" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 30 C30 6 56 6 80 22" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round"/><path d="M70 12 L82 23 L68 28" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="mt-bt" data-rappel="Projet de communication">${tel}Être rappelé gratuitement</button></div>
 </div><div class="mt-vague g">${vague}</div><div class="mt-vague d">${vague}</div></section>
 <section class="mtf" id="nos-services"><div class="mt-in"><h2>Tout ce qu'on fait, <u>en 6 familles</u></h2>
@@ -170,7 +184,15 @@ export function metiersCorps() {
 <div class="l"><input name="nom" placeholder="Votre prénom et nom" required maxlength="80"><input name="tel" type="tel" placeholder="Votre téléphone" required maxlength="30" pattern="[0-9 +.()-]{8,}"><input name="entreprise" placeholder="Votre entreprise (facultatif)" maxlength="100"><select name="creneau"><option>Peu importe le moment</option><option>Plutôt le matin</option><option>Plutôt l'après-midi</option><option>Plutôt en fin de journée</option></select><input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="env" type="submit">Je veux être rappelé</button></div><div class="ok">✔ C'est noté ! On vous rappelle très vite.</div></form></div></dialog>
 <style>${CSS}</style>
 <script>(function(){var S=document.getElementById('nos-metiers');if(!S)return;var M=${JSON.stringify(METIERS.map(({ i, ...r }) => r))};
-if('IntersectionObserver' in window){document.documentElement.classList.add('js-mt');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');io.unobserve(e.target)}})},{threshold:.2});document.querySelectorAll('.mt-c,.mt-tete,.mt-fin,.mtf-c').forEach(function(x){io.observe(x)})}
+if('IntersectionObserver' in window){document.documentElement.classList.add('js-mt');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');if(e.target.classList.contains('mt-rail'))e.target.querySelectorAll('.mt-c').forEach(function(c){c.classList.add('vu')});io.unobserve(e.target)}})},{threshold:.2});document.querySelectorAll('.mt-tete,.mt-fin,.mtf-c,.mt-rail').forEach(function(x){io.observe(x)})}
+var R=S.querySelector('.mt-rail'),P=S.querySelector('.mt-nav.p'),N=S.querySelector('.mt-nav.s'),G=S.querySelector('.mt-prog i');
+function pas(){var c=R.querySelector('.mt-c');return c?c.offsetWidth+18:300}
+function maj(){var m=R.scrollWidth-R.clientWidth;P.disabled=R.scrollLeft<5;N.disabled=R.scrollLeft>m-5;var f=R.clientWidth/R.scrollWidth;G.style.width=(f*100)+'%';G.style.transform='translateX('+(m?R.scrollLeft/m*(1/f-1)*100:0)+'%)'}
+P.onclick=function(){R.scrollBy({left:-pas(),behavior:'smooth'})};N.onclick=function(){R.scrollBy({left:pas(),behavior:'smooth'})};R.addEventListener('scroll',maj,{passive:true});addEventListener('resize',maj);maj();
+var x0=0,s0=0,bouge=false,bas=false;R.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;bas=true;bouge=false;x0=e.clientX;s0=R.scrollLeft});
+addEventListener('pointermove',function(e){if(!bas)return;var dx=e.clientX-x0;if(Math.abs(dx)>6){bouge=true;R.classList.add('tire')}if(bouge)R.scrollLeft=s0-dx});
+addEventListener('pointerup',function(){if(!bas)return;bas=false;if(bouge){R.classList.remove('tire');var p=pas();R.scrollTo({left:Math.round(R.scrollLeft/p)*p,behavior:'smooth'})}});
+R.addEventListener('click',function(e){if(bouge){e.stopPropagation();e.preventDefault();bouge=false}},true);
 var D=document.getElementById('mt-dlg'),F=D.querySelector('.mt-form'),cur=null,serv='';
 function ouvrir(m,rap){cur=m;serv=m?m.t:rap;D.querySelector('.mt-dlg>img').style.display=m?'':'none';if(m)D.querySelector('.mt-dlg>img').src='/visuel/photo/met-'+m.k+'.webp?v=1';
 D.querySelector('h3').textContent=m?m.t:rap;D.querySelector('.mt-d').textContent=m?m.p:'Dites-nous comment vous joindre : on vous appelle pour en parler, sans engagement.';
