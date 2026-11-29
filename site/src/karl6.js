@@ -85,11 +85,12 @@ header.top{display:none}
 @media (min-width:1001px) and (max-width:1200px){.k7m-g{grid-template-columns:repeat(3,1fr)}}
 `;
 
-export function karl6Corps(accueil = false) {
+export function karl6Corps(accueil = false, version = "moue") {
   const T = accueil ? "h1" : "h2";
+  const V = version === "sourire" ? `<style>.k7-karl div{background-image:url('/visuel/photo/karl-blanc.webp?v=2');filter:drop-shadow(0 18px 36px rgba(0,0,0,.45));top:auto;height:100%;max-height:640px}.k7-karl:before{content:"";position:absolute;left:2vw;bottom:-8%;width:34vw;max-width:540px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(45,123,255,.35),rgba(45,123,255,0))}@media (max-width:1000px){.k7-karl:before{left:50%;transform:translateX(-50%);width:90vw}}</style>` : "";
   return `<div class="k7n"><div class="k7n-in"><a href="/" aria-label="Kokoricool, accueil" style="text-decoration:none">${LOGO}</a><nav><a class="on" href="/">Accueil</a><a href="#qui">Qui sommes-nous</a><a href="#nos-services">Nos services ▾</a><a href="#nos-metiers">Nos métiers</a><a href="/#realisations">Réalisations</a><a href="/contact">Contact</a><a class="dv" href="/contact">${FUS}Demander un devis</a></nav></div></div>
 <section class="k7"><div class="k7-in">
-<div class="k7-karl"><div role="img" aria-label="Karl, fondateur de Kokoricool, qui fait la moue"></div></div>
+<div class="k7-karl"><div role="img" aria-label="Karl, fondateur de Kokoricool"></div></div>
 <div class="k7-txt"><div class="k7-sur">AGENCE DE COM' &amp; MARKETING</div>
 <${T}>Votre communication<br><span class="k7-l2">${TRAITS}<span class="k7-pin">${BROSSE("#e8141c")}fait la gueule&nbsp;?</span>${BOUDE}</span></${T}>
 <div class="k7-sous">${BROSSE("#ffffff")}On va lui <u>redonner le sourire</u>&nbsp;!</div>
@@ -98,5 +99,5 @@ export function karl6Corps(accueil = false) {
 <div class="k7-ciel">${NEON}</div></div></section>
 <section class="k7m" id="nos-metiers"><div class="k7m-in"><div class="k7m-t"><h2>${TRAITS}Nos métiers${TRAITS}</h2><p>Des solutions concrètes et efficaces pour booster votre activité&nbsp;!</p></div>
 <div class="k7m-g">${CARTES.map(([k, t, prix]) => `<a class="k7c" href="#s-${k === "ia" ? "auto" : k}"><img src="/visuel/photo/carte-${k}.webp?v=1" alt="" loading="lazy"><b>${t}</b><span>${BROSSE("#e8141c")}${prix}</span></a>`).join("")}</div></div></section>
-${karl5Bas("Pour quels secteurs&nbsp;?")}<style>${CSS}</style>`;
+${karl5Bas("Pour quels secteurs&nbsp;?")}<style>${CSS}</style>${V}`;
 }
