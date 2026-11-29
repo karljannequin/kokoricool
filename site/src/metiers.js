@@ -47,6 +47,11 @@ export const FAMILLES = [
 ];
 
 const CSS = `
+@media (max-width:980px){.mz-l .mz-lv{flex:none!important;height:300px!important;min-height:0!important}
+.mz .mz-une-b .mz-une-t{white-space:normal!important;font-size:21px!important;padding:0 0 4px 18px!important}
+.mz .mz-une-t svg{position:static!important;display:block;width:62%!important;height:10px!important;margin:8px 0 0 30%}
+.mz-une-b{padding:12px 16px 16px 0!important}
+.mz-l .mz-li{grid-template-columns:64px 1fr!important;gap:12px!important;padding:8px 2px!important}.mz-l .mz-lim{width:64px!important;height:44px!important}.mz-l .mz-ltx b{font-size:15px!important}.mz-l .mz-ltx small{font-size:12.5px!important;margin-top:2px!important}}
 .mz .mz-une{justify-content:flex-start!important}
 .mz-une-b{flex:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 26px 14px 0}
 .mz .mz-une-b .mz-une-t{padding:0 0 12px 26px!important;flex:1}
