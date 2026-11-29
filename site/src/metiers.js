@@ -147,7 +147,7 @@ const CSS = `
 @media (max-width:800px){.mt-rail .mt-c{flex-basis:calc((100% - 18px) / 2)}.mt-nav{display:none}}
 @media (max-width:540px){.mt-rail .mt-c{flex-basis:82%}}
 .js-mt .mt-rail .mt-c{transition-delay:var(--d)}
-.mt{position:relative;background:#fff;padding:36px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
+.mt{position:relative;background:#fff;padding:36px 0 60px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
 .mt-in{max-width:1320px;margin:0 auto;padding:0 22px}
 .mt-tete{display:flex;align-items:center;gap:40px;flex-wrap:wrap}
 .mt h2{position:relative;margin:0 0 0 46px;font:italic 900 clamp(40px,4.6vw,70px)/1 Figtree,sans-serif;letter-spacing:-.02em}
@@ -248,7 +248,6 @@ export function metiersCorps(icones = false) {
 
 <div class="mz${icones === true ? " mz-icones" : ""}"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien.webp?v=1" alt="La mascotte Kokoricool en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner, le président de la République a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
 ${icones === "liste" ? `<div class="mz-l"><h3 class="mz-lt">Ce qu'on sait faire</h3><div class="mz-lv"><div class="mz-lp">${[0, 1].map((r) => METIERS.map((m, n) => `<button type="button" class="mt-c mz-li" data-n="${n}"${r ? ' aria-hidden="true" tabindex="-1"' : ""}><span class="mz-lim"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span><span class="mz-ltx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span></button>`).join("")).join("")}</div></div><div class="mz-lb"><a class="mz-b1" href="/offre/site">${caddie}<span>Je commande en ligne</span><i>→</i></a><button type="button" class="mz-b2" data-rappel="Projet de communication">${tel}<span>Être rappelé</span><i>→</i></button></div></div>` : `<div class="mz-d">${METIERS.map((m, n) => `<button type="button" class="mt-c mz-c" data-n="${n}">${icones === true ? `<span class="mz-ic">${m.i}</span>` : `<span class="mz-img"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span>`}<span class="mz-tx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span><i class="mz-fl">→</i></button>`).join("")}</div>`}</div>
-<div class="mt-fin"><div class="mt-q">${brosse}Besoin d'une communication<br>qui sort du lot&nbsp;?</div><svg class="mt-fl" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 30 C30 6 56 6 80 22" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round"/><path d="M70 12 L82 23 L68 28" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="mt-bt" data-rappel="Projet de communication">${tel}Être rappelé gratuitement</button></div>
 </div></section>
 
 <dialog class="mt-dlg" id="mt-dlg"><button class="mt-x" type="button" aria-label="Fermer">×</button><img alt=""><div class="mt-dlg-c"><h3></h3><p class="mt-d"></p><ul></ul><div class="mt-prix"></div>
