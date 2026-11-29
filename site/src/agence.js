@@ -373,7 +373,7 @@ ${autres.length ? `<h2 style="margin-top:40px">À lire aussi</h2><div class="blo
 
 export function pageContact(origine, q) {
   // Contact (Karl, 29/11/2026 : « la discussion avec le chien, ça fait trop ; un chien qui prend contact, avec un téléphone, et un formulaire plus classique »)
-  const besoins = ["Un site internet", "Être trouvé sur Google", "De la pub / les réseaux", "Une campagne atypique", "Fidéliser mes clients", "Autre chose"];
+  const besoins = ["Un site internet", "Être trouvé sur Google", "De la pub / les réseaux", "Organiser des jeux", "Des campagnes mailing", "De l'automatisation", "Une campagne atypique", "Fidéliser mes clients", "Autre chose"];
   const corps = `<section class="cf2"><div class="cf2-in">
 <div class="cf2-chien"><span class="cf2-bul">Allô ? On vous rappelle&nbsp;!</span><img src="/visuel/photo/chien-tel.webp?v=1" onerror="this.onerror=null;this.src='/visuel/photo/chien-f1.webp?v=1'" alt="Le chien Kokoricool au téléphone"></div>
 <form class="cf2-f" id="cf2"><h1>Parlons de votre projet</h1><p class="cf2-s">Laissez-nous vos coordonnées : Karl vous rappelle vite, gratuitement et sans engagement.</p>

@@ -1,3 +1,4 @@
+import { METIERS } from "./metiers.js";
 // Boutique Kokoricool (Karl, 28/11/2026) : des cases blanches, épurées, aérées, un objet en 3D par offre
 // (visuels fournis par Karl, rangés dans R2 sous photo/offre-<clé>.png ; une icône s'affiche tant qu'il manque).
 // Au survol, l'objet s'anime, le prix apparaît, on ouvre l'offre. Une page par offre, un panier.
@@ -259,15 +260,43 @@ G.querySelector('.ep-pan').onclick=function(){choix2().forEach(function(x){kkPan
   return gabarit({ titre: `${o.nom} · Kokoricool`, description: o.accroche, chemin: "/offre/" + o.cle, corps, origine });
 }
 
+// Page « Commander en ligne » (Karl, 29/11/2026 : « quand on arrive sur Commander en ligne, la liste de ce que le client peut acheter, famille par famille »)
+const FAM_PANIER = [["Création web", "🖥️"], ["Visibilité", "🔎"], ["Publicité", "📣"], ["Marketing", "✉️"], ["Fidélisation", "🎁"], ["Atypique", "🎯"]];
 export function pagePanier(gabarit, origine) {
-  const corps = `<section class="pn"><div class="pn-in"><h1>🛒 Mon panier</h1><div id="pn"></div></div></section>${PANIER_BT}<style>${BQ_CSS}</style>${SCRIPT_PANIER}
-<script>(function(){var Z=document.getElementById('pn');function rendu(){var p=kkPanier.lire();if(!p.length){Z.innerHTML='<p class="pn-vide">Votre panier est vide… pour l\\'instant.</p><p><a class="of-bt" href="/#savoir">Voir nos offres</a></p>';return}
-var t=0,mo=0,sd=0,h='';p.forEach(function(x,k){t+=x.prix||0;mo+=x.mois||0;if(!x.prix&&!x.mois)sd=1;h+='<div class="pn-l"><b></b><span>'+(x.prix?x.prix+' €':(x.mois?'':'<small style="color:#45506b">prix annoncé avant</small>'))+(x.mois?' <small style="color:#45506b">+ '+x.mois+' €/mois</small>':'')+'</span><button type="button" data-k="'+k+'" aria-label="Retirer">✕</button></div>'});
-h+='<div class="pn-tot"><span>Total</span><span>à partir de '+t+' €'+(mo?' <small style="display:block;text-align:right;font-size:16px">puis '+mo+' € / mois</small>':'')+(sd?' <small style="display:block;text-align:right;font-size:14px;color:#45506b">+ options : prix annoncé avant</small>':'')+'</span></div><a class="of-bt" id="pn-go" href="#">✔ Valider ma commande</a><p class="pn-note">Le paiement en ligne arrive très bientôt. En attendant, validez votre commande : on vous recontacte vite pour la confirmer avec vous, prix annoncé avant.</p>';
+  const IMG = (k) => (k === "seo" || k === "pub") ? `met-${k}2` : `met-${k}`;
+  const site = OFFRES.find((o) => o.cle === "site");
+  const lignes = (f) => METIERS.filter((m) => m.f === f).flatMap((m) => m.k === "site"
+    ? site.formules.map((g) => ({ k: "site", t: g.nom, c: (g.resume || []).join(" + "), prix: g.prix ? `${g.prix} € HT + ${g.mois} €/mois` : "sur devis", art: { id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: "creation-site-internet" } }))
+    : [m]);
+  const carte = (m) => `<div class="cm-l"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"><div class="cm-t"><b>${esc(m.t)}</b><small>${esc(m.c || "")}</small></div><span class="cm-p">${esc(m.prix)}</span><button type="button" class="cm-add" data-art='${esc(JSON.stringify(m.art))}'>Ajouter</button></div>`;
+  const corps = `<section class="cm"><div class="cm-in"><div class="cm-cat"><h1>Commander en ligne</h1><p class="cm-s">Choisissez ce qui vous fait envie, on s'occupe du reste. Prix annoncés avant, sans surprise.</p>
+${FAM_PANIER.map(([f, i]) => { const l = lignes(f); return l.length ? `<div class="cm-f"><h2>${i} ${esc(f === "Atypique" ? "Communication atypique" : f)}</h2>${l.map(carte).join("")}</div>` : ""; }).join("")}</div>
+<aside class="cm-pan"><h2>🛒 Mon panier</h2><div id="pn"></div></aside></div></section>${PANIER_BT}<style>${BQ_CSS}
+.cm{background:#f6f7fb;padding:34px 0 80px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
+.cm-in{max-width:1200px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:start}
+.cm h1{margin:0;font:italic 900 clamp(28px,3.2vw,42px)/1 Figtree,sans-serif}.cm-s{margin:8px 0 18px;font:500 16px Figtree,sans-serif;color:#5b6478}
+.cm-f{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(11,26,63,.06);padding:16px 18px;margin-bottom:16px}
+.cm-f h2{margin:0 0 8px;font:900 19px Figtree,sans-serif}
+.cm-l{display:grid;grid-template-columns:64px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #eef1f6}.cm-f h2+.cm-l{border-top:0}
+.cm-l img{width:64px;height:44px;object-fit:cover;border-radius:10px}
+.cm-t b{display:block;font:800 16px Figtree,sans-serif}.cm-t small{display:block;font:500 13.5px Figtree,sans-serif;color:#5b6478;margin-top:2px}
+.cm-p{font:800 14px Figtree,sans-serif;color:#0b2a8a;white-space:nowrap}
+.cm-add{border:2px solid #e8141c;background:#fff;color:#e8141c;font:800 14px Figtree,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}.cm-add:hover{background:#e8141c;color:#fff}.cm-add.ok{background:#1a8a4a;border-color:#1a8a4a;color:#fff}
+.cm-pan{position:sticky;top:104px;background:#fff;border-radius:20px;box-shadow:0 12px 32px rgba(11,26,63,.1);padding:20px}
+.cm-pan h2{margin:0 0 10px;font:900 20px Figtree,sans-serif}
+.cm-pan .pn-vide{font:600 15px Figtree,sans-serif;color:#7a8296;margin:0}
+.bq-panier{display:none!important}
+@media (max-width:900px){.cm-in{grid-template-columns:1fr}.cm-pan{position:static;order:-1}.cm-l{grid-template-columns:52px 1fr auto;gap:10px}.cm-l img{width:52px;height:38px}.cm-p{grid-column:2;grid-row:2;font-size:13px}.cm-add{grid-column:3;grid-row:1/3}}
+</style>${SCRIPT_PANIER}
+<script>(function(){var Z=document.getElementById('pn');function rendu(){var p=kkPanier.lire();document.querySelectorAll('.cm-add').forEach(function(b){var x=JSON.parse(b.getAttribute('data-art'));var on=p.some(function(y){return y.id==x.id});b.classList.toggle('ok',on);b.textContent=on?'✓ Ajouté':'Ajouter'});
+if(!p.length){Z.innerHTML='<p class="pn-vide">Votre panier est vide pour l’instant : cliquez sur « Ajouter » à côté de ce qui vous intéresse.</p>';return}
+var t=0,mo=0,sd=0,h='';p.forEach(function(x,k){t+=x.prix||0;mo+=x.mois||0;if(!x.prix&&!x.mois)sd=1;h+='<div class="pn-l"><b></b><span>'+(x.prix?x.prix+' €':(x.mois?'':'<small style="color:#45506b">sur devis</small>'))+(x.mois?' <small style="color:#45506b">+ '+x.mois+' €/mois</small>':'')+'</span><button type="button" data-k="'+k+'" aria-label="Retirer">✕</button></div>'});
+h+='<div class="pn-tot"><span>Total</span><span>'+t+' €'+(mo?' <small style="display:block;text-align:right;font-size:15px">puis '+mo+' € / mois</small>':'')+(sd?' <small style="display:block;text-align:right;font-size:13px;color:#45506b">+ lignes sur devis</small>':'')+'</span></div><a class="of-bt" id="pn-go" href="#">✔ Valider ma commande</a><p class="pn-note">Le paiement en ligne arrive très bientôt. En attendant, validez : Karl vous rappelle pour finaliser.</p>';
 Z.innerHTML=h;Z.querySelectorAll('.pn-l b').forEach(function(b,k){b.textContent=p[k].nom});
 Z.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var q=kkPanier.lire();q.splice(+b.dataset.k,1);kkPanier.ecrire(q);rendu()}});
-var msg='Ma commande : '+p.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+t+' €'+(mo?' puis '+mo+' €/mois':'')+'.';
-document.getElementById('pn-go').href='/contact?service='+encodeURIComponent(p[0].service||'')+'&message='+encodeURIComponent(msg)}
+var msg='Ma commande : '+p.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'sur devis'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : '+t+' €'+(mo?' puis '+mo+' €/mois':'')+'.';
+document.getElementById('pn-go').href='/contact?message='+encodeURIComponent(msg)}
+document.querySelectorAll('.cm-add').forEach(function(b){b.onclick=function(){var x=JSON.parse(b.getAttribute('data-art'));var p=kkPanier.lire(),k=p.findIndex(function(y){return y.id==x.id});if(k>-1)p.splice(k,1);else p.push(x);kkPanier.ecrire(p);rendu()}});
 rendu()})();</script>`;
-  return gabarit({ titre: "Mon panier · Kokoricool", description: "Votre panier Kokoricool.", chemin: "/panier", corps, origine }).replace("<head>", '<head><meta name="robots" content="noindex">');
+  return gabarit({ titre: "Commander en ligne · Kokoricool", description: "Commandez en ligne votre site, votre référencement, vos campagnes : prix annoncés avant, sans surprise.", chemin: "/panier", corps, origine }).replace("<head>", '<head><meta name="robots" content="noindex">');
 }
