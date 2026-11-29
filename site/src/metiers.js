@@ -175,9 +175,7 @@ export function metiersCorps() {
 <div class="mt-cl"><button type="button" class="mt-nav p" aria-label="Précédent">‹</button><div class="mt-rail">${METIERS.map((m, n) => carte(m, n)).join("")}</div><button type="button" class="mt-nav s" aria-label="Suivant">›</button></div><div class="mt-prog"><i></i></div><p class="mt-aide">Faites glisser pour feuilleter →</p>
 <div class="mt-fin"><div class="mt-q">${brosse}Besoin d'une communication<br>qui sort du lot&nbsp;?</div><svg class="mt-fl" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 30 C30 6 56 6 80 22" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round"/><path d="M70 12 L82 23 L68 28" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="mt-bt" data-rappel="Projet de communication">${tel}Être rappelé gratuitement</button></div>
 </div><div class="mt-vague g">${vague}</div><div class="mt-vague d">${vague}</div></section>
-<section class="mtf" id="nos-services"><div class="mt-in"><h2>Tout ce qu'on fait, <u>en 6 familles</u></h2>
-<div class="mtf-g">${FAMILLES.map(([t, d]) => `<div class="mtf-c"><b>${esc(t)}</b><p>${esc(d)}</p><button type="button" data-rappel="${esc(t)}">Être rappelé pour ça →</button></div>`).join("")}</div>
-<div class="mtf-bas"><a class="mt-bt" href="#nos-metiers">${caddie}Commander en ligne</a><button type="button" class="mt-bt b" data-rappel="Projet de communication">${tel}Demander un rappel</button></div></div></section>
+
 <dialog class="mt-dlg" id="mt-dlg"><button class="mt-x" type="button" aria-label="Fermer">×</button><img alt=""><div class="mt-dlg-c"><h3></h3><p class="mt-d"></p><ul></ul><div class="mt-prix"></div>
 <div class="mt-act"><button class="mt-cmd" type="button">${caddie}<span>Commander en ligne</span></button><button class="mt-rap" type="button">${tel}Être rappelé</button></div>
 <form class="mt-form"><b>On vous rappelle, gratuitement.</b><small>Laissez votre numéro : Karl vous appelle, vous explique tout, et vous commandez ensuite en ligne si ça vous plaît.</small>
