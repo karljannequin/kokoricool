@@ -130,9 +130,8 @@ export async function pageAccueil(env, origine) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
   const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
   const MEGA = LOGO_DETAILS.hautparleur;
-  const corps = `<div id="intro" aria-hidden="true"><button id="intro-passer" type="button">Passer →</button>
-<div class="i2"><div class="i2-chien"><img src="/visuel/photo/chien-danse.webp?v=1" alt=""></div><div class="i2-sol"></div>
-<div class="i2-logo">${LOGO}</div><p class="i2-base">La boîte de <b>kom</b> française <span>atypique</span>&nbsp;!</p></div></div>
+  const corps = `<div id="intro" aria-hidden="true"><div class="i2"><div class="i2-chien" role="button" tabindex="0" aria-label="Le chien Kokoricool : touchez-le !"><img src="/visuel/photo/chien-danse.webp?v=1" alt=""><span class="i2-z">Zzz</span></div><div class="i2-sol"></div>
+<div class="i2-logo">${LOGO}</div><p class="i2-base">La boîte de <b>kom</b> française <span>atypique</span>&nbsp;!</p><button id="intro-passer" type="button">Accéder au site <i>→</i></button><p class="i2-aide">Psst… touchez le chien.</p></div></div>
 <style>
 #intro{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity .7s,visibility .7s}
 #intro.fini{visibility:hidden;transition:visibility 0s 1.1s}
@@ -143,7 +142,16 @@ export async function pageAccueil(env, origine) {
 @keyframes i2-saut{to{transform:translate(60vw,-40vh) rotate(25deg) scale(.6)}}
 #intro.sort .i2{animation:i2-cache .1s .5s forwards}@keyframes i2-cache{to{opacity:0}}
 #intro.sort{background:transparent;transition:background 0s .55s}
-#intro-passer{position:absolute;top:16px;right:16px;z-index:9;border:0;background:rgba(255,255,255,.92);color:#0b2a8a;font:800 14px Figtree,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#intro-passer{margin-top:3vh;border:0;background:linear-gradient(180deg,#f0222a,#c90e15);color:#fff;font:800 clamp(17px,2vw,22px) Figtree,sans-serif;padding:15px 34px;border-radius:999px;cursor:pointer;box-shadow:0 12px 26px rgba(215,20,26,.35);opacity:0;animation:i2-fade .7s 3s both;transition:transform .2s}
+#intro-passer:hover{transform:translateY(-3px)}#intro-passer i{font-style:normal}
+.i2-aide{margin:1.4vh 0 0;font:italic 700 14px Figtree,sans-serif;color:#9aa3b5;animation:i2-fade .7s 3.6s both}
+.i2-chien{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.i2-chien img{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.i2-chien.arrete img{animation:none}
+.i2-chien.couche img{transform:translateY(22%) rotate(-82deg) scale(.86)}
+.i2-z{position:absolute;right:14%;top:22%;font:700 clamp(26px,4vh,44px) Caveat,cursive;color:#0b2a8a;opacity:0;transition:opacity .3s}
+.i2-chien.couche .i2-z{opacity:1;animation:i2-zz 1.6s ease-in-out infinite}
+@keyframes i2-zz{50%{transform:translate(8px,-12px) rotate(-8deg)}}
 .i2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px;text-align:center}
 .i2-chien{width:min(58vh,92vw);aspect-ratio:716/690;animation:i2-arrive 1.3s cubic-bezier(.2,1.3,.4,1) both}
 .i2-chien img{width:100%;height:100%;display:block;mix-blend-mode:multiply;-webkit-mask:radial-gradient(closest-side,#000 82%,transparent 100%);mask:radial-gradient(closest-side,#000 82%,transparent 100%);animation:i2-hop .8s 1.3s ease-in-out infinite}
@@ -165,7 +173,10 @@ body.entree .mz,body.entree .k8n{animation:i2-fade .8s both}
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <script>(function(){var i=document.getElementById('intro');var vu=false;try{vu=sessionStorage.getItem('kk_intro')}catch(e){}
 var T=[];function fin(){T.forEach(clearTimeout);if(i.classList.contains('sort'))return;i.classList.add('sort');setTimeout(function(){i.classList.add('fini')},50);document.documentElement.style.overflow='';document.body.classList.add('entree');try{sessionStorage.setItem('kk_intro','1')}catch(e){}setTimeout(function(){i.remove()},1200)}
-if(vu){i.remove();return}document.documentElement.style.overflow='hidden';document.getElementById('intro-passer').onclick=fin;T.push(setTimeout(fin,5600));})();</script>
+if(vu){i.remove();return}document.documentElement.style.overflow='hidden';document.getElementById('intro-passer').onclick=fin;
+var C=i.querySelector('.i2-chien'),IM=C.querySelector('img');function arrete(){C.classList.add('arrete');IM.src='/visuel/photo/chien-debout.webp?v=1'}
+T.push(setTimeout(arrete,4300));
+function tape(){if(!C.classList.contains('arrete'))arrete();C.classList.toggle('couche')}C.onclick=tape;C.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tape()}};})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
 .k-acte .k-lettres{font:900 clamp(120px,28vw,380px)/.85 Figtree,system-ui,sans-serif;letter-spacing:-.06em;opacity:0;transform:translateY(60px) scale(.94);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.2,1.2)}
