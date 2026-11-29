@@ -30,12 +30,6 @@ export const METIERS = [
   { k: "vip", c: "Club VIP, carte de fidélité", f: "Fidélisation", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "dès 24 € HT / mois",
     pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Club VIP pour vos meilleurs clients"], art: A("vip", "Fidélisation digitale", 0, 24),
     i: I('<path d="M4 11l6 5 6-9 6 9 6-5-3 14H7z"/><path d="M7 25h18"/>') },
-  { k: "prospection", c: "De nouveaux clients pros", f: "Marketing", t: "Prospection automatisée", p: "Recherche de prospects B2B et campagnes de prospection (RGPD).", prix: "dès 29 € HT / mois",
-    pts: ["Fichiers de prospects ciblés", "Campagnes de prospection automatisées", "Dans le respect du RGPD"], art: A("prospection", "Prospection automatisée", 0, 29),
-    i: I('<circle cx="11" cy="11" r="4"/><circle cx="22" cy="11" r="4"/><path d="M3 26c0-5 4-8 8-8s8 3 8 8M17 20c1-1 3-2 5-2 4 0 7 3 7 8"/>') },
-  { k: "assistant", c: "Répond à vos clients 24 h / 24", f: "IA", t: "Assistants IA & chatbot", p: "Un assistant virtuel à vos couleurs pour renseigner, qualifier et convertir.", prix: "dès 39 € HT / mois",
-    pts: ["Répond à vos clients jour et nuit", "Qualifie les demandes et vous les transmet", "À vos couleurs, sur votre site"], art: A("assistant", "Assistants IA & chatbot", 0, 39),
-    i: I('<rect x="6" y="9" width="20" height="16" rx="4"/><path d="M16 4v5M3 15v5M29 15v5"/><circle cx="12" cy="16" r="1.6"/><circle cx="20" cy="16" r="1.6"/><path d="M12 21h8"/>') },
   { k: "maintenance", c: "Votre site toujours au top", f: "Création web", t: "Maintenance & animations de sites", p: "Hébergement, mises à jour, sécurité, modifications, bannières, pop-ups et comptes à rebours.", prix: "dès 29 € HT / mois",
     pts: ["Hébergement, sauvegardes, mises à jour et sécurité", "Petites modifications comprises", "Bannières, pop-ups et comptes à rebours pour vos offres"], art: A("maintenance", "Maintenance & animations de sites", 0, 29),
     i: I('<circle cx="16" cy="16" r="4.5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/>') },
@@ -68,12 +62,12 @@ const CSS = `
 .mz .mz-c .mz-fl{width:32px;height:32px;font-size:15px;right:10px;bottom:10px}
 .mz-d{gap:16px!important}
 @media (max-width:520px){.mz .mz-c{grid-template-columns:76px 1fr;min-height:0;padding:10px}.mz .mz-c .mz-img{width:76px}.mz-tx{margin-left:10px;padding:2px 36px 2px 10px}.mz .mz-c .mz-fl{position:absolute;width:30px;height:30px;margin:0;right:10px;bottom:10px}.mz-d{grid-template-columns:1fr!important}.mz-h2:before,.mz-h2:after{display:none}}
-.mz{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;margin-top:0;align-items:start}
-.mz-g{position:sticky;top:20px}
-.mz-une{position:relative;display:block;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(11,26,63,.12);text-decoration:none;color:#0b1a3f;transition:transform .3s,box-shadow .3s}
+.mz{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;margin-top:0;align-items:stretch}
+.mz-g{display:flex}
+.mz-une{position:relative;display:flex;flex-direction:column;width:100%;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(11,26,63,.12);text-decoration:none;color:#0b1a3f;transition:transform .3s,box-shadow .3s}
 .mz-une:hover{transform:translateY(-4px);box-shadow:0 22px 50px rgba(11,26,63,.18)}
-.mz-une .mz-img{display:block;aspect-ratio:785/482;overflow:hidden}
-.mz-une-t{position:relative;display:block;padding:22px 100px 30px 30px;font:italic 900 clamp(22px,2.1vw,32px)/1.15 Figtree,sans-serif;letter-spacing:-.01em}
+.mz-une .mz-img{display:block;flex:1;min-height:300px;overflow:hidden}.mz-une .mz-img{background:#fff;display:flex;align-items:flex-end}.mz-une .mz-img img{object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;transform:scale(1.12)}.mz-une:hover .mz-img img{transform:scale(1.17)}
+.mz-une-t{position:relative;display:block;padding:22px 100px 30px 30px;font:italic 900 clamp(24px,2.5vw,38px)/1.12 Figtree,sans-serif;letter-spacing:-.01em}
 .mz-une-t svg{position:absolute;left:30%;bottom:16px;width:45%;height:12px}
 .mz-une .mz-fl{width:62px;height:62px;font-size:30px;right:26px;bottom:30px}
 .mz-d{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -88,7 +82,7 @@ const CSS = `
 .mz-c:hover .mz-fl,.mz-une:hover .mz-fl{transform:translateX(4px) scale(1.08)}
 .js-mt .mz-c,.js-mt .mz-une{opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}
 .js-mt .mz-c.vu,.js-mt .mz-une.vu{opacity:1;transform:none}
-@media (max-width:980px){.mz{grid-template-columns:1fr}.mz-g{position:static}}
+@media (max-width:980px){.mz{grid-template-columns:1fr}.mz-une .mz-img{flex:none;aspect-ratio:785/482;min-height:0}}
 @media (max-width:520px){.mz-d{gap:12px}.mz .mz-c b{padding:10px 12px 0;font-size:14.5px}.mz-tag{margin-left:10px;font-size:10.5px;padding:5px 10px}.mz-c .mz-fl{position:static;margin:10px 0 0 12px;width:34px;height:34px;font-size:16px}.mz-une-t{padding:18px 20px 24px;font-size:20px}.mz-une .mz-fl{display:none}}
 .mt-rail{gap:0!important;padding:30px 30px 60px!important}
 .mt-rail .mt-c{flex:0 0 clamp(240px,23vw,330px)!important;margin-right:-26px;z-index:1}
