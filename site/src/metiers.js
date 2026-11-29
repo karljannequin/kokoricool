@@ -7,7 +7,7 @@ const I = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="#e8141c" stroke-w
 const A = (id, nom, prix, mois) => ({ id, nom, prix, mois, service: id });
 export const METIERS = [
   { k: "site", c: "Vitrine ou boutique en ligne", f: "Création web", g: 1, t: "Création de sites internet", p: "Site vitrine, e-commerce, réservation, commande en ligne…", prix: "dès 490 € HT",
-    pts: ["Une page d'accueil à vos couleurs, un formulaire de contact, deux pages", "Hébergement, nom de domaine et mises à jour compris (49 € HT / mois)", "Parfait sur téléphone, rapide, et vous modifiez vous-même"], art: A("site-classique", "Site classique", 490, 49),
+    pts: ["Page d’accueil, formulaire de contact et 3 pages à vos couleurs : 490 €", "Avec commande en ligne et back-office : 790 €", "Puis 49 € / mois (hébergement, mises à jour) ; sur mesure : sur devis"], art: A("site-classique", "Site classique", 490, 49),
     i: I('<rect x="4" y="5" width="24" height="16" rx="2"/><path d="M12 27h8M16 21v6"/>') },
   { k: "seo", c: "Gagnez en visibilité sur Google", f: "Visibilité", g: 1, t: "Référencement Google & IA", p: "Soyez visible sur Google, Google Maps et sur les nouvelles recherches IA.", prix: "dès 99 € HT / mois",
     pts: ["Des pages par ville et par service", "Votre fiche Google soignée", "Présent aussi dans les réponses des assistants IA"], art: A("seo", "Référencement Google & IA", 0, 99),

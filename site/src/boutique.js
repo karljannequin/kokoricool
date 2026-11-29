@@ -11,16 +11,20 @@ export const OFFRES = [
     cle: "site", nom: "Sites internet", titre: "Réalisation de sites internet [qui sortent du cadre] !", voir: ["Voir nos sites", "/#realisations"], points: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Vous modifiez tout vous-même"], ico: "💻", slug: "creation-site-internet",
     accroche: "Une vitrine soignée, rapide et parfaite sur téléphone, qui travaille pour vous jour et nuit.",
     formules: [
-      { id: "site-classique", nom: "Site classique", prix: 490, mois: 49, resume: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Deux pages à votre charte"],
-        inclus: ["Une page d'accueil à vos couleurs (logo, textes, photos)", "Deux pages à votre charte (vos services, qui vous êtes…)", "Une page contact : formulaire, téléphone, horaires, plan", "Beau sur téléphone, sécurisé (cadenas https)", "Les bases de Google : titres, descriptions, fiche bien remplie", "Mentions légales et page confidentialité", "Deux allers-retours de corrections avant la mise en ligne", "Votre espace : vous modifiez vos textes et photos, et ajoutez des pages vous-même"],
+      { id: "site-classique", nom: "Site classique", prix: 490, mois: 49, resume: ["Une page d'accueil à vos couleurs", "Un formulaire de contact", "Trois pages à votre charte"],
+        inclus: ["Une page d'accueil à vos couleurs (logo, textes, photos)", "Trois pages à votre charte (vos services, qui vous êtes…)", "Une page contact : formulaire, téléphone, horaires, plan", "Beau sur téléphone, sécurisé (cadenas https)", "Les bases de Google : titres, descriptions, fiche bien remplie", "Mentions légales et page confidentialité", "Deux allers-retours de corrections avant la mise en ligne", "Votre espace : vous modifiez vos textes et photos, et ajoutez des pages vous-même"],
         abo: ["Engagement 12 mois, puis sans engagement", "Hébergement et nom de domaine branché", "Sécurité, sauvegardes et mises à jour", "Votre espace pour tout modifier, pages illimitées", "Assistance par e-mail, réponse rapide"],
         options: [
           { id: "opt-seo", nom: "Référencement Google", ico: "🔎", desc: "Votre fiche Google créée et optimisée, des pages par ville et par service : on vous trouve près de chez vous.", prix: 0, mois: 99 },
           { id: "opt-articles", nom: "Articles SEO automatisés", ico: "✍️", desc: "Des articles de conseils et d'actu locale publiés tout seuls sur votre site, bons pour Google.", prix: 0, mois: 49 },
-          { id: "opt-liens", nom: "Liens croisés", ico: "🔗", desc: "Votre site cité par d'autres sites du réseau Kokoricool : Google vous fait davantage confiance.", prix: null, mois: null },
-          { id: "opt-anim", nom: "Animation d'entrée de site", ico: "✨", desc: "Une arrivée animée à votre image, pour marquer les esprits dès la première seconde.", prix: 0, mois: 19 },
+          { id: "opt-liens", nom: "Liens croisés", ico: "🔗", desc: "Votre site cité par d'autres sites du réseau Kokoricool : Google vous fait davantage confiance.", prix: 0, mois: 29 },
+          { id: "opt-anim", nom: "Animation d'entrée de site", ico: "✨", desc: "Une arrivée animée à votre image, pour marquer les esprits dès la première seconde.", prix: 150, mois: 0 },
         ],
-        pas: "Non compris : le nom de domaine (environ 10 € par an, à votre nom), la rédaction de vos textes, les photos professionnelles, le logo et la boutique en ligne (sur devis, prix annoncé avant)." },
+        pas: "Non compris : le nom de domaine (environ 10 € par an, à votre nom), la rédaction de vos textes, les photos professionnelles et le logo (sur devis, prix annoncé avant)." },
+      { id: "site-commande", nom: "Site + commande en ligne", prix: 790, mois: 49, resume: ["Tout le site classique", "La commande en ligne", "Votre back-office pour gérer les commandes"],
+        inclus: ["Tout ce que comprend le site classique", "Commande en ligne : vos produits, le panier, la commande", "Votre back-office pour suivre et gérer les commandes"],
+        abo: ["Engagement 12 mois, puis sans engagement", "Hébergement et nom de domaine branché", "Sécurité, sauvegardes et mises à jour", "Votre espace pour tout modifier, pages illimitées", "Assistance par e-mail, réponse rapide"] },
+      { id: "site-mesure", nom: "Site sur mesure", prix: null, mois: null, resume: ["Vous voulez sortir du cadre ?", "Un site 100 % sur mesure", "Prix annoncé avant, sans surprise"], inclus: [], abo: [] },
     ],
     etapes: ["On échange 20 minutes sur votre activité", "On crée votre site, vous validez", "C'est en ligne, et vous gérez tout"],
   },
@@ -32,7 +36,7 @@ export const OFFRES = [
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const prixMin = (o) => o.formules.length ? Math.min(...o.formules.map((f) => f.prix)) : null;
+const prixMin = (o) => { const l = o.formules.map((f) => f.prix).filter((x) => typeof x === "number" && x > 0); return l.length ? Math.min(...l) : null; };
 export const visuel = (o, cls = "") => `<img class="bq-img ${cls}" src="/visuel/photo/offre-${o.cle}.webp?v=${VISUELS_V}" alt="${esc(o.nom)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;bq-ico ${cls}&quot;>${o.ico}</span>'">`;
 
 export const BQ_CSS = `
@@ -199,7 +203,13 @@ const OF_CSS = `
 .ep-opt .p{font:700 16px Figtree,sans-serif;color:#0b1a3f;white-space:nowrap}
 .ep-opt:has(input:checked) .n{color:#d7141a}
 .ep-tot{display:flex;align-items:baseline;gap:12px;margin-top:40px;padding-top:24px;border-top:1px solid #eceef3}
-.ep-tot [hidden]{display:none!important}
+.ep-tot [hidden],.ep [hidden]{display:none!important}
+.ep-fs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.ep-f{position:relative;display:flex;flex-direction:column;gap:6px;border:2px solid #e3e8f3;border-radius:16px;padding:16px 16px 14px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.ep-f input{position:absolute;opacity:0}
+.ep-f .n{font:800 16px Figtree,sans-serif;color:#0b1a3f}.ep-f .p{font:800 20px Figtree,sans-serif;color:#d7141a}.ep-f .p small{font:600 13px Figtree,sans-serif;color:#7a8296}
+.ep-f:has(input:checked){border-color:#d7141a;box-shadow:0 8px 22px rgba(215,20,26,.15)}
+@media (max-width:640px){.ep-fs{grid-template-columns:1fr}}
 .ep-tot .sc{font-size:34px;line-height:1}
 .ep-tot .v{text-align:right}.ep-tot b{font:800 38px/1 Figtree,sans-serif;letter-spacing:-.02em;color:#0b1a3f}.ep-tot small{display:block;font:600 14px Figtree,sans-serif;color:#7a8296;margin-top:4px}
 .ep-act{display:flex;align-items:center;justify-content:flex-end;gap:18px;flex-wrap:wrap;margin-top:22px}
@@ -219,25 +229,28 @@ export function pageOffre(gabarit, cle, origine) {
   if (f) {
     const base = { id: f.id, nom: f.nom, prix: f.prix, mois: f.mois || 0, service: o.slug };
     const opts = (f.options || []).map((x) => `<label class="ep-opt"><input type="checkbox" value='${esc(JSON.stringify({ id: x.id, nom: x.nom, prix: x.prix, mois: x.mois || 0, service: o.slug, option: 1 }))}'><span class="n">${esc(x.nom)}</span><span class="pt"></span><span class="p">${x.prix ? x.prix + " €" : x.mois ? x.mois + " €/mois" : "sur devis"}</span></label>`).join("");
-    corps = `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet"><section class="ep" data-base='${esc(JSON.stringify(base))}'><div class="ep-in">
+    corps = `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet"><section class="ep" data-base='${esc(JSON.stringify(base))}' data-fs='${esc(JSON.stringify(o.formules.map((g) => ({ id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: o.slug }))))}'><div class="ep-in">
 <p class="ep-fil"><a href="/">Accueil</a> › <a href="/#savoir">Nos offres</a> › ${esc(o.nom)}</p>
 <h1>Votre site internet <span class="sc">simplement.</span></h1>
 <p class="ep-acc">${esc(o.accroche)}</p>
-<div class="ep-bloc"><h2 class="sc">La formule à ${f.prix} € comprend :</h2>
-<p class="ep-plus">${(f.resume || f.inclus.slice(0, 3)).map((x) => `<span>${esc(x)}</span>`).join('<i>+</i>')}</p>
-${f.mois ? `<p class="ep-puis">puis ${f.mois} € / mois : ${(f.abo || []).map((x) => esc(x).toLowerCase()).join(", ")}.</p>` : ""}</div>
-${opts ? `<div class="ep-bloc"><h2 class="sc">Les options</h2><div class="ep-opts">${opts}</div></div>` : ""}
+${o.formules.length > 1 ? `<div class="ep-fs">${o.formules.map((g, k) => `<label class="ep-f"><input type="radio" name="ep-f" value="${k}"${k ? "" : " checked"}><span class="n">${esc(g.nom)}</span><span class="p">${g.prix ? g.prix + " €" + (g.mois ? ` <small>+ ${g.mois} €/mois</small>` : "") : "sur devis"}</span></label>`).join("")}</div>` : ""}
+${o.formules.map((g, k) => `<div class="ep-bloc ep-fb"${k ? " hidden" : ""} data-k="${k}"><h2 class="sc">${g.prix ? `La formule à ${g.prix} € comprend :` : "Hors cadre, sur mesure :"}</h2>
+<p class="ep-plus">${(g.resume || g.inclus.slice(0, 3)).map((x) => `<span>${esc(x)}</span>`).join('<i>+</i>')}</p>
+${g.mois ? `<p class="ep-puis">puis ${g.mois} € / mois : ${(g.abo || []).map((x) => esc(x).toLowerCase()).join(", ")}.</p>` : ""}</div>`).join("")}
+${opts ? `<div class="ep-bloc ep-ob"><h2 class="sc">Les options</h2><div class="ep-opts">${opts}</div></div>` : ""}
 <div class="ep-tot"><span class="sc">Total</span><span class="pt"></span><span class="v"><b class="t1">${f.prix} €</b>${f.mois ? `<small class="t2">puis ${f.mois} € / mois</small>` : ""}<small class="t3" hidden>+ options sur devis</small></span></div>
 <div class="ep-act"><button type="button" class="ep-cmd">Commander</button><button type="button" class="ep-pan">ou ajouter au panier</button></div>
 <p class="ep-gar">Prix annoncé avant, sans surprise · Une équipe française · Un seul interlocuteur</p>
 ${f.pas ? `<p class="ep-pas">${esc(f.pas)}</p>` : ""}</div></section>
 ${PANIER_BT}<style>${BQ_CSS}${OF_CSS}</style>${SCRIPT_PANIER}
-<script>(function(){var G=document.querySelector('.ep');if(!G)return;var B=JSON.parse(G.getAttribute('data-base')),cs=G.querySelectorAll('.ep-opt input');
+<script>(function(){var G=document.querySelector('.ep');if(!G)return;var B=JSON.parse(G.getAttribute('data-base')),FS=JSON.parse(G.getAttribute('data-fs')||'[]'),cs=G.querySelectorAll('.ep-opt input');
+G.querySelectorAll('.ep-f input').forEach(function(r){r.onchange=function(){var k=+r.value;B=FS[k];G.querySelectorAll('.ep-fb').forEach(function(b){b.hidden=+b.dataset.k!==k});var ob=G.querySelector('.ep-ob');if(ob)ob.hidden=!B.prix;maj()}});
 function choix(){var l=[B];cs.forEach(function(c){if(c.checked)l.push(JSON.parse(c.value))});return l}
-function maj(){var l=choix(),t=0,m=0,sd=0;l.forEach(function(x){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)sd=1});G.querySelector('.t1').textContent=t+' €';var t2=G.querySelector('.t2');if(t2)t2.textContent='puis '+m+' € / mois';G.querySelector('.t3').hidden=!sd;return{l:l,t:t,m:m}}
+function choix2(){return B.prix?choix():[B]}
+function maj(){var l=choix2(),t=0,m=0,sd=0;l.forEach(function(x){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)sd=1});G.querySelector('.t1').textContent=B.prix?t+' €':'Sur devis';var t2=G.querySelector('.t2');if(t2){t2.hidden=!B.prix;t2.textContent='puis '+m+' € / mois'};G.querySelector('.t3').hidden=!sd||!B.prix;return{l:l,t:t,m:m}}
 function commander(){var r=maj(),msg='Ma commande : '+r.l.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':(x.mois?'':'prix à annoncer'))+(x.mois?' + '+x.mois+' €/mois':'')+')'}).join(', ')+'. Total : à partir de '+r.t+' €'+(r.m?' puis '+r.m+' €/mois':'')+'.';location.href='/contact?service='+encodeURIComponent(B.service)+'&commande=1&message='+encodeURIComponent(msg)}
 cs.forEach(function(c){c.onchange=maj});G.querySelector('.ep-cmd').onclick=commander;
-G.querySelector('.ep-pan').onclick=function(){choix().forEach(function(x){kkPanier.ajouter(x)});location.href='/panier'};maj()})();</script>`;
+G.querySelector('.ep-pan').onclick=function(){choix2().forEach(function(x){kkPanier.ajouter(x)});location.href='/panier'};maj()})();</script>`;
   } else {
     corps = `<section class="cf"><div class="cf-in"><p class="cf-fil"><a href="/">Accueil</a> › <a href="/#savoir">Nos offres</a> › ${esc(o.nom)}</p>
 <div class="cf-tete"><div><h1>${esc(o.nom)}</h1><p>${esc(o.accroche)}</p></div></div>
