@@ -97,11 +97,11 @@ const piedDePage = () => `<footer class="bas"><div class="wrap"><div class="cols
 <nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">Controlator</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowimmo.fr/">Yellow Immo</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
 <div class="copy">© 2026 Kokoricool · une marque Meddley · Agence de communication 100 % française, basée à Vendôme (Loir-et-Cher).</div></div></footer>`;
 
-export function gabarit({ titre, description, chemin, corps, origine, ld }) {
+export function gabarit({ titre, description, chemin, corps, origine, ld, image }) {
   const url = origine + chemin;
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titre)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(url)}">
-<meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">${image ? `<meta property="og:image" content="${esc(origine + image)}"><meta name="twitter:card" content="summary_large_image">` : ""}
 <link rel="icon" href="/img/pin.webp"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800;900&family=Inter:wght@400;600;700&family=Roboto+Condensed:wght@700;800&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <style>${CSS}</style>${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body>
 <header class="top hd"><div class="hd-in">${chemin !== "/" ? `<button type="button" class="retour" aria-label="Revenir à la page précédente" onclick="if(history.length>1&&document.referrer.indexOf(location.host)>-1)history.back();else location.href='/'">←</button>` : ""}<a class="hd-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="hd-base">Agence de com' &amp; Marketing</span></a>
@@ -134,7 +134,7 @@ fetch('/api/cocorico',{method:'POST'}).catch(function(){});},true);})();</script
 
 const ORG = (origine) => ({ "@context": "https://schema.org", "@type": "ProfessionalService", name: "Kokoricool", url: origine, logo: origine + "/img/pin.webp", address: { "@type": "PostalAddress", streetAddress: "55 faubourg Chartrain", postalCode: "41100", addressLocality: "Vendôme", addressCountry: "FR" }, areaServed: "FR", description: "Agence de communication taquine, pro et 100 % française : sites internet, référencement, visuels, réseaux sociaux, publicité, e-mailing, SMS et automatisation." });
 const carteArt = (a) => `<a class="art" href="/blog/${a.slug}">${visuel(a)}<h3>${esc(a.titre)}</h3><p>${esc(a.chapo || "")}</p></a>`;
-export const visuel = (a) => (a.image && String(a.image).startsWith("art/blog2-") ? `<div class="vis2"><img src="/visuel/${esc(a.image)}" alt="" loading="lazy"></div>` : "");
+export const visuel = () => ""; // Karl, 29/11/2026 : « ça dégage les visuels des blog actu » : plus aucune image sur le blog
 export const CAT_NOM = { site: "Sites internet", seo: "Référencement", visuel: "Visuels", reseaux: "Réseaux sociaux", pub: "Publicité", emailing: "E-mailing", sms: "SMS", auto: "Automatisation", actu: "Actu marketing", conseils: "Conseils", ville: "Ma ville" };
 
 export async function pageAccueil(env, origine) {
@@ -375,7 +375,7 @@ export function pageContact(origine, q) {
   // Contact « on discute avec le chien » (Karl, 29/11/2026 : « un super formulaire bien plus atypique, original ; on arrive direct sur le contact »)
   const pre = esc(q.get("message") || "");
   const corps = `<section class="ch"><div class="ch-in"><h1 class="ch-h1">Contact Kokoricool</h1>
-<div class="ch-fil" id="ch-fil" aria-live="polite"></div>
+<div class="ch-pg"><span id="ch-et">Étape 1 sur 6</span><i><b id="ch-bar"></b></i><span>⏱ 1 min</span></div><div class="ch-fil" id="ch-fil" aria-live="polite"></div>
 <div class="ch-zone" id="ch-zone"></div></div></section>
 <style>
 .ch{min-height:calc(100vh - 80px);background:#f6f7fb;padding:26px 0 120px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
@@ -397,32 +397,36 @@ export function pageContact(origine, q) {
 .ch-pas{margin-top:10px;border:0;background:none;cursor:pointer;font:700 14px Figtree,sans-serif;color:#7a8296;text-decoration:underline}
 .ch-chips{display:flex;flex-wrap:wrap;gap:10px}
 .ch-chips button{border:2.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 16px Figtree,sans-serif;padding:11px 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
-.ch-chips button:hover{background:#0b1a3f;color:#fff;transform:translateY(-2px)}
+.ch-chips button:hover{transform:translateY(-2px)}.ch-chips button.pris{background:#0b1a3f;color:#fff}.ch-chips button.pris:before{content:'✓ '}
+.ch-val{margin-top:14px;border:0;cursor:pointer;background:#e8141c;color:#fff;font:800 16px Figtree,sans-serif;padding:13px 22px;border-radius:999px;box-shadow:0 8px 18px rgba(215,20,26,.3)}.ch-val:disabled{opacity:.35;cursor:default;box-shadow:none}.ch-aide{margin:8px 0 0;font:600 13px Figtree,sans-serif;color:#7a8296}
+.ch-pg{position:sticky;top:86px;z-index:5;display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:10px 0;background:#f6f7fb;font:800 13px Figtree,sans-serif;color:#5b6478}.ch-pg i{flex:1;height:6px;border-radius:6px;background:#e3e7f0;overflow:hidden}.ch-pg b{display:block;height:100%;width:0;background:#e8141c;border-radius:6px;transition:width .4s}
+@media (max-width:1150px){.ch-pg{top:72px}}
 .ch-fin{display:flex;flex-wrap:wrap;gap:12px}
 .ch-fin a{display:inline-block;text-decoration:none;font:800 16px Figtree,sans-serif;padding:13px 22px;border-radius:999px;background:#e8141c;color:#fff}.ch-fin a+a{background:#fff;color:#0b1a3f;border:2.5px solid #0b1a3f}
 .ch-rgpd{margin-top:12px;font:600 12.5px Figtree,sans-serif;color:#9aa3b5}
 @media (max-width:600px){.ch-av{width:46px;height:46px}.ch-b{font-size:16px;max-width:86%}}
 </style>
 <script>(function(){var F=document.getElementById('ch-fil'),Z=document.getElementById('ch-zone'),D={},PRE=${JSON.stringify(q.get("message") || "")},CAT=${JSON.stringify(q.get("service") || "")};
+var ETAPE=0;function etape(){ETAPE++;document.getElementById('ch-et').textContent=ETAPE>6?'C\u2019est envoyé !':'Étape '+ETAPE+' sur 6';document.getElementById('ch-bar').style.width=Math.min(100,(ETAPE-1)/6*100)+'%'}
 var P=['chien-f1','chien-f6','chien-f4','chien-f7','chien-f3','chien-f9','chien-f8'],pi=0;
 function av(){return '/visuel/photo/'+P[(pi++)%P.length]+'.webp?v=1'}
 function dit(t,cb){var l=document.createElement('div');l.className='ch-l';var a=document.createElement('span');a.className='ch-av';a.style.backgroundImage='url('+av()+')';var b=document.createElement('div');b.className='ch-b';b.innerHTML='<span class="ch-tape"><i></i><i></i><i></i></span>';l.appendChild(a);l.appendChild(b);F.appendChild(l);bas();
-setTimeout(function(){b.textContent=t;bas();cb&&cb()},650)}
+setTimeout(function(){b.textContent=t;bas();cb&&cb()},420)}
 function moi(t){var l=document.createElement('div');l.className='ch-l moi';var b=document.createElement('div');b.className='ch-b';b.textContent=t;l.appendChild(b);F.appendChild(l);bas()}
 function bas(){var r=Z.getBoundingClientRect();if(r.bottom>innerHeight-100||r.top<80)window.scrollBy({top:r.bottom-innerHeight+150,behavior:'smooth'})}
-function champ(o,cb){Z.innerHTML='';var f=document.createElement('form');f.className='ch-f';var i=document.createElement(o.multi?'textarea':'input');if(o.multi)i.rows=3;else i.type=o.type||'text';i.placeholder=o.ph;i.maxLength=o.max||100;if(o.val)i.value=o.val;if(o.req)i.required=true;if(o.pattern)i.pattern=o.pattern;i.name=o.nom;i.autocomplete=o.ac||'on';
+function champ(o,cb){etape();Z.innerHTML='';var f=document.createElement('form');f.className='ch-f';var i=document.createElement(o.multi?'textarea':'input');if(o.multi)i.rows=3;else i.type=o.type||'text';i.placeholder=o.ph;i.maxLength=o.max||100;if(o.val)i.value=o.val;if(o.req)i.required=true;if(o.pattern)i.pattern=o.pattern;i.name=o.nom;i.autocomplete=o.ac||'on';
 var ok=document.createElement('button');ok.className='ch-ok';ok.type='submit';ok.setAttribute('aria-label','Valider');ok.textContent='→';f.appendChild(i);f.appendChild(ok);Z.appendChild(f);
 if(o.pas){var p=document.createElement('button');p.type='button';p.className='ch-pas';p.textContent=o.pas;p.onclick=function(){Z.innerHTML='';moi('(je passe)');cb('')};Z.appendChild(p)}
 f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(!v&&o.req)return;Z.innerHTML='';moi(v||'(je passe)');cb(v)};setTimeout(function(){i.focus({preventScroll:true});bas()},60)}
-function choix(l,cb){Z.innerHTML='';var c=document.createElement('div');c.className='ch-chips';l.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){Z.innerHTML='';moi(t);cb(t)};c.appendChild(b)});Z.appendChild(c);setTimeout(bas,60)}
-dit("Salut ! Moi, c'est le chien de Kokoricool. 🐾",function(){dit("Et toi, c'est quoi ton petit nom ?",function(){champ({nom:'nom',ph:'Ton prénom',req:true,max:80,ac:'given-name'},function(v){D.nom=v;
+function choix(l,cb){etape();Z.innerHTML='';var c=document.createElement('div');c.className='ch-chips';var pris=[];l.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){var k=pris.indexOf(t);if(k>-1){pris.splice(k,1);b.classList.remove('pris')}else{pris.push(t);b.classList.add('pris')}v.disabled=!pris.length};c.appendChild(b)});Z.appendChild(c);var v=document.createElement('button');v.type='button';v.className='ch-val';v.disabled=true;v.textContent='C\u2019est tout bon →';v.onclick=function(){Z.innerHTML='';var r=pris.join(', ');moi(r);cb(r)};Z.appendChild(v);var a=document.createElement('p');a.className='ch-aide';a.textContent='Plusieurs choix possibles.';Z.appendChild(a);setTimeout(bas,60)}
+dit("Salut ! Moi, c'est le chien de Kokoricool. 🐾 6 petites questions et Karl (un vrai humain, promis) te rappelle.",function(){dit("Et toi, c'est quoi ton petit nom ?",function(){champ({nom:'nom',ph:'Ton prénom',req:true,max:80,ac:'given-name'},function(v){D.nom=v;
 dit("Enchanté "+v+" ! Tu bosses dans quelle boîte ?",function(){champ({nom:'entreprise',ph:'Le nom de ton entreprise',max:100,ac:'organization',pas:'Je préfère ne pas dire'},function(v){D.entreprise=v;
-dit("On fait quoi pour toi ?",function(){choix(['Un site internet','Être trouvé sur Google','De la pub / les réseaux','Une campagne atypique','Fidéliser mes clients','Autre chose'],function(v){D.service=v;
+dit("On fait quoi pour toi ? Coche tout ce qui te tente.",function(){choix(['Un site internet','Être trouvé sur Google','De la pub / les réseaux','Une campagne atypique','Fidéliser mes clients','Autre chose'],function(v){D.service=v;
 dit(PRE?"J'ai déjà noté ta commande, tu veux ajouter un mot ?":"Raconte-moi ton projet en deux mots.",function(){champ({nom:'message',ph:'Ton projet…',multi:true,max:2000,val:PRE,pas:'On en parlera au téléphone'},function(v){D.message=v;
 dit("Top ! Ton numéro, pour que Karl te rappelle ?",function(){champ({nom:'tel',type:'tel',ph:'06 12 34 56 78',req:true,max:30,pattern:'[0-9 +.()-]{8,}',ac:'tel'},function(v){D.tel=v;
 dit("Et ton e-mail ? (facultatif)",function(){champ({nom:'email',type:'email',ph:'toi@exemple.fr',max:120,ac:'email',pas:'Pas besoin'},function(v){D.email=v;envoi()})})})})})})})})})})})})});
 function envoi(){dit("J'envoie ça à Karl…",function(){fetch('/api/rappel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nom:D.nom,entreprise:D.entreprise,tel:D.tel,email:D.email,service:'Contact : '+D.service,message:D.message,creneau:''})}).then(function(r){if(!r.ok)throw 0;
-dit("C'est dans la boîte ! Karl te rappelle très vite. Prix annoncé avant, promis. 😎",function(){Z.innerHTML='<div class="ch-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div><p class="ch-rgpd">Tes infos servent uniquement à te répondre. Jamais revendues.</p>'})}).catch(function(){dit("Oups, ça n'est pas parti… Vérifie ton numéro et on recommence !",function(){champ({nom:'tel',type:'tel',ph:'06 12 34 56 78',req:true,max:30,pattern:'[0-9 +.()-]{8,}'},function(v){D.tel=v;envoi()})})})})}
+etape();document.getElementById('ch-bar').style.width='100%';dit("C'est dans la boîte ! Karl te rappelle très vite. Prix annoncé avant, promis. 😎",function(){Z.innerHTML='<div class="ch-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div><p class="ch-rgpd">Tes infos servent uniquement à te répondre. Jamais revendues.</p>'})}).catch(function(){dit("Oups, ça n'est pas parti… Vérifie ton numéro et on recommence !",function(){champ({nom:'tel',type:'tel',ph:'06 12 34 56 78',req:true,max:30,pattern:'[0-9 +.()-]{8,}'},function(v){D.tel=v;envoi()})})})})}
 })();</script>`;
   return gabarit({ titre: "Contact · Kokoricool, agence de communication", description: "Contactez Kokoricool, agence de communication 100 % française : on vous rappelle gratuitement pour votre site, votre référencement, vos réseaux sociaux ou vos campagnes.", chemin: "/contact", corps, origine });
 }
@@ -473,7 +477,6 @@ async function publierBlog(env, ia, source) {
   const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, publie_le, motcles) VALUES ('blog',?,?,?,?,?,?,?,'publie','robot:blog', datetime('now'), ?)")
     .bind(slug, source ? "actu" : rub, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 12000), source ? source.nom : null, source ? source.lien : null, String(ia.motcles || "").slice(0, 200)).run();
   const a = { id: ins.meta.last_row_id, titre: ia.titre, motcles: ia.motcles };
-  const img = await imageBlog(env, a); if (img) await env.DB.prepare("UPDATE articles SET image = ? WHERE id = ?").bind(img, a.id).run();
   return a.id;
 }
 const nettoieB = (t) => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
@@ -533,7 +536,6 @@ async function blogActu(env) {
 }
 // 3 articles par jour (Karl, 29/11/2026) : un conseil, une actu du marketing, un article « ville + métier ». Un seul par passage du robot (toutes les heures).
 export async function robotBlog(env, force = false) {
-  for (const x of (await env.DB.prepare("SELECT id, titre, motcles FROM articles WHERE ville = 'blog' AND statut = 'publie' AND (image IS NULL OR image NOT LIKE 'art/blog2-%') ORDER BY publie_le DESC LIMIT 2").all()).results) { const k = await imageBlog(env, x); if (k) await env.DB.prepare("UPDATE articles SET image = ? WHERE id = ?").bind(k, x.id).run(); }
   const jour = new Date().toISOString().slice(0, 10);
   const t = (await env.DB.prepare("SELECT rubrique FROM articles WHERE ville = 'blog' AND origine = 'robot:blog' AND publie_le >= date('now')").all()).results.map((x) => x.rubrique);
   if (!force && t.length >= 3) return { n: 0, raison: "déjà 3 aujourd'hui" };
