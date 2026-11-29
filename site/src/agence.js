@@ -135,27 +135,36 @@ export async function pageAccueil(env, origine) {
 <div class="i2-logo">${LOGO}</div><p class="i2-base">La boîte de <b>kom</b> française <span>atypique</span>&nbsp;!</p></div></div>
 <style>
 #intro{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity .7s,visibility .7s}
-#intro.fini{opacity:0;visibility:hidden}
+#intro.fini{visibility:hidden;transition:visibility 0s 1.1s}
+#intro:after{content:"";position:absolute;inset:0;background:#d7141a;transform:translateX(-101%);z-index:8;pointer-events:none}
+#intro.sort:after{animation:i2-rideau 1.1s cubic-bezier(.7,0,.25,1) forwards}
+@keyframes i2-rideau{0%{transform:translateX(-101%)}45%,55%{transform:translateX(0)}100%{transform:translateX(101%)}}
+#intro.sort .i2-chien{animation:i2-saut .6s cubic-bezier(.5,-0.4,.8,.6) forwards}
+@keyframes i2-saut{to{transform:translate(60vw,-40vh) rotate(25deg) scale(.6)}}
+#intro.sort .i2{animation:i2-cache .1s .5s forwards}@keyframes i2-cache{to{opacity:0}}
+#intro.sort{background:transparent;transition:background 0s .55s}
 #intro-passer{position:absolute;top:16px;right:16px;z-index:9;border:0;background:rgba(255,255,255,.92);color:#0b2a8a;font:800 14px Figtree,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .i2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:20px;text-align:center}
-.i2-chien{width:min(42vh,78vw);aspect-ratio:716/690;animation:i2-arrive 1.3s cubic-bezier(.2,1.3,.4,1) both}
+.i2-chien{width:min(58vh,92vw);aspect-ratio:716/690;animation:i2-arrive 1.3s cubic-bezier(.2,1.3,.4,1) both}
 .i2-chien img{width:100%;height:100%;display:block;mix-blend-mode:multiply;-webkit-mask:radial-gradient(closest-side,#000 82%,transparent 100%);mask:radial-gradient(closest-side,#000 82%,transparent 100%);animation:i2-hop .8s 1.3s ease-in-out infinite}
 @keyframes i2-arrive{0%{transform:translateX(-80vw) rotate(-25deg)}55%{transform:translateX(4vw) rotate(8deg)}75%{transform:translateX(-1.5vw) rotate(-3deg)}100%{transform:none}}
 @keyframes i2-hop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-4deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-10px) rotate(4deg)}}
-.i2-sol{width:min(30vh,56vw);height:14px;margin-top:-10px;border-radius:50%;background:radial-gradient(closest-side,rgba(11,26,63,.18),transparent);animation:i2-ombre .8s 1.3s ease-in-out infinite,i2-fade .6s .8s both}
+.i2-sol{width:min(40vh,64vw);height:14px;margin-top:-10px;border-radius:50%;background:radial-gradient(closest-side,rgba(11,26,63,.18),transparent);animation:i2-ombre .8s 1.3s ease-in-out infinite,i2-fade .6s .8s both}
 @keyframes i2-ombre{25%,75%{transform:scaleX(.8);opacity:.7}}
-.i2-logo{margin-top:2vh;opacity:0;animation:i2-pop .8s 1.4s cubic-bezier(.2,1.6,.4,1) both}
-.i2-logo .lk{font-size:clamp(54px,9vw,130px)}
+.i2-logo{margin-top:.5vh;opacity:0;animation:i2-pop .8s 1.4s cubic-bezier(.2,1.6,.4,1) both}
+.i2-logo .lk{font-size:clamp(48px,min(8vw,11vh),120px)}
 @keyframes i2-pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}100%{opacity:1;transform:none}}
 .i2-base{margin:1.4vh 0 0;font:800 clamp(18px,2.4vw,34px)/1.2 Figtree,sans-serif;color:#0b1a3f;animation:i2-fade .7s 2.1s both}
-.i2-base b{color:#d7141a}.i2-base span{font:700 1.25em Caveat,cursive;color:#d7141a;display:inline-block;transform:rotate(-4deg)}
+.i2-base b{color:#d7141a}.i2-base span{position:relative;font:700 1.25em Caveat,cursive;color:#d7141a;display:inline-block;transform:rotate(-4deg)}
+.i2-base span:after{content:"";position:absolute;left:-4%;right:-4%;bottom:-.05em;height:.16em;border-radius:99px;background:#d7141a;transform:scaleX(0);transform-origin:left;animation:i2-trait .6s 2.7s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes i2-trait{to{transform:scaleX(1) rotate(-2deg)}}
 @keyframes i2-fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 body.entree .mz,body.entree .k8n{animation:i2-fade .8s both}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <script>(function(){var i=document.getElementById('intro');var vu=false;try{vu=sessionStorage.getItem('kk_intro')}catch(e){}
-var T=[];function fin(){T.forEach(clearTimeout);i.classList.add('fini');document.documentElement.style.overflow='';document.body.classList.add('entree');try{sessionStorage.setItem('kk_intro','1')}catch(e){}setTimeout(function(){i.remove()},800)}
+var T=[];function fin(){T.forEach(clearTimeout);if(i.classList.contains('sort'))return;i.classList.add('sort');setTimeout(function(){i.classList.add('fini')},50);document.documentElement.style.overflow='';document.body.classList.add('entree');try{sessionStorage.setItem('kk_intro','1')}catch(e){}setTimeout(function(){i.remove()},1200)}
 if(vu){i.remove();return}document.documentElement.style.overflow='hidden';document.getElementById('intro-passer').onclick=fin;T.push(setTimeout(fin,5600));})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
