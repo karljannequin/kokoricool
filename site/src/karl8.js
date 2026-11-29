@@ -80,7 +80,7 @@ export function karl8Corps(accueil = false, icones = false) {
   suite = suite.replace(/<section class="k6m" id="metiers">[\s\S]*?<\/section>/, "");
   return `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <div class="k8n"><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Agence de com' &amp; Marketing</span></a></div>
-<nav><a class="on" href="/">Accueil</a><a href="#nos-metiers">Nos services</a><a href="#nos-metiers">Nos offres</a><a href="/#realisations">Réalisations</a><a href="/contact">Contact</a><a class="bq-panier" href="/panier">${CADDIE}<span class="k8-cl">Commander</span><span class="k8-cl2">en ligne</span><em>0</em></a></nav></div></div>
+<nav><a class="on" href="/">Accueil</a><a href="#nos-metiers">Nos services</a><a href="/offre/site">Nos offres</a><a href="/realisations">Réalisations</a><a href="/blog">Actu &amp; Blog</a><a href="/contact">Contact</a><a class="bq-panier" href="/panier">${CADDIE}<span class="k8-cl">Commander</span><span class="k8-cl2">en ligne</span><em>0</em></a></nav></div></div>
 
 
 
