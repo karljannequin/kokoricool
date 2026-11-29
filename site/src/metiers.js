@@ -7,7 +7,7 @@ const I = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="#e8141c" stroke-w
 const A = (id, nom, prix, mois) => ({ id, nom, prix, mois, service: id });
 export const METIERS = [
   { k: "site", c: "Vitrine ou boutique en ligne", f: "Création web", g: 1, t: "Création de sites internet", p: "Site vitrine, e-commerce, réservation, commande en ligne…", prix: "dès 490 € HT",
-    pts: ["Page d’accueil, formulaire de contact et 3 pages à vos couleurs : 490 €", "Avec commande en ligne et back-office : 790 €", "Puis 29 € / mois (hébergement, maintenance, mises à jour) ; sur mesure : sur devis"], art: A("site-classique", "Site classique", 490, 29),
+    pts: ["Page d’accueil, formulaire de contact et 3 pages à vos couleurs : 490 €", "Avec commande en ligne et back-office : 990 € + 49 € / mois, zéro commission sur vos ventes", "Puis 29 € / mois (hébergement, maintenance, mises à jour) ; sur mesure : sur devis"], art: A("site-classique", "Site classique", 490, 29),
     i: I('<rect x="4" y="5" width="24" height="16" rx="2"/><path d="M12 27h8M16 21v6"/>') },
   { k: "seo", c: "Gagnez en visibilité sur Google", f: "Visibilité", g: 1, t: "Référencement Google & IA", p: "Soyez visible sur Google, Google Maps et sur les nouvelles recherches IA.", prix: "dès 99 € HT / mois",
     pts: ["Des pages par ville et par service", "Votre fiche Google soignée", "Présent aussi dans les réponses des assistants IA"], art: A("seo", "Référencement Google & IA", 0, 99),
@@ -15,8 +15,8 @@ export const METIERS = [
   { k: "articles", c: "Des articles qui tombent tout seuls", f: "Visibilité", g: 1, t: "Blog & articles SEO automatisés", p: "Publication régulière d'articles (actu, conseils, agenda, vie locale…) pour booster votre référencement.", prix: "dès 49 € HT / mois",
     pts: ["De vrais articles publiés régulièrement sur votre site", "Actu, agenda, conseils et vie locale de votre ville", "Plus de visites venues de Google, mois après mois"], art: A("articles", "Blog & articles SEO automatisés", 0, 49),
     i: I('<rect x="4" y="5" width="24" height="22" rx="2"/><path d="M8 10h16M8 15h7M8 19h7M8 23h7"/><rect x="18" y="14" width="6" height="9"/>') },
-  { k: "pub", c: "Facebook, Instagram et Google : 2 publications par mois", f: "Publicité", g: 1, t: "Campagne multicanal", p: "Forfait de deux publications par mois, prêtes à l'emploi, pour Facebook, Instagram et votre fiche Google.", prix: "29,90 € HT / mois",
-    pts: ["2 publications par mois : visuel + texte, à vos couleurs", "Pour Facebook, Instagram et votre fiche Google", "Prêtes à publier : on vous les envoie, vous publiez en 1 clic"], art: A("pub", "Campagne multicanal (2 publications / mois)", 0, 29.9),
+  { k: "pub", c: "Facebook, Instagram et Google : 2 publications par mois", f: "Publicité", g: 1, t: "Campagne multicanal", p: "Forfait de deux publications par mois, prêtes à l'emploi, pour Facebook, Instagram et votre fiche Google.", prix: "49 € HT / mois",
+    pts: ["2 publications par mois : visuel + texte, à vos couleurs", "Pour Facebook, Instagram et votre fiche Google", "Prêtes à publier : on vous les envoie, vous publiez en 1 clic"], art: A("pub", "Campagne multicanal (2 publications / mois)", 0, 49),
     i: I('<path d="M4 13v6h4l11 7V6L8 13z"/><path d="M23 11a6 6 0 0 1 0 10M26 8a10 10 0 0 1 0 16M8 19l2 7h4l-2-7"/>') },
   { k: "atypique", c: "Des idées qui font parler de vous", f: "Atypique", g: 1, t: "Campagnes publicitaires originales & atypiques", p: "Opérations événementielles, lancements décalés, animations en point de vente, idées sur-mesure…", prix: "sur devis",
     pts: ["Ouvertures de commerces et lancements de produits", "Opérations qui font parler de vous", "Animations en boutique, idées sur-mesure"], art: A("atypique", "Campagnes originales & atypiques", 0, 0),

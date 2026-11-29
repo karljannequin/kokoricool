@@ -250,7 +250,7 @@ export default {
 > Kokoricool est une agence de communication et de marketing 100 % française, « la boîte de kom française atypique », basée à Vendôme (Loir-et-Cher, 41100). Elle travaille pour les commerçants, artisans, TPE, PME et franchises partout en France, avec un ton décalé et des prix annoncés à l'avance.
 
 ## Ce que fait Kokoricool
-- Création de sites internet : site classique 490 € HT puis 29 € HT / mois (accueil, formulaire de contact, 3 pages) ; site avec commande en ligne et back-office 790 € HT puis 29 € HT / mois ; site sur mesure sur devis.
+- Création de sites internet : site classique 490 € HT puis 29 € HT / mois (accueil, formulaire de contact, 3 pages) ; site avec commande en ligne et back-office 990 € HT puis 49 € HT / mois, sans commission sur les ventes ; site sur mesure sur devis à partir de 1 500 € HT.
 - Référencement Google et visibilité dans les assistants IA, fiche Google, avis clients (e-réputation).
 - Blog et articles SEO publiés automatiquement.
 - Publicité et réseaux sociaux (Facebook, Instagram, Google).
