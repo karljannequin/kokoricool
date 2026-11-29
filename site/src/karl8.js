@@ -69,12 +69,12 @@ header.top{display:none}
 `;
 const CSS_BAS = `.k8q{background:#fff;padding:56px 0 30px;font-family:Figtree,sans-serif}.k8q-in{max-width:1280px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:repeat(4,1fr)}.k8q a{display:grid;grid-template-columns:52px 1fr;gap:2px 12px;padding:0 26px;border-left:2px solid #e8141c;text-decoration:none;color:#0b1a3f}.k8q a:first-child{border-left:0;padding-left:0}.k8q svg{grid-row:span 2;width:50px;height:50px;fill:none;stroke:#e8141c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.k8q b{font:800 21px Figtree,sans-serif;color:#0b2a8a;align-self:end}.k8q span{align-self:start}.k8q span{font:500 15.5px/1.45 Figtree,sans-serif}.k8q strong{font-weight:800}@media (max-width:1150px){.k8q-in{grid-template-columns:1fr 1fr;gap:26px 0}.k8q a:nth-child(3){border-left:0;padding-left:0}}@media (max-width:560px){.k8q-in{grid-template-columns:1fr}.k8q a{border-left:0;padding:0}}.k7m{padding-top:50px}.k7m-t{justify-content:center}.k7m h2{font:italic 900 clamp(28px,3vw,46px)/1.1 Figtree,sans-serif;letter-spacing:-.02em}.k7m h2 u{text-decoration:none;background:linear-gradient(transparent 86%,#e8141c 86% 96%,transparent 96%)}.k7m-g{gap:26px;margin-top:34px}.k7c span{display:none}.k7c b{flex-direction:column;font-style:normal;font-weight:800;padding:16px 10px 4px}.k7c b:after{content:"";display:block;width:70px;height:4px;border-radius:4px;background:#e8141c;margin:10px auto 18px;transform:rotate(-2deg)}@media (max-width:1000px){.k7m-g{gap:14px}.k7m h2{text-align:center;justify-content:center}}`;
 
-export function karl8Corps(accueil = false) {
+export function karl8Corps(accueil = false, icones = false) {
   const T = accueil ? "h1" : "h2";
   const bas = karl6Corps(false, "sourire");
   let suite = bas.slice(bas.indexOf('<section class="k7m"'));
   suite = suite.replace(/<h2>(.*?)Nos métiers(.*?)<\/h2><p>.*?<\/p>/, '<h2>$1Nos services pour <u>développer</u> votre activité$2</h2>');
-  suite = suite.replace(/<section class="k7m" id="nos-metiers">[\s\S]*?<\/div><\/div><\/section>/, metiersCorps());
+  suite = suite.replace(/<section class="k7m" id="nos-metiers">[\s\S]*?<\/div><\/div><\/section>/, () => metiersCorps(icones));
   suite = suite.replace(/<section class="k6s" id="nos-services">[\s\S]*?<\/div><\/section>/, "");
   suite = suite.replace(/<section class="k6b" id="qui">[\s\S]*?<\/div><\/section>/, "");
   suite = suite.replace(/<section class="k6m" id="metiers">[\s\S]*?<\/section>/, "");

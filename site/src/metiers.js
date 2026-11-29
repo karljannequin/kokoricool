@@ -47,6 +47,11 @@ export const FAMILLES = [
 ];
 
 const CSS = `
+.mz-icones .mz-c{grid-template-columns:58px 1fr!important;min-height:0!important;padding:16px 14px!important}
+.mz-ic{width:58px;height:58px;border-radius:50%;background:#fff1f1;display:grid;place-items:center;transition:background .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.mz-ic svg{width:30px;height:30px}
+.mz-icones .mz-c:hover .mz-ic{background:#e8141c;transform:rotate(-8deg) scale(1.06)}.mz-icones .mz-c:hover .mz-ic svg *{stroke:#fff}
+.mz-icones .mz-tx{border-left:0;margin-left:14px;padding-left:0}
 .mz-tete{justify-content:center}
 .mt h2.mz-h{margin:0;text-align:center}.mt h2.mz-h:before{display:none}
 .mz-h1{display:block;font:italic 900 clamp(26px,3vw,46px)/1 Figtree,sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#0b1a3f}
@@ -205,7 +210,7 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.js-mt .mt-c,.js-mt .mt-c *,.js-mt .mtf-c,.js-mt .mt-tete,.js-mt .mt-fin{transition:none!important;animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important}}
 `;
 
-export function metiersCorps() {
+export function metiersCorps(icones = false) {
   const brosse = `<svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#e8141c" d="M14 34 C90 18 220 22 320 14 C420 8 500 10 584 6 L574 24 L594 34 L576 46 L592 58 L570 66 L588 80 L566 90 L580 100 C480 106 380 102 290 108 C190 114 100 106 22 110 L34 98 L10 90 L28 80 L6 70 L26 60 L4 50 L24 44 Z"/></svg>`;
   const caddie = '<svg viewBox="0 0 24 24"><path d="M2 3h3l2.5 12h11l2.5-8H7"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>';
   const tel = '<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>';
@@ -215,8 +220,8 @@ export function metiersCorps() {
   const grands = METIERS.map((m, n) => [m, n]).filter(([m]) => m.g), petits = METIERS.map((m, n) => [m, n]).filter(([m]) => !m.g);
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
 
-<div class="mz"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien.webp?v=1" alt="La mascotte Kokoricool en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner, le président de la République a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
-<div class="mz-d">${METIERS.map((m, n) => `<button type="button" class="mt-c mz-c" data-n="${n}"><span class="mz-img"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span><span class="mz-tx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span><i class="mz-fl">→</i></button>`).join("")}</div></div>
+<div class="mz${icones ? " mz-icones" : ""}"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien.webp?v=1" alt="La mascotte Kokoricool en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner, le président de la République a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
+<div class="mz-d">${METIERS.map((m, n) => `<button type="button" class="mt-c mz-c" data-n="${n}">${icones ? `<span class="mz-ic">${m.i}</span>` : `<span class="mz-img"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span>`}<span class="mz-tx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span><i class="mz-fl">→</i></button>`).join("")}</div></div>
 <div class="mt-fin"><div class="mt-q">${brosse}Besoin d'une communication<br>qui sort du lot&nbsp;?</div><svg class="mt-fl" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 30 C30 6 56 6 80 22" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round"/><path d="M70 12 L82 23 L68 28" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="mt-bt" data-rappel="Projet de communication">${tel}Être rappelé gratuitement</button></div>
 </div></section>
 
