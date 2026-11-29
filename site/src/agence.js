@@ -130,7 +130,7 @@ export async function pageAccueil(env, origine) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
   const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
   const MEGA = LOGO_DETAILS.hautparleur;
-  const corps = `<div id="intro" aria-hidden="true"><div class="i2"><div class="i2-chien" role="button" tabindex="0" aria-label="Le chien Kokoricool : touchez-le !"><img src="/visuel/photo/chien-danse.webp?v=1" alt=""><span class="i2-bul" hidden></span><svg class="i2-pipi" viewBox="0 0 200 120" aria-hidden="true"><path class="jet" d="M8 30 C60 0 120 10 150 92" fill="none" stroke="#ffd21f" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 10"/><g class="gouttes" fill="#ffd21f"><circle cx="150" cy="100" r="5"/><circle cx="162" cy="94" r="3.5"/><circle cx="140" cy="96" r="3"/><circle cx="170" cy="104" r="2.5"/></g><text x="104" y="18" font-family="Caveat,cursive" font-weight="700" font-size="26" fill="#0b2a8a">pssshhh</text></svg></div><div class="i2-sol"></div>
+  const corps = `<div id="intro" aria-hidden="true"><div class="i2"><div class="i2-chien" role="button" tabindex="0" aria-label="Le chien Kokoricool : touchez-le !"><img src="/visuel/photo/chien-danse.webp?v=1" alt=""><span class="i2-bul" hidden></span><svg class="i2-pipi" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="pj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe46b"/><stop offset=".6" stop-color="#f7c400"/><stop offset="1" stop-color="#e8ad00"/></linearGradient></defs><path class="jet-o" d="M8 30 C60 2 118 8 148 96" fill="none" stroke="rgba(232,173,0,.35)" stroke-width="9" stroke-linecap="round"/><path class="jet" d="M8 30 C60 2 118 8 148 96" fill="none" stroke="url(#pj)" stroke-width="5" stroke-linecap="round"/><path class="jet-r" d="M14 26 C60 2 112 8 140 80" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="6 14"/><g class="gouttes" fill="#f7c400"><circle cx="150" cy="100" r="4"/><circle cx="160" cy="95" r="3"/><circle cx="141" cy="97" r="2.6"/><circle cx="168" cy="102" r="2"/><circle cx="146" cy="92" r="2"/></g></svg></div><div class="i2-sol"></div>
 <div class="i2-logo">${LOGO}</div><p class="i2-base">La boîte de <b>kom</b> française <span>atypique</span>&nbsp;!</p><button id="intro-passer" type="button">Accéder au site <i>→</i></button><p class="i2-aide">Psst… touchez le chien !</p></div></div>
 <style>
 #intro{position:fixed;inset:0;z-index:100;background:#fff;overflow:hidden;transition:opacity .7s,visibility .7s}
@@ -150,16 +150,19 @@ export async function pageAccueil(env, origine) {
 .i2-chien.arrete img{animation:none}
 .i2-bul{position:absolute;right:-2%;top:6%;z-index:3;background:#fff;color:#0b1a3f;font:900 clamp(15px,2.2vh,22px)/1.15 Figtree,sans-serif;padding:10px 16px;border-radius:18px 18px 18px 4px;box-shadow:0 10px 26px rgba(11,26,63,.18);border:2.5px solid #0b1a3f;white-space:nowrap;pointer-events:none}
 .i2-bul.on{animation:i2-bul .45s cubic-bezier(.2,1.8,.4,1)}@keyframes i2-bul{from{transform:scale(0) rotate(-12deg);opacity:0}}
-.i2-chien.grrr .i2-bul{background:#d7141a;color:#fff;border-color:#d7141a}
+.i2-chien.grrr .i2-bul{white-space:normal;max-width:240px;background:#d7141a;color:#fff;border-color:#d7141a}
 .i2-chien.dos img{transform:scaleX(-1);animation:i2-frit .25s ease-in-out infinite alternate}
 @keyframes i2-frit{from{transform:scaleX(-1) rotate(-5deg)}to{transform:scaleX(-1) rotate(5deg)}}
 .i2-pipi{position:absolute;left:46%;bottom:6%;width:48%;opacity:0;pointer-events:none;z-index:2}
 .i2-chien.pipi .i2-pipi{opacity:1;transition:opacity .2s .35s}
-.i2-pipi .jet{stroke-dashoffset:0;animation:i2-jet .35s linear infinite}
-@keyframes i2-jet{to{stroke-dashoffset:-24}}
-.i2-pipi .gouttes circle{animation:i2-goutte .6s ease-out infinite}.i2-pipi .gouttes circle:nth-child(2){animation-delay:.15s}.i2-pipi .gouttes circle:nth-child(3){animation-delay:.3s}.i2-pipi .gouttes circle:nth-child(4){animation-delay:.45s}
-@keyframes i2-goutte{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-14px);opacity:0}}
-.i2-pipi text{animation:i2-zz 1s ease-in-out infinite}
+.i2-pipi .jet,.i2-pipi .jet-o{transform-origin:4% 25%;animation:i2-ondule .18s ease-in-out infinite alternate}
+.i2-pipi .jet-r{animation:i2-jet .25s linear infinite}@keyframes i2-jet{to{stroke-dashoffset:-20}}
+@keyframes i2-ondule{from{transform:rotate(-1.2deg) scaleY(.98)}to{transform:rotate(1.2deg) scaleY(1.02)}}
+.i2-pipi .gouttes circle{animation:i2-goutte .5s ease-out infinite}.i2-pipi .gouttes circle:nth-child(2){animation-delay:.1s}.i2-pipi .gouttes circle:nth-child(3){animation-delay:.2s}.i2-pipi .gouttes circle:nth-child(4){animation-delay:.3s}.i2-pipi .gouttes circle:nth-child(5){animation-delay:.4s}
+@keyframes i2-goutte{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--gx,6px),-16px);opacity:0}}
+.i2-ecran{position:absolute;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9) 0 18%,rgba(255,226,90,.55) 30%,rgba(232,173,0,.35) 70%,rgba(232,173,0,.15));box-shadow:inset -2px -3px 4px rgba(180,130,0,.35),0 2px 4px rgba(0,0,0,.08);pointer-events:none;z-index:7;animation:i2-ploc .35s cubic-bezier(.2,1.6,.4,1) both,i2-coule 2.8s .6s ease-in forwards}
+@keyframes i2-ploc{from{transform:scale(0)}}
+@keyframes i2-coule{to{transform:translateY(60px) scaleY(1.25);opacity:0}}
 .i2-chien.pipi img{transform:rotate(-10deg) translateX(-6%)}
 .i2-chien.grrr img{animation:i2-grrr .12s linear 6;transform:scale(1.12)}
 @keyframes i2-grrr{0%,100%{transform:scale(1.12) translateX(0)}50%{transform:scale(1.12) translateX(6px)}}
@@ -193,9 +196,10 @@ var C=i.querySelector('.i2-chien'),IM=C.querySelector('img');function arrete(){i
 T.push(setTimeout(arrete,4300));T.push(setTimeout(function(){if(!et)bulle('Tape ici !')},1400));
 var et=0,B=C.querySelector('.i2-bul'),ETATS=[
 ['chien-debout','arrete','Tape ici !'],['chien-danse','','Encore ?'],['chien-debout','arrete','Encore ?'],['chien-doigts','arrete pose','Tadaaa !'],
-['chien-debout','arrete dos','Ma queue qui frétille !'],['chien-debout','arrete pipi','Oups… l\u2019émotion !'],['chien-debout','arrete grrr','Fallait pas me chercher !']];
+['chien-debout','arrete dos','Ma queue qui frétille !'],['chien-debout','arrete pipi','Oups… l\u2019émotion !'],['chien-debout','arrete grrr','Allez stop, faut aller voir le site maintenant\u00a0^^']];
 var BT;function bulle(t,suite){clearTimeout(BT);if(suite)BT=setTimeout(function(){bulle('Encore ?')},1600);if(!t){B.hidden=true;return}B.textContent=t;B.hidden=false;B.classList.remove('on');void B.offsetWidth;B.classList.add('on')}
-function tape(){et=et+1>=ETATS.length?1:et+1;var e=ETATS[et];IM.src='/visuel/photo/'+e[0]+'.webp?v=1';C.className='i2-chien '+e[1];bulle(e[2],e[2]!=='Encore ?');C.classList.add('pop')}
+function gouttes(){for(var k=0;k<9;k++)(function(k){setTimeout(function(){var d=document.createElement('span');d.className='i2-ecran';var t=10+Math.random()*26;d.style.width=t+'px';d.style.height=t*1.15+'px';d.style.left=(5+Math.random()*90)+'vw';d.style.top=(5+Math.random()*80)+'vh';i.appendChild(d);setTimeout(function(){d.remove()},3600)},250+k*140)})(k)}
+function tape(){et=et+1>=ETATS.length?1:et+1;var e=ETATS[et];if(e[1].indexOf('pipi')>-1)gouttes();IM.src='/visuel/photo/'+e[0]+'.webp?v=1';C.className='i2-chien '+e[1];bulle(e[2],e[2]!=='Encore ?');C.classList.add('pop')}
 C.onclick=tape;C.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tape()}};})();</script>
 <style>
 .k-acte{min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
