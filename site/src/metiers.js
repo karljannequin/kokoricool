@@ -68,7 +68,7 @@ const CSS = `
 .mz .mz-c .mz-fl{width:32px;height:32px;font-size:15px;right:10px;bottom:10px}
 .mz-d{gap:16px!important}
 @media (max-width:520px){.mz .mz-c{grid-template-columns:76px 1fr;min-height:0;padding:10px}.mz .mz-c .mz-img{width:76px}.mz-tx{margin-left:10px;padding:2px 36px 2px 10px}.mz .mz-c .mz-fl{position:absolute;width:30px;height:30px;margin:0;right:10px;bottom:10px}.mz-d{grid-template-columns:1fr!important}.mz-h2:before,.mz-h2:after{display:none}}
-.mz{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;margin-top:36px;align-items:start}
+.mz{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;margin-top:0;align-items:start}
 .mz-g{position:sticky;top:20px}
 .mz-une{position:relative;display:block;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(11,26,63,.12);text-decoration:none;color:#0b1a3f;transition:transform .3s,box-shadow .3s}
 .mz-une:hover{transform:translateY(-4px);box-shadow:0 22px 50px rgba(11,26,63,.18)}
@@ -122,7 +122,7 @@ const CSS = `
 @media (max-width:800px){.mt-rail .mt-c{flex-basis:calc((100% - 18px) / 2)}.mt-nav{display:none}}
 @media (max-width:540px){.mt-rail .mt-c{flex-basis:82%}}
 .js-mt .mt-rail .mt-c{transition-delay:var(--d)}
-.mt{position:relative;background:#fff;padding:60px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
+.mt{position:relative;background:#fff;padding:36px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
 .mt-in{max-width:1320px;margin:0 auto;padding:0 22px}
 .mt-tete{display:flex;align-items:center;gap:40px;flex-wrap:wrap}
 .mt h2{position:relative;margin:0 0 0 46px;font:italic 900 clamp(40px,4.6vw,70px)/1 Figtree,sans-serif;letter-spacing:-.02em}
@@ -220,7 +220,7 @@ export function metiersCorps() {
   const carte = (m, n) => `<button type="button" class="mt-c" data-n="${n}" data-f="${esc(m.f)}" style="--d:${(n % 4) * 0.09}s;--r:${[-4, 3, -2, 4, -3, 2][n % 6]}deg;--y:${[30, 0, 40, 10, 34, 4][n % 6]}px"><span class="mt-pola"><span class="mt-img"><img src="/visuel/photo/met-${m.k}.webp?v=1" alt="" loading="lazy"></span><b>${esc(m.t)}</b></span></button>`;
   const grands = METIERS.map((m, n) => [m, n]).filter(([m]) => m.g), petits = METIERS.map((m, n) => [m, n]).filter(([m]) => !m.g);
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
-<div class="mt-tete mz-tete"><h2 class="mz-h"><span class="mz-h1">L'agence de kom' française</span><span class="mz-h2"><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#e8141c" d="M14 34 C90 18 220 22 320 14 C420 8 500 10 584 6 L574 24 L594 34 L576 46 L592 58 L570 66 L588 80 L566 90 L580 100 C480 106 380 102 290 108 C190 114 100 106 22 110 L34 98 L10 90 L28 80 L6 70 L26 60 L4 50 L24 44 Z"/></svg>Ah, ça pique&nbsp;!!</span></h2></div>
+
 <div class="mz"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien.webp?v=1" alt="La mascotte Kokoricool en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner, le président de la République a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
 <div class="mz-d">${METIERS.map((m, n) => `<button type="button" class="mt-c mz-c" data-n="${n}"><span class="mz-img"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span><span class="mz-tx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span><i class="mz-fl">→</i></button>`).join("")}</div></div>
 <div class="mt-fin"><div class="mt-q">${brosse}Besoin d'une communication<br>qui sort du lot&nbsp;?</div><svg class="mt-fl" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 30 C30 6 56 6 80 22" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round"/><path d="M70 12 L82 23 L68 28" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="mt-bt" data-rappel="Projet de communication">${tel}Être rappelé gratuitement</button></div>
