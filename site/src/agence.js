@@ -1,3 +1,4 @@
+import { visiteCorps } from "./visite.js";
 import { realis2Corps } from "./realis2.js";
 import { karl8Corps } from "./karl8.js";
 import { accueil2Corps } from "./accueil2.js";
@@ -287,7 +288,7 @@ ${karl8Corps(true, "liste")}
 @media (max-width:800px){.qui{grid-template-columns:1fr}.marques-piste{gap:40px}.mq1,.mq3,.mq5{font-size:24px}.mq2,.mq4{font-size:20px}}
 @media (max-width:900px){.savoir,.realis{grid-template-columns:1fr 1fr}}@media (max-width:560px){.savoir,.realis{grid-template-columns:1fr}}
 </style>
-${realis2Corps()}
+${visiteCorps(true)}
 <section style="text-align:center"><div class="wrap"><h2>Prêt à ne plus passer inaperçu ?</h2><p style="color:var(--doux);font-size:18px">On vous répond vite, avec une proposition claire, prix compris.</p><a class="btn" href="/contact">Parlons-en</a></div></section>
 `;
   return gabarit({ titre: "Kokoricool · L'agence de com qui ne passe jamais inaperçue", description: "Kokoricool, agence de communication 100 % française au ton taquin : création de site internet, référencement, logo, réseaux sociaux, publicité, e-mailing, SMS et automatisation marketing.", chemin: "/", corps, origine, ld: ORG(origine) });

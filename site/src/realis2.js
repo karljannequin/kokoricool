@@ -41,8 +41,8 @@ const CSS = `
 @media (hover:none),(max-width:820px){.r2-tel{display:none}.r2-l a{grid-template-columns:1fr 70px;gap:6px 14px;padding:14px 0}.r2-n,.r2-tag,.r2-fl{display:none}.r2-nom{font-size:21px}
 .r2-mob{display:block;grid-column:2;grid-row:1;width:70px;aspect-ratio:9/18.5;border-radius:18px;background:#0b1a3f;padding:5px;box-shadow:0 10px 24px rgba(11,26,63,.25);transform:rotate(-5deg)}.r2-mob span{display:block;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#f1f3f9}.r2-mob img{width:100%;display:block}}
 `;
-export function realis2Corps() {
-  return `<section class="r2" id="realisations"><div class="r2-in"><div class="r2-tete"><h2>Nos réalisations<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2></div>
+export function realis2Corps(titre = "Nos réalisations", id = "realisations") {
+  return `<section class="r2" id="${id}"><div class="r2-in"><div class="r2-tete"><h2>${titre}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2></div>
 <ul class="r2-l">${SITES.map(([k, nom, quoi, d, tag, url], n) => `<li><a href="${url}" target="_blank" rel="noopener" data-k="${k}"><span class="r2-n">${String(n + 1).padStart(2, "0")}</span><span class="r2-nom">${esc(nom)}<small>${esc(quoi)} · ${esc(d)}</small></span><span class="r2-tag">${esc(tag)}</span><span class="r2-fl">→</span><span class="r2-mob"><span><img src="/visuel/photo/real-${k}.webp?v=1" alt="Le site ${esc(nom)} sur téléphone" loading="lazy"></span></span></a></li>`).join("")}</ul></div>
 <div class="r2-tel" aria-hidden="true"><div class="r2-ec"><img alt=""></div></div></section><style>${CSS}</style>
 <script>(function(){var T=document.querySelector('.r2-tel');if(!T||matchMedia('(hover: none)').matches)return;var I=T.querySelector('img'),x=0,y=0,cx=0,cy=0,on=0;
