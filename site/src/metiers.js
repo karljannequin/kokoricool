@@ -47,6 +47,11 @@ export const FAMILLES = [
 ];
 
 const CSS = `
+.mz .mz-une{justify-content:flex-start!important}
+.mz-une-b{flex:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 26px 14px 0}
+.mz .mz-une-b .mz-une-t{padding:0 0 12px 26px!important;flex:1}
+.mz .mz-une .mz-une-b .mz-fl{position:static!important;margin:0!important;align-self:center;flex:none}
+.mz .mz-une .mz-une-b .mz-une-t{font-size:clamp(20px,min(3.9vh,2.15vw),36px)!important;white-space:nowrap}
 @media (min-width:981px){
 .mt{padding:14px 0 18px!important}
 .mz{height:calc(100vh - 92px - 32px);min-height:500px;max-height:900px}
@@ -269,7 +274,7 @@ export function metiersCorps(icones = false) {
   const grands = METIERS.map((m, n) => [m, n]).filter(([m]) => m.g), petits = METIERS.map((m, n) => [m, n]).filter(([m]) => !m.g);
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
 
-<div class="mz${icones === true ? " mz-icones" : ""}"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien2.webp?v=1" alt="La mascotte Kokoricool, un petit chien blanc en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner,<br>le président de la République<br>a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
+<div class="mz${icones === true ? " mz-icones" : ""}"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien2.webp?v=1" alt="La mascotte Kokoricool, un petit chien blanc en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-b"><span class="mz-une-t">Non mais sans déconner,<br>le président de la République<br>a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></span></a></div>
 ${icones === "liste" ? `<div class="mz-l"><h3 class="mz-lt">Ce qu'on sait faire</h3><div class="mz-lv"><div class="mz-lp">${[0, 1].map((r) => METIERS.map((m, n) => `<button type="button" class="mt-c mz-li" data-n="${n}"${r ? ' aria-hidden="true" tabindex="-1"' : ""}><span class="mz-lim"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span><span class="mz-ltx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span></button>`).join("")).join("")}</div></div><form class="mz-cap"><div class="mz-cap-t"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="3" y="4" width="34" height="23" rx="3" fill="none" stroke="#e8141c" stroke-width="2.6"/><path d="M4 6l16 12L36 6" fill="none" stroke="#e8141c" stroke-width="2.6" stroke-linejoin="round"/></svg><b>Laissez-nous votre numéro,<br>on vous rappelle&nbsp;!</b></div>
 <div class="mz-cap-l"><input name="tel" type="tel" placeholder="Votre téléphone" required maxlength="30" pattern="[0-9 +.()-]{8,}" aria-label="Votre téléphone"><input name="email" type="email" placeholder="Votre e-mail (facultatif)" maxlength="120" aria-label="Votre e-mail (facultatif)"><input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">C'est parti <i>→</i></button></div>
 <label class="mz-cap-c"><input type="checkbox" name="lettre" value="oui"> Je veux aussi recevoir vos idées et astuces par e-mail</label>
