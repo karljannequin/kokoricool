@@ -178,5 +178,15 @@ ${DETAIL.map(([k, t, a, pts, prix, lien], n) => `<details class="k6s-d" id="s-${
 <section class="k6b" id="qui"><div class="k6b-in">${BLOCS.map(([t, a, p, i]) => `<details><summary>${i}<b>${t}</b><span>${a}</span><i><em>Lire la suite</em><u>Réduire</u></i></summary><p>${p}</p></details>`).join("")}</div></section>
 <section class="k6m" id="metiers"><div class="k6m-in"><h2>Pour quels métiers&nbsp;?</h2>
 <div class="k6m-g">${METIERS.map(([t, s, i]) => `<a href="/contact?message=${encodeURIComponent("Bonjour, je travaille dans : " + t.replace(/&amp;/g, "&") + " " + s.replace(/&amp;/g, "&") + ". ")}">${i}${t}<small>${s}</small></a>`).join("")}</div></div></section>
-<style>${CSS}</style><script>document.querySelectorAll('.k6-tu a[href^="#s-"]').forEach(function(a){a.addEventListener('click',function(e){var d=document.querySelector(a.getAttribute('href'));if(!d)return;e.preventDefault();document.querySelectorAll('.k6s-d[open]').forEach(function(x){if(x!==d)x.open=false});d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})});</script>`;
+<style>${CSS}</style><script>document.querySelectorAll('a[href^="#s-"]').forEach(function(a){a.addEventListener('click',function(e){var d=document.querySelector(a.getAttribute('href'));if(!d)return;e.preventDefault();document.querySelectorAll('.k6s-d[open]').forEach(function(x){if(x!==d)x.open=false});d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})});</script>`;
+}
+
+export function karl5Bas(titreSecteurs = "Pour quels métiers&nbsp;?") {
+  return `<section class="k6s" id="nos-services"><div class="k6s-in"><span class="k6s-sur">nos services</span><h2>Ce que nous savons faire</h2><p class="k6s-int">Cliquez sur un service pour tout savoir.</p>
+${DETAIL.map(([k, t, a, pts, prix, lien], n) => `<details class="k6s-d" id="s-${k}"><summary>${SERVICES[n][2]}<span class="k6s-t"><b>${t}</b><small>${a}</small></span><span class="k6s-ch" aria-hidden="true"></span></summary><div class="k6s-c"><ul>${pts.map((x) => `<li>${x}</li>`).join("")}</ul><div class="k6s-pied"><span class="k6s-prix">${prix}</span><a class="k6s-a" href="${lien}">Voir le détail →</a><a class="k6s-b" href="/contact?message=${encodeURIComponent("Bonjour, je suis intéressé par : " + t + ". ")}">Demander un devis</a></div></div></details>`).join("")}
+</div></section>
+<section class="k6b" id="qui"><div class="k6b-in">${BLOCS.map(([t, a, p, i]) => `<details><summary>${i}<b>${t}</b><span>${a}</span><i><em>Lire la suite</em><u>Réduire</u></i></summary><p>${p}</p></details>`).join("")}</div></section>
+<section class="k6m" id="metiers"><div class="k6m-in"><h2>${titreSecteurs}</h2>
+<div class="k6m-g">${METIERS.map(([t, s, i]) => `<a href="/contact?message=${encodeURIComponent("Bonjour, je travaille dans : " + t.replace(/&amp;/g, "&") + " " + s.replace(/&amp;/g, "&") + ". ")}">${i}${t}<small>${s}</small></a>`).join("")}</div></div></section>
+<style>${CSS}</style><script>document.querySelectorAll('a[href^="#s-"]').forEach(function(a){a.addEventListener('click',function(e){var d=document.querySelector(a.getAttribute('href'));if(!d)return;e.preventDefault();document.querySelectorAll('.k6s-d[open]').forEach(function(x){if(x!==d)x.open=false});d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})});</script>`;
 }
