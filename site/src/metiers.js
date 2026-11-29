@@ -47,6 +47,32 @@ export const FAMILLES = [
 ];
 
 const CSS = `
+.mz-l{display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(11,26,63,.12);padding:22px 22px 20px;min-height:0}
+.mz-lt{position:relative;margin:0 0 14px;font:italic 900 clamp(24px,2.2vw,32px)/1 Figtree,sans-serif;color:#0b1a3f;width:fit-content}
+.mz-lt:after{content:"";position:absolute;left:-4px;bottom:-9px;width:62%;height:4px;border-radius:4px;background:#e8141c;transform:rotate(-2deg)}
+.mz-lv{position:relative;flex:1;min-height:320px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.mz-lp{position:absolute;left:0;right:0;top:0;animation:mz-defile 38s linear infinite}
+.mz-lv:hover .mz-lp{animation-play-state:paused}
+@keyframes mz-defile{to{transform:translateY(-50%)}}
+.mz-li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #eceef3;padding:12px 4px;text-align:left;cursor:pointer;font:inherit;color:#0b1a3f}
+.mz-lim{display:block;aspect-ratio:96/66;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(11,26,63,.12)}.mz-lim img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.mz-li:hover .mz-lim img{transform:scale(1.08)}.mz-li:hover b{color:#e8141c}
+.mz-ltx b{display:block;font:800 17px/1.2 Figtree,sans-serif;transition:color .2s}.mz-ltx small{display:block;margin-top:4px;font:500 14px/1.35 Figtree,sans-serif;color:#5b6478}
+.js-mt .mz-li{opacity:1!important;transform:none!important}
+.mz-l .mz-li{display:grid!important;grid-template-columns:96px 1fr!important;gap:16px!important;align-items:center!important;flex-direction:row!important;box-shadow:none!important;border-radius:0!important;padding:12px 4px!important;background:none!important;overflow:visible!important}
+.mz-l .mz-li:hover{transform:none!important}
+.mz-l .mz-lim{width:96px;height:66px;aspect-ratio:auto}
+.mz-l .mz-ltx b{padding:0!important;text-align:left!important}.mz-l .mz-ltx small{text-align:left}
+.mz-b1 span,.mz-b2 span{text-align:left}
+@media (max-width:520px){.mz-b1,.mz-b2{font-size:16px;padding:13px 18px}.mz-l .mz-li{grid-template-columns:76px 1fr!important}.mz-l .mz-lim{width:76px;height:54px}}
+.mz-lb{display:grid;gap:10px;margin-top:16px}
+.mz-b1,.mz-b2{display:grid;grid-template-columns:28px 1fr 20px;align-items:center;gap:12px;padding:14px 22px;border-radius:999px;font:800 18px Figtree,sans-serif;text-decoration:none;cursor:pointer;text-align:center;transition:transform .2s}
+.mz-b1{background:linear-gradient(180deg,#f0222a,#c90e15);color:#fff;border:0;box-shadow:0 10px 22px rgba(215,20,26,.3)}
+.mz-b2{background:#fff;color:#0b1a3f;border:2.5px solid #0b1a3f}
+.mz-b1:hover,.mz-b2:hover{transform:translateY(-2px)}.mz-b1 svg,.mz-b2 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mz-b1 i,.mz-b2 i{font-style:normal;font-size:20px}
+@media (max-width:980px){.mz-lv{min-height:360px}}
+@media (prefers-reduced-motion:reduce){.mz-lp{animation:none;position:static}.mz-lv{overflow:auto}}
 .mz-icones .mz-c{grid-template-columns:58px 1fr!important;min-height:0!important;padding:16px 14px!important}
 .mz-ic{width:58px;height:58px;border-radius:50%;background:#fff1f1;display:grid;place-items:center;transition:background .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
 .mz-ic svg{width:30px;height:30px}
@@ -220,8 +246,8 @@ export function metiersCorps(icones = false) {
   const grands = METIERS.map((m, n) => [m, n]).filter(([m]) => m.g), petits = METIERS.map((m, n) => [m, n]).filter(([m]) => !m.g);
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
 
-<div class="mz${icones ? " mz-icones" : ""}"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien.webp?v=1" alt="La mascotte Kokoricool en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner, le président de la République a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
-<div class="mz-d">${METIERS.map((m, n) => `<button type="button" class="mt-c mz-c" data-n="${n}">${icones ? `<span class="mz-ic">${m.i}</span>` : `<span class="mz-img"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span>`}<span class="mz-tx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span><i class="mz-fl">→</i></button>`).join("")}</div></div>
+<div class="mz${icones === true ? " mz-icones" : ""}"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien.webp?v=1" alt="La mascotte Kokoricool en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner, le président de la République a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
+${icones === "liste" ? `<div class="mz-l"><h3 class="mz-lt">Ce qu'on sait faire</h3><div class="mz-lv"><div class="mz-lp">${[0, 1].map((r) => METIERS.map((m, n) => `<button type="button" class="mt-c mz-li" data-n="${n}"${r ? ' aria-hidden="true" tabindex="-1"' : ""}><span class="mz-lim"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span><span class="mz-ltx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span></button>`).join("")).join("")}</div></div><div class="mz-lb"><a class="mz-b1" href="/offre/site">${caddie}<span>Je commande en ligne</span><i>→</i></a><button type="button" class="mz-b2" data-rappel="Projet de communication">${tel}<span>Être rappelé</span><i>→</i></button></div></div>` : `<div class="mz-d">${METIERS.map((m, n) => `<button type="button" class="mt-c mz-c" data-n="${n}">${icones === true ? `<span class="mz-ic">${m.i}</span>` : `<span class="mz-img"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span>`}<span class="mz-tx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span><i class="mz-fl">→</i></button>`).join("")}</div>`}</div>
 <div class="mt-fin"><div class="mt-q">${brosse}Besoin d'une communication<br>qui sort du lot&nbsp;?</div><svg class="mt-fl" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 30 C30 6 56 6 80 22" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round"/><path d="M70 12 L82 23 L68 28" fill="none" stroke="#e8141c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" class="mt-bt" data-rappel="Projet de communication">${tel}Être rappelé gratuitement</button></div>
 </div></section>
 
