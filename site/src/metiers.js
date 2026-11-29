@@ -47,6 +47,20 @@ export const FAMILLES = [
 ];
 
 const CSS = `
+@media (min-width:981px){
+.mt{padding:14px 0 18px!important}
+.mz{height:calc(100vh - 92px - 32px);min-height:500px;max-height:900px}
+.mz-g,.mz-l{height:100%;min-height:0}
+.mz-une{height:100%}.mz-une .mz-img{min-height:0!important}
+.mz-une-t{font-size:clamp(17px,2.5vh,25px)!important;line-height:1.2!important;padding:14px 84px 20px 24px!important}
+.mz-une .mz-fl{bottom:20px!important}
+.mz-l{padding:18px 20px 16px}.mz-lv{min-height:0}
+.mz-lt{margin-bottom:10px;font-size:clamp(22px,3.4vh,32px)}
+.mz-lb{margin-top:10px}.mz-b1{padding:11px 22px;font-size:17px}
+.mz-cap{margin-top:10px;padding:12px 14px}.mz-cap-t b{font-size:17px}.mz-cap-l{margin-top:8px}.mz-cap-l input,.mz-cap-l button{padding:10px 14px}
+.mz-cap-c{margin-top:7px}.mz-cap-n{margin-top:3px}
+}
+@media (min-width:981px) and (max-height:760px){.mz-cap-n{display:none}.mz-cap-t svg{display:none}}
 .mz-cap{margin-top:14px;padding:16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 2px #eef1f6}
 .mz-cap-t{display:flex;align-items:center;gap:12px}.mz-cap-t svg{width:40px;flex:none;transform:rotate(-8deg)}
 .mz-cap-t b{font:italic 900 19px/1.15 Figtree,sans-serif;color:#0b1a3f}
@@ -61,8 +75,7 @@ const CSS = `
 .mz-lt{position:relative;margin:0 0 14px;font:italic 900 clamp(24px,2.2vw,32px)/1 Figtree,sans-serif;color:#0b1a3f;width:fit-content}
 .mz-lt:after{content:"";position:absolute;left:-4px;bottom:-9px;width:62%;height:4px;border-radius:4px;background:#e8141c;transform:rotate(-2deg)}
 .mz-lv{position:relative;flex:1;min-height:320px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
-.mz-lp{position:absolute;left:0;right:0;top:0;animation:mz-defile 38s linear infinite}
-.mz-lv:hover .mz-lp{animation-play-state:paused}
+.mz-lv{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}.mz-lv::-webkit-scrollbar{display:none}
 @keyframes mz-defile{to{transform:translateY(-50%)}}
 .mz-li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #eceef3;padding:12px 4px;text-align:left;cursor:pointer;font:inherit;color:#0b1a3f}
 .mz-lim{display:block;aspect-ratio:96/66;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(11,26,63,.12)}.mz-lim img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
@@ -257,7 +270,7 @@ export function metiersCorps(icones = false) {
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
 
 <div class="mz${icones === true ? " mz-icones" : ""}"><div class="mz-g"><a class="mz-une" href="/contact?message=${encodeURIComponent("Bonjour, je veux une communication atypique ! ")}"><span class="mz-img"><img src="/visuel/photo/chien.webp?v=1" alt="La mascotte Kokoricool en béret et lunettes de soleil, transat et jus de goyave"></span><span class="mz-une-t">Non mais sans déconner, le président de la République a les mêmes lunettes que moi&nbsp;!!<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C80 3 200 2 296 6" fill="none" stroke="#e8141c" stroke-width="5" stroke-linecap="round"/></svg></span><i class="mz-fl">→</i></a></div>
-${icones === "liste" ? `<div class="mz-l"><h3 class="mz-lt">Ce qu'on sait faire</h3><div class="mz-lv"><div class="mz-lp">${[0, 1].map((r) => METIERS.map((m, n) => `<button type="button" class="mt-c mz-li" data-n="${n}"${r ? ' aria-hidden="true" tabindex="-1"' : ""}><span class="mz-lim"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span><span class="mz-ltx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span></button>`).join("")).join("")}</div></div><div class="mz-lb"><a class="mz-b1" href="/offre/site">${caddie}<span>Je commande en ligne</span><i>→</i></a></div><form class="mz-cap"><div class="mz-cap-t"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="3" y="4" width="34" height="23" rx="3" fill="none" stroke="#e8141c" stroke-width="2.6"/><path d="M4 6l16 12L36 6" fill="none" stroke="#e8141c" stroke-width="2.6" stroke-linejoin="round"/></svg><b>Laissez-nous votre numéro,<br>on vous rappelle&nbsp;!</b></div>
+${icones === "liste" ? `<div class="mz-l"><h3 class="mz-lt">Ce qu'on sait faire</h3><div class="mz-lv"><div class="mz-lp">${[0, 1].map((r) => METIERS.map((m, n) => `<button type="button" class="mt-c mz-li" data-n="${n}"${r ? ' aria-hidden="true" tabindex="-1"' : ""}><span class="mz-lim"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span><span class="mz-ltx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span></button>`).join("")).join("")}</div></div><form class="mz-cap"><div class="mz-cap-t"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="3" y="4" width="34" height="23" rx="3" fill="none" stroke="#e8141c" stroke-width="2.6"/><path d="M4 6l16 12L36 6" fill="none" stroke="#e8141c" stroke-width="2.6" stroke-linejoin="round"/></svg><b>Laissez-nous votre numéro,<br>on vous rappelle&nbsp;!</b></div>
 <div class="mz-cap-l"><input name="tel" type="tel" placeholder="Votre téléphone" required maxlength="30" pattern="[0-9 +.()-]{8,}" aria-label="Votre téléphone"><input name="email" type="email" placeholder="Votre e-mail (facultatif)" maxlength="120" aria-label="Votre e-mail (facultatif)"><input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button type="submit">C'est parti <i>→</i></button></div>
 <label class="mz-cap-c"><input type="checkbox" name="lettre" value="oui"> Je veux aussi recevoir vos idées et astuces par e-mail</label>
 <small class="mz-cap-n">Gratuit, sans engagement. Karl vous rappelle vite.</small><p class="mz-cap-ok" hidden>✔ C'est noté ! On vous rappelle très vite.</p></form></div>` : `<div class="mz-d">${METIERS.map((m, n) => `<button type="button" class="mt-c mz-c" data-n="${n}">${icones === true ? `<span class="mz-ic">${m.i}</span>` : `<span class="mz-img"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"></span>`}<span class="mz-tx"><b>${esc(m.t)}</b><small>${esc(m.c)}</small></span><i class="mz-fl">→</i></button>`).join("")}</div>`}</div>
@@ -280,6 +293,11 @@ addEventListener('pointerup',function(){if(!bas)return;bas=false;if(bouge){R.cla
 R.addEventListener('click',function(e){if(bouge){e.stopPropagation();e.preventDefault();bouge=false}},true);}
 var CP=document.querySelector('.mz-cap');if(CP)CP.onsubmit=function(e){e.preventDefault();var d=new FormData(CP),o={};d.forEach(function(v,k){o[k]=v});o.nom='Rappel rapide';o.service='Rappel (bloc accueil)';o.creneau=o.lettre?'Lettre : oui':'';var b=CP.querySelector('button');b.disabled=true;
 fetch('/api/rappel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;CP.querySelector('.mz-cap-l').hidden=true;CP.querySelector('.mz-cap-c').hidden=true;CP.querySelector('.mz-cap-ok').hidden=false}).catch(function(){b.disabled=false;alert('Oups, vérifiez votre numéro et réessayez.')})};
+var LV=document.querySelector('.mz-lv');if(LV&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var pz=0,acc=LV.scrollTop,dern=0;
+LV.addEventListener('mouseenter',function(){pz=1});LV.addEventListener('mouseleave',function(){pz=0;acc=LV.scrollTop});
+LV.addEventListener('wheel',function(){dern=Date.now()},{passive:true});LV.addEventListener('touchstart',function(){dern=Date.now()+2000},{passive:true});
+LV.addEventListener('scroll',function(){var h=LV.scrollHeight/2;if(h<10)return;if(LV.scrollTop>=h){LV.scrollTop-=h;acc=LV.scrollTop}else if(LV.scrollTop<=0&&Date.now()-dern<1500){LV.scrollTop+=h;acc=LV.scrollTop}},{passive:true});
+(function f(){if(!pz&&Date.now()-dern>2500){acc+=.45;LV.scrollTop=acc}else acc=LV.scrollTop;requestAnimationFrame(f)})();}
 var D=document.getElementById('mt-dlg'),F=D.querySelector('.mt-form'),cur=null,serv='';
 function ouvrir(m,rap){cur=m;serv=m?m.t:rap;D.querySelector('.mt-dlg>img').style.display=m?'':'none';if(m)D.querySelector('.mt-dlg>img').src='/visuel/photo/met-'+m.k+'.webp?v=1';
 D.querySelector('h3').textContent=m?m.t:rap;D.querySelector('.mt-d').textContent=m?m.p:'Dites-nous comment vous joindre : on vous appelle pour en parler, sans engagement.';
