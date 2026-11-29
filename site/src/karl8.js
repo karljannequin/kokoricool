@@ -75,6 +75,7 @@ export function karl8Corps(accueil = false) {
   let suite = bas.slice(bas.indexOf('<section class="k7m"'));
   suite = suite.replace(/<h2>(.*?)Nos métiers(.*?)<\/h2><p>.*?<\/p>/, '<h2>$1Nos services pour <u>développer</u> votre activité$2</h2>');
   suite = suite.replace(/<section class="k7m" id="nos-metiers">[\s\S]*?<\/div><\/div><\/section>/, metiersCorps());
+  suite = suite.replace(/<section class="k6s" id="nos-services">[\s\S]*?<\/div><\/section>/, "");
   suite = suite.replace(/<section class="k6m" id="metiers">[\s\S]*?<\/section>/, "");
   return `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <div class="k8n"><div class="k8-haut" aria-hidden="true"></div><div class="k8n-in"><div class="k8-marque"><a class="k8-logo" href="/" aria-label="Kokoricool, accueil">${LOGO}<span class="k8-base">Agence de com' &amp; Marketing</span></a></div>

@@ -215,6 +215,16 @@ export default {
         const r = await env.DB.prepare("INSERT INTO cache (cle, valeur, expire) VALUES ('cocorico', '1', 9999999999999) ON CONFLICT(cle) DO UPDATE SET valeur = CAST(valeur AS INTEGER) + 1 RETURNING valeur").first();
         return Response.json({ n: Number(r?.valeur || 0) });
       }
+      if (request.method === "POST" && p === "/api/rappel") {
+        const j = await request.json().catch(() => null); if (!j || j.site_web) return Response.json({ ok: true });
+        const v = (k, n) => String(j[k] || "").trim().slice(0, n);
+        if (!v("nom", 80) || !/[0-9]{2}.*[0-9]{2}.*[0-9]{2}/.test(v("tel", 30))) return Response.json({ ok: false }, { status: 400 });
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS contacts_agence (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT, entreprise TEXT, email TEXT, tel TEXT, service TEXT, ville TEXT, message TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')))").run();
+        const msg = "Demande de rappel. Créneau : " + v("creneau", 40) + (v("panier", 400) ? ". Panier : " + v("panier", 400) : "");
+        await env.DB.prepare("INSERT INTO contacts_agence (nom, entreprise, email, tel, service, ville, message) VALUES (?,?,?,?,?,?,?)").bind(v("nom", 80), v("entreprise", 100), "", v("tel", 30), v("service", 60), "", msg).run();
+        ctx.waitUntil(alerter(env, "📞 Demande de rappel Kokoricool", [["Nom", v("nom", 80)], ["Téléphone", v("tel", 30)], ["Entreprise", v("entreprise", 100)], ["Pour", v("service", 60)], ["Quand", v("creneau", 40)], ["Panier", v("panier", 400)]]));
+        return Response.json({ ok: true });
+      }
       if (request.method === "POST" && p === "/api/agence-contact") {
         const f = await request.formData().catch(() => null); if (!f) return new Response("Demande illisible", { status: 400 });
         if (f.get("site_web")) return Response.redirect(o + "/contact?merci=1", 303);
