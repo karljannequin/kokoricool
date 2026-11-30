@@ -41,7 +41,7 @@ const CSS = `
 .vi-tel{margin-top:130px}.vi-d{align-items:center;padding:0;text-align:center}}
 `;
 export function visiteCorps(extrait = false) {
-  const L = extrait ? R.filter((r) => ["speedy", "hebergements", "zebooster", "controlator", "acquisitor", "adopte"].includes(r[0])) : R;
+  const L = extrait ? R.filter((r) => ["speedy", "hebergements", "zebooster", "controlator", "maison", "yellowtravaux", "acquisitor", "adopte"].includes(r[0])) : R;
   return `<section class="vi" id="realisations"><div class="vi-in">${extrait ? "<h2>" : "<h1 class=\"vi-h1\">"}${extrait ? "Un extrait de nos réalisations" : "Nos réalisations"}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg>${extrait ? "</h2>" : "</h1>"}
 <div class="vi-sc"><div class="vi-chien"><span class="vi-bul on">${esc(R[0][2])}</span><img src="/visuel/photo/chien-f1.webp?v=1" alt="La mascotte Kokoricool qui montre nos réalisations"></div>
 <button type="button" class="vi-tel" aria-label="Réalisation suivante"><div class="vi-ec"><img src="/visuel/photo/real-${R[0][0]}.webp?v=2" alt="Le site ${esc(R[0][1])} sur téléphone"></div></button>
