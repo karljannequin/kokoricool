@@ -324,7 +324,7 @@ export function pagePanier2(gabarit, origine, paye) {
 <p class="mn-pied">Prix hors taxes · Sans frais cachés · Une équipe française</p></div>
 <aside class="mn-add" id="nx-pan"><h2>Votre commande <span class="nx-nb" id="nx-nb">0</span></h2><div id="nx-l" class="nx-l"></div>
 <div class="nx-tot"><div><span>À la commande</span><b id="nx-t1">0 €</b></div><div><span>Puis chaque mois</span><b id="nx-t2">0 €</b></div><p id="nx-dv" hidden>+ lignes sur devis</p></div>
-<a class="nx-go" id="nx-go" href="/contact">Valider ma commande</a><p class="mn-ga">Prix HT, TVA 20 % ajoutée au paiement. Paiement sécurisé par Stripe ; les offres sur devis, Karl vous rappelle.</p></aside></div>
+<a class="nx-go" id="nx-go" href="/contact">Valider ma commande</a><p class="mn-ga">Prix HT, TVA 20 % ajoutée au paiement. Paiement sécurisé par Stripe ; les offres sur devis, Karl vous rappelle. En validant, vous acceptez nos <a href="/cgv">CGV</a>.</p></aside></div>
 <div class="nx-bar" id="nx-bar"><span><b id="nx-bt">0 €</b> <small id="nx-bm"></small></span><a href="#nx-pan">Ma commande (<i id="nx-bn">0</i>)</a></div></section>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
