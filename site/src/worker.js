@@ -213,9 +213,10 @@ export default {
         if (p === "/essai-site") return new Response(agGabarit({ titre: "Kokoricool · nouveau site (essai)", description: "Version de test.", chemin: "/essai-site", corps: vitrineCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-studio") return new Response(agGabarit({ titre: "Le studio · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-studio", corps: studioCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-boutique") return new Response(agGabarit({ titre: "Nos offres · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-boutique", corps: boutiqueCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
+        if (p === "/offre/site" || p === "/essai-commande") return Response.redirect(o + "/panier", 301);
         { const mo = p.match(/^\/offre\/([a-z]{2,10})$/); if (mo) { const r = pageOffre(agGabarit, mo[1], o); if (r) return new Response(r, { headers: { ...H, "cache-control": "no-cache" } }); } }
-        if (p === "/panier") return new Response(pagePanier(agGabarit, o), { headers: { ...H, "cache-control": "no-store", "x-robots-tag": "noindex" } });
-        if (p === "/essai-commande") return new Response(pagePanier2(agGabarit, o), { headers: { ...H, "cache-control": "no-store", "x-robots-tag": "noindex" } });
+        if (p === "/panier") return new Response(pagePanier2(agGabarit, o), { headers: { ...H, "cache-control": "no-cache" } });
+
         if (p === "/essai-inapercu") return new Response(agGabarit({ titre: "La page qui passe inaperçue · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-inapercu", corps: inapercuCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-pince") return new Response(agGabarit({ titre: "La machine à pince · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-pince", corps: pinceCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-carres") return new Response(agGabarit({ titre: "Que savons-nous faire ? · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-carres", corps: carresCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
@@ -273,7 +274,7 @@ export default {
 
 ## Infos pratiques
 - Site : ${url.origin}
-- Commander en ligne : ${url.origin}/offre/site
+- Nos offres, prix et commande en ligne : ${url.origin}/panier
 - Contact et rappel gratuit : ${url.origin}/contact
 - Réalisations : ${url.origin}/realisations
 - Blog (conseils de communication, 3 articles par jour) : ${url.origin}/blog
