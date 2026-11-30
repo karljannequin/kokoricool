@@ -253,9 +253,8 @@ export default {
 - Création de sites internet : site classique 490 € HT puis 29 € HT / mois (accueil, formulaire de contact, 3 pages) ; site avec commande en ligne et back-office 990 € HT puis 49 € HT / mois, sans commission sur les ventes ; site sur mesure sur devis à partir de 1 500 € HT.
 - Référencement Google et visibilité dans les assistants IA, fiche Google, avis clients (e-réputation).
 - Blog et articles SEO publiés automatiquement.
-- Publicité et réseaux sociaux (Facebook, Instagram, Google).
 - Campagnes de communication originales et atypiques (ouvertures, lancements, opérations commerciales).
-- Automatisations, e-mailing, fidélisation, jeux-concours par QR code.
+- Fidélisation digitale (club VIP, carte de fidélité), jeux-concours par QR code, e-réputation et avis Google.
 
 ## Infos pratiques
 - Site : ${url.origin}
