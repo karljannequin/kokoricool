@@ -195,9 +195,9 @@ export default {
       const H = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" };
       const o = url.origin, p = url.pathname.replace(/\/+$/, "") || "/";
       if (request.method === "GET") {
-        if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o, 2), { headers: { ...H, "cache-control": "no-cache" } }); }
+        if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o, 3), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
-        if (p === "/essai-savoir2") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, 3)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
+        if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
         if (p === "/essai-six") return new Response(agGabarit({ titre: "Kokoricool · six (essai)", description: "Version de test.", chemin: "/essai-six", corps: sixCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
