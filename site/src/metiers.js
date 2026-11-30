@@ -21,9 +21,16 @@ export const METIERS = [
   { k: "avis", c: "Plus d’étoiles, plus de clients", f: "Visibilité", t: "E-réputation & visibilité locale", p: "Avis Google collectés et suivis, fiche Google Business Profile créée et optimisée.", prix: "dès 29,90 € HT / mois",
     pts: ["Demande d'avis envoyée après chaque visite, réponses prêtes", "Fiche Google créée ou reprise : photos, horaires, publications", "Mieux placé sur la carte autour de chez vous"], art: A("avis", "E-réputation & visibilité locale", 0, 29.9),
     i: I('<path d="M16 4l3.6 7.4 8.2 1.2-5.9 5.7 1.4 8.1L16 22.6l-7.3 3.8 1.4-8.1-5.9-5.7 8.2-1.2z"/>') },
-  { k: "vip", c: "Club VIP, carte de fidélité", f: "Fidélisation", t: "Fidélisation digitale", p: "Club VIP, carte de fidélité, offres anniversaires et avantages clients.", prix: "29,90 € HT / mois",
-    pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Club VIP pour vos meilleurs clients"], art: A("vip", "Fidélisation digitale", 0, 29.9),
+  { k: "jeu", c: "La roue des cadeaux par QR code", f: "Fidélisation", t: "Jeux-concours par QR code", p: "Un QR code au comptoir, une roue des cadeaux : vos clients jouent, laissent un avis et reviennent.", prix: "29,90 € HT / mois",
+    pts: ["Un QR code au comptoir, vos clients jouent sur leur téléphone", "Plus d'avis Google et des clients qui reviennent", "Clé en main : affiche, lots, suivi"], art: A("jeu", "Jeux-concours par QR code", 0, 29.9),
+    opts: [A("jeu-evt", "Jeux d'événements (Noël, Pâques, fête des mères…)", 0, 10)],
+    i: I('<circle cx="16" cy="16" r="12"/><path d="M16 4v24M4 16h24M7.5 7.5l17 17M24.5 7.5l-17 17"/><circle cx="16" cy="16" r="3"/>') },
+  { k: "vip", c: "Club VIP, carte de fidélité", f: "Fidélisation", t: "Espace VIP & fidélité", p: "Un espace VIP pour vos clients : carte de fidélité, offres anniversaire et avantages.", prix: "29,90 € HT / mois",
+    pts: ["Carte de fidélité sur le téléphone", "Offres anniversaire envoyées toutes seules", "Espace VIP pour vos meilleurs clients"], art: A("vip", "Espace VIP & fidélité", 0, 29.9),
     i: I('<path d="M4 11l6 5 6-9 6 9 6-5-3 14H7z"/><path d="M7 25h18"/>') },
+  { k: "pack", c: "Jeux + événements + espace VIP", f: "Fidélisation", t: "Formule complète fidélisation", p: "Les jeux-concours, tous les jeux d'événements de l'année et l'espace VIP, en une seule formule.", prix: "49,90 € HT / mois",
+    pts: ["Jeux-concours par QR code toute l'année", "Tous les jeux d'événements compris", "L'espace VIP et la carte de fidélité"], art: A("pack-fid", "Formule complète : jeux + événements + espace VIP", 0, 49.9),
+    i: I('<rect x="5" y="13" width="22" height="6" rx="1"/><path d="M7 19v9h18v-9M16 13v15M16 13c-2-5-8-6-8-2 0 2 4 2 8 2zM16 13c2-5 8-6 8-2 0 2-4 2-8 2z"/>') },
 ];
 export const FAMILLES = [
   ["Création web", "Sites vitrines, e-commerce, commande en ligne, maintenance et animations de sites."],
@@ -262,7 +269,7 @@ export function metiersCorps(icones = false) {
   const caddie = '<svg viewBox="0 0 24 24"><path d="M2 3h3l2.5 12h11l2.5-8H7"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>';
   const tel = '<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>';
   const vague = `<svg viewBox="0 0 500 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q200 50 500 110 L0 110Z" fill="#0b2a8a"/><path d="M0 40 Q200 58 470 110 L0 110Z" fill="#fff"/><path d="M0 62 Q180 76 400 110 L0 110Z" fill="#e8141c"/></svg>`;
-  const IMG = (k) => (k === "seo" || k === "pub") ? `met-${k}2` : k === "site" ? "met-site-k" : `met-${k}`;
+  const IMG = (k) => (k === "seo" || k === "pub") ? `met-${k}2` : k === "site" ? "met-site-k" : k === "pack" ? "met-vip" : `met-${k}`;
   const carte = (m, n) => `<button type="button" class="mt-c" data-n="${n}" data-f="${esc(m.f)}" style="--d:${(n % 4) * 0.09}s;--r:${[-4, 3, -2, 4, -3, 2][n % 6]}deg;--y:${[30, 0, 40, 10, 34, 4][n % 6]}px"><span class="mt-pola"><span class="mt-img"><img src="/visuel/photo/met-${m.k}.webp?v=1" alt="" loading="lazy"></span><b>${esc(m.t)}</b></span></button>`;
   const grands = METIERS.map((m, n) => [m, n]).filter(([m]) => m.g), petits = METIERS.map((m, n) => [m, n]).filter(([m]) => !m.g);
   return `<section class="mt" id="nos-metiers"><div class="mt-in">
@@ -279,7 +286,7 @@ ${icones === "liste" ? `<div class="mz-l"><h3 class="mz-lt">Ce qu'on sait faire<
 <form class="mt-form"><b>On vous rappelle, gratuitement.</b><small>Laissez votre numéro : Karl vous appelle, vous explique tout, et vous commandez ensuite en ligne si ça vous plaît.</small>
 <div class="l"><input name="nom" placeholder="Votre prénom et nom" required maxlength="80"><input name="tel" type="tel" placeholder="Votre téléphone" required maxlength="30" pattern="[0-9 +.()-]{8,}"><input name="entreprise" placeholder="Votre entreprise (facultatif)" maxlength="100"><select name="creneau"><option>Peu importe le moment</option><option>Plutôt le matin</option><option>Plutôt l'après-midi</option><option>Plutôt en fin de journée</option></select><input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="env" type="submit">Je veux être rappelé</button></div><div class="ok">✔ C'est noté ! On vous rappelle très vite.</div></form></div></dialog>
 <style>${CSS}</style>
-<script>(function(){var S=document.getElementById('nos-metiers');if(!S)return;var M=${JSON.stringify(METIERS.map(({ i, ...r }) => r))};
+<script>(function(){var S=document.getElementById('nos-metiers');if(!S)return;var M=${JSON.stringify(METIERS.map(({ i, opts, ...r }) => r))};
 if('IntersectionObserver' in window){document.documentElement.classList.add('js-mt');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');if(e.target.classList.contains('mt-rail'))e.target.querySelectorAll('.mt-c').forEach(function(c){c.classList.add('vu')});io.unobserve(e.target)}})},{threshold:.2});document.querySelectorAll('.mt-tete,.mt-fin,.mz-c,.mz-une').forEach(function(x){io.observe(x)})}
 var R=S.querySelector('.mt-rail');if(R){var P=S.querySelector('.mt-nav.p'),N=S.querySelector('.mt-nav.s'),G=S.querySelector('.mt-prog i');
 function pas(){var c=R.querySelector('.mt-c');return c?c.offsetWidth+18:300}

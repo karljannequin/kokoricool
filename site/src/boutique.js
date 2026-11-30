@@ -25,7 +25,7 @@ export const OFFRES = [
       { id: "site-commande", nom: "Site + commande en ligne", prix: 990, mois: 49, resume: ["Tout le site classique", "La commande en ligne", "Votre back-office pour gérer les commandes"],
         inclus: ["Tout ce que comprend le site classique", "Commande en ligne : vos produits, le panier, la commande", "Votre back-office pour suivre et gérer les commandes"],
         abo: ["Engagement 12 mois, puis sans engagement", "Hébergement et nom de domaine branché", "Sécurité, sauvegardes et mises à jour", "Votre espace pour tout modifier, pages illimitées", "Assistance par e-mail, réponse rapide"] },
-      { id: "site-mesure", nom: "Site sur mesure", prix: null, mois: null, resume: ["Vous voulez sortir du cadre ?", "Un site 100 % sur mesure", "À partir de 1 500 €, prix annoncé avant"], inclus: [], abo: [] },
+      { id: "site-mesure", nom: "Site sur mesure", prix: null, mois: null, resume: ["Vous voulez sortir du cadre ?", "Un site 100 % sur mesure", "Prix annoncé avant, sans surprise"], inclus: [], abo: [] },
     ],
     etapes: ["On échange 20 minutes sur votre activité", "On crée votre site, vous validez", "C'est en ligne, et vous gérez tout"],
   },
@@ -263,14 +263,14 @@ G.querySelector('.ep-pan').onclick=function(){choix2().forEach(function(x){kkPan
 // Page « Commander en ligne » (Karl, 29/11/2026 : « quand on arrive sur Commander en ligne, la liste de ce que le client peut acheter, famille par famille »)
 const FAM_PANIER = [["Création web", "🖥️"], ["Visibilité", "🔎"], ["Publicité", "📣"], ["Marketing", "✉️"], ["Fidélisation", "🎁"], ["Atypique", "🎯"]];
 export function pagePanier(gabarit, origine) {
-  const IMG = (k) => (k === "seo" || k === "pub") ? `met-${k}2` : k === "site" ? "met-site-k" : `met-${k}`;
+  const IMG = (k) => (k === "seo" || k === "pub") ? `met-${k}2` : k === "site" ? "met-site-k" : k === "pack" ? "met-vip" : `met-${k}`;
   const site = OFFRES.find((o) => o.cle === "site");
   const lignes = (f) => METIERS.filter((m) => m.f === f).flatMap((m) => m.k === "site"
     ? site.formules.map((g) => ({ k: "site", t: g.nom, c: (g.resume || []).join(" + "), prix: g.prix ? `${g.prix} € HT + ${g.mois} €/mois` : "sur devis", art: { id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: "creation-site-internet" } }))
     : (["seo", "articles"].includes(m.k) ? [] : [m]));
   const opts = (site.formules[0].options || []).map((x) => ({ id: x.id, nom: x.nom, prix: x.prix || 0, mois: x.mois || 0, service: "creation-site-internet", option: 1 }));
-  const optLib = (o) => o.prix ? o.prix + " € HT" : o.mois ? o.mois + " € HT / mois" : "sur devis";
-  const carte = (m) => `<div class="cm-l"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"><div class="cm-t"><b>${esc(m.t)}</b><small>${esc(m.c || "")}</small></div><span class="cm-p">${esc(m.prix)}</span><button type="button" class="cm-add" data-art='${esc(JSON.stringify(m.art))}'>Ajouter</button></div>${m.k === "site" && m.art.prix ? `<div class="cm-o"><span class="cm-o-t">Options pour ce site :</span>${opts.map((o) => `<div class="cm-ol"><span>+ ${esc(o.nom)}</span><em>${esc(optLib(o))}</em><button type="button" class="cm-add cm-add-o" data-art='${esc(JSON.stringify(o))}'>Ajouter</button></div>`).join("")}</div>` : ""}`;
+  const optLib = (o) => o.prix ? o.prix + " € HT" : o.mois ? String(o.mois).replace(".", ",") + " € HT / mois" : "sur devis";
+  const carte = (m) => `<div class="cm-l"><img src="/visuel/photo/${IMG(m.k)}.webp?v=1" alt="" loading="lazy"><div class="cm-t"><b>${esc(m.t)}</b><small>${esc(m.c || "")}</small></div><span class="cm-p">${esc(m.prix)}</span><button type="button" class="cm-add" data-art='${esc(JSON.stringify(m.art))}'>Ajouter</button></div>${m.opts ? `<div class="cm-o"><span class="cm-o-t">En plus :</span>${m.opts.map((o) => `<div class="cm-ol"><span>+ ${esc(o.nom)}</span><em>${esc(optLib(o))}</em><button type="button" class="cm-add cm-add-o" data-art='${esc(JSON.stringify(o))}'>Ajouter</button></div>`).join("")}</div>` : ""}${m.k === "site" && m.art.prix ? `<div class="cm-o"><span class="cm-o-t">Options pour ce site :</span>${opts.map((o) => `<div class="cm-ol"><span>+ ${esc(o.nom)}</span><em>${esc(optLib(o))}</em><button type="button" class="cm-add cm-add-o" data-art='${esc(JSON.stringify(o))}'>Ajouter</button></div>`).join("")}</div>` : ""}`;
   const corps = `<section class="cm"><div class="cm-in"><div class="cm-cat"><h1>Commander en ligne</h1><p class="cm-s">Choisissez ce qui vous fait envie, on s'occupe du reste. Prix annoncés avant, sans surprise.</p>
 ${FAM_PANIER.map(([f, i]) => { const l = lignes(f); return l.length ? `<div class="cm-f"><h2>${i} ${esc(f === "Atypique" ? "Communication atypique" : f)}</h2>${l.map(carte).join("")}</div>` : ""; }).join("")}</div>
 <aside class="cm-pan"><h2>🛒 Mon panier</h2><div id="pn"></div></aside></div></section>${PANIER_BT}<style>${BQ_CSS}
