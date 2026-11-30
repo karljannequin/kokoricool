@@ -7,6 +7,7 @@ import { realisationsCorps } from "./realisations.js";
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
 import { VILLES_FR } from "./villes-fr.js";
+import { corpsMetierSeo } from "./seo-metiers.js";
 
 export const SERVICES = [
   { slug: "creation-site-internet", nom: "Création de site internet", court: "Sites internet", ico: "💻", mot: "création site internet",
@@ -94,7 +95,7 @@ const piedDePage = () => `<footer class="bas"><div class="wrap"><div class="cols
 <div><h4>Création de site internet</h4><ul>${PROCHES.map(([v, n]) => `<li><a href="/creation-site-internet/${v}">Création de site à ${esc(n)}</a></li>`).join("")}</ul></div>
 <div><h4>Par métier</h4><ul>${METIERS.map(([m, n]) => `<li><a href="/communication/${m}">${esc(n)}</a></li>`).join("")}<li><a href="/agence-de-communication">Toutes nos villes</a></li><li><a href="/blog">Actu &amp; blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">CGV</a></li></ul></div>
 </div>
-<nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">Controlator</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowimmo.fr/">Yellow Immo</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
+<nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">Controlator</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowtravaux.fr/">Yellow Travaux</a><a href="https://adopteunefranchise.fr/">Adopte une Franchise</a><a href="https://lamaisondesmarques.fr/">La Maison des Marques</a><a href="https://www.acquisitor.fr/">Acquisitor</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
 <div class="copy">© 2026 Kokoricool · une marque Meddley · Agence de communication 100 % française, basée à Vendôme (Loir-et-Cher).</div></div></footer>`;
 
 export function gabarit({ titre, description, chemin, corps, origine, ld, image }) {
@@ -321,13 +322,23 @@ ${v ? "" : `<h2 style="margin-top:34px">${esc(s.nom)} près de chez vous</h2><di
   return gabarit({ titre, description: `${s.nom}${lieu} : ${s.accroche} Devis gratuit, prix annoncés avant, équipe 100 % française.`, chemin: `/${s.slug}${v ? "/" + v[0] : ""}`, corps, origine, ld });
 }
 
+// Contenu local renforcé pour nos deux villes (Karl, 30/11/2026 : passer devant à Vendôme et Châteaudun). Faits vérifiables seulement.
+const LOCAL = {
+  vendome: { court: "Kokoricool est une agence de communication installée à Vendôme (55 faubourg Chartrain). On crée des sites internet dès 490 € HT, on soigne votre fiche Google et vos avis, et on installe des jeux-concours par QR code pour faire revenir vos clients. Prix annoncés avant, et on peut se voir en vrai.",
+    txt: ["Être une agence de com à Vendôme, c'est connaître les commerçants, artisans et restaurateurs du Vendômois, et leurs clients. Notre premier terrain d'essai, ce sont nos propres entreprises : les Hébergements insolites à Vendôme et notre pizzeria utilisent tous les jours les sites et outils que nous vendons.", "Nous travaillons avec les entreprises de Vendôme et des alentours (Blois, Châteaudun, Montoire, Saint-Calais…), et avec des clients partout en France à distance."],
+    faq: [["Y a-t-il une agence de communication à Vendôme ?", "Oui, Kokoricool est une agence de communication basée à Vendôme, 55 faubourg Chartrain. Elle crée des sites internet, gère le référencement Google, les avis clients et les jeux-concours pour les entreprises du Vendômois."], ["Combien coûte un site internet à Vendôme ?", "Chez Kokoricool, un site classique coûte 490 € HT puis 29 € HT par mois ; avec commande en ligne, 990 € HT puis 49 € HT par mois, sans commission sur vos ventes."], ["Peut-on vous rencontrer ?", "Oui, nous sommes à Vendôme : on peut se voir pour parler de votre projet."]] },
+  chateaudun: { court: "Kokoricool accompagne les entreprises de Châteaudun et du Dunois : sites internet dès 490 € HT, fiche Google et avis clients, jeux-concours par QR code. Notre agence est à Vendôme, à 36 km : on peut se voir, et les prix sont annoncés avant.",
+    txt: ["Commerçants, artisans, restaurateurs de Châteaudun : vos clients vous cherchent d'abord sur Google et sur leur téléphone. Nous faisons en sorte qu'ils vous trouvent, qu'ils vous fassent confiance (avis, site soigné) et qu'ils reviennent (jeux, fidélité).", "Nous travaillons avec les entreprises de Châteaudun, Cloyes-les-Trois-Rivières, Bonneval et des alentours, et avec des clients partout en France à distance."],
+    faq: [["Quelle agence de communication pour une entreprise de Châteaudun ?", "Kokoricool, agence de communication basée à Vendôme à 36 km, accompagne les entreprises de Châteaudun : site internet, référencement Google local, avis clients et jeux-concours."], ["Combien coûte un site internet à Châteaudun ?", "Un site classique coûte 490 € HT puis 29 € HT par mois ; avec commande en ligne, 990 € HT puis 49 € HT par mois, sans commission sur vos ventes."], ["Faut-il se déplacer ?", "Non, tout peut se faire à distance. Et si vous préférez, on peut se rencontrer : Vendôme n'est qu'à 36 km."]] },
+};
 export function pageAgenceVille(ville, origine) {
   const v = VILLES.find(([k]) => k === ville); if (!v) return null;
+  const L = LOCAL[v[0]];
   const corps = `<section class="hero"><div class="wrap"><p class="fil"><a href="/">Accueil</a> › Agence de communication à ${esc(v[1])}</p><p class="sur">📍 ${esc(v[1])} · ${esc(v[2])}</p>
-<h1>Agence de communication à ${esc(v[1])}</h1><p class="intro">Vous êtes à ${esc(v[1])} ou alentour et vous voulez plus de clients ? Site, Google, réseaux sociaux, publicité, e-mails et SMS : Kokoricool s'occupe de toute votre com, avec des prix annoncés avant.</p>
+<h1>Agence de communication à ${esc(v[1])}</h1><p class="intro">${L ? esc(L.court) : `Vous êtes à ${esc(v[1])} ou alentour et vous voulez plus de clients ? Site, Google, réseaux sociaux, publicité, e-mails et SMS : Kokoricool s'occupe de toute votre com, avec des prix annoncés avant.`}</p>
 <a class="btn" href="/contact?ville=${v[0]}">Parlons de votre projet</a></div></section>
-<section><div class="wrap"><h2>Nos services à ${esc(v[1])}</h2><div class="grille">${SERVICES.map((s) => `<a class="carte" href="/${s.slug}/${v[0]}"><span class="ico">${s.ico}</span><b>${esc(s.nom)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>${blocLocal(v, "Communication").replace(/href="\/([a-z-]+)"/g, 'href="/agence-de-communication/$1"')}`;
-  return gabarit({ titre: `Agence de communication à ${v[1]} (${v[3]}) · Kokoricool`, description: `Agence de communication à ${v[1]} : création de site internet, référencement local, logo, réseaux sociaux, publicité, e-mailing et SMS. Devis gratuit.`, chemin: `/agence-de-communication/${v[0]}`, corps, origine, ld: { ...ORG(origine), areaServed: v[1] } });
+<section><div class="wrap"><h2>Nos services à ${esc(v[1])}</h2><div class="grille">${SERVICES.map((s) => `<a class="carte" href="/${s.slug}/${v[0]}"><span class="ico">${s.ico}</span><b>${esc(s.nom)}</b><span>${esc(s.accroche)}</span></a>`).join("")}</div></div></section>${L ? `<section><div class="wrap"><h2>Votre agence de com à ${esc(v[1])}</h2>${L.txt.map((t) => `<p>${esc(t)}</p>`).join("")}<h2>Questions fréquentes</h2>${L.faq.map(([q, r]) => `<h3 style="font-size:18px;margin:18px 0 4px">${esc(q)}</h3><p>${esc(r)}</p>`).join("")}<p style="margin-top:20px"><a class="btn" href="/panier">Voir nos offres et prix</a></p></div></section>` : ""}${blocLocal(v, "Communication").replace(/href="\/([a-z-]+)"/g, 'href="/agence-de-communication/$1"')}`;
+  return gabarit({ titre: `Agence de communication à ${v[1]} (${v[3]}) · Kokoricool`, description: `Agence de communication à ${v[1]} : création de site internet, référencement local, logo, réseaux sociaux, publicité, e-mailing et SMS. Devis gratuit.`, chemin: `/agence-de-communication/${v[0]}`, corps, origine, ld: L ? [{ ...ORG(origine), areaServed: v[1] }, { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: L.faq.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) }] : { ...ORG(origine), areaServed: v[1] } });
 }
 
 export function pageToutesVilles(origine) {
@@ -338,8 +349,9 @@ export function pageToutesVilles(origine) {
 }
 export function pageMetier(metier, origine) {
   const m = METIERS.find(([k]) => k === metier); if (!m) return null;
-  const corps = `<section class="hero"><div class="wrap"><p class="fil"><a href="/">Accueil</a> › ${esc(m[1])}</p><p class="sur">Communication pour ${esc(m[1].toLowerCase())}</p><h1>La com des ${esc(m[1].toLowerCase())}</h1><p class="intro">${esc(m[2])}</p><a class="btn" href="/contact?metier=${m[0]}">Parlons-en</a></div></section>
-<section><div class="wrap"><h2>Ce qu'on peut faire pour vous</h2><div class="grille">${SERVICES.map((s) => `<a class="carte" href="/${s.slug}"><span class="ico">${s.ico}</span><b>${esc(s.nom)}</b></a>`).join("")}</div></div></section>`;
+  const x = corpsMetierSeo(m[0], m[1]);
+  if (x) return gabarit({ titre: x.titre, description: x.desc, chemin: `/communication/${m[0]}`, corps: x.corps, origine, ld: [ORG(origine), x.faq] });
+  const corps = `<section class="hero"><div class="wrap"><p class="fil"><a href="/">Accueil</a> › ${esc(m[1])}</p><p class="sur">Communication pour ${esc(m[1].toLowerCase())}</p><h1>La com des ${esc(m[1].toLowerCase())}</h1><p class="intro">${esc(m[2])}</p><a class="btn" href="/contact?metier=${m[0]}">Parlons-en</a></div></section>`;
   return gabarit({ titre: `Communication pour ${m[1].toLowerCase()} · Kokoricool`, description: `${m[2]} Agence de communication 100 % française.`, chemin: `/communication/${m[0]}`, corps, origine, ld: ORG(origine) });
 }
 

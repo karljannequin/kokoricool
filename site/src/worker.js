@@ -283,6 +283,14 @@ export default {
 - Nos offres, prix et commande en ligne : ${url.origin}/panier
 - Contact et rappel gratuit : ${url.origin}/contact
 - Réalisations : ${url.origin}/realisations
+- Conditions générales de vente : ${url.origin}/cgv
+- Pour les restaurants et pizzerias : ${url.origin}/communication/restaurants
+- Pour les artisans : ${url.origin}/communication/artisans
+- Pour les commerces de proximité : ${url.origin}/communication/commerces
+- Pour les agences immobilières : ${url.origin}/communication/immobilier
+- Pour les gîtes et hébergements : ${url.origin}/communication/hebergements
+- Agence de communication à Vendôme : ${url.origin}/agence-de-communication/vendome
+- Agence de communication à Châteaudun : ${url.origin}/agence-de-communication/chateaudun
 - Blog (conseils de communication, 3 articles par jour) : ${url.origin}/blog
 - Adresse : 55 faubourg Chartrain, 41100 Vendôme, France. Une marque Meddley.
 
