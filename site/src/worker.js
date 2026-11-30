@@ -111,10 +111,10 @@ async function alerter(env, sujet, lignes) {
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({
-        sender: { name: "Site KokoriCool", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL },
+        sender: { name: "Site Kokoricool", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL },
         to: [{ email: env.ALERTE_EMAIL }],
         subject: sujet,
-        htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#003087">${sujet}</h2><table>${corps}</table><p style="color:#5f6b88;font-size:12px">Message automatique du site KokoriCool.</p></div>`,
+        htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#003087">${sujet}</h2><table>${corps}</table><p style="color:#5f6b88;font-size:12px">Message automatique du site Kokoricool.</p></div>`,
       }),
     });
   } catch (e) { /* l'alerte ne doit jamais bloquer l'enregistrement */ }
