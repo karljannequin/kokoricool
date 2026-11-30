@@ -225,7 +225,7 @@ export default {
         if (p === "/essai-celebre") return new Response(pageCelebre(agGabarit, o), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/blog") return new Response(await agBlog(env, o, url.searchParams.get("cat")), { headers: H });
         let mm = p.match(/^\/blog\/([a-z0-9-]{1,90})$/); if (mm) { const r = await agArticle(env, mm[1], o); if (r) return new Response(r, { headers: H }); }
-        if (p === "/contact") return new Response(agContact(o, url.searchParams).replace("</h1>", url.searchParams.has("merci") ? "</h1><p class=\"carte\" style=\"max-width:620px\"><b>Merci, c'est bien reçu !</b><span>On revient vers vous très vite.</span></p>" : "</h1>"), { headers: { ...H, "cache-control": "no-store" } });
+        if (p === "/contact") return new Response(agContact(o, url.searchParams).replace("</h1>", url.searchParams.has("merci") ? "</h1><p class=\"carte\" style=\"max-width:620px\"><b>Nous avons bien reçu votre message.</b><span>Merci, nous revenons vers vous très vite.</span></p>" : "</h1>"), { headers: { ...H, "cache-control": "no-store" } });
         if (p === "/agence-de-communication") return new Response(agToutes(o), { headers: H });
         mm = p.match(/^\/agence-de-communication\/([a-z-]+)$/); if (mm) { const r = agVille(mm[1], o); if (r) return new Response(r, { headers: H }); }
         mm = p.match(/^\/communication\/([a-z-]+)$/); if (mm) { const r = agMetier(mm[1], o); if (r) return new Response(r, { headers: H }); }

@@ -7,7 +7,6 @@ import { realisationsCorps } from "./realisations.js";
 // Remplace le média local. Pages : accueil, services, service + ville (SEO local), métiers, blog (articles quotidiens automatiques), contact.
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
 import { VILLES_FR } from "./villes-fr.js";
-import { chienMerci, CSS_MERCI } from "./merci.js";
 
 export const SERVICES = [
   { slug: "creation-site-internet", nom: "Création de site internet", court: "Sites internet", ico: "💻", mot: "création site internet",
@@ -384,7 +383,7 @@ export function pageContact(origine, q) {
 <label>Votre projet en quelques mots<textarea name="message" rows="4" maxlength="2000">${esc(q.get("message") || "")}</textarea></label>
 <input name="site_web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <button type="submit" class="cf2-bt">Être rappelé →</button><p class="cf2-rg">Vos infos servent uniquement à vous répondre. Jamais revendues.</p>
-<div class="cf2-ok" hidden>${chienMerci()}Karl vous rappelle très vite. Prix annoncé avant, promis.<div class="cf2-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div></div></form></div></section>
+<div class="cf2-ok" hidden><b>Nous avons bien reçu votre message.</b>Merci, nous revenons vers vous très vite.<div class="cf2-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div></div></form></div></section>
 <style>
 .cf2{background:#f6f7fb;padding:40px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
 .cf2-in{max-width:1100px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center}
@@ -402,9 +401,8 @@ export function pageContact(origine, q) {
 .cf2-ch input:checked+span{background:#0b1a3f;color:#fff}.cf2-ch input:checked+span:before{content:"✓ "}.cf2-ch input:focus-visible+span{outline:3px solid #e8141c}
 .cf2-bt{border:0;cursor:pointer;background:linear-gradient(180deg,#f0222a,#c90e15);color:#fff;font:800 18px Figtree,sans-serif;padding:15px 30px;border-radius:999px;box-shadow:0 10px 22px rgba(215,20,26,.3)}
 .cf2-rg{margin:10px 0 0;font:600 12.5px Figtree,sans-serif;color:#9aa3b5}
-${CSS_MERCI}
 #cf2 [hidden]{display:none!important}
-.cf2-ok{font:600 17px/1.5 Figtree,sans-serif;color:#0b1a3f}.cf2-ok b{display:block;font:italic 900 26px Figtree,sans-serif;color:#1a8a4a;margin-bottom:6px}
+.cf2-ok{font:600 17px/1.5 Figtree,sans-serif;color:#0b1a3f}.cf2-ok b{display:block;font:900 24px Figtree,sans-serif;color:#0b1a3f;margin-bottom:6px}
 .cf2-fin{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.cf2-fin a{text-decoration:none;font:800 15px Figtree,sans-serif;padding:12px 20px;border-radius:999px;background:#e8141c;color:#fff}.cf2-fin a+a{background:#fff;color:#0b1a3f;border:2px solid #0b1a3f}
 @media (max-width:820px){.cf2-in{grid-template-columns:1fr}.cf2-chien img{max-width:260px}.cf2-l{grid-template-columns:1fr;gap:0}.cf2-f{padding:22px}}
 </style>
