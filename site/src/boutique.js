@@ -320,7 +320,7 @@ export function pagePanier2(gabarit, origine, paye) {
 <h2><em>Votre site internet</em>3 formules au choix</h2>${site.formules.map((g) => ligne(g.nom, (g.resume || []).join(" · "), { id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: "creation-site-internet" })).join("")}
 <h2><em>Les options</em>pour booster votre site</h2>${opts.map((o) => ligne(o.nom, o.desc, o)).join("")}
 <h2><em>Fidéliser vos clients</em>jeux, espace VIP, avis Google</h2>${["pack", "jeu"].map((k) => { const m = M(k); return m ? ligne(m.t, m.c, m.art, (m.opts || []).map((o) => `<div class="mn-sub">${ligne("+ " + o.nom, "", o)}</div>`).join("")) : ""; }).join("")}${["vip", "avis"].map((k) => { const m = M(k); return m ? ligne(m.t, m.c, m.art) : ""; }).join("")}
-<h2><em>Sur mesure</em>vos idées, notre savoir-faire</h2>${M("atypique") ? ligne(M("atypique").t, M("atypique").c, M("atypique").art) : ""}
+<h2><em>Sur mesure</em>vos idées, notre savoir-faire</h2>${M("marque") ? ligne(M("marque").t, M("marque").c, M("marque").art) : ""}${M("atypique") ? ligne(M("atypique").t, M("atypique").c, M("atypique").art) : ""}
 <p class="mn-pied">Prix hors taxes · Sans frais cachés · Une équipe française</p></div>
 <aside class="mn-add" id="nx-pan"><h2>Votre commande <span class="nx-nb" id="nx-nb">0</span></h2><div id="nx-l" class="nx-l"></div>
 <div class="nx-tot"><div><span>À la commande</span><b id="nx-t1">0 €</b></div><div><span>Puis chaque mois</span><b id="nx-t2">0 €</b></div><p id="nx-dv" hidden>+ lignes sur devis</p></div>

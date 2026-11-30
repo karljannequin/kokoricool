@@ -278,6 +278,7 @@ export default {
 - Création de sites internet : site classique 490 € HT puis 29 € HT / mois (accueil, formulaire de contact, 3 pages) ; site avec commande en ligne et back-office 990 € HT puis 49 € HT / mois, sans commission sur les ventes ; site sur mesure sur devis.
 - Référencement Google et visibilité dans les assistants IA, fiche Google, avis clients (e-réputation).
 - Blog et articles SEO publiés automatiquement.
+- Création de marque et charte graphique : idée et nom, première recherche d'antériorité, disponibilité des noms de domaine et des comptes réseaux, accompagnement pour le dépôt INPI au nom du client, logo et charte complète (sur devis).
 - Campagnes de communication originales et atypiques (ouvertures, lancements, opérations commerciales).
 - Jeux-concours par QR code 29,90 € HT / mois (+ 10 € HT / mois pour les jeux d'événements), espace VIP et carte de fidélité 29,90 € HT / mois, ou formule complète jeux + événements + espace VIP 49,90 € HT / mois ; e-réputation et avis Google 29,90 € HT / mois.
 
