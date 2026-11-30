@@ -263,7 +263,7 @@ G.querySelector('.ep-pan').onclick=function(){choix2().forEach(function(x){kkPan
 // Page « Commander en ligne » (Karl, 29/11/2026 : « quand on arrive sur Commander en ligne, la liste de ce que le client peut acheter, famille par famille »)
 const FAM_PANIER = [["Création web", "🖥️"], ["Visibilité", "🔎"], ["Publicité", "📣"], ["Marketing", "✉️"], ["Fidélisation", "🎁"], ["Atypique", "🎯"]];
 export function pagePanier(gabarit, origine) {
-  const IMG = (k) => (k === "seo" || k === "pub") ? `met-${k}2` : `met-${k}`;
+  const IMG = (k) => (k === "seo" || k === "pub") ? `met-${k}2` : k === "site" ? "met-site-k" : `met-${k}`;
   const site = OFFRES.find((o) => o.cle === "site");
   const lignes = (f) => METIERS.filter((m) => m.f === f).flatMap((m) => m.k === "site"
     ? site.formules.map((g) => ({ k: "site", t: g.nom, c: (g.resume || []).join(" + "), prix: g.prix ? `${g.prix} € HT + ${g.mois} €/mois` : "sur devis", art: { id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: "creation-site-internet" } }))
