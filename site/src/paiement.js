@@ -55,6 +55,7 @@ export async function creerCommande(env, origine, ids) {
   }
   p.mode = mensuel ? "subscription" : "payment";
   p.locale = "fr";
+  p["adaptive_pricing[enabled]"] = "false"; // toujours en euros (pas de conversion à 4 % pour un visiteur étranger)
   p.billing_address_collection = "required";
   p["phone_number_collection[enabled]"] = "true";
   p["tax_id_collection[enabled]"] = "true";
