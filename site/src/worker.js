@@ -8,6 +8,7 @@ import { pinceCorps } from "./pince.js";
 import { inapercuCorps } from "./inapercu.js";
 import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js";
 import { studioCorps } from "./studio.js";
+import { creerCommande, confirmerCommande } from "./paiement.js";
 import { vitrineCorps } from "./vitrine.js";
 import { carteCorps } from "./carte.js";
 import { karlCorps } from "./karl.js";
@@ -215,7 +216,7 @@ export default {
         if (p === "/essai-boutique") return new Response(agGabarit({ titre: "Nos offres · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-boutique", corps: boutiqueCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/offre/site" || p === "/essai-commande") return Response.redirect(o + "/panier", 301);
         { const mo = p.match(/^\/offre\/([a-z]{2,10})$/); if (mo) { const r = pageOffre(agGabarit, mo[1], o); if (r) return new Response(r, { headers: { ...H, "cache-control": "no-cache" } }); } }
-        if (p === "/panier") return new Response(pagePanier2(agGabarit, o), { headers: { ...H, "cache-control": "no-cache" } });
+        if (p === "/panier") { const paye = url.searchParams.get("paye") ? await confirmerCommande(env, url.searchParams.get("paye"), alerter) : false; return new Response(pagePanier2(agGabarit, o, paye), { headers: { ...H, "cache-control": "no-cache" } }); }
 
         if (p === "/essai-inapercu") return new Response(agGabarit({ titre: "La page qui passe inaperçue · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-inapercu", corps: inapercuCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-pince") return new Response(agGabarit({ titre: "La machine à pince · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-pince", corps: pinceCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
@@ -236,6 +237,10 @@ export default {
       if (request.method === "POST" && p === "/api/cocorico") { // compteur réel des clics sur le bouton (jamais un faux chiffre)
         const r = await env.DB.prepare("INSERT INTO cache (cle, valeur, expire) VALUES ('cocorico', '1', 9999999999999) ON CONFLICT(cle) DO UPDATE SET valeur = CAST(valeur AS INTEGER) + 1 RETURNING valeur").first();
         return Response.json({ n: Number(r?.valeur || 0) });
+      }
+      if (request.method === "POST" && p === "/api/commande") { // paiement en ligne Stripe (prix recalculés ici, jamais ceux du navigateur)
+        const j = await request.json().catch(() => null);
+        try { return Response.json(await creerCommande(env, o, j && j.ids)); } catch (e) { console.log("commande", e.message); return Response.json({ ok: false, raison: "erreur" }); }
       }
       if (request.method === "POST" && p === "/api/rappel") {
         const j = await request.json().catch(() => null); if (!j || j.site_web) return Response.json({ ok: true });

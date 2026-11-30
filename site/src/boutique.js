@@ -307,7 +307,7 @@ rendu()})();</script>`;
 }
 
 // Page « Nos offres / Commander en ligne » (présentation façon carte, vocabulaire restaurant retiré le 30/11/2026) (Karl, 30/11/2026 : « rien d'original ; pas de gros boutons rouges, on fait sobre »)
-export function pagePanier2(gabarit, origine) {
+export function pagePanier2(gabarit, origine, paye) {
   const site = OFFRES.find((o) => o.cle === "site");
   const nf = (n) => n % 1 ? n.toFixed(2).replace(".", ",") : String(n);
   const px = (p, m) => p && m ? `${p} € <small>+ ${nf(m)} €/mois</small>` : p ? `${p} €` : m ? `${nf(m)} € <small>/mois</small>` : `<small>sur devis</small>`;
@@ -315,7 +315,7 @@ export function pagePanier2(gabarit, origine) {
   const ligne = (nom, desc, a, extra = "") => `<div class="mn-l"><div class="mn-n"><b>${esc(nom)}</b><i></i><span class="mn-p">${px(a.prix, a.mois)}</span></div>${desc ? `<p>${esc(desc)}</p>` : ""}${extra}<button type="button" class="nx-add mn-b" data-art='${art(a)}' aria-label="Ajouter ${esc(nom)}"><span>+</span></button></div>`;
   const opts = (site.formules[0].options || []).map((x) => ({ id: x.id, nom: x.nom, desc: x.desc, prix: x.prix || 0, mois: x.mois || 0, service: "creation-site-internet", option: 1 }));
   const M = (k) => METIERS.find((m) => m.k === k);
-  const corps = `<section class="mn"><div class="mn-in"><div class="mn-carte">
+  const corps = `<section class="mn"><div class="mn-in"><div class="mn-carte">${paye ? `<div class="mn-merci" role="status"><b>Merci, votre paiement est bien reçu !</b><span>Vous recevez le reçu par e-mail. Karl vous appelle très vite pour lancer votre projet.</span></div>` : ""}
 <header class="mn-t"><span>Kokoricool · depuis Vendôme</span><h1>Nos offres</h1><p>Chez nous, tout est simple : vous choisissez, on s'occupe du reste. Prix annoncés avant.</p></header>
 <h2><em>Votre site internet</em>3 formules au choix</h2>${site.formules.map((g) => ligne(g.nom, (g.resume || []).join(" · "), { id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: "creation-site-internet" })).join("")}
 <h2><em>Les options</em>pour booster votre site</h2>${opts.map((o) => ligne(o.nom, o.desc, o)).join("")}
@@ -324,7 +324,7 @@ export function pagePanier2(gabarit, origine) {
 <p class="mn-pied">Prix hors taxes · Sans frais cachés · Une équipe française</p></div>
 <aside class="mn-add" id="nx-pan"><h2>Votre commande <span class="nx-nb" id="nx-nb">0</span></h2><div id="nx-l" class="nx-l"></div>
 <div class="nx-tot"><div><span>À la commande</span><b id="nx-t1">0 €</b></div><div><span>Puis chaque mois</span><b id="nx-t2">0 €</b></div><p id="nx-dv" hidden>+ lignes sur devis</p></div>
-<a class="nx-go" id="nx-go" href="/contact">Valider ma commande</a><p class="mn-ga">Karl vous rappelle pour finaliser. Paiement en ligne bientôt.</p></aside></div>
+<a class="nx-go" id="nx-go" href="/contact">Valider ma commande</a><p class="mn-ga">Prix HT, TVA 20 % ajoutée au paiement. Paiement sécurisé par Stripe ; les offres sur devis, Karl vous rappelle.</p></aside></div>
 <div class="nx-bar" id="nx-bar"><span><b id="nx-bt">0 €</b> <small id="nx-bm"></small></span><a href="#nx-pan">Ma commande (<i id="nx-bn">0</i>)</a></div></section>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -358,6 +358,7 @@ export function pagePanier2(gabarit, origine) {
 .nx-go.off{opacity:.3;pointer-events:none}
 .mn-ga{margin:10px 0 6px;font:500 11.5px/1.5 Figtree,sans-serif;color:#9a8f7a;text-align:center}
 .nx-bar{display:none}
+.mn-merci{display:flex;flex-direction:column;gap:4px;margin:0 0 22px;padding:14px 18px;border-radius:14px;background:#eaf7ee;border:1px solid #bfe3ca;font:600 14px Figtree,sans-serif;color:#1d5b33}.mn-merci b{font:900 16px Figtree,sans-serif}
 @media (max-width:900px){.mn-in{grid-template-columns:1fr}.mn-carte{padding:26px 20px}.mn-add{position:static}.mn-l p{max-width:100%}
 .nx-bar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:70;align-items:center;justify-content:space-between;gap:10px;background:#0b1a3f;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 10px 26px rgba(11,26,63,.3)}
 .nx-bar b{font:900 17px Figtree,sans-serif}.nx-bar small{font:600 12px Figtree,sans-serif;color:#bcc6e6}.nx-bar a{text-decoration:none;color:#0b1a3f;background:#fff;font:800 13px Figtree,sans-serif;padding:9px 14px;border-radius:999px}.nx-bar i{font-style:normal}}
@@ -372,7 +373,8 @@ p.forEach(function(x,k){t+=x.prix||0;m+=x.mois||0;if(!x.prix&&!x.mois)d=1;var l=
 anim(document.getElementById('nx-t1'),t,' €');anim(document.getElementById('nx-t2'),m,' €');document.getElementById('nx-bt').textContent=f(t)+' €';document.getElementById('nx-bm').textContent=m?'+ '+f(m)+' €/mois':'';
 document.getElementById('nx-dv').hidden=!d;var nb=document.getElementById('nx-nb');if(nb.textContent!=String(p.length)){nb.textContent=p.length;nb.classList.remove('pop');void nb.offsetWidth;nb.classList.add('pop')}document.getElementById('nx-bn').textContent=p.length;
 var go=document.getElementById('nx-go');go.classList.toggle('off',!p.length);var msg='Ma commande : '+p.map(function(x){return x.nom+' ('+(x.prix?x.prix+' €':'')+(x.prix&&x.mois?' + ':'')+(x.mois?f(x.mois)+' €/mois':'')+(!x.prix&&!x.mois?'sur devis':'')+')'}).join(', ')+'. Total : '+f(t)+' €'+(m?' puis '+f(m)+' €/mois':'')+'.';go.href='/contact?message='+encodeURIComponent(msg)}
+var gb=document.getElementById('nx-go');gb.addEventListener('click',function(ev){var p=kkPanier.lire();if(!p.length||!p.some(function(x){return x.prix||x.mois}))return;ev.preventDefault();if(gb.dataset.b)return;gb.dataset.b=1;var tx=gb.textContent;gb.textContent='Un instant…';fetch('/api/commande',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ids:p.map(function(x){return x.id})})}).then(function(r){return r.json()}).then(function(j){if(j&&j.url){location.href=j.url}else{location.href=gb.href}}).catch(function(){location.href=gb.href}).finally(function(){setTimeout(function(){delete gb.dataset.b;gb.textContent=tx},4000)})});
 document.querySelectorAll('[data-art]').forEach(function(b){b.addEventListener('click',function(){var x=JSON.parse(b.getAttribute('data-art'));var p=kkPanier.lire(),k=p.findIndex(function(y){return y.id==x.id});if(k>-1)p.splice(k,1);else{if(/^site-/.test(x.id))p=p.filter(function(y){return !/^site-/.test(y.id)});p.push(x)}kkPanier.ecrire(p);rendu()})});
-rendu()})();</script>`;
+${paye ? "if(1){kkPanier.ecrire([]);}" : ""}rendu()})();</script>`;
   return gabarit({ titre: "Nos offres et prix · Commander en ligne · Kokoricool", description: "Les offres Kokoricool : création de site dès 490 €, options de référencement, jeux-concours, espace VIP, e-réputation. Prix annoncés avant, commande en ligne.", chemin: "/panier", corps, origine });
 }
