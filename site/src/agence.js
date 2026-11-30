@@ -411,7 +411,7 @@ var bt=F.querySelector('.cf2-bt');bt.disabled=true;bt.textContent='Envoi…';fet
 }
 
 export function plansDuSite(origine, arts) {
-  const urls = ["/", "/blog", "/contact", "/agence-de-communication", ...SERVICES.map((s) => "/" + s.slug), ...SERVICES.flatMap((s) => VILLES.map(([v]) => `/${s.slug}/${v}`)), ...VILLES.map(([v]) => "/agence-de-communication/" + v), ...METIERS.map(([m]) => "/communication/" + m), ...arts.map((a) => "/blog/" + a.slug)];
+  const urls = ["/", "/blog", "/contact", "/realisations", "/offre/site", "/agence-de-communication", ...SERVICES.map((s) => "/" + s.slug), ...SERVICES.flatMap((s) => VILLES.map(([v]) => `/${s.slug}/${v}`)), ...VILLES.map(([v]) => "/agence-de-communication/" + v), ...METIERS.map(([m]) => "/communication/" + m), ...arts.map((a) => "/blog/" + a.slug)];
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${origine}${u}</loc></url>`).join("")}</urlset>`;
 }
 

@@ -14,8 +14,8 @@ const R = [
 const CSS = `
 .vi{background:#fff;padding:40px 0 60px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f;overflow:hidden}
 .vi-in{max-width:1100px;margin:0 auto;padding:0 22px}
-.vi h2{position:relative;margin:0 0 56px;font:italic 900 clamp(28px,3vw,44px)/1 Figtree,sans-serif;width:fit-content}
-.vi h2 svg{position:absolute;left:28%;bottom:-.2em;width:70%;height:.2em}
+.vi h2,.vi h1{position:relative;margin:0 0 56px;font:italic 900 clamp(28px,3vw,44px)/1 Figtree,sans-serif;width:fit-content}
+.vi h2 svg,.vi h1 svg{position:absolute;left:28%;bottom:-.2em;width:70%;height:.2em}
 .vi-sc{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;min-height:520px;touch-action:pan-y}
 .vi-chien{position:relative;justify-self:end;width:min(380px,32vw);align-self:end}
 .vi-chien img{width:100%;display:block;mix-blend-mode:multiply;border-radius:24px;-webkit-mask:radial-gradient(farthest-side,#000 80%,transparent 100%);mask:radial-gradient(farthest-side,#000 80%,transparent 100%)}
@@ -42,7 +42,7 @@ const CSS = `
 `;
 export function visiteCorps(extrait = false) {
   const L = extrait ? R.filter((r) => ["speedy", "hebergements", "zebooster", "controlator", "acquisitor", "adopte"].includes(r[0])) : R;
-  return `<section class="vi" id="realisations"><div class="vi-in"><h2>${extrait ? "Un extrait de nos réalisations" : "Nos réalisations"}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2>
+  return `<section class="vi" id="realisations"><div class="vi-in">${extrait ? "<h2>" : "<h1 class=\"vi-h1\">"}${extrait ? "Un extrait de nos réalisations" : "Nos réalisations"}<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg>${extrait ? "</h2>" : "</h1>"}
 <div class="vi-sc"><div class="vi-chien"><span class="vi-bul on">${esc(R[0][2])}</span><img src="/visuel/photo/chien-f1.webp?v=1" alt="La mascotte Kokoricool qui montre nos réalisations"></div>
 <button type="button" class="vi-tel" aria-label="Réalisation suivante"><div class="vi-ec"><img src="/visuel/photo/real-${R[0][0]}.webp?v=2" alt="Le site ${esc(R[0][1])} sur téléphone"></div></button>
 <div class="vi-d"><span class="vi-n">01 / ${String(L.length).padStart(2, "0")}</span><span class="vi-nom">${esc(R[0][1])}</span><a class="vi-voir" href="${R[0][3]}" target="_blank" rel="noopener">Voir le site →</a><div class="vi-fl"><button type="button" class="p" aria-label="Précédente">←</button><button type="button" class="s" aria-label="Suivante">→</button></div>${extrait ? `<a class="vi-tout" href="/realisations">Voir toutes nos réalisations →</a>` : ""}</div></div>

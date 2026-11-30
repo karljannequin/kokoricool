@@ -119,6 +119,20 @@ async function alerter(env, sujet, lignes) {
   } catch (e) { /* l'alerte ne doit jamais bloquer l'enregistrement */ }
 }
 
+const MENTIONS_CORPS = `<h1>Mentions légales</h1><p class="maj">Dernière mise à jour : 15 novembre 2026</p>
+<h2>Éditeur du site</h2><p>Le site et la marque <b>KokoriCool</b> sont édités par :</p><dl>
+<dt>Société</dt><dd>MEDDLEY, SARL au capital de 3 500 €</dd>
+<dt>Siège social</dt><dd>55 faubourg Chartrain, 41100 Vendôme, France</dd>
+<dt>RCS</dt><dd>879 091 452 R.C.S. Blois</dd>
+<dt>SIRET (siège)</dt><dd>879 091 452 00026</dd>
+<dt>N° TVA intracommunautaire</dt><dd>FR53 879 091 452</dd>
+<dt>Directeur de la publication</dt><dd>Karl Jannequin, gérant</dd>
+<dt>Contact</dt><dd>par les formulaires du site, ou par courrier au siège social</dd></dl>
+<h2>Hébergement</h2><p>Le site est hébergé par <b>Cloudflare, Inc.</b>, 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
+<h2>Activité</h2><p>Kokoricool est une agence de communication : création de sites internet, référencement, blog et articles automatiques, e-réputation et avis Google, jeux-concours, fidélisation et campagnes de communication atypiques.</p>
+<h2>Données personnelles</h2><p>Les informations envoyées par les formulaires servent uniquement à vous recontacter. Elles ne sont jamais revendues. Vous pouvez demander leur consultation, correction ou suppression par courrier au siège social.</p>
+<h2>Propriété intellectuelle</h2><p>La marque KokoriCool, le logo, les textes, visuels et le code du site sont la propriété de MEDDLEY ou font l'objet d'une autorisation d'utilisation. Icônes : Fluent Emoji © Microsoft, licence MIT.</p>
+<h2>Droit applicable</h2><p>Le présent site est soumis au droit français.</p>`;
 const MENTIONS = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mentions légales · KokoriCool</title><meta name="robots" content="index,follow"><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:40px 20px;color:#1d2742;line-height:1.6}h1,h2{color:#003087}a{color:#e30613}dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px}dt{color:#5f6b88}dd{margin:0;font-weight:600}.maj{color:#5f6b88;font-size:14px}</style></head><body><p><a href="/">← Retour à l'accueil</a></p><h1>Mentions légales</h1><p class="maj">Dernière mise à jour : 15 novembre 2026</p>
 <h2>Éditeur du site</h2><p>Le site et la marque <b>KokoriCool</b> sont édités par :</p><dl>
 <dt>Société</dt><dd>MEDDLEY, SARL au capital de 3 500 €</dd>
@@ -443,7 +457,7 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
 
 
     if (request.method === "GET" && url.pathname === "/mentions-legales") {
-      return new Response(MENTIONS, { headers: { "content-type": "text/html; charset=utf-8" } });
+      return new Response(agGabarit({ titre: "Mentions légales · Kokoricool", description: "Mentions légales du site Kokoricool, agence de communication éditée par la société Meddley à Vendôme.", chemin: "/mentions-legales", corps: `<section class="hero"><div class="wrap ml">${MENTIONS_CORPS}</div></section><style>.ml h2{font-size:22px;margin-top:1.4em}.ml p{max-width:780px}</style>`, origine: url.origin }), { headers: { "content-type": "text/html; charset=utf-8" } });
     }
 
     if (request.method === "POST" && url.pathname === "/api/demande") {
