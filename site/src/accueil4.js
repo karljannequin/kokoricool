@@ -2,7 +2,7 @@
 // ligne 01 / 02 / 03, puis « Des idées. Du concret. » avec deux concepts (présentés comme des concepts, pas comme des clients).
 const CSS = `@media (min-width:901px){.a4h-in{grid-template-columns:1fr 1.2fr!important}}
 .a4h-ph{display:grid!important;grid-template-columns:1fr 1fr;align-items:center;gap:6px}.a4h-ph .lpb-chien{width:100%;max-width:380px!important;height:auto;display:block;justify-self:end}
-.lpb-z{display:grid;align-self:center}.lpb{grid-area:1/1;position:relative;opacity:0;transform:scale(.85) rotate(-3deg);transform-origin:90% 80%;transition:opacity .35s,transform .45s cubic-bezier(.2,1.5,.4,1);pointer-events:none}.lpb.on{opacity:1;transform:rotate(-1.5deg)}
+.lpb-z{display:grid;align-self:center}.lpb{grid-area:1/1;align-self:center;position:relative;opacity:0;transform:scale(.85) rotate(-3deg);transform-origin:90% 80%;transition:opacity .35s,transform .45s cubic-bezier(.2,1.5,.4,1);pointer-events:none}.lpb.on{opacity:1;transform:rotate(-1.5deg)}
 .lpb-box{background:#fff;border:3px solid #0b1a3f;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:20px 22px 18px;box-shadow:5px 6px 0 rgba(11,26,63,.10)}
 .lpb-a,.lpb-t{font-family:Caveat,"Segoe Print",cursive;margin:0;color:#0b1a3f}.lpb-a{font-weight:700;font-size:30px;line-height:1.05;color:#e8141c;margin-bottom:6px}.lpb-t{font-weight:600;font-size:24px;line-height:1.18}
 .lpb-q{position:absolute;right:-40px;bottom:34px;width:52px;height:44px}
