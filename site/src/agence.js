@@ -9,7 +9,7 @@ import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
 import { VILLES_FR } from "./villes-fr.js";
 import { corpsMetierSeo } from "./seo-metiers.js";
 
-export const SERVICES = [
+const TOUS_SERVICES = [
   { slug: "creation-site-internet", nom: "Création de site internet", court: "Sites internet", ico: "💻", mot: "création site internet",
     accroche: "Un site qui vous ressemble, rapide, beau sur téléphone et pensé pour faire venir des clients.",
     points: ["Site vitrine, site e-commerce ou refonte", "Adapté au téléphone et ultra rapide", "Référencement de base inclus", "Vous gardez la main sur vos textes et vos photos"] },
@@ -35,6 +35,9 @@ export const SERVICES = [
     accroche: "Vos relances, vos avis Google et vos messages de fidélité partent tout seuls, pendant que vous travaillez.",
     points: ["Relances automatiques (devis, panier, rendez-vous)", "Collecte d'avis Google", "Scénarios de fidélisation", "Branchement à vos outils (site, caisse, agenda)"] },
 ];
+// Karl, 30/11/2026 : on ne garde en pages que les services réellement vendus ; les autres renvoient vers /panier (301).
+export const SERVICES_RETIRES = ["creation-logo-identite-visuelle", "community-manager-reseaux-sociaux", "publicite-facebook-google-ads", "campagne-emailing", "sms-marketing", "marketing-automation"];
+export const SERVICES = TOUS_SERVICES.filter((x) => !SERVICES_RETIRES.includes(x.slug));
 export const VILLES = VILLES_FR.map(([slug, nom, dep, depn, region, pop, vois]) => [slug, nom, dep, depn, region, pop, vois]);
 export const PROCHES = VILLES.slice(0, 8);
 const DEP_ART = { "Paris": "de Paris", "Loiret": "du Loiret", "La Réunion": "de La Réunion", "Mayotte": "de Mayotte", "Martinique": "de la Martinique", "Guyane": "de la Guyane", "Bouches-du-Rhône": "des Bouches-du-Rhône", "Alpes-Maritimes": "des Alpes-Maritimes", "Pyrénées-Orientales": "des Pyrénées-Orientales", "Pyrénées-Atlantiques": "des Pyrénées-Atlantiques", "Hauts-de-Seine": "des Hauts-de-Seine", "Yvelines": "des Yvelines", "Deux-Sèvres": "des Deux-Sèvres", "Côte-d'Or": "de la Côte-d'Or" };
@@ -90,7 +93,7 @@ footer.bas{background:#0b1a3f;color:#dfe5f5;padding:44px 0 26px;margin-top:40px;
 @media (max-width:600px){.grille,.blog-grille{grid-template-columns:1fr}.lk{font-size:28px}}`;
 
 const piedDePage = () => `<footer class="bas"><div class="wrap"><div class="cols">
-<div><h4>Nos services</h4><ul>${SERVICES.map((s) => `<li><a href="/${s.slug}">${esc(s.nom)}</a></li>`).join("")}</ul></div>
+<div><h4>Nos services</h4><ul>${SERVICES.map((s) => `<li><a href="/${s.slug}">${esc(s.nom)}</a></li>`).join("")}<li><a href="/panier">Nos offres et prix</a></li><li><a href="/communication/commerces">Jeux-concours et fidélité</a></li><li><a href="/communication/restaurants">Commande en ligne sans commission</a></li><li><a href="/realisations">Nos réalisations</a></li></ul></div>
 <div><h4>Agence de communication</h4><ul>${PROCHES.map(([v, n]) => `<li><a href="/agence-de-communication/${v}">Agence de communication à ${esc(n)}</a></li>`).join("")}</ul></div>
 <div><h4>Création de site internet</h4><ul>${PROCHES.map(([v, n]) => `<li><a href="/creation-site-internet/${v}">Création de site à ${esc(n)}</a></li>`).join("")}</ul></div>
 <div><h4>Par métier</h4><ul>${METIERS.map(([m, n]) => `<li><a href="/communication/${m}">${esc(n)}</a></li>`).join("")}<li><a href="/agence-de-communication">Toutes nos villes</a></li><li><a href="/blog">Actu &amp; blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">CGV</a></li></ul></div>
