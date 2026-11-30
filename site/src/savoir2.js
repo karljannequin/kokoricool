@@ -1,0 +1,98 @@
+// « Ce qu'on sait faire », version 2 (Karl, 30/11/2026 : « propose mieux » que les photos dépareillées).
+// Chaque métier a une petite scène animée dessinée en code, aux couleurs Kokoricool : même style partout, rien d'IA, rien d'inventé.
+import { METIERS } from "./metiers.js";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const SCENES = {
+  site: `<div class="sv-win"><i class="sv-bar"><b></b><b></b><b></b></i><i class="sv-l l1"></i><i class="sv-l l2"></i><i class="sv-l l3"></i><i class="sv-btn">Réserver</i><i class="sv-img"></i></div>`,
+  marque: `<div class="sv-mq"><span class="sv-r">®</span><span class="sv-nom">Votre marque</span><i class="sv-tamp">100 % À VOUS</i></div>`,
+  seo: `<div class="sv-gg"><i class="sv-q">pizzeria vendôme</i><ol><li class="sv-you">Votre boîte</li><li>Un concurrent</li><li>Un autre</li></ol></div>`,
+  articles: `<div class="sv-art"><i class="a1"><b>Conseil</b></i><i class="a2"><b>Actu</b></i><i class="a3"><b>Nouveau</b></i></div>`,
+  atypique: `<div class="sv-mega"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 26h10l22-12v36L20 38H10z" fill="#e8141c"/><path d="M20 38l4 14h7l-3-13" fill="#b30f14"/></svg><i class="w w1"></i><i class="w w2"></i><i class="w w3"></i><b class="sv-bulle">Ça fait parler !</b></div>`,
+  avis: `<div class="sv-av"><div class="sv-st"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div><p>« Accueil au top ! »</p><span>Nouvel avis Google</span></div>`,
+  jeu: `<div class="sv-roue"><div class="sv-rw"></div><i class="sv-pt"></i><b class="sv-gagne">Gagné !</b></div>`,
+  vip: `<div class="sv-vip"><div class="sv-carte"><b>VIP</b><span>Carte fidélité</span><i class="sv-tampons"><u></u><u></u><u></u><u></u><u></u></i></div></div>`,
+  pack: `<div class="sv-pack"><div class="sv-rw p1"></div><div class="sv-carte p2"><b>VIP</b></div><i class="p3">🎉</i><b class="sv-plus">+</b><b class="sv-plus s2">+</b></div>`,
+};
+const FONDS = ["#fdf0f0", "#eef2fb", "#0b1a3f", "#eef2fb", "#fdf0f0", "#eef2fb", "#0b1a3f", "#fdf0f0", "#eef2fb"];
+
+const CSS = `.sv{max-width:1180px;margin:0 auto;padding:0 16px}
+.sv-h{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}
+.sv-h h2{font:900 clamp(30px,3.4vw,46px)/1.05 Figtree,sans-serif;letter-spacing:-.025em;color:#0b1a3f;margin:0}.sv-h h2 em{font:700 1.2em/1 Caveat,cursive;color:#e8141c}
+.sv-h p{font:600 16px/1.5 Figtree,sans-serif;color:#5b6478;margin:0;max-width:360px}
+.sv-g{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sv-c{display:flex;flex-direction:column;text-decoration:none;color:#0b1a3f;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #eceef4;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.sv-c:hover{transform:translateY(-5px);box-shadow:0 0 0 1px #e1e5ee,0 22px 40px rgba(11,26,63,.12)}
+.sv-sc{position:relative;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden}
+.sv-tx{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.sv-tx i{font:900 13px Figtree,sans-serif;font-style:normal;color:#e8141c;letter-spacing:.08em}
+.sv-tx b{font:900 19px/1.2 Figtree,sans-serif;margin:4px 0 6px}
+.sv-tx small{font:600 14.5px/1.45 Figtree,sans-serif;color:#5b6478;flex:1}
+.sv-tx em{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font:800 14px Figtree,sans-serif;font-style:normal;color:#0b1a3f}
+.sv-tx em span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0b1a3f;color:#fff;transition:background .2s,transform .2s}
+.sv-c:hover .sv-tx em span{background:#e8141c;transform:translateX(3px)}
+/* scènes : animations seulement quand la carte est visible */
+.sv-c:not(.on) .sv-sc *{animation-play-state:paused!important}
+.sv-win{width:72%;height:70%;background:#fff;border-radius:10px;box-shadow:0 12px 26px rgba(11,26,63,.15);position:relative;overflow:hidden}
+.sv-bar{position:absolute;left:0;right:0;top:0;height:14%;background:#eef0f5;display:flex;gap:5px;align-items:center;padding-left:8px}.sv-bar b{width:7px;height:7px;border-radius:50%;background:#cfd4df}
+.sv-l{position:absolute;left:8%;height:7%;border-radius:4px;background:#0b1a3f;transform-origin:left;animation:svl 5s infinite}
+.sv-l.l1{top:26%;width:50%}.sv-l.l2{top:40%;width:38%;background:#c9cfdb;animation-delay:.3s}.sv-l.l3{top:51%;width:30%;background:#c9cfdb;animation-delay:.5s}
+.sv-btn{position:absolute;left:8%;top:66%;font:800 10px Figtree,sans-serif;font-style:normal;color:#fff;background:#e8141c;padding:5px 10px;border-radius:99px;animation:svp 5s infinite .8s}
+.sv-img{position:absolute;right:7%;top:24%;width:30%;height:56%;border-radius:8px;background:linear-gradient(135deg,#ffd9d9,#e8141c);animation:svp 5s infinite 1s}
+@keyframes svl{0%{transform:scaleX(0)}15%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes svp{0%,8%{opacity:0;transform:scale(.6)}20%,85%{opacity:1;transform:none}100%{opacity:0}}
+.sv-mq{text-align:center;position:relative}.sv-r{display:block;font:900 64px/1 Figtree,sans-serif;color:#e8141c;animation:svr 4s infinite}
+.sv-nom{display:block;font:900 22px Figtree,sans-serif;color:#0b1a3f;margin-top:6px}
+.sv-tamp{position:absolute;right:-30px;top:-6px;font:900 12px Figtree,sans-serif;font-style:normal;color:#e8141c;border:2.5px solid #e8141c;border-radius:6px;padding:3px 7px;transform:rotate(-14deg) scale(0);animation:svt 4s infinite}
+@keyframes svr{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) scale(1.06)}}
+@keyframes svt{0%,30%{transform:rotate(-14deg) scale(2.2);opacity:0}38%,90%{transform:rotate(-14deg) scale(1);opacity:1}100%{opacity:0}}
+.sv-gg{width:76%;background:#fff;border-radius:14px;box-shadow:0 12px 26px rgba(11,26,63,.15);padding:12px}
+.sv-q{display:block;font:700 12px Figtree,sans-serif;font-style:normal;color:#5b6478;border:1.5px solid #e1e5ee;border-radius:99px;padding:6px 12px;margin-bottom:8px}
+.sv-gg ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;position:relative;height:84px}
+.sv-gg li{position:absolute;left:0;right:0;height:24px;font:800 12px/24px Figtree,sans-serif;color:#0b1a3f;background:#f4f6fa;border-radius:6px;padding-left:10px}
+.sv-gg li:nth-child(2){top:0;animation:svd 5s infinite}.sv-gg li:nth-child(3){top:28px;animation:svd2 5s infinite}
+.sv-gg .sv-you{top:56px;background:#e8141c;color:#fff;animation:svu 5s infinite}
+@keyframes svu{0%,25%{top:56px}45%,90%{top:0}100%{top:56px}}
+@keyframes svd{0%,25%{top:0}45%,90%{top:28px}100%{top:0}}
+@keyframes svd2{0%,25%{top:28px}45%,90%{top:56px}100%{top:28px}}
+.sv-art{position:relative;width:62%;height:70%}
+.sv-art i{position:absolute;left:0;right:0;height:46%;background:#fff;border-radius:10px;box-shadow:0 10px 22px rgba(11,26,63,.14);padding:10px;font-style:normal}
+.sv-art i:before,.sv-art i:after{content:"";position:absolute;left:10px;height:6px;border-radius:3px;background:#d6dbe6}.sv-art i:before{top:34px;right:30%}.sv-art i:after{top:46px;right:45%}
+.sv-art b{font:900 10px Figtree,sans-serif;color:#fff;background:#0b1a3f;border-radius:99px;padding:3px 8px}
+.sv-art .a1{top:0;animation:sva 6s infinite}.sv-art .a2{top:27%;animation:sva 6s infinite .6s}.sv-art .a3{top:54%;animation:sva 6s infinite 1.2s}.sv-art .a3 b{background:#e8141c}
+@keyframes sva{0%{opacity:0;transform:translateX(40px)}12%,85%{opacity:1;transform:none}100%{opacity:0}}
+.sv-mega{position:relative;width:100%;height:100%;display:grid;place-items:center}.sv-mega svg{width:30%;animation:svm 1.6s infinite}
+.sv-mega .w{position:absolute;left:58%;top:50%;width:40px;height:40px;border:3px solid #e8141c;border-left:0;border-bottom:0;border-radius:0 40px 0 0;transform:translate(-50%,-50%) rotate(45deg);opacity:0;animation:svw 1.6s infinite}
+.sv-mega .w2{animation-delay:.25s;width:60px;height:60px}.sv-mega .w3{animation-delay:.5s;width:80px;height:80px}
+.sv-bulle{position:absolute;right:8%;top:12%;font:800 13px Figtree,sans-serif;color:#0b1a3f;background:#fff;border-radius:12px;padding:6px 12px;transform:rotate(4deg);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+@keyframes svm{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.04)}}
+@keyframes svw{0%{opacity:0}30%{opacity:1}100%{opacity:0;margin-left:30px}}
+.sv-av{text-align:center;background:#fff;border-radius:16px;padding:14px 20px;box-shadow:0 12px 26px rgba(11,26,63,.15)}
+.sv-st i{font-size:28px;font-style:normal;color:#d6dbe6;animation:svs 5s infinite}
+.sv-st i:nth-child(2){animation-delay:.2s}.sv-st i:nth-child(3){animation-delay:.4s}.sv-st i:nth-child(4){animation-delay:.6s}.sv-st i:nth-child(5){animation-delay:.8s}
+.sv-av p{font:700 14px Figtree,sans-serif;color:#0b1a3f;margin:6px 0 4px}.sv-av span{font:700 11px Figtree,sans-serif;color:#5b6478}
+@keyframes svs{0%,10%{color:#d6dbe6;transform:scale(1)}20%{color:#f5b301;transform:scale(1.3)}28%,90%{color:#f5b301;transform:scale(1)}100%{color:#d6dbe6}}
+.sv-roue,.sv-pack{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.sv-rw{width:44%;aspect-ratio:1;border-radius:50%;border:4px solid #fff;background:conic-gradient(#e8141c 0 45deg,#fff 0 90deg,#1b3a8a 0 135deg,#fff 0 180deg,#e8141c 0 225deg,#fff 0 270deg,#1b3a8a 0 315deg,#fff 0);box-shadow:0 10px 24px rgba(0,0,0,.35);animation:svrw 5s infinite cubic-bezier(.2,.7,.2,1)}
+.sv-pt{position:absolute;top:13%;left:50%;margin-left:-9px;border:9px solid transparent;border-top:16px solid #f5b301}
+.sv-gagne{position:absolute;bottom:12%;font:900 18px Figtree,sans-serif;color:#0b1a3f;background:#f5b301;border-radius:99px;padding:5px 16px;opacity:0;animation:svg 5s infinite}
+@keyframes svrw{0%{transform:rotate(0)}60%,100%{transform:rotate(1440deg)}}
+@keyframes svg{0%,58%{opacity:0;transform:scale(.5)}66%,92%{opacity:1;transform:none}100%{opacity:0}}
+.sv-vip{width:100%;height:100%;display:grid;place-items:center}.sv-carte{width:62%;aspect-ratio:1.6;border-radius:14px;background:linear-gradient(135deg,#0b1a3f,#1b3a8a);color:#fff;padding:14px;position:relative;box-shadow:0 14px 28px rgba(11,26,63,.3);animation:svc 5s infinite}
+.sv-carte b{display:block;font:900 26px Figtree,sans-serif;color:#f5b301}.sv-carte span{font:700 11px Figtree,sans-serif;opacity:.8}
+.sv-tampons{position:absolute;left:14px;bottom:12px;display:flex;gap:6px}.sv-tampons u{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.5);animation:svtp 5s infinite}
+.sv-tampons u:nth-child(2){animation-delay:.3s}.sv-tampons u:nth-child(3){animation-delay:.6s}.sv-tampons u:nth-child(4){animation-delay:.9s}.sv-tampons u:nth-child(5){animation-delay:1.2s}
+@keyframes svc{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) translateY(-4px)}}
+@keyframes svtp{0%,15%{background:transparent}25%,90%{background:#e8141c;border-color:#e8141c}100%{background:transparent}}
+.sv-pack .sv-rw.p1{position:absolute;width:30%;left:10%;top:22%}.sv-pack .p2{position:absolute;width:34%;aspect-ratio:1.6;right:8%;top:20%;padding:8px}.sv-pack .p2 b{font-size:18px}
+.sv-pack .p3{position:absolute;bottom:12%;left:44%;font-size:34px;font-style:normal;animation:svm 1.6s infinite}
+.sv-plus{position:absolute;left:44%;top:30%;font:900 26px Figtree,sans-serif;color:#fff}.sv-plus.s2{top:56%;left:30%}
+@media (max-width:980px){.sv-g{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.sv-h{display:block}.sv-h p{margin-top:8px}.sv-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}.sv-c{flex:0 0 82%;scroll-snap-align:start}}
+@media (prefers-reduced-motion:reduce){.sv-sc *{animation:none!important}}`;
+
+export function savoir2Corps() {
+  const cartes = METIERS.map((m, n) => `<a class="sv-c" href="/panier"><span class="sv-sc" style="background:${FONDS[n % FONDS.length]}">${SCENES[m.k] || ""}</span><span class="sv-tx"><i>${String(n + 1).padStart(2, "0")}</i><b>${esc(m.t)}</b><small>${esc(m.c)}</small><em>${esc(m.prix || "")}<span aria-hidden="true">→</span></em></span></a>`).join("");
+  return `<div class="sv" id="nos-metiers"><div class="sv-h"><h2>Ce qu'on <em>sait faire</em></h2><p>Neuf métiers, un seul interlocuteur. Et toujours le prix annoncé avant.</p></div><div class="sv-g">${cartes}</div></div><style>${CSS}</style>
+<script>(function(){var c=document.querySelectorAll(".sv-c");if(!("IntersectionObserver" in window)){c.forEach(function(e){e.classList.add("on")});return}var o=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("on",e.isIntersecting)})},{threshold:.3});c.forEach(function(e){o.observe(e)})})();</script>`;
+}

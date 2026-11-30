@@ -50,10 +50,11 @@ const CSS = `@media (min-width:901px){.a4h-in{grid-template-columns:1fr 1.2fr!im
 .a4i-in{grid-template-columns:1fr;gap:18px}.a4i-im{grid-template-columns:1fr}.a4i h2:after{margin-top:16px}}`;
 
 import { METIERS } from "./metiers.js";
+import { savoir2Corps } from "./savoir2.js";
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const VIS = (k) => ({ site: "concept-site", atypique: "concept-resto", seo: "met-seo2", pub: "met-pub2", pack: "met-vip" })[k] || `met-${k}`;
-export function accueil4Corps() {
-  return `<section class="a4h"><div class="a4h-in"><div><p class="a4h-sur">Agence de communication<i></i>Partout en France</p>
+export function accueil4Corps(alt = false) {
+  const h = `<section class="a4h"><div class="a4h-in"><div><p class="a4h-sur">Agence de communication<i></i>Partout en France</p>
 <h1><span>On vous</span><em>remarque.</em><span>On vous choisit.</span></h1>
 <p class="a4h-txt">Sites internet, visibilité Google et campagnes créatives pour les entreprises qui veulent avancer.</p>
 <div class="a4h-bt"><a class="a4h-b1" href="/contact">Parlons de votre projet</a><a class="a4h-b2" href="#realisations">Voir nos réalisations ↗</a></div></div>
@@ -74,4 +75,13 @@ function lancer(){T.forEach(clearTimeout);T=[];B.forEach(function(b){b.classList
 B.forEach(vide);
 function attendre(){var i=document.getElementById("intro");if(!i||i.classList.contains("sort")){if(!go){go=1;setTimeout(lancer,i?1300:700)}}else setTimeout(attendre,250)}attendre();
 var c=document.querySelector(".lpb-chien");if(c){c.style.cursor="pointer";c.title="Clique sur Looping";c.addEventListener("click",lancer)}})();</script>`;
+  if (!alt) return h;
+  const a = h.indexOf('<div class="a4s">');
+  if (a < 0) return h;
+  let i = a, n = 0;
+  const re = /<div\b|<\/div>/g;
+  re.lastIndex = a;
+  let m;
+  while ((m = re.exec(h))) { n += m[0] === "</div>" ? -1 : 1; if (n === 0) { i = re.lastIndex; break; } }
+  return h.slice(0, a) + savoir2Corps() + h.slice(i);
 }
