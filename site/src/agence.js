@@ -9,6 +9,7 @@ import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
 import { VILLES_FR } from "./villes-fr.js";
 import { corpsMetierSeo } from "./seo-metiers.js";
 import { realis3Corps } from "./realis3.js";
+import { accueil4Corps } from "./accueil4.js";
 
 const TOUS_SERVICES = [
   { slug: "creation-site-internet", nom: "Création de site internet", court: "Sites internet", ico: "💻", mot: "création site internet",
@@ -142,6 +143,11 @@ const carteArt = (a) => `<a class="art" href="/blog/${a.slug}">${visuel(a)}<h3>$
 export const visuel = () => ""; // Karl, 29/11/2026 : « ça dégage les visuels des blog actu » : plus aucune image sur le blog
 export const CAT_NOM = { site: "Sites internet", seo: "Référencement", visuel: "Visuels", reseaux: "Réseaux sociaux", pub: "Publicité", emailing: "E-mailing", sms: "SMS", auto: "Automatisation", actu: "Actu marketing", conseils: "Conseils", ville: "Ma ville" };
 
+const LOOPING = `<section class="lp"><div class="lp-in"><div class="lp-img"><img src="/visuel/photo/chien-debout.webp?v=1" alt="Looping, la mascotte des bureaux Kokoricool" width="716" height="690" loading="lazy"></div><div class="lp-tx"><p class="lp-sur">La mascotte de la maison</p><h2>Salut, moi c'est <em>Looping</em>&nbsp;!</h2><p>La mascotte des bureaux Kokoricool. L'équipe adore me déguiser. Moi, ça me gonfle… Mais bon, je ne vais pas me plaindre : friandises à volonté, salon privé sous le bureau et 13<sup>e</sup> mois en croquettes. Alors je les laisse faire&nbsp;!</p><p class="lp-fin">Au plaisir de vous gueuler dessus quand vous passerez nous voir, et bienvenue d'avance&nbsp;!!</p></div></div></section>
+<style>.lp{padding:60px 16px 10px}.lp-in{max-width:980px;margin:0 auto;display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:center;background:#f5f6fa;border-radius:28px;padding:30px 40px}
+.lp-img img{width:100%;height:auto;display:block;mix-blend-mode:multiply;clip-path:inset(1.5%)}.lp-sur{font:800 12.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d7141a;margin:0 0 8px}
+.lp h2{font:900 clamp(26px,3vw,36px)/1.1 Figtree,sans-serif;color:#0b1a3f;margin:0 0 12px}.lp h2 em{color:#d7141a}.lp p{font:500 17px/1.6 Figtree,sans-serif;color:#2b3550;margin:0 0 10px}.lp .lp-fin{font:italic 800 18px/1.4 Figtree,sans-serif;color:#0b1a3f}
+@media (max-width:760px){.lp-in{grid-template-columns:1fr;gap:10px;padding:24px 20px;text-align:center}.lp-img{max-width:220px;margin:0 auto}}</style>`;
 export async function pageAccueil(env, origine, variante = false) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
   const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
@@ -251,11 +257,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-${variante ? karl8Corps(true, "grille2").replace(/<h1 style="position:absolute[\s\S]*?<\/h1>/, "") + `<section class="lp"><div class="lp-in"><div class="lp-img"><img src="/visuel/photo/chien-debout.webp?v=1" alt="Looping, la mascotte des bureaux Kokoricool" width="716" height="690" loading="lazy"></div><div class="lp-tx"><p class="lp-sur">La mascotte de la maison</p><h2>Salut, moi c'est <em>Looping</em>&nbsp;!</h2><p>La mascotte des bureaux Kokoricool. L'équipe adore me déguiser. Moi, ça me gonfle… Mais bon, je ne vais pas me plaindre : friandises à volonté, salon privé sous le bureau et 13<sup>e</sup> mois en croquettes. Alors je les laisse faire&nbsp;!</p><p class="lp-fin">Au plaisir de vous gueuler dessus quand vous passerez nous voir, et bienvenue d'avance&nbsp;!!</p></div></div></section>
-<style>.lp{padding:60px 16px 10px}.lp-in{max-width:980px;margin:0 auto;display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:center;background:#f5f6fa;border-radius:28px;padding:30px 40px}
-.lp-img img{width:100%;height:auto;display:block;mix-blend-mode:multiply;clip-path:inset(1.5%)}.lp-sur{font:800 12.5px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d7141a;margin:0 0 8px}
-.lp h2{font:900 clamp(26px,3vw,36px)/1.1 Figtree,sans-serif;color:#0b1a3f;margin:0 0 12px}.lp h2 em{color:#d7141a}.lp p{font:500 17px/1.6 Figtree,sans-serif;color:#2b3550;margin:0 0 10px}.lp .lp-fin{font:italic 800 18px/1.4 Figtree,sans-serif;color:#0b1a3f}
-@media (max-width:760px){.lp-in{grid-template-columns:1fr;gap:10px;padding:24px 20px;text-align:center}.lp-img{max-width:220px;margin:0 auto}}</style>` : karl8Corps(true, "liste")}
+${variante === 2 ? accueil4Corps() + LOOPING.replace("chien-debout.webp?v=1", "looping-photo.webp?v=1").replace("width=\"716\" height=\"690\"", "width=\"439\" height=\"439\"") + "<style>.lp-img img{aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:50%;mix-blend-mode:normal!important;clip-path:none!important;max-width:260px;margin:0 auto}</style>" : variante ? karl8Corps(true, "grille2").replace(/<h1 style="position:absolute[\s\S]*?<\/h1>/, "") + `` + LOOPING + `` : karl8Corps(true, "liste")}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
