@@ -316,7 +316,7 @@ export function pagePanier2(gabarit, origine) {
   const opts = (site.formules[0].options || []).map((x) => ({ id: x.id, nom: x.nom, desc: x.desc, prix: x.prix || 0, mois: x.mois || 0, service: "creation-site-internet", option: 1 }));
   const M = (k) => METIERS.find((m) => m.k === k);
   const corps = `<section class="mn"><div class="mn-in"><div class="mn-carte">
-<header class="mn-t"><span>Kokoricool · depuis Vendôme</span><h1>La carte</h1><p>Servi rapidement, prix annoncés avant. Composez, on cuisine.</p></header>
+<header class="mn-t"><span>Kokoricool · depuis Vendôme</span><h1>La carte</h1><p>Chez nous, tout est simple : vous composez, on cuisine. Prix annoncés avant.</p></header>
 <h2><em>Le plat principal</em>votre site</h2>${site.formules.map((g) => ligne(g.nom, (g.resume || []).join(" · "), { id: g.id, nom: g.nom, prix: g.prix || 0, mois: g.mois || 0, service: "creation-site-internet" })).join("")}
 <h2><em>Les accompagnements</em>pour booster votre site</h2>${opts.map((o) => ligne(o.nom, o.desc, o)).join("")}
 <h2><em>Les desserts</em>pour fidéliser</h2>${["pack", "jeu"].map((k) => { const m = M(k); return m ? ligne(m.t, m.c, m.art, (m.opts || []).map((o) => `<div class="mn-sub">${ligne("+ " + o.nom, "", o)}</div>`).join("")) : ""; }).join("")}${["vip", "avis"].map((k) => { const m = M(k); return m ? ligne(m.t, m.c, m.art) : ""; }).join("")}
