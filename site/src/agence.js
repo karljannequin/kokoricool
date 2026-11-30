@@ -8,6 +8,7 @@ import { realisationsCorps } from "./realisations.js";
 import { esc, slugify, LOGO_DETAILS, iaDisponible } from "./media.js";
 import { VILLES_FR } from "./villes-fr.js";
 import { corpsMetierSeo } from "./seo-metiers.js";
+import { realis3Corps } from "./realis3.js";
 
 const TOUS_SERVICES = [
   { slug: "creation-site-internet", nom: "Création de site internet", court: "Sites internet", ico: "💻", mot: "création site internet",
@@ -141,7 +142,7 @@ const carteArt = (a) => `<a class="art" href="/blog/${a.slug}">${visuel(a)}<h3>$
 export const visuel = () => ""; // Karl, 29/11/2026 : « ça dégage les visuels des blog actu » : plus aucune image sur le blog
 export const CAT_NOM = { site: "Sites internet", seo: "Référencement", visuel: "Visuels", reseaux: "Réseaux sociaux", pub: "Publicité", emailing: "E-mailing", sms: "SMS", auto: "Automatisation", actu: "Actu marketing", conseils: "Conseils", ville: "Ma ville" };
 
-export async function pageAccueil(env, origine) {
+export async function pageAccueil(env, origine, variante = false) {
   const arts = (await env.DB.prepare("SELECT * FROM articles WHERE ville = 'blog' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").all()).results;
   const cpt = Number((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'cocorico'").first())?.valeur || 0);
   const MEGA = LOGO_DETAILS.hautparleur;
@@ -250,7 +251,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-${karl8Corps(true, "liste")}
+${karl8Corps(true, variante ? "grille" : "liste")}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -302,7 +303,7 @@ ${karl8Corps(true, "liste")}
 @media (max-width:800px){.qui{grid-template-columns:1fr}.marques-piste{gap:40px}.mq1,.mq3,.mq5{font-size:24px}.mq2,.mq4{font-size:20px}}
 @media (max-width:900px){.savoir,.realis{grid-template-columns:1fr 1fr}}@media (max-width:560px){.savoir,.realis{grid-template-columns:1fr}}
 </style>
-${visiteCorps(true)}
+${variante ? realis3Corps() : visiteCorps(true)}
 ${arts.length ? `<section class="bl-acc"><div class="wrap"><h2 class="bl-h">Actu &amp; Blog<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 8" fill="none" stroke="#e8141c" stroke-width="7" stroke-linecap="round"/></svg></h2><p class="bl-s">Des conseils de com concrets, tous les jours. Gratuits, évidemment.</p><div class="blog-grille">${arts.map(carteArt).join("")}</div><p class="bl-t"><a href="/blog">Tout le blog →</a></p></div></section><style>.bl-acc{padding:110px 0 60px;background:#fff}.bl-h{position:relative;width:fit-content;margin:0;font:italic 900 clamp(28px,3vw,44px)/1 Figtree,sans-serif;color:#0b1a3f}.bl-h svg{position:absolute;left:28%;bottom:-.2em;width:70%;height:.2em}.bl-s{margin:16px 0 26px;font:600 17px Figtree,sans-serif;color:#5b6478}.bl-t a{display:inline-block;margin-top:22px;font:800 16px Figtree,sans-serif;color:#e8141c;text-decoration:none}@media (max-width:700px){.bl-acc{padding:70px 0 40px}}</style>` : ""}
 
 `;
@@ -390,7 +391,7 @@ export function pageContact(origine, q) {
   // Contact (Karl, 29/11/2026 : « la discussion avec le chien, ça fait trop ; un chien qui prend contact, avec un téléphone, et un formulaire plus classique »)
   const besoins = ["Un site internet", "Être trouvé sur Google", "De la pub / les réseaux", "Organiser des jeux", "Des campagnes mailing", "De l'automatisation", "Une campagne atypique", "Fidéliser mes clients", "Autre chose"];
   const corps = `<section class="cf2"><div class="cf2-in">
-<div class="cf2-chien"><span class="cf2-bul">Allô ? On vous rappelle&nbsp;!</span><img src="/visuel/photo/chien-tel.webp?v=1" onerror="this.onerror=null;this.src='/visuel/photo/chien-f1.webp?v=1'" alt="Le chien Kokoricool au téléphone"></div>
+<div class="cf2-chien"><span class="cf2-bul">C'est moi, Karl, qui vous rappelle&nbsp;!</span><img src="/visuel/photo/karl-blanc.webp?v=1" alt="Karl, fondateur de Kokoricool" width="1254" height="1254"></div>
 <form class="cf2-f" id="cf2"><h1>Parlons de votre projet</h1><p class="cf2-s">Laissez-nous vos coordonnées : Karl vous rappelle vite, gratuitement et sans engagement.</p>
 <div class="cf2-l"><label>Prénom et nom *<input name="nom" required maxlength="80" autocomplete="name"></label><label>Entreprise<input name="entreprise" maxlength="100" autocomplete="organization"></label></div>
 <div class="cf2-l"><label>Téléphone *<input name="tel" type="tel" required maxlength="30" pattern="[0-9 +.()-]{8,}" autocomplete="tel"></label><label>E-mail *<input name="email" type="email" required maxlength="120" autocomplete="email"></label></div>
@@ -402,7 +403,7 @@ export function pageContact(origine, q) {
 <style>
 .cf2{background:#f6f7fb;padding:40px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
 .cf2-in{max-width:1100px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center}
-.cf2-chien{position:relative;text-align:center}.cf2-chien img{width:100%;max-width:420px;mix-blend-mode:multiply;border-radius:24px}
+.cf2-chien{position:relative;text-align:center}.cf2-chien img{width:100%;max-width:420px;height:auto;mix-blend-mode:multiply;border-radius:24px;margin-top:70px;filter:drop-shadow(0 18px 30px rgba(11,26,63,.15))}
 .cf2-bul{position:absolute;left:4%;top:2%;z-index:2;background:#fff;border:3.5px solid #0b1a3f;border-radius:26px 30px 24px 28px/30px 24px 30px 26px;box-shadow:6px 6px 0 #0b1a3f;padding:12px 16px;font:italic 900 clamp(15px,1.6vw,20px)/1.1 Figtree,sans-serif;text-transform:uppercase;transform:rotate(-4deg)}
 .cf2-f{position:relative;background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(11,26,63,.1);padding:30px}
 .cf2-f h1{margin:0;font:italic 900 clamp(26px,3vw,38px)/1.05 Figtree,sans-serif}.cf2-s{margin:8px 0 20px;font:500 16px/1.5 Figtree,sans-serif;color:#5b6478}
