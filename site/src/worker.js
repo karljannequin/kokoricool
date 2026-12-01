@@ -7,7 +7,6 @@ import { carresCorps } from "./carres.js";
 import { pinceCorps } from "./pince.js";
 import { inapercuCorps } from "./inapercu.js";
 import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js";
-import { pageOffres3 } from "./offres3.js";
 import { studioCorps } from "./studio.js";
 import { creerCommande, confirmerCommande } from "./paiement.js";
 import { CGV_CORPS } from "./cgv.js";
@@ -225,7 +224,7 @@ export default {
         if (p === "/essai-boutique") return new Response(agGabarit({ titre: "Nos offres · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-boutique", corps: boutiqueCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/offre/site" || p === "/essai-commande") return Response.redirect(o + "/panier", 301);
         { const mo = p.match(/^\/offre\/([a-z]{2,10})$/); if (mo) { const r = pageOffre(agGabarit, mo[1], o); if (r) return new Response(r, { headers: { ...H, "cache-control": "no-cache" } }); } }
-        if (p === "/essai-offres") return new Response(pageOffres3(agGabarit, o), { headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
+        if (p === "/essai-offres") return Response.redirect(o + "/panier", 301);
         if (p === "/panier") { const paye = url.searchParams.get("paye") ? await confirmerCommande(env, url.searchParams.get("paye"), alerter) : false; return new Response(pagePanier2(agGabarit, o, paye), { headers: { ...H, "cache-control": "no-cache" } }); }
 
         if (p === "/essai-inapercu") return new Response(agGabarit({ titre: "La page qui passe inaperçue · Kokoricool (essai)", description: "Version de test.", chemin: "/essai-inapercu", corps: inapercuCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
