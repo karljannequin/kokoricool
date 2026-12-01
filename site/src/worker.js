@@ -8,6 +8,7 @@ import { pinceCorps } from "./pince.js";
 import { inapercuCorps } from "./inapercu.js";
 import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js";
 import { introDouble } from "./double.js";
+import { pageKV, robotsKV } from "./kv.js";
 import { studioCorps } from "./studio.js";
 import { creerCommande, confirmerCommande } from "./paiement.js";
 import { CGV_CORPS } from "./cgv.js";
@@ -202,7 +203,8 @@ export default {
         if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o, 3), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
         if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
-        if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(await agAccueil(env, o, 3)), { headers: { ...H, "cache-control": "no-cache" } }); }
+        if (p === "/essai-vendome") { await ensureSchema(env.DB); return new Response(await pageKV(env), { headers: { ...H, "cache-control": "no-cache" } }); }
+    if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(await agAccueil(env, o, 3)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/e6c710d74702ebf047a91dfeec49f5f8.txt") return new Response("e6c710d74702ebf047a91dfeec49f5f8", { headers: { "content-type": "text/plain; charset=utf-8" } });
         if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
@@ -547,6 +549,8 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
     // Média arrêté (Karl, 27/11/2026) : seul le blog de l'agence tourne (2 articles par jour, quota gratuit)
     await ensureSchema(env.DB);
     try { const r = await robotBlog(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('blog','agence',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("blog : " + e); }
+    // Essai « Kokoricool Vendôme » (01/12/2026) : agenda de l'office de tourisme, commerces, carburant
+    try { const r = await robotsKV(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('kv','vendome',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("kv : " + e); }
     return;
   },
 };
