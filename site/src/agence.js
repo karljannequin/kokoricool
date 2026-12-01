@@ -485,6 +485,9 @@ async function imageBlog(env, a) {
   try { const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 6 }); if (!r || !r.image) return null;
     const cle = `art/blog2-${a.id}-${Date.now().toString(36)}.jpg`; await env.IMAGES.put(cle, Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)), { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } }); return cle; } catch (e) { return null; }
 }
+// IndexNow (Karl, 01/12/2026) : prévient Bing (et les moteurs partenaires) dès qu'une page est publiée. La clé est publique par nature (fichier /<clé>.txt).
+export const INDEXNOW_CLE = "e6c710d74702ebf047a91dfeec49f5f8";
+export async function indexNow(urls) { try { await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify({ host: "kokoricool.fr", key: INDEXNOW_CLE, keyLocation: "https://kokoricool.fr/" + INDEXNOW_CLE + ".txt", urlList: urls.slice(0, 10000) }) }); } catch (e) {} }
 async function publierBlog(env, ia, source) {
   if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 800) return null;
   let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = 'blog' AND slug = ?").bind(slug).first()) slug += "-" + Date.now().toString(36);
@@ -492,6 +495,7 @@ async function publierBlog(env, ia, source) {
   const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, publie_le, motcles) VALUES ('blog',?,?,?,?,?,?,?,'publie','robot:blog', datetime('now'), ?)")
     .bind(slug, source ? "actu" : rub, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 12000), source ? source.nom : null, source ? source.lien : null, String(ia.motcles || "").slice(0, 200)).run();
   const a = { id: ins.meta.last_row_id, titre: ia.titre, motcles: ia.motcles };
+  await indexNow(["https://kokoricool.fr/blog/" + slug, "https://kokoricool.fr/blog"]);
   return a.id;
 }
 const nettoieB = (t) => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&rsquo;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
