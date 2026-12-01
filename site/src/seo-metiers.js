@@ -15,7 +15,7 @@ const P = {
 export const METIERS_SEO = {
   restaurants: {
     h1: "Site internet et communication pour restaurant et pizzeria",
-    titre: "Site internet restaurant & pizzeria pas cher, commande en ligne sans commission",
+    titre: "Site internet restaurant pas cher, commande en ligne sans commission",
     desc: "Site de restaurant dès 490 € HT, commande en ligne sans commission sur vos ventes, avis Google et jeux-concours pour faire revenir vos clients. Prix annoncés avant.",
     court: "Pour un restaurant ou une pizzeria, Kokoricool crée un site à vos couleurs dès 490 € HT (puis 29 € HT / mois), ou un site avec commande en ligne à 990 € HT (puis 49 € HT / mois) sans commission sur vos ventes. On ajoute de quoi récolter des avis Google et faire revenir vos clients avec des jeux-concours par QR code.",
     soucis: ["Les plateformes de livraison prennent une commission sur chaque commande.", "Les clients choisissent sur Google Maps : peu d'avis, c'est moins de couverts.", "Les soirs creux, la salle reste vide alors que vos clients habitués sont tout près."],
