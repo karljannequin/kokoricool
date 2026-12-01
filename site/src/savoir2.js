@@ -12,7 +12,7 @@ const SCENES = {
   atypique: `<div class="sv-pim"><img src="/visuel/photo/piment.webp?v=1" alt="" loading="lazy"><i class="sv-chaud c1"></i><i class="sv-chaud c2"></i><i class="sv-chaud c3"></i><b class="sv-bulle sv-bp">Nos campagnes ? Toujours un peu <u>piquantes</u>… et atypiques !</b></div>`,
   avis: `<div class="sv-bk sv-av3"><img src="/visuel/photo/avis-miroir.webp?v=2" alt="" loading="lazy"><i class="sv-scin s1"></i><i class="sv-scin s2"></i><i class="sv-scin s3"></i><img class="sv-pin" src="/visuel/photo/avis-pin-seul.webp?v=1" alt="" loading="lazy"></div>`,
   jeu: `<div class="sv-bo sv-cr"><img src="/visuel/photo/jeu-pince.webp?v=1" alt="" loading="lazy"></div>`,
-  vip: `<div class="sv-bk sv-vip"><img src="/visuel/photo/vip-fond.webp?v=1" alt="" loading="lazy"><div class="sv-vipc"><img src="/visuel/photo/vip-carte.webp?v=2" alt="" loading="lazy"></div></div>`,
+  vip: `<div class="sv-bk sv-vip"><img src="/visuel/photo/vip-fond.webp?v=1" alt="" loading="lazy"><div class="sv-vipc"><img src="/visuel/photo/vip-carte.webp?v=3" alt="" loading="lazy"></div></div>`,
   pack: `<div class="sv-pack"><div class="sv-rw p1"></div><div class="sv-carte p2"><b>VIP</b></div><i class="p3">🎉</i><b class="sv-plus">+</b><b class="sv-plus s2">+</b></div>`,
 };
 const FONDS = ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#fdf0f0", "#ffffff", "#ffffff", "#ffffff", "#eef2fb"];
