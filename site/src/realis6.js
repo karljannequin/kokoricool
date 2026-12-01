@@ -35,6 +35,6 @@ export function realis6Corps() {
   const carte = ([k, nom, quoi, url, dom]) => `<a class="r6-c" href="${url}" target="_blank" rel="noopener"><div class="r6-f"><div class="r6-b"><i></i><i></i><i></i><span>${esc(dom)}</span></div><div class="r6-i"><img src="/visuel/photo/c43-${k}.webp?v=1" alt="Le site ${esc(nom)}" loading="lazy" width="960" height="720"></div></div><div class="r6-t"><b>${esc(nom)}</b><small>${esc(quoi)}</small></div></a>`;
   const une = SITES.map(carte).join("");
   const dbl = SITES.map(carte).join("").replace(/<a class="r6-c"/g, '<a class="r6-c" aria-hidden="true" tabindex="-1"');
-  return `<style>${CSS}</style><section class="r6"><h1>Nos <em>réalisations</em></h1><p class="r6-s">Nos propres boîtes d'abord. Cliquez sur un site pour le visiter en vrai.</p><div class="r6-v"><div class="r6-p">${une}${dbl}</div></div><p class="r6-a">Le défilé s'arrête quand vous passez dessus.</p></section>
+  return `<style>${CSS}</style><section class="r6"><h1>Un extrait de nos <em>réalisations</em></h1><p class="r6-s">Nos propres boîtes d'abord. Cliquez sur un site pour le visiter en vrai.</p><div class="r6-v"><div class="r6-p">${une}${dbl}</div></div><p class="r6-a">Le défilé s'arrête quand vous passez dessus.</p></section>
 <script>(function(){var v=document.querySelector(".r6-v");if(!v)return;v.addEventListener("touchstart",function(){v.classList.add("stop")},{passive:true});v.addEventListener("touchend",function(){setTimeout(function(){v.classList.remove("stop")},2500)})})();</script>`;
 }
