@@ -11,11 +11,11 @@ const SCENES = {
   articles: `<div class="sv-bo sv-cr sv-bl"><img src="/visuel/photo/blog-machine.webp?v=1" alt="" loading="lazy"></div>`,
   atypique: `<div class="sv-pim"><img src="/visuel/photo/piment.webp?v=1" alt="" loading="lazy"><i class="sv-chaud c1"></i><i class="sv-chaud c2"></i><i class="sv-chaud c3"></i><b class="sv-bulle sv-bp">Nos campagnes ? Toujours un peu <u>piquantes</u>… et atypiques !</b></div>`,
   avis: `<div class="sv-bk sv-av3"><img src="/visuel/photo/avis-miroir.webp?v=2" alt="" loading="lazy"><i class="sv-scin s1"></i><i class="sv-scin s2"></i><i class="sv-scin s3"></i><img class="sv-pin" src="/visuel/photo/avis-pin-seul.webp?v=1" alt="" loading="lazy"></div>`,
-  jeu: `<div class="sv-roue"><div class="sv-rw"></div><i class="sv-pt"></i><b class="sv-gagne">Gagné !</b></div>`,
+  jeu: `<div class="sv-bo sv-cr"><img src="/visuel/photo/jeu-pince.webp?v=1" alt="" loading="lazy"></div>`,
   vip: `<div class="sv-vip"><div class="sv-carte"><b>VIP</b><span>Carte fidélité</span><i class="sv-tampons"><u></u><u></u><u></u><u></u><u></u></i></div></div>`,
   pack: `<div class="sv-pack"><div class="sv-rw p1"></div><div class="sv-carte p2"><b>VIP</b></div><i class="p3">🎉</i><b class="sv-plus">+</b><b class="sv-plus s2">+</b></div>`,
 };
-const FONDS = ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#fdf0f0", "#ffffff", "#0b1a3f", "#fdf0f0", "#eef2fb"];
+const FONDS = ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#fdf0f0", "#ffffff", "#ffffff", "#fdf0f0", "#eef2fb"];
 
 const CSS = `.sv{max-width:1180px;margin:0 auto;padding:0 16px}
 .sv-h{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}
