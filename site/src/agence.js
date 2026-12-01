@@ -257,7 +257,7 @@ main.secoue{animation:kok-secoue .45s}
 @media (max-width:900px){.menu-coq{grid-template-columns:1fr 1fr}}@media (max-width:560px){.menu-coq{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.k-acte .k-lettres,.k-acte .k-texte,.a4 .k-logo{opacity:1;transform:none;transition:none}.a2.vu .k-lettres{animation:none}}
 </style>
-${variante >= 2 ? accueil4Corps(variante === 3) : variante ? karl8Corps(true, "grille2").replace(/<h1 style="position:absolute[\s\S]*?<\/h1>/, "") + `` + LOOPING + `` : karl8Corps(true, "liste")}
+${variante >= 2 ? accueil4Corps(variante === 3) + `<div id="contact">${contactForm(new URLSearchParams(), "h2")}</div>` : variante ? karl8Corps(true, "grille2").replace(/<h1 style="position:absolute[\s\S]*?<\/h1>/, "") + `` + LOOPING + `` : karl8Corps(true, "liste")}
 
 <style>
 .savoir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -393,12 +393,11 @@ ${autres.length ? `<h2 style="margin-top:40px">À lire aussi</h2><div class="blo
   return gabarit({ titre: `${a.titre} · Kokoricool`, description: String(a.chapo || a.titre).slice(0, 158), chemin: "/blog/" + a.slug, corps, origine, ld });
 }
 
-export function pageContact(origine, q) {
-  // Contact (Karl, 29/11/2026 : « la discussion avec le chien, ça fait trop ; un chien qui prend contact, avec un téléphone, et un formulaire plus classique »)
+export function contactForm(q, tag = "h1") {
   const besoins = ["Un site internet", "Être trouvé sur Google", "De la pub / les réseaux", "Organiser des jeux", "Des campagnes mailing", "De l'automatisation", "Une campagne atypique", "Fidéliser mes clients", "Autre chose"];
   const corps = `<section class="cf2"><div class="cf2-in">
-<div class="cf2-chien"><span class="cf2-bul">C'est moi, Karl, qui vous rappelle&nbsp;!</span><img src="/visuel/photo/karl-blanc.webp?v=1" alt="Karl, fondateur de Kokoricool" width="1254" height="1254"></div>
-<form class="cf2-f" id="cf2"><h1>Parlons de votre projet</h1><p class="cf2-s">Laissez-nous vos coordonnées : Karl vous rappelle vite, gratuitement et sans engagement.</p>
+
+<form class="cf2-f" id="cf2"><${tag}>Parlons de votre projet</${tag}><p class="cf2-s">Laissez-nous vos coordonnées : Karl vous rappelle vite, gratuitement et sans engagement.</p>
 <div class="cf2-l"><label>Prénom et nom *<input name="nom" required maxlength="80" autocomplete="name"></label><label>Entreprise<input name="entreprise" maxlength="100" autocomplete="organization"></label></div>
 <div class="cf2-l"><label>Téléphone *<input name="tel" type="tel" required maxlength="30" pattern="[0-9 +.()-]{8,}" autocomplete="tel"></label><label>E-mail *<input name="email" type="email" required maxlength="120" autocomplete="email"></label></div>
 <fieldset><legend>Vous avez besoin de… <small>(plusieurs choix possibles)</small></legend><div class="cf2-ch">${besoins.map((t) => `<label><input type="checkbox" name="besoin" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</div></fieldset>
@@ -408,11 +407,11 @@ export function pageContact(origine, q) {
 <div class="cf2-ok" hidden><b>Nous avons bien reçu votre message.</b>Merci, nous revenons vers vous très vite.<div class="cf2-fin"><a href="/">Retour à l’accueil</a><a href="/realisations">Voir nos réalisations</a></div></div></form></div></section>
 <style>
 .cf2{background:#f6f7fb;padding:40px 0 70px;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}
-.cf2-in{max-width:1100px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center}
-.cf2-chien{position:relative;text-align:center}.cf2-chien img{width:100%;max-width:420px;height:auto;mix-blend-mode:multiply;border-radius:24px;margin-top:70px;filter:drop-shadow(0 18px 30px rgba(11,26,63,.15))}
+.cf2-in{max-width:760px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:1fr;gap:30px;align-items:center}
+.cf2-chien{display:none}.cf2-chien img{width:100%;max-width:420px;height:auto;mix-blend-mode:multiply;border-radius:24px;margin-top:70px;filter:drop-shadow(0 18px 30px rgba(11,26,63,.15))}
 .cf2-bul{position:absolute;left:4%;top:2%;z-index:2;background:#fff;border:3.5px solid #0b1a3f;border-radius:26px 30px 24px 28px/30px 24px 30px 26px;box-shadow:6px 6px 0 #0b1a3f;padding:12px 16px;font:italic 900 clamp(15px,1.6vw,20px)/1.1 Figtree,sans-serif;text-transform:uppercase;transform:rotate(-4deg)}
 .cf2-f{position:relative;background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(11,26,63,.1);padding:30px}
-.cf2-f h1{margin:0;font:italic 900 clamp(26px,3vw,38px)/1.05 Figtree,sans-serif}.cf2-s{margin:8px 0 20px;font:500 16px/1.5 Figtree,sans-serif;color:#5b6478}
+.cf2-f h1,.cf2-f h2{margin:0;font:italic 900 clamp(26px,3vw,38px)/1.05 Figtree,sans-serif}.cf2-s{margin:8px 0 20px;font:500 16px/1.5 Figtree,sans-serif;color:#5b6478}
 .cf2-l{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .cf2-f label{display:block;margin-bottom:14px;font:800 14px Figtree,sans-serif}
 .cf2-f input:not([type=checkbox]),.cf2-f textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:2px solid #dfe3ec;border-radius:14px;padding:12px 14px;font:600 16px Figtree,sans-serif;color:#0b1a3f;background:#fff;resize:vertical}
@@ -430,6 +429,13 @@ export function pageContact(origine, q) {
 </style>
 <script>(function(){var F=document.getElementById('cf2');if(!F)return;F.onsubmit=function(e){e.preventDefault();var d=new FormData(F),o={nom:d.get('nom'),entreprise:d.get('entreprise'),tel:d.get('tel'),email:d.get('email'),message:d.get('message'),site_web:d.get('site_web'),creneau:''};var b=d.getAll('besoin');o.service='Contact : '+(b.join(', ')||'non précisé');
 var bt=F.querySelector('.cf2-bt');bt.disabled=true;bt.textContent='Envoi…';fetch('/api/rappel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;[].forEach.call(F.children,function(x){if(!x.classList.contains('cf2-ok'))x.hidden=true});F.querySelector('.cf2-ok').hidden=false;F.scrollIntoView({behavior:'smooth',block:'center'})}).catch(function(){bt.disabled=false;bt.textContent='Être rappelé →';alert('Oups, ça n’est pas parti. Vérifiez votre numéro et réessayez.')})}})();</script>`;
+  return corps;
+}
+
+export function pageContact(origine, q) {
+  // Contact (Karl, 29/11/2026 : « la discussion avec le chien, ça fait trop ; un chien qui prend contact, avec un téléphone, et un formulaire plus classique »)
+  const besoins = ["Un site internet", "Être trouvé sur Google", "De la pub / les réseaux", "Organiser des jeux", "Des campagnes mailing", "De l'automatisation", "Une campagne atypique", "Fidéliser mes clients", "Autre chose"];
+  const corps = contactForm(q);
   return gabarit({ titre: "Contact · Kokoricool, agence de communication", description: "Contactez Kokoricool, agence de communication 100 % française : on vous rappelle gratuitement pour votre site, votre référencement, vos réseaux sociaux ou vos campagnes.", chemin: "/contact", corps, origine });
 }
 
