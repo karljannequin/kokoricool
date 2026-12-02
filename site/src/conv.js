@@ -1,10 +1,10 @@
 // Essai « accueil qui convertit » (Karl, 02/12/2026) : l'accueil en ligne, retouché pour transformer les visiteurs en demandes.
 // 1) L'écran du chien ne s'affiche qu'à la toute première visite, et jamais pour ceux qui arrivent de Google, Bing ou d'une pub.
 // 2) Le haut de page dit pour qui et combien (dès 490 € HT, basés à Vendôme, un seul interlocuteur).
-// 3) Offre d'entrée : « Recevoir mon bilan gratuit » (site + fiche Google), formulaire prérempli.
+// 3) Offre directe (Karl, 02/12/2026 : « on gère de A à Z pour 490 € ») : bouton vers la commande en ligne.
 // 4) « Comment ça marche » en 3 étapes juste sous les logos ; sur téléphone, Looping en petit sans les bulles.
 // 5) Le texte « À l'ère de l'IA… » descend, avant le bloc de Karl.
-const BILAN = "/contact?message=" + encodeURIComponent("Je souhaite recevoir mon bilan gratuit (site internet + fiche Google).");
+const RAPPEL = "/contact?message=" + encodeURIComponent("Je veux mon site géré de A à Z (formule à 490 € HT + 29 € HT / mois). Rappelez-moi.");
 
 export function accueilConvertit(html) {
   // Le texte manifeste : on le retire du haut pour le remettre juste avant le bloc de Karl
@@ -16,15 +16,15 @@ if(/google\\.|bing\\.|qwant\\.|duckduckgo\\.|yahoo\\.|ecosia\\./i.test(r)||/[?&]
 localStorage.setItem("kk_vu","1")}catch(e){}})();</script>`;
 
   const txt = `<p class="a4h-txt">Sites internet, visibilité Google et campagnes créatives pour les <b>TPE, PME, commerçants, artisans, associations et collectivités</b>.</p>
-<ul class="cv-pts"><li><b>Votre site dès 490 € HT</b></li><li>Basés à Vendôme, partout en France</li><li>Un seul interlocuteur, prix annoncé avant</li><li>Mairies et associations : sur devis</li></ul>`;
-  const bt = `<div class="a4h-bt"><a class="a4h-b1" href="${BILAN}">Recevoir mon bilan gratuit</a><a class="a4h-b2" href="/panier">Voir nos offres et prix ↗</a></div>
-<p class="cv-note">Votre site et votre fiche Google passés au crible par Karl. Gratuit, sans engagement.</p>`;
+<ul class="cv-pts"><li><b>Votre site géré de A à Z : 490 € HT</b></li><li>Basés à Vendôme, partout en France</li><li>Un seul interlocuteur, prix annoncé avant</li><li>Mairies et associations : sur devis</li></ul>`;
+  const bt = `<div class="a4h-bt"><a class="a4h-b1" href="/panier">On s'occupe de tout · 490 € HT</a><a class="a4h-b2" href="${RAPPEL}">Je préfère être rappelé ↗</a></div>
+<p class="cv-note">Création, textes, mise en ligne, hébergement, mises à jour : on gère tout. 490 € HT à la création, puis 29 € HT / mois.</p>`;
 
   const etapes = `<section class="cv-et"><div class="cv-et-in"><p class="cv-et-t">Comment ça marche ?</p><ol>
-<li><b>1</b><span><strong>Bilan gratuit</strong>Karl regarde votre site et votre fiche Google, puis vous rappelle.</span></li>
-<li><b>2</b><span><strong>Prix annoncé avant</strong>Une proposition claire, sans surprise, sans jargon.</span></li>
-<li><b>3</b><span><strong>On lance</strong>Vous validez, on s'occupe de tout. Un seul interlocuteur du début à la fin.</span></li>
-</ol><a class="cv-et-b" href="${BILAN}">Je veux mon bilan gratuit →</a></div></section>`;
+<li><b>1</b><span><strong>Vous commandez</strong>En ligne en 2 minutes, ou on vous rappelle si vous préférez.</span></li>
+<li><b>2</b><span><strong>On gère tout, de A à Z</strong>Karl vous appelle, on récupère vos infos et vos photos, on crée tout.</span></li>
+<li><b>3</b><span><strong>Votre site est en ligne</strong>Vous validez, on publie. Un seul interlocuteur du début à la fin.</span></li>
+</ol><a class="cv-et-b" href="/panier">Je commande mon site · 490 € HT →</a></div></section>`;
 
   const css = `<style>
 .a4h-txt b{color:#0b1a3f}
