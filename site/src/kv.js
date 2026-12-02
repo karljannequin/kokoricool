@@ -115,7 +115,7 @@ async function meteo(env, v) {
   } catch (e) { return null; }
 }
 
-export async function pageKV(env) {
+export async function pageKV(env, essai = false) {
   await env.DB.prepare(DDL).run();
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first();
   // Aujourd'hui à Paris, et le week-end qui vient (ou en cours)
@@ -154,7 +154,7 @@ export async function pageKV(env) {
   const wa = `https://wa.me/33610174626?text=${encodeURIComponent("Bonjour Kokoricool, une info pour Vendôme : ")}`;
 
   const corps = `
-<header class="kv-h"><div class="kv-w"><div class="kv-logo">${LOGO}<span class="kv-v">Vendôme</span></div><p class="kv-base">Ce qui se passe à Vendôme. <b>Point.</b></p><p class="kv-essai">Page d'essai · non publiée</p></div></header>
+<header class="kv-h"><div class="kv-w"><div class="kv-logo">${LOGO}<span class="kv-v">Vendôme</span></div><p class="kv-base">Kokoricool vous offre les infos cool de Vendôme. <b>Gratuitement.</b></p>${essai ? '<p class="kv-essai">Page d\'essai · non publiée</p>' : ""}</div></header>
 <main class="kv-w">
   <section><div class="sec-t"><h2>🎉 Ce week-end à Vendôme et autour</h2><span>${ponctuel.filter((e) => e.date_debut <= D && e.date_fin >= S).length} sorties</span></div>
     <div class="jours">${carteJour(S, "Samedi")}${carteJour(D, "Dimanche")}</div>
@@ -169,10 +169,10 @@ export async function pageKV(env) {
   <section class="info" id="info"><h2>Une sortie, un nouveau commerce, une info ?</h2><p>Envoyez-nous votre affiche en photo ou votre post Facebook : on s'occupe du reste, gratuitement.</p><a class="btn" href="${wa}">Envoyer sur WhatsApp →</a></section>
   <p class="src">Sorties : ${esc(OT_VENDOME.nom)} (chaque titre mène à sa fiche d'origine, vérifiez les horaires avant de partir) · Météo : Open-Meteo · Carburant : prix officiels de l'État · Commerces : BODACC · Santé : FINESS. On en a oublié une ? <a href="${wa}">Dites-le-nous</a>.</p>
 </main>
-<footer class="kv-f"><div class="kv-w">Kokoricool Vendôme · 100 % Vendôme et alentours · par <a href="/">Kokoricool, la boîte de kom</a></div></footer>`;
+<footer class="kv-f"><div class="kv-w">Kokoricool Vendôme · par <a href="/">Kokoricool, la boîte de kom… mais pas que !</a> · Votre commerce ici ? <a href="/contact?message=Je%20veux%20%C3%AAtre%20mis%20en%20avant%20sur%20Kokoricool%20Vend%C3%B4me">Parlons-en</a></div></footer>`;
 
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Kokoricool Vendôme · Ce qui se passe à Vendôme</title><link rel="icon" href="/img/pin.webp">
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${essai ? '<meta name="robots" content="noindex">' : '<link rel="canonical" href="https://kokoricool.fr/vendome"><meta name="description" content="Sorties du week-end, météo, carburant le moins cher, nouveaux commerces, se soigner : les infos utiles de Vendôme et alentours, offertes par Kokoricool.">'}
+<title>Kokoricool Vendôme · Sorties, infos et bons plans à Vendôme</title><link rel="icon" href="/img/pin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bleu:#0b2a8a;--rouge:#d7141a;--nuit:#0b1c3d;--encre:#16203a;--gris:#6b7280;--fond:#f4f6fb;--ligne:#e5e8f0}

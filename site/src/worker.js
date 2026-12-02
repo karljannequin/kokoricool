@@ -205,7 +205,7 @@ export default {
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
         if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
         if (p === "/essai-accueil3") return Response.redirect(new URL("/", request.url).toString(), 301);
-    if (p === "/essai-vendome") { await ensureSchema(env.DB); return new Response(await pageKV(env), { headers: { ...H, "cache-control": "no-cache" } }); }
+    if (p === "/essai-vendome") return Response.redirect(o + "/vendome", 301);
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(await agAccueil(env, o, 3)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/e6c710d74702ebf047a91dfeec49f5f8.txt") return new Response("e6c710d74702ebf047a91dfeec49f5f8", { headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -249,6 +249,7 @@ export default {
         if (mm && AG_RETIRES.includes(mm[1])) return Response.redirect(o + "/panier", 301);
         if (mm) { const s = AG_SERVICES.find((x) => x.slug === mm[1]); if (s) { const r = agService(s, mm[2] || null, o); if (r) return new Response(r, { headers: H }); } }
         // L'ancien média est arrêté : ses pages renvoient vers l'agence
+        if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageKV(env), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
         if (/^\/(chateaudun|vendome)(\/|$)/.test(p)) return Response.redirect(o + "/", 301);
       }
       if (request.method === "POST" && p === "/api/cocorico") { // compteur réel des clics sur le bouton (jamais un faux chiffre)
