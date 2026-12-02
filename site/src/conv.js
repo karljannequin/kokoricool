@@ -15,8 +15,8 @@ export function accueilConvertit(html) {
 if(/google\\.|bing\\.|qwant\\.|duckduckgo\\.|yahoo\\.|ecosia\\./i.test(r)||/[?&](gclid|fbclid|utm_)/.test(q)||localStorage.getItem("kk_vu"))sessionStorage.setItem("kk_intro","1");
 localStorage.setItem("kk_vu","1")}catch(e){}})();</script>`;
 
-  const txt = `<p class="a4h-txt">Sites internet, visibilité Google et campagnes créatives pour les <b>commerçants, artisans et indépendants</b>.</p>
-<ul class="cv-pts"><li><b>Votre site dès 490 € HT</b></li><li>Basés à Vendôme, partout en France</li><li>Un seul interlocuteur, prix annoncé avant</li></ul>`;
+  const txt = `<p class="a4h-txt">Sites internet, visibilité Google et campagnes créatives pour les <b>TPE, PME, commerçants, artisans, associations et collectivités</b>.</p>
+<ul class="cv-pts"><li><b>Votre site dès 490 € HT</b></li><li>Basés à Vendôme, partout en France</li><li>Un seul interlocuteur, prix annoncé avant</li><li>Mairies et associations : sur devis</li></ul>`;
   const bt = `<div class="a4h-bt"><a class="a4h-b1" href="${BILAN}">Recevoir mon bilan gratuit</a><a class="a4h-b2" href="/panier">Voir nos offres et prix ↗</a></div>
 <p class="cv-note">Votre site et votre fiche Google passés au crible par Karl. Gratuit, sans engagement.</p>`;
 
