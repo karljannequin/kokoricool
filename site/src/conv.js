@@ -6,12 +6,12 @@
 // 5) Le texte « À l'ère de l'IA… » descend, avant le bloc de Karl.
 const RAPPEL = "/contact?message=" + encodeURIComponent("Je veux mon site géré de A à Z (formule à 490 € HT + 29 € HT / mois). Rappelez-moi.");
 
-export function accueilConvertit(html) {
+export function accueilConvertit(html, essai = false) {
   // Le texte manifeste : on le retire du haut pour le remettre juste avant le bloc de Karl
   let manif = "";
   html = html.replace(/<div class="a4i-m">[\s\S]*?<\/div>/, (m) => { manif = m; return ""; });
 
-  const tete = `<head><meta name="robots" content="noindex"><script>(function(){try{var r=document.referrer||"",q=location.search;
+  const tete = `<head>${essai ? '<meta name="robots" content="noindex">' : ""}<script>(function(){try{var r=document.referrer||"",q=location.search;
 if(/google\\.|bing\\.|qwant\\.|duckduckgo\\.|yahoo\\.|ecosia\\./i.test(r)||/[?&](gclid|fbclid|utm_)/.test(q)||localStorage.getItem("kk_vu"))sessionStorage.setItem("kk_intro","1");
 localStorage.setItem("kk_vu","1")}catch(e){}})();</script>`;
 

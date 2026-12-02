@@ -201,10 +201,10 @@ export default {
       const H = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" };
       const o = url.origin, p = url.pathname.replace(/\/+$/, "") || "/";
       if (request.method === "GET") {
-        if (p === "/") { await ensureSchema(env.DB); return new Response(await agAccueil(env, o, 3), { headers: { ...H, "cache-control": "no-cache" } }); }
+        if (p === "/") { await ensureSchema(env.DB); return new Response(accueilConvertit(await agAccueil(env, o, 3)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
         if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
-        if (p === "/essai-accueil3") { await ensureSchema(env.DB); return new Response(accueilConvertit(await agAccueil(env, o, 3)), { headers: { ...H, "cache-control": "no-cache" } }); }
+        if (p === "/essai-accueil3") return Response.redirect(new URL("/", request.url).toString(), 301);
     if (p === "/essai-vendome") { await ensureSchema(env.DB); return new Response(await pageKV(env), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(await agAccueil(env, o, 3)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
