@@ -237,3 +237,8 @@ export async function articleUne(env, slug) {
 ${autres.length ? `<section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section>` : ""}</article>
 ` + PIED(date) + `</body></html>`;
 }
+
+// Les 3 derniers titres positifs, pour la gazette pliée de l'écran du chien.
+export async function titresUne(env) {
+  try { return (await env.DB.prepare("SELECT slug, titre, chapo, texte FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 30").all()).results.filter(positif).slice(0, 3).map((a) => ({ slug: a.slug, titre: a.titre })); } catch (e) { return []; }
+}
