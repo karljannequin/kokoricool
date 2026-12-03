@@ -125,7 +125,7 @@ function bandeau(date, meteoH) {
 <div class="ms-t"><a href="${BASE}"><b>La gazette</b><span>vendômoise</span></a><div class="ms-o">le média 100 % positif, offert par <a href="/">${LOGO}</a></div></div>
 <div class="ms-d">${meteoH || "Vendôme et alentours"}</div></div>`;
 }
-const NAV = `<nav class="nav"><a href="${BASE}#actus">Actus positives</a><a href="${BASE}#agenda">L'agenda des sorties</a><a href="${BASE}#jeu" class="j">🎯 Le jeu du jour</a><a href="${BASE}#commercants">Commerçants</a><a href="${BASE}#assos">Assos</a><a href="${BASE}#mairie">La mairie vous informe</a><a href="${BASE}#pratique">Vendôme pratique</a></nav>`;
+const NAV = `<nav class="nav"><a href="${BASE}#actus">Actus positives</a><a href="${BASE}#agenda">L'agenda des sorties</a><a href="${BASE}/jeu" class="j">🎯 Le jeu du jour</a><a href="${BASE}#commercants">Commerçants</a><a href="${BASE}#assos">Assos</a><a href="${BASE}#mairie">La mairie vous informe</a><a href="${BASE}#pratique">Vendôme pratique</a></nav>`;
 const PIED = (date) => `<div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Un média offert par <a href="/">Kokoricool, la boîte de kom atypique</a> · <a href="/contact">Votre vitrine dans la gazette</a></span></div></div>`;
 
 function jeuH() {
@@ -139,7 +139,7 @@ function note(g){var r=["n","n","n","n","n"],reste={};for(var i=0;i<5;i++){if(g[
 function fini(){return S.e.indexOf(mot)>=0||S.e.length>=6}
 function dessine(){var h="";for(var l=0;l<6;l++){var g=S.e[l]||"",r=g?note(g):[];h+='<div class="gl">';for(var i=0;i<5;i++)h+='<div class="gc '+(r[i]||"")+'">'+(g[i]||"")+"</div>";h+="</div>"}gr.innerHTML=h;
 if(S.e.indexOf(mot)>=0){jm.innerHTML="Bravo, trouvé en "+S.e.length+" essai"+(S.e.length>1?"s":"")+" ! <button id='jp'>Partager</button>";f.style.display="none"}else if(S.e.length>=6){jm.innerHTML="Raté ! C’était <b>"+mot+"</b>. Revenez demain ! <button id='jp'>Partager</button>";f.style.display="none"}
-var b=document.getElementById("jp");if(b)b.onclick=function(){var t="Le mot vendômois du jour : "+(S.e.indexOf(mot)>=0?S.e.length:"X")+"/6\\n"+S.e.map(function(g){return note(g).map(function(c){return c==="v"?"🟩":c==="o"?"🟧":"⬜"}).join("")}).join("\\n")+"\\nÀ vous : "+location.origin+"${BASE}#jeu";if(navigator.share)navigator.share({text:t}).catch(function(){});else{try{navigator.clipboard.writeText(t);b.textContent="Copié !"}catch(e){}}}}
+var b=document.getElementById("jp");if(b)b.onclick=function(){var t="Le mot vendômois du jour : "+(S.e.indexOf(mot)>=0?S.e.length:"X")+"/6\\n"+S.e.map(function(g){return note(g).map(function(c){return c==="v"?"🟩":c==="o"?"🟧":"⬜"}).join("")}).join("\\n")+"\\nÀ vous : "+location.origin+"${BASE}/jeu";if(navigator.share)navigator.share({text:t}).catch(function(){});else{try{navigator.clipboard.writeText(t);b.textContent="Copié !"}catch(e){}}}}
 f.onsubmit=function(e){e.preventDefault();if(fini())return;var g=sans(ip.value);if(g.length!==5){jm.textContent="Il faut un mot de 5 lettres.";return}S.e.push(g);ip.value="";jm.textContent="";try{localStorage.setItem("gz-mot-"+k,JSON.stringify(S))}catch(e){}dessine()};
 dessine()})()</script>`;
 }
@@ -191,14 +191,14 @@ export async function pageUne(env) {
   const CATS = [["actus", "Actus", "#actus"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"], ["pratique", "Pratique", "#pratique"]];
   const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
   return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
-<header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="#jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="#mairie">Mairie</a><a href="/">Kokoricool, la boîte de kom</a></div></details>
+<header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="#mairie">Mairie</a><a href="/">Kokoricool, la boîte de kom</a></div></details>
 <a class="gh-t" href="${BASE}">La Gazette vendômoise</a>
 <div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div>
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
-<a class="jb" href="#jeu"><img src="/visuel/photo/gz2-jeu.webp?v=1" alt=""><span class="jb-t"><b>Le jeu du jour</b><span>Tentez votre chance gratuitement</span></span><span class="jb-go">Jouer ›</span></a>
+<a class="jb" href="${BASE}/jeu"><img src="/visuel/photo/gz2-jeu.webp?v=1" alt=""><span class="jb-t"><b>Le jeu du jour</b><span>Tentez votre chance gratuitement</span></span><span class="jb-go">Jouer ›</span></a>
 <section class="sec" id="une"><h2>À la une</h2>
 <article class="uc"><a class="uc-i o" href="${uneL}"><img src="/visuel/photo/gz-${uneImg}.webp" alt=""></a><div><span class="uc-k">${esc(uneK)}</span><h3>${uneT}</h3><p>${esc(uneP)}</p><div class="uc-b"><a class="ub" href="${uneL}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${une ? `${BASE}/${esc(une.slug)}` : BASE}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>
 <article class="uc"><a class="uc-i" href="/contact"><img src="/visuel/photo/gz-vitrine.webp" alt="Exemple de vitrine"></a><div><span class="uc-k">Vitrine partenaire · exemple</span><h3><a href="/contact">Votre commerce ici</a></h3><p>Votre vitrine dans la gazette, vue chaque jour par les Vendômois. Photo, horaires, itinéraire.</p><div class="uc-b"><a class="ub r" href="/contact">Réserver ma vitrine ›</a></div></div></article>
@@ -206,7 +206,6 @@ export async function pageUne(env) {
 </section>
 <nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Sorties</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 
-${jeuH()}
 <section class="sec" id="actus"><h2>Les dernières actus positives <small>mises à jour chaque heure</small></h2>${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}</section>
 
 <section class="sec" id="commercants"><h2>Les commerçants de Vendôme <small>ils font vivre la ville</small></h2>
@@ -233,6 +232,11 @@ ${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
 }
 
 export async function articleUne(env, slug) {
+  if (slug === "jeu") {
+    const p0 = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+    const d0 = `${JOURS[p0.getDay()]} ${p0.getDate()} ${MOIS[p0.getMonth()]} ${p0.getFullYear()}`;
+    return tete("Le jeu du jour · La Gazette vendômoise", "Le mot vendômois : un mot de 5 lettres à trouver chaque jour, gratuitement.") + bandeau(d0, "") + NAV + `<div style="margin:22px 0 30px">${jeuH()}</div>` + PIED(d0) + `</body></html>`;
+  }
   const a = await env.DB.prepare("SELECT * FROM articles WHERE ville='vendome' AND statut='publie' AND slug = ?").bind(slug).first();
   if (!a) return null;
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
