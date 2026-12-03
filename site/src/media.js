@@ -189,7 +189,7 @@ export async function meteo(env, lat, lon) {
 const MODELES_IA = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/google/gemma-3-12b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
 let modeleIA = null;
 // Texte d'article : paragraphes, intertitres « ## » et listes « - »
-function corpsArticle(t) {
+export function corpsArticle(t) {
   return String(t || "").replace(/\r/g, "").replace(/[ \t]+(#{2,3} )/g, "\n\n$1").replace(/([^\n])[ \t]+- (?=[A-ZÀ-Ý0-9])/g, "$1\n- ").replace(/^(#{2,3} [^\n]{3,60}?[a-zéèàù!?])[ \t]+(?=[A-ZÀ-Ý])/gm, "$1\n").split(/\n{2,}|\n(?=## )/).map((bloc) => {
     const lignes = bloc.split("\n").map((x) => x.trim()).filter(Boolean); if (!lignes.length) return "";
     let h = "";

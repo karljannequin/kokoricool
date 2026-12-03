@@ -5,7 +5,8 @@
 // titre, date, lieu et lien vers la fiche d'origine seulement.
 import { esc } from "./media.js";
 import { LOGO } from "./agence.js";
-import { robotCarburant, robotSante } from "./robots.js";
+import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille } from "./robots.js";
+import { moderer } from "./communaute.js";
 import { robotBodacc } from "./media.js";
 
 export const OT_VENDOME = { nom: "Office de tourisme de Vendôme", liste: "https://www.vendome-tourisme.fr/a-voir-a-faire/agenda/" };
@@ -14,7 +15,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const DDL = `CREATE TABLE IF NOT EXISTS evenements (url TEXT PRIMARY KEY, ville TEXT NOT NULL, titre TEXT NOT NULL, quand TEXT, date_debut TEXT, date_fin TEXT, commune TEXT, categorie TEXT, image TEXT,
     description TEXT, horaires TEXT, prix TEXT, adresse TEXT, contact TEXT, source TEXT, detail INTEGER NOT NULL DEFAULT 0, article_id INTEGER, cree_le TEXT NOT NULL DEFAULT (datetime('now')))`;
 
-async function cLire(env, cle) {
+export async function cLire(env, cle) {
   const c = await env.DB.prepare("SELECT valeur, expire FROM cache WHERE cle = ?").bind(cle).first();
   if (!c || c.expire < Date.now()) return null;
   try { return JSON.parse(c.valeur); } catch (e) { return null; }
@@ -90,7 +91,10 @@ export async function robotsKV(env) {
     try { r.bodacc = await robotBodacc(env, v.slug, v.nom_officiel || v.nom); } catch (e) {}
     try { await robotCarburant(env, v); } catch (e) {}
     try { if (!(await cLire(env, "sante:" + v.slug))) await robotSante(env, v); } catch (e) {}
+    try { await robotAssos(env, v); } catch (e) {}
   }
+  // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
+  try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 2); } catch (e) { r.articles = String(e).slice(0, 80); }
   return r;
 }
 
