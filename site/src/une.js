@@ -117,7 +117,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 @media (max-width:420px){.vit{grid-template-columns:1fr 1fr;gap:10px}.vt{min-height:130px;padding:12px 8px}.pr{grid-template-columns:1fr 1fr}}`;
 
 export const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="pg">`;
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>${CSS}${BAN_CSS}</style></head><body><div class="pg">`;
 
 function bandeau(date, meteoH) {
   return `<div class="tb"><span>${esc(date)}</span><span>Vendôme et alentours</span><span><b>Gratuit</b> · offert par Kokoricool</span></div>
@@ -145,6 +145,15 @@ f.onsubmit=function(e){e.preventDefault();if(fini())return;var g=sans(ip.value);
 dessine()})()</script>`;
 }
 
+// Bannière de famille (maquette de Karl, 03/12/2026) : dessin de Karl à gauche, textes écrits en code.
+const banniere = (k, t, s, c) => `<div class="ban"><img src="/visuel/photo/ban-${k}.webp?v=1" alt="" class="ban-i"><i class="ban-b"></i><div class="ban-t"><h2>${t}</h2><p>${s}<u></u></p></div>${c ? `<i class="ban-b ban-b2"></i><p class="ban-c">${c}<u></u></p>` : ""}</div>`;
+const BAN_CSS = `.ban{display:flex;align-items:center;gap:22px;background:#011838;border-radius:18px;overflow:hidden;margin:0 0 18px;min-height:128px;padding-right:26px}
+.ban-i{height:128px;width:auto;flex:0 0 auto;align-self:flex-end;display:block;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}.ban-b{width:3px;align-self:stretch;margin:26px 0;background:#d7141a;flex:0 0 3px}.ban-b2{width:1px;flex-basis:1px;background:rgba(255,255,255,.55)}
+.ban-t{flex:1;min-width:0}.ban h2{padding:0!important;font:800 clamp(24px,3vw,42px)/1.05 "Playfair Display",Georgia,serif;color:#fff;margin:0}.ban-t p{font:500 clamp(14px,1.5vw,20px) Figtree;color:#fff;margin:6px 0 0;display:flex;align-items:center;gap:10px}.ban u{display:inline-block;width:60px;height:4px;border-radius:4px;background:#d7141a;transform:rotate(-2deg)}
+.ban-c{font:700 24px/1.05 Caveat,cursive;color:#fff;margin:0;transform:rotate(-6deg);flex:0 0 auto;text-align:center}.ban-c u{display:block;width:84%;margin:6px auto 0}
+@media(max-width:820px){.ban{gap:12px;min-height:84px;padding-right:14px;border-radius:14px}.ban-i{height:84px}.ban-b{margin:16px 0}.ban-b2,.ban-c{display:none}.ban-t p u{display:none}.ban h2{font-size:19px}.ban-t p{font-size:12.5px;line-height:1.25;margin-top:3px}}
+@media(max-width:420px){.ban-i{height:74px;margin-left:-14px}.ban{min-height:74px;gap:8px}.ban h2{font-size:17px}.ban-t p{font-size:12px}.ban-b{margin:14px 0}}
+.ban+.slw{margin-top:52px}@media(max-width:820px){.ban+.slw{margin-top:0}}`;
 export async function pageUne(env) {
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first();
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
@@ -208,7 +217,7 @@ export async function pageUne(env) {
 </section>
 <nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Sorties</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 
-<section class="sec" id="actus"><h2>Les dernières actus positives <small>mises à jour chaque heure</small></h2>${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p></section>
+<section class="sec" id="actus">${banniere("actus", "Les dernières actus positives", "Les bonnes nouvelles de Vendôme et alentours", "Ça bouge près<br>de chez vous !")}${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p></section>
 
 <section class="sec" id="commercants"><h2>Les commerçants de Vendôme <small>ils font vivre la ville</small></h2>
 <div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
