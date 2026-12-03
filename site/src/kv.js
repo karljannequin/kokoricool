@@ -7,6 +7,7 @@ import { esc } from "./media.js";
 import { LOGO } from "./agence.js";
 import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille } from "./robots.js";
 import { moderer } from "./communaute.js";
+import { coinData } from "./coin.js";
 import { robotBodacc } from "./media.js";
 
 export const OT_VENDOME = { nom: "Office de tourisme de Vendôme", liste: "https://www.vendome-tourisme.fr/a-voir-a-faire/agenda/" };
@@ -20,7 +21,7 @@ export async function cLire(env, cle) {
   if (!c || c.expire < Date.now()) return null;
   try { return JSON.parse(c.valeur); } catch (e) { return null; }
 }
-async function cEcrire(env, cle, v, heures) {
+export async function cEcrire(env, cle, v, heures) {
   await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?,?,?)").bind(cle, JSON.stringify(v), Date.now() + heures * 3600e3).run();
 }
 const deco = (s) => String(s || "").replace(/&#0?39;|&rsquo;|&#8217;/g, "’").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/&laquo;/g, "«").replace(/&raquo;/g, "»").replace(/\s+/g, " ").trim();
@@ -92,6 +93,7 @@ export async function robotsKV(env) {
     try { await robotCarburant(env, v); } catch (e) {}
     try { if (!(await cLire(env, "sante:" + v.slug))) await robotSante(env, v); } catch (e) {}
     try { await robotAssos(env, v); } catch (e) {}
+    try { await coinData(env); } catch (e) {}
   }
   // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
   try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 2); } catch (e) { r.articles = String(e).slice(0, 80); }
