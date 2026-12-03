@@ -67,13 +67,13 @@ a{color:inherit;text-decoration:none}
 </style></head><body><div class="pg">
 <div class="ev"><div class="ev-t"><small>Un nouveau média à Vendôme</small><p>La gazette vendômoise : le média 100 % positif, 100 % offert par</p></div><a href="/">${LOGO}</a></div>
 <div class="ms"><div class="ms-g"><span class="nv">NOUVEAU</span><p>Le journal qui ne dit que du bien de Vendôme</p></div>
-<div class="ms-t"><b>La gazette</b><span>vendômoise</span><em>Sorties · Agenda · Ça ouvre · Infos positives · Les élus ont la parole</em></div>
+<div class="ms-t"><b>La gazette</b><span>vendômoise</span><em>Actus positives · L’agenda des sorties · Commerçants · Assos · La mairie vous informe</em></div>
 <div class="ms-d">${meteoH || "Vendôme et alentours"}</div></div>
 <div class="rg"><span>${esc(date)}</span><span>Gratuit · offerte par Kokoricool, la boîte de kom atypique</span></div>
 ${une ? `<p class="ki">${esc(quand(une))} à ${esc(une.commune || "Vendôme")}, on sort !</p><h1 class="h1"><a href="${esc(une.url)}" target="_blank" rel="noopener">${esc(titre(une))}</a></h1>` : `<h1 class="h1">Ce week-end à Vendôme</h1>`}
 <div class="cols"><div>${gauche}</div>
 <div class="ct"><h2>Ça ouvre à Vendôme</h2><ul>${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p><div class="enc">Votre commerce dans la gazette ? <a href="/contact">Parlons-en</a></div></div>
-<aside class="lt"><h2>La parole à la mairie</h2><p>Cette colonne est réservée aux mairies de Vendôme et des alentours. Travaux, fêtes, nouveaux services, bonnes nouvelles : elles écrivent ici autant qu'elles le veulent, gratuitement.</p><p>Vous êtes élu ou agent d'une mairie du secteur ? Demandez votre lien personnel.</p><a class="bt" href="/contact">Demander le lien de ma mairie</a></aside></div>
+<aside class="lt"><h2>La mairie vous informe</h2><p>Cette colonne est réservée aux mairies de Vendôme et des alentours. Travaux, fêtes, nouveaux services, bonnes nouvelles : elles écrivent ici autant qu'elles le veulent, gratuitement.</p><p>Vous êtes élu ou agent d'une mairie du secteur ? Demandez votre lien personnel.</p><a class="bt" href="/contact">Demander le lien de ma mairie</a></aside></div>
 <div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Agenda d'après l'office de tourisme de Vendôme · <a href="/">Kokoricool, la boîte de kom atypique</a></span></div>
 </div></body></html>`;
 }
