@@ -190,10 +190,10 @@ export async function pageUne(env) {
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "Actus positives" : rub(une.rubrique)) : "L'agenda des sorties";
   const CATS = [["actus", "Actus", "#actus"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"], ["pratique", "Pratique", "#pratique"]];
   const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
-  return tete("La gazette vendômoise · le média 100 % positif de Vendôme") + `
+  return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="#jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="#mairie">Mairie</a><a href="/">Kokoricool, la boîte de kom</a></div></details>
 <a class="gh-t" href="${BASE}">La Gazette vendômoise</a>
-<div class="gh-s"><i></i><em>100 % positif · 100 % gratuit</em><i></i></div>
+<div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div>
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
