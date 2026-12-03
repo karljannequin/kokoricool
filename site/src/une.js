@@ -147,12 +147,18 @@ dessine()})()</script>`;
 
 // Bannière de famille (maquette de Karl, 03/12/2026) : dessin de Karl à gauche, textes écrits en code.
 const banniere = (k, t, s, c) => `<div class="ban"><img src="/visuel/photo/ban-${k}.webp?v=1" alt="" class="ban-i"><i class="ban-b"></i><div class="ban-t"><h2>${t}</h2><p>${s}<u></u></p></div>${c ? `<i class="ban-b ban-b2"></i><p class="ban-c">${c}<u></u></p>` : ""}</div>`;
+// Variante claire (maquette Commerces de Karl) : fond crème, dessin à droite, filet rouge en bas.
+const banniereClaire = (k, t, s) => `<div class="ban ban-cl"><i class="ban-b"></i><div class="ban-t"><h2>${t}</h2><p>${s}</p></div><img src="/visuel/photo/ban-${k}.webp?v=4" alt="" class="ban-i"></div>`;
 const BAN_CSS = `.ban{display:flex;align-items:center;gap:22px;background:#011838;border-radius:18px;overflow:hidden;margin:0 0 18px;min-height:128px;padding-right:26px}
 .ban-i{height:128px;width:auto;flex:0 0 auto;align-self:flex-end;display:block;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}.ban-b{width:3px;align-self:stretch;margin:26px 0;background:#d7141a;flex:0 0 3px}.ban-b2{width:1px;flex-basis:1px;background:rgba(255,255,255,.55)}
 .ban-t{flex:1;min-width:0}.ban h2{padding:0!important;font:800 clamp(24px,3vw,42px)/1.05 "Playfair Display",Georgia,serif;color:#fff;margin:0}.ban-t p{font:500 clamp(14px,1.5vw,20px) Figtree;color:#fff;margin:6px 0 0;display:flex;align-items:center;gap:10px}.ban u{display:inline-block;width:60px;height:4px;border-radius:4px;background:#d7141a;transform:rotate(-2deg)}
 .ban-c{font:700 24px/1.05 Caveat,cursive;color:#fff;margin:0;transform:rotate(-6deg);flex:0 0 auto;text-align:center}.ban-c u{display:block;width:84%;margin:6px auto 0}
 @media(max-width:820px){.ban{gap:12px;min-height:84px;padding-right:14px;border-radius:14px}.ban-i{height:84px}.ban-b{margin:16px 0}.ban-b2,.ban-c{display:none}.ban-t p u{display:none}.ban h2{font-size:19px}.ban-t p{font-size:12.5px;line-height:1.25;margin-top:3px}}
 @media(max-width:420px){.ban-i{height:74px;margin-left:-14px}.ban{min-height:74px;gap:8px}.ban h2{font-size:17px}.ban-t p{font-size:12px}.ban-b{margin:14px 0}}
+.ban-cl{background:#fbf7f3;border-bottom:4px solid #d7141a;padding:0 0 0 26px;min-height:128px}.ban-cl .ban-i{height:128px;-webkit-mask-image:linear-gradient(270deg,#000 78%,transparent);mask-image:linear-gradient(270deg,#000 78%,transparent)}
+.ban-cl h2{color:#0b1a3f;font-size:clamp(24px,3vw,42px)}.ban-cl .ban-t p{color:#0b1a3f;font:700 clamp(15px,1.8vw,24px)/1.1 "Playfair Display",Georgia,serif;margin-top:4px}
+@media(max-width:820px){.ban-cl{padding:0 0 0 14px;min-height:96px}.ban-cl .ban-i{height:96px;margin-left:-30px}.ban-cl h2{font-size:21px}.ban-cl .ban-t p{font-size:15px}}
+@media(max-width:420px){.ban-cl .ban-i{height:84px;margin-left:-40px}.ban-cl{min-height:84px}.ban-cl h2{font-size:19px}.ban-cl .ban-t p{font-size:13.5px}}
 .ban+.slw{margin-top:52px}@media(max-width:820px){.ban+.slw{margin-top:0}}`;
 export async function pageUne(env) {
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first();
@@ -219,7 +225,7 @@ export async function pageUne(env) {
 
 <section class="sec" id="actus">${banniere("actus", "Les dernières actus positives", "Les bonnes nouvelles de Vendôme et alentours", "Ça bouge près<br>de chez vous !")}${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p></section>
 
-<section class="sec" id="commercants"><h2>Les commerçants de Vendôme <small>ils font vivre la ville</small></h2>
+<section class="sec" id="commercants">${banniereClaire("commerces", "Les commerçants", "chez qui il fait bon se rendre")}
 <div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
 <h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p><p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p>
 <div class="bx" style="margin-top:14px"><h3>🏪 La fédération du commerce vous informe</h3><p>Animations, braderies, quinzaines commerciales, nouveaux adhérents : l'union commerciale de Vendôme publie ici directement, gratuitement.</p><a class="bt" href="/contact">Demander le lien de la fédération</a></div></section>
