@@ -412,3 +412,5 @@ S'applique à TOUTES les familles, toutes les pages (accueil, rubriques, fil té
   - sur téléphone, une barre en bas (À la une, Sorties, Commerces, Pratique) et un menu ☰ ; les autres rubriques sont dessous.
   - **Police Playfair Display** (titres façon journal) : à valider par Karl (règle marque).
 - **Pile de 4 journaux pliés (03/12/2026)** : dans le bandeau de `/essai-accueil-gazette`, une pile de 4 gazettes pliées, dessinées en code, se déploie au survol. Clic = la gazette.
+- **EN LIGNE (Karl, 03/12/2026 : « ok en ligne »)** : la Gazette vendômoise (`pageUne`, `une.js`, police Playfair Display acceptée avec la mise en ligne) est sur **`/vendome`**, indexée, articles sur `/vendome/<slug>` ; l'accueil `/` affiche le bandeau des 4 journaux pliés (`bandeauGazette(…, "/vendome", true)`). `/essai-une` → 301 `/vendome`, `/essai-accueil-gazette` → 301 `/`. L'ancienne page `pageKV` n'est plus servie.
+- **Qui alimente quoi (Karl, 03/12/2026)** : la mairie publie seulement ses actus (« La mairie vous informe ») ; tout le reste (parkings, toilettes, marchés, déchetterie, pratique) est géré par Karl et rempli automatiquement depuis les données publiques.

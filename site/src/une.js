@@ -13,7 +13,7 @@ const coupe = (t, n) => { t = net(t); return t.length > n ? t.slice(0, n).replac
 const dateFr = (s) => { if (!s) return ""; const d = new Date(String(s).replace(" ", "T") + (String(s).length <= 10 ? "T12:00:00Z" : "Z")); return `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
 const RUB = { actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", sport: "Sport", vie: "Vie quotidienne", bonsplans: "Bons plans", histoire: "Vous ne le saviez pas", assos: "Assos", parle: "Ça fait parler" };
 const rub = (r) => RUB[r] || "L'actu";
-const BASE = "/essai-une";
+const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
 const positif = (a) => !/gr[èe]ve|col[èe]re|accident|bless|d[ée]c[èe]s|mort|rappel|incendie|vol |cambriol|agress|tribunal|condamn|liquidation|fermeture|licenci|plainte|enqu[êe]te|drame|danger|risque|alerte|pol[ée]mique/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
 
@@ -115,7 +115,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 @media (max-width:520px){.uc{grid-template-columns:1fr}.uc-i{aspect-ratio:2.2/1}}
 @media (max-width:420px){.vit{grid-template-columns:1fr 1fr;gap:10px}.vt{min-height:130px;padding:12px 8px}.pr{grid-template-columns:1fr 1fr}}`;
 
-const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titre)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
+const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="pg">`;
 
 function bandeau(date, meteoH) {

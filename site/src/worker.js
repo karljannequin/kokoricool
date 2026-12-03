@@ -206,17 +206,18 @@ export default {
       const H = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" };
       const o = url.origin, p = url.pathname.replace(/\/+$/, "") || "/";
       if (request.method === "GET") {
-        if (p === "/") { await ensureSchema(env.DB); return new Response(accueilConvertit(await agAccueil(env, o, 3)), { headers: { ...H, "cache-control": "no-cache" } }); }
+        if (p === "/") { await ensureSchema(env.DB); return new Response(bandeauGazette(accueilConvertit(await agAccueil(env, o, 3)), "/vendome", true), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
         if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
         if (p === "/essai-accueil3") return Response.redirect(new URL("/", request.url).toString(), 301);
     if (p === "/essai-vendome") return Response.redirect(o + "/vendome", 301);
     if (p === "/essai-categories") return new Response(pageCats(), { headers: { ...H, "cache-control": "no-cache" } });
-    if (p.startsWith("/essai-une/")) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(11))); return h ? new Response(h, { headers: { ...H, "cache-control": "no-cache" } }) : Response.redirect(o + "/essai-une", 302); }
-      if (p === "/essai-une") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "no-cache" } }); }
+    if (p === "/essai-une" || p === "/essai-accueil-gazette") return Response.redirect(o + (p === "/essai-une" ? "/vendome" : "/"), 301);
+    if (p.startsWith("/essai-une/")) return Response.redirect(o + "/vendome/" + p.slice(11), 301);
+    if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
+    if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=600" } }) : Response.redirect(o + "/vendome", 302); }
     if (p === "/essai-identite") return new Response(pageIdentite(), { headers: { ...H, "cache-control": "no-cache" } });
     if (p === "/essai-couv") { await ensureSchema(env.DB); return new Response(introGazette(accueilConvertit(await agAccueil(env, o, 3), true), await uneGazette(env), "/essai-gazette"), { headers: { ...H, "cache-control": "no-cache" } }); }
-    if (p === "/essai-accueil-gazette") { await ensureSchema(env.DB); return new Response(bandeauGazette(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } }); }
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/e6c710d74702ebf047a91dfeec49f5f8.txt") return new Response("e6c710d74702ebf047a91dfeec49f5f8", { headers: { "content-type": "text/plain; charset=utf-8" } });
