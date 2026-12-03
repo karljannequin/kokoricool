@@ -232,7 +232,7 @@ export async function pageUne(env) {
 
 <section class="sec" id="agenda"><h2>L'agenda des sorties <small>Vendôme et alentours</small></h2>${lignes ? `<div class="sl sl-ag">${lignes}</div><p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}<p class="prop"><a href="${BASE}/proposer?type=agenda">➕ Ajouter un événement à l'agenda (gratuit)</a></p></section>
 ${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
-<section class="sec" id="assos"><h2>Les assos de Vendôme</h2><h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
+<section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}<h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
 <div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>
 
 <section class="sec" id="pratique"><h2>Vendôme pratique</h2><div class="pr sl sl-pr">
