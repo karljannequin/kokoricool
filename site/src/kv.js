@@ -115,7 +115,7 @@ async function meteo(env, v) {
   } catch (e) { return null; }
 }
 
-export async function pageKV(env, essai = false) {
+export async function pageKV(env, essai = false, gaz = false) {
   await env.DB.prepare(DDL).run();
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first();
   // Aujourd'hui à Paris, et le week-end qui vient (ou en cours)
@@ -153,8 +153,9 @@ export async function pageKV(env, essai = false) {
   const pharmas = (sante || []).filter((x) => x.ico === "💊").length;
   const wa = `https://wa.me/33610174626?text=${encodeURIComponent("Bonjour Kokoricool, une info pour Vendôme : ")}`;
 
+  const DATEFR = paris.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase());
   const corps = `
-<header class="kv-h"><div class="kv-w"><div class="kv-logo">${LOGO}<span class="kv-v">Vendôme</span></div><p class="kv-base">Kokoricool vous offre <b>l'actu positive</b> de Vendôme.</p>${essai ? '<p class="kv-essai">Page d\'essai · non publiée</p>' : ""}</div></header>
+${gaz ? `<header class="gz-h"><div class="kv-w"><div class="gz-top"><span>${esc(DATEFR)}</span><span>Vendôme et alentours</span><span>Gratuit, tous les jours</span></div><div class="gz-titre"><small>La</small>Gazette<em>de Vendôme</em></div><div class="gz-sous"><span class="gz-tamp">100 % positif ✓</span><span class="gz-off">Le média positif, offert par</span><a class="gz-lk" href="/">${LOGO}</a></div>${essai ? '<p class="kv-essai">Page d\'essai · non publiée</p>' : ""}</div></header>` : `<header class="kv-h"><div class="kv-w"><div class="kv-logo">${LOGO}<span class="kv-v">Vendôme</span></div><p class="kv-base">Kokoricool vous offre <b>l'actu positive</b> de Vendôme.</p>${essai ? '<p class="kv-essai">Page d\'essai · non publiée</p>' : ""}</div></header>`}
 <main class="kv-w">
   <section><div class="sec-t"><h2>🎉 Ce week-end à Vendôme et autour</h2><span>${ponctuel.filter((e) => e.date_debut <= D && e.date_fin >= S).length} sorties</span></div>
     <div class="jours">${carteJour(S, "Samedi")}${carteJour(D, "Dimanche")}</div>
@@ -172,7 +173,7 @@ export async function pageKV(env, essai = false) {
 <footer class="kv-f"><div class="kv-w">Kokoricool Vendôme · par <a href="/">Kokoricool, la boîte de kom… mais pas que !</a> · Votre commerce ici ? <a href="/contact?message=Je%20veux%20%C3%AAtre%20mis%20en%20avant%20sur%20Kokoricool%20Vend%C3%B4me">Parlons-en</a></div></footer>`;
 
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${essai ? '<meta name="robots" content="noindex">' : '<link rel="canonical" href="https://kokoricool.fr/vendome"><meta name="description" content="Sorties du week-end, météo, carburant le moins cher, nouveaux commerces, se soigner : l’actu positive de Vendôme et alentours, offerte par Kokoricool.">'}
-<title>L'actu positive de Vendôme · by Kokoricool</title><link rel="icon" href="/img/pin.webp">
+<title>${gaz ? "La Gazette de Vendôme · le média positif offert par Kokoricool" : "L'actu positive de Vendôme · by Kokoricool"}</title><link rel="icon" href="/img/pin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bleu:#0b2a8a;--rouge:#d7141a;--nuit:#0b1c3d;--encre:#16203a;--gris:#6b7280;--fond:#f4f6fb;--ligne:#e5e8f0}
@@ -208,5 +209,26 @@ h2{font:900 24px/1.2 Figtree,sans-serif;color:var(--nuit);margin:0}.sec-t span{c
 .src{font-size:12px;color:var(--gris)}.src a{color:var(--rouge)}
 .kv-f{padding:24px 0 40px;color:var(--gris);font-size:13px}.kv-f a{color:var(--bleu);font-weight:700}
 @media (max-width:800px){.jours,.pratique{grid-template-columns:1fr}.lk{font-size:34px}h2{font-size:21px}.ev-d{width:64px}}
-</style></head><body>${corps}</body></html>`;
+</style>${gaz ? `<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;0,900;1,700&display=swap" rel="stylesheet"><style>
+body{background:#f5efe1;color:#1b1b1b}
+.gz-h{padding:14px 0 0;background:#f5efe1}
+.gz-top{display:flex;justify-content:space-between;gap:10px;border-top:3px solid #1b1b1b;border-bottom:1px solid #1b1b1b;padding:6px 0;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.6px}
+.gz-titre{text-align:center;font:900 clamp(54px,9vw,112px)/.95 "Playfair Display",Georgia,serif;letter-spacing:-1px;padding:14px 0 4px;color:#111}
+.gz-titre small{display:block;font:italic 700 clamp(20px,2.4vw,30px)/1 "Playfair Display",serif;letter-spacing:0;margin-bottom:-4px}
+.gz-titre em{display:block;font:italic 700 clamp(22px,3vw,40px)/1.1 "Playfair Display",serif;color:var(--rouge);letter-spacing:0}
+.gz-sous{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;border-top:1px solid #1b1b1b;border-bottom:3px double #1b1b1b;padding:8px 0 10px;margin-top:8px}
+.gz-off{font:italic 700 16px "Playfair Display",serif}
+.gz-lk{text-decoration:none}.gz-lk .lk{font-size:30px;padding-top:8px}
+.gz-tamp{font:900 14px Figtree,sans-serif;text-transform:uppercase;color:var(--rouge);border:3px solid var(--rouge);padding:4px 10px;border-radius:4px;transform:rotate(-6deg);letter-spacing:1px;opacity:.9}
+h2{font:900 26px/1.15 "Playfair Display",Georgia,serif;color:#111}
+.sec-t{border-bottom:2px solid #111;padding-bottom:6px}
+.jour,.apres,.carte,.longs{background:#fffdf7;border:1px solid #1b1b1b;border-radius:0;box-shadow:none}
+.jour h3{font:900 24px "Playfair Display",serif;color:#111}
+.carte h3{font:900 19px "Playfair Display",serif}
+.ev{border-top:1px dashed #b9b0a0}.ev-l{background:#efe7d6;border-radius:2px}.ev-l.ici{background:var(--rouge);color:#fff}
+.ev-d{color:#111}.met{background:#efe7d6}
+.info{background:#111;border-radius:0}.btn{border-radius:2px}
+.kv-f{border-top:3px double #111;margin-top:10px}
+@media (max-width:800px){.gz-top span:last-child{display:none}.gz-top{font-size:10.5px}}
+</style>` : ""}</head><body>${corps}</body></html>`;
 }

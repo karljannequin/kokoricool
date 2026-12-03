@@ -249,6 +249,7 @@ export default {
         if (mm && AG_RETIRES.includes(mm[1])) return Response.redirect(o + "/panier", 301);
         if (mm) { const s = AG_SERVICES.find((x) => x.slug === mm[1]); if (s) { const r = agService(s, mm[2] || null, o); if (r) return new Response(r, { headers: H }); } }
         // L'ancien média est arrêté : ses pages renvoient vers l'agence
+        if (p === "/essai-gazette") { await ensureSchema(env.DB); return new Response(await pageKV(env, true, true), { headers: H }); }
         if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageKV(env), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
         if (/^\/(chateaudun|vendome)(\/|$)/.test(p)) return Response.redirect(o + "/", 301);
       }
