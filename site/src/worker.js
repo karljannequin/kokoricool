@@ -1,5 +1,6 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import { pageUne, articleUne } from "./une.js";
+import { pageCats } from "./cats.js";
 import { pageIdentite } from "./identite.js";
 import { introGazette, uneGazette } from "./gazette.js";
 import ACCUEIL from "./index.html";
@@ -209,6 +210,7 @@ export default {
         if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
         if (p === "/essai-accueil3") return Response.redirect(new URL("/", request.url).toString(), 301);
     if (p === "/essai-vendome") return Response.redirect(o + "/vendome", 301);
+    if (p === "/essai-categories") return new Response(pageCats(), { headers: { ...H, "cache-control": "no-cache" } });
     if (p.startsWith("/essai-une/")) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(11))); return h ? new Response(h, { headers: { ...H, "cache-control": "no-cache" } }) : Response.redirect(o + "/essai-une", 302); }
       if (p === "/essai-une") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/essai-identite") return new Response(pageIdentite(), { headers: { ...H, "cache-control": "no-cache" } });
