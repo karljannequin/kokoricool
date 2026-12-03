@@ -90,7 +90,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 .gh-b{margin:14px 0 4px;font:italic 700 clamp(26px,4vw,40px) "Playfair Display",Georgia,serif;color:#0b1a3f}.gh-b u{text-decoration:none;position:relative;white-space:nowrap}.gh-b u:after{content:"";position:absolute;left:4%;right:2%;bottom:-.06em;height:.16em;background:var(--rouge);border-radius:50%;transform:rotate(-1.5deg)}
 .gh-m{position:absolute;right:0;top:4px;z-index:45}.gh-m summary{list-style:none;cursor:pointer;width:46px;height:46px;display:grid;place-items:center}.gh-m summary::-webkit-details-marker{display:none}.gh-m summary b{display:block;width:30px;height:3px;background:#0b1a3f;border-radius:2px;box-shadow:0 9px 0 #0b1a3f,0 -9px 0 #0b1a3f}
 .gh-m>div{position:absolute;right:0;top:50px;background:#fff;border:1.5px solid #cfd5e2;border-radius:14px;box-shadow:0 14px 34px rgba(11,26,63,.18);padding:8px;width:250px;text-align:left}.gh-m>div a{display:block;padding:10px 12px;border-radius:9px;font:700 15.5px Figtree;color:#0b1a3f}.gh-m>div a:hover{background:#f2f4f9;color:var(--rouge)}
-.cats{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 4px}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 0 4px}
 .ct{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:800 16px Figtree;color:#0b1a3f;padding:6px 2px;border-radius:14px;transition:transform .25s}
 .ct img{width:100%;max-width:150px;aspect-ratio:3/2;object-fit:contain;transition:transform .3s}.ct:hover img{transform:translateY(-4px) rotate(-3deg)}.ct:hover{color:var(--rouge)}
 .jb{display:flex;align-items:center;gap:18px;background:var(--rouge);color:#fff;border-radius:16px;padding:10px 20px 10px 14px;margin:14px 0 4px;box-shadow:0 8px 22px rgba(215,20,26,.25)}
@@ -188,10 +188,10 @@ export async function pageUne(env) {
   const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
   const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#actus";
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "Actus positives" : rub(une.rubrique)) : "L'agenda des sorties";
-  const CATS = [["jeu", "Jeux concours", "#jeu"], ["actus", "Actus", "#actus"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"], ["pratique", "Pratique", "#pratique"]];
+  const CATS = [["actus", "Actus", "#actus"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"], ["pratique", "Pratique", "#pratique"]];
   const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
   return tete("La gazette vendômoise · le média 100 % positif de Vendôme") + `
-<header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="#mairie">Mairie</a><a href="/">Kokoricool, la boîte de kom</a></div></details>
+<header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="#jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="#mairie">Mairie</a><a href="/">Kokoricool, la boîte de kom</a></div></details>
 <a class="gh-t" href="${BASE}">La Gazette vendômoise</a>
 <div class="gh-s"><i></i><em>100 % positif · 100 % gratuit</em><i></i></div>
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
