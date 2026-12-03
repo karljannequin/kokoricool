@@ -76,10 +76,47 @@ a{color:inherit;text-decoration:none}
 .ms{grid-template-columns:1fr;gap:10px;padding-top:10px}.ms-g{order:2;display:flex;align-items:center;justify-content:center;gap:12px}.ms-g p{margin:0;text-align:left}.ms-d{order:3}
 .une,.jeu,.c2,.ag{grid-template-columns:1fr}.cote{border-left:0;padding-left:0}.g3{grid-template-columns:1fr}
 .jeu{margin:24px -16px 0;padding:20px 16px}.une .ch{font-size:17px}.ar h3{font-size:20px}.ev{grid-template-columns:82px 1fr}.tb span:nth-child(2){display:none}}
+
+body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:14px 24px 30px}
+.gh{position:relative;text-align:center;padding:6px 0 4px}
+.gh-t{display:block;font:900 clamp(34px,6.4vw,64px)/1.02 "Playfair Display",Georgia,serif;color:#0b1a3f;letter-spacing:-.01em}
+.gh-s{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}.gh-s i{flex:0 1 150px;height:2px;background:var(--rouge)}.gh-s em{font:italic 600 clamp(17px,2.2vw,23px) "Playfair Display",Georgia,serif;color:#0b1a3f;white-space:nowrap}
+.gh-o{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:4px;font:italic 600 16px "Playfair Display",Georgia,serif;color:#33405c}.gh-o .lk{font-size:26px;padding-top:7px}
+.gh-v{display:inline-block;margin-top:12px;position:relative}.gh-v summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;border:1.5px solid #cfd5e2;border-radius:12px;padding:9px 16px;font:700 17px Figtree;color:#0b1a3f}.gh-v summary::-webkit-details-marker{display:none}
+.gh-v summary svg{width:18px;height:18px}.gh-v[open] summary{border-color:#0b1a3f}
+.gh-v>div{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);background:#fff;border:1.5px solid #cfd5e2;border-radius:12px;box-shadow:0 12px 30px rgba(11,26,63,.15);padding:6px;min-width:240px;z-index:40;text-align:left}
+.gh-v>div a,.gh-v>div span{display:block;padding:9px 12px;border-radius:8px;font:700 15px Figtree}.gh-v>div a{color:#0b1a3f;background:#f2f4f9}.gh-v>div span{color:#8a93a8;font-weight:600}
+.gh-b{margin:14px 0 4px;font:italic 700 clamp(26px,4vw,40px) "Playfair Display",Georgia,serif;color:#0b1a3f}.gh-b u{text-decoration:none;position:relative;white-space:nowrap}.gh-b u:after{content:"";position:absolute;left:4%;right:2%;bottom:-.06em;height:.16em;background:var(--rouge);border-radius:50%;transform:rotate(-1.5deg)}
+.gh-m{position:absolute;right:0;top:4px;z-index:45}.gh-m summary{list-style:none;cursor:pointer;width:46px;height:46px;display:grid;place-items:center}.gh-m summary::-webkit-details-marker{display:none}.gh-m summary b{display:block;width:30px;height:3px;background:#0b1a3f;border-radius:2px;box-shadow:0 9px 0 #0b1a3f,0 -9px 0 #0b1a3f}
+.gh-m>div{position:absolute;right:0;top:50px;background:#fff;border:1.5px solid #cfd5e2;border-radius:14px;box-shadow:0 14px 34px rgba(11,26,63,.18);padding:8px;width:250px;text-align:left}.gh-m>div a{display:block;padding:10px 12px;border-radius:9px;font:700 15.5px Figtree;color:#0b1a3f}.gh-m>div a:hover{background:#f2f4f9;color:var(--rouge)}
+.cats{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 4px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:800 16px Figtree;color:#0b1a3f;padding:6px 2px;border-radius:14px;transition:transform .25s}
+.ct img{width:100%;max-width:150px;aspect-ratio:3/2;object-fit:contain;transition:transform .3s}.ct:hover img{transform:translateY(-4px) rotate(-3deg)}.ct:hover{color:var(--rouge)}
+.jb{display:flex;align-items:center;gap:18px;background:var(--rouge);color:#fff;border-radius:16px;padding:10px 20px 10px 14px;margin:14px 0 4px;box-shadow:0 8px 22px rgba(215,20,26,.25)}
+.jb img{width:96px;height:70px;object-fit:contain;background:#fff;border-radius:12px;padding:3px}.jb-t{flex:1;border-left:2px solid rgba(255,255,255,.7);padding-left:18px}.jb-t b{display:block;font:800 clamp(24px,3vw,32px)/1.05 "Playfair Display",Georgia,serif}.jb-t span{font:600 clamp(15px,1.7vw,19px) "Playfair Display",Georgia,serif}
+.jb-go{background:#fff;color:var(--rouge);font:800 19px Figtree;padding:10px 22px;border-radius:10px;white-space:nowrap}.jb:hover .jb-go{transform:translateX(3px)}
+.sec>h2{font:800 clamp(30px,3.6vw,40px)/1.1 "Playfair Display",Georgia,serif;color:#0b1a3f;text-transform:none;letter-spacing:0}.sec>h2::after{background:var(--rouge)}
+.uc{display:grid;grid-template-columns:42% 1fr;gap:22px;border:1.5px solid #dde1ea;border-radius:16px;padding:10px;margin-bottom:12px;align-items:center;background:#fff}
+.uc-i{border-radius:12px;overflow:hidden;background:#f6f1e4;aspect-ratio:2/1;display:grid;place-items:center}.uc-i img{width:100%;height:100%;object-fit:cover}.uc-i.o img{object-fit:contain;width:72%;height:86%}
+.uc-k{display:block;font:800 13.5px Figtree;letter-spacing:.06em;text-transform:uppercase;color:var(--rouge);margin-bottom:5px}
+.uc h3{margin:0 0 6px;font:800 clamp(22px,2.4vw,28px)/1.15 Figtree;color:#0b1a3f}.uc h3 a:hover{color:var(--rouge)}.uc p{margin:0 0 12px;font:500 16px/1.45 Figtree;color:#333;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.uc-b{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ub{display:inline-flex;align-items:center;gap:6px;border:2px solid #0b1a3f;color:#0b1a3f;border-radius:10px;padding:7px 16px;font:800 16px Figtree;background:#fff;cursor:pointer}.ub.r{background:var(--rouge);border-color:var(--rouge);color:#fff}.ub:hover{transform:translateY(-1px)}
+.ush{margin-left:auto;border:0;background:none;border-left:1.5px solid #dde1ea;padding:4px 4px 4px 16px;cursor:pointer;color:#0b1a3f}.ush svg{width:28px;height:28px}
+.um{display:flex;align-items:center;gap:20px;border:1.5px solid #dde1ea;border-radius:16px;padding:12px 18px;margin-bottom:12px}.um img{width:140px;height:90px;object-fit:contain;border-right:1.5px solid #dde1ea;padding-right:18px}.um div{flex:1}.um b{display:block;font:800 clamp(18px,2.1vw,23px)/1.2 Figtree;color:#0b1a3f}.um span.c{font-size:30px;color:#0b1a3f}.um:hover b{color:var(--rouge)}
+.jeu{background:#0b1a3f;border-radius:16px}
+.tab{display:none}
+@media (max-width:820px){.pg{padding:10px 14px 90px}.gh-o{font-size:14px}.gh-o .lk{font-size:22px}.gh-t{padding:0 44px;font-size:6vw;white-space:nowrap;text-align:center}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0}.ct{width:25%;font-size:14.5px}
+.jb{gap:10px;padding:8px 10px}.jb img{width:64px;height:52px}.jb-t{padding-left:10px}.jb-go{font-size:16px;padding:8px 12px}
+.uc{grid-template-columns:44% 1fr;gap:12px;padding:8px}.uc p{font-size:14.5px;-webkit-line-clamp:2}.uc h3{font-size:19px}.ub{font-size:14px;padding:6px 10px}.uc-k{font-size:11.5px}
+.um{gap:12px;padding:10px 12px}.um img{width:96px;height:64px;padding-right:12px}
+.tab{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1.5px solid #dde1ea;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tab a{display:flex;flex-direction:column;align-items:center;gap:2px;font:700 13.5px Figtree;color:#0b1a3f}.tab svg{width:28px;height:28px}.tab a.on{color:#0b1a3f;font-weight:900}.tab a.on:after{content:"";width:50%;height:3px;background:var(--rouge);border-radius:2px;margin-top:2px}}
+@media (max-width:520px){.uc{grid-template-columns:1fr}.uc-i{aspect-ratio:2.2/1}}
 @media (max-width:420px){.vit{grid-template-columns:1fr 1fr;gap:10px}.vt{min-height:130px;padding:12px 8px}.pr{grid-template-columns:1fr 1fr}}`;
 
 const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titre)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="pg">`;
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="pg">`;
 
 function bandeau(date, meteoH) {
   return `<div class="tb"><span>${esc(date)}</span><span>Vendôme et alentours</span><span><b>Gratuit</b> · offert par Kokoricool</span></div>
@@ -144,10 +181,29 @@ export async function pageUne(env) {
   const ouvH = ouv.length ? ouv.map((e) => `<li><b>${esc(net(e.nom))}</b>${e.activite ? ` <span>${esc(coupe(e.activite, 90))}</span>` : ""}${e.rue ? `<i>${esc(net(e.rue))}</i>` : ""}</li>`).join("") : `<li>Rien de nouveau cette semaine au registre officiel.</li>`;
   const assosH = assos.length ? assos.slice(0, 6).map((a) => `<li><b>${esc(coupe(a.titre, 80))}</b>${a.objet ? `<i>${esc(coupe(a.objet, 150))}</i>` : ""}</li>`).join("") : `<li>Aucune nouvelle association publiée ces dernières semaines.</li>`;
 
-  return tete("La gazette vendômoise · le média 100 % positif de Vendôme (essai)") + bandeau(date, meteoH) + NAV + `
-<div class="une"><div>${uneH}</div>
-<aside class="cote"><div class="bx r" id="mairie"><h3>🏛️ La mairie vous informe</h3><p>Cette colonne est réservée aux mairies de Vendôme et des alentours : travaux, fêtes, nouveaux services, fermetures. Elles y publient elles-mêmes, gratuitement et sans limite.</p><a class="bt r" href="/contact">Demander le lien de ma mairie</a></div>
-<a class="bx" href="#jeu" style="display:block"><h3>🎯 Le jeu du jour</h3><p>Le mot vendômois du jour vous attend. 6 essais, un nouveau mot chaque jour.</p><span class="lire">Jouer →</span></a></aside></div>
+  const IMG = { actu: "actus", sorties: "sorties", commerces: "commerces", bonsplans: "commerces" };
+  const uneImg = une ? (/carburant|plein|essence|pharmac|santé|médecin/i.test(une.titre) ? "pratique" : IMG[une.rubrique] || "actus") : "sorties";
+  const uneT = une ? `<a href="${BASE}/${esc(une.slug)}">${esc(une.titre)}</a>` : phare ? `<a href="${esc(phare.url)}" target="_blank" rel="noopener">${esc(titre(phare))}</a>` : "Bienvenue dans la gazette vendômoise";
+  const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
+  const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#actus";
+  const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "Actus positives" : rub(une.rubrique)) : "L'agenda des sorties";
+  const CATS = [["actus", "Actus", "#actus"], ["sorties", "Sorties", "#agenda"], ["commerces", "Commerces", "#commercants"], ["assos", "Assos", "#assos"], ["mairie", "Mairie", "#mairie"], ["jeu", "Jeu du jour", "#jeu"], ["pratique", "Pratique", "#pratique"]];
+  const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
+  return tete("La gazette vendômoise · le média 100 % positif de Vendôme (essai)") + `
+<header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
+<a class="gh-t" href="${BASE}">La Gazette vendômoise</a>
+<div class="gh-s"><i></i><em>100 % positif · 100 % gratuit</em><i></i></div>
+<div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
+<details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
+<p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
+<nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz-${k}.webp" alt="" loading="lazy">${l}</a>`).join("")}</nav>
+<a class="jb" href="#jeu"><img src="/visuel/photo/gz-jeu.webp" alt=""><span class="jb-t"><b>Le jeu du jour</b><span>Tentez votre chance gratuitement</span></span><span class="jb-go">Jouer ›</span></a>
+<section class="sec" id="une"><h2>À la une</h2>
+<article class="uc"><a class="uc-i o" href="${uneL}"><img src="/visuel/photo/gz-${uneImg}.webp" alt=""></a><div><span class="uc-k">${esc(uneK)}</span><h3>${uneT}</h3><p>${esc(uneP)}</p><div class="uc-b"><a class="ub" href="${uneL}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${une ? `${BASE}/${esc(une.slug)}` : BASE}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>
+<article class="uc"><a class="uc-i" href="/contact"><img src="/visuel/photo/gz-vitrine.webp" alt="Exemple de vitrine"></a><div><span class="uc-k">Vitrine partenaire · exemple</span><h3><a href="/contact">Votre commerce ici</a></h3><p>Votre vitrine dans la gazette, vue chaque jour par les Vendômois. Photo, horaires, itinéraire.</p><div class="uc-b"><a class="ub r" href="/contact">Réserver ma vitrine ›</a></div></div></article>
+<a class="um" id="mairie" href="/contact"><img src="/visuel/photo/gz-hotel.webp" alt=""><div><span class="uc-k">La mairie vous informe</span><b>Les informations utiles de votre commune</b></div><span class="c">›</span></a>
+</section>
+<nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Sorties</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 
 <section class="sec" id="actus"><h2>Les dernières actus positives <small>mises à jour chaque heure</small></h2>${artsH ? `<div class="g3">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}</section>
 
