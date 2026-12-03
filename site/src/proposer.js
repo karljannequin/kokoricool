@@ -1,0 +1,198 @@
+// La Gazette : les gens proposent (commerce, revendication, événement, actu), Karl valide avant publication.
+import { tete, ENTETE, PIED, esc, JOURS, MOIS } from "./une.js";
+
+const BASE = "/vendome";
+const DDL = `CREATE TABLE IF NOT EXISTS propositions (id INTEGER PRIMARY KEY AUTOINCREMENT, jeton TEXT UNIQUE NOT NULL, ville TEXT NOT NULL DEFAULT 'vendome',
+  type TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'attente', nom TEXT, email TEXT, tel TEXT, titre TEXT, categorie TEXT, lieu TEXT, commune TEXT,
+  date_debut TEXT, date_fin TEXT, heure TEXT, texte TEXT, horaires TEXT, site TEXT, photo TEXT, slug TEXT,
+  cree_le TEXT NOT NULL DEFAULT (datetime('now')), traite_le TEXT)`;
+export async function schemaProp(env) { await env.DB.prepare(DDL).run(); }
+
+const TYPES = {
+  commerce: { t: "Ajouter mon commerce", e: "🏪", titre: "Nom du commerce", cat: "Activité (boulangerie, coiffeur, garage…)", lieu: "Adresse", texte: "Présentez votre commerce en quelques lignes" },
+  revendiquer: { t: "C'est mon commerce", e: "✋", titre: "Nom du commerce", cat: "Activité", lieu: "Adresse", texte: "Présentez votre commerce (et dites-nous votre rôle : gérant, associé…)" },
+  agenda: { t: "Ajouter un événement à l'agenda", e: "📅", titre: "Nom de l'événement", cat: "Type d'événement", lieu: "Lieu (salle, adresse…)", texte: "Décrivez l'événement (programme, prix, réservation…)" },
+  actu: { t: "Proposer une actu", e: "📰", titre: "Titre de votre actu", cat: "C'est plutôt…", lieu: "Où ça se passe ?", texte: "Racontez-nous (les faits, qui, quand, où)" },
+};
+const CATS_EV = ["Concert", "Spectacle / théâtre", "Expo", "Marché / brocante", "Fête / animation", "Sport", "Conférence / atelier", "Loto / soirée", "Autre"];
+const CATS_ACTU = ["Bonne nouvelle", "Asso", "Sport", "Commerce", "École", "Vie du quartier", "Autre"];
+
+const dateLongue = () => { const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); return `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`; };
+const net = (v, n = 300) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+const netTexte = (v) => String(v ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 4000);
+const jetonNeuf = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+const CSS = `.pf{max-width:720px;margin:20px auto 40px}.pf h1{font:800 32px/1.1 "Playfair Display";color:#0b1a3f;margin:6px 0 6px}.pf .sous{color:#555;margin:0 0 16px;font-size:15.5px}
+.pf-t{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.pf-t a{border:1.5px solid #dde1ea;border-radius:99px;padding:8px 14px;font:700 14px Figtree;color:#0b1a3f}.pf-t a.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}
+.pf form{display:grid;gap:12px}.pf label{display:grid;gap:5px;font:700 14px Figtree;color:#0b1a3f}.pf label small{font-weight:500;color:#777}
+.pf input,.pf select,.pf textarea{font:500 16px Figtree;border:1.5px solid #cfd5e2;border-radius:12px;padding:11px 12px;width:100%;box-sizing:border-box;background:#fff}
+.pf textarea{min-height:150px;resize:vertical}.pf .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pf .hp{position:absolute;left:-9999px}
+.pf .ia{justify-self:start;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;border-radius:99px;padding:8px 14px;font:700 14px Figtree;cursor:pointer}
+.pf .go{background:#d7141a;color:#fff;border:0;border-radius:99px;padding:14px 22px;font:800 17px Figtree;cursor:pointer;justify-self:start}
+.pf .note{font-size:13px;color:#666;margin:0}.pf .cor{border:2px solid #1f9d55;background:#f1faf4;border-radius:14px;padding:14px;display:none}
+.pf .cor b{display:block;font:800 15px Figtree;color:#1f7a45;margin-bottom:6px}.pf .cor p{white-space:pre-wrap;margin:0 0 10px;font-size:15px}.pf .cor button{border-radius:99px;padding:8px 14px;font:700 14px Figtree;cursor:pointer;margin-right:6px}
+.pf .cor .ok{background:#1f9d55;color:#fff;border:0}.pf .cor .no{background:#fff;border:1.5px solid #999}
+.pf .fin{border:2px solid #0b1a3f;border-radius:16px;padding:22px;text-align:center}.pf .fin b{font:800 22px "Playfair Display";display:block;margin-bottom:6px}
+.pf .err{color:#d7141a;font-weight:700}.pv{border:1.5px solid #dde1ea;border-radius:16px;padding:16px;margin:12px 0}.pv img{max-width:100%;border-radius:12px;margin:8px 0}
+.pv dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:0}.pv dt{color:#777}.pv dd{margin:0;font-weight:600;white-space:pre-wrap}
+.pb{display:flex;gap:10px;margin-top:14px}.pb button{border:0;border-radius:99px;padding:12px 20px;font:800 16px Figtree;cursor:pointer}.pb .ok{background:#1f9d55;color:#fff}.pb .no{background:#eee;color:#333}
+@media(max-width:640px){.pf .g2{grid-template-columns:1fr}.pv dl{grid-template-columns:1fr}.pf h1{font-size:26px}}`;
+
+// ---------- Formulaire public ----------
+export function pagePropose(q) {
+  const type = TYPES[q.get("type")] ? q.get("type") : "agenda";
+  const T = TYPES[type];
+  const pre = (k) => esc(net(q.get(k) || "", 200));
+  const cats = type === "agenda" ? CATS_EV : type === "actu" ? CATS_ACTU : null;
+  const onglets = Object.entries(TYPES).filter(([k]) => k !== "revendiquer" || type === "revendiquer").map(([k, v]) => `<a href="${BASE}/proposer?type=${k}" class="${k === type ? "on" : ""}">${v.e} ${v.t}</a>`).join("");
+  const date = dateLongue();
+  return tete(`${T.t} · La Gazette vendômoise`, "Proposez gratuitement votre commerce, votre événement ou votre actu à la Gazette vendômoise. Publication après vérification.") + ENTETE + `<style>${CSS}</style>
+<div class="pf"><h1>${T.e} ${T.t}</h1><p class="sous">C'est gratuit et ça prend deux minutes. On relit tout avant publication.</p>
+<div class="pf-t">${onglets}</div>
+<form id="pf" enctype="multipart/form-data" novalidate>
+<input type="hidden" name="type" value="${type}"><input class="hp" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label>${T.titre} *<input name="titre" required maxlength="140" value="${pre("nom")}"></label>
+<div class="g2"><label>${T.cat}${cats ? `<select name="categorie">${cats.map((c) => `<option>${c}</option>`).join("")}</select>` : `<input name="categorie" maxlength="80">`}</label>
+<label>${T.lieu} *<input name="lieu" required maxlength="160" value="${pre("adresse")}"></label></div>
+<label>Commune<input name="commune" maxlength="80" value="Vendôme"></label>
+${type === "agenda" ? `<div class="g2"><label>Date de début *<input type="date" name="date_debut" required></label><label>Date de fin <small>(si plusieurs jours)</small><input type="date" name="date_fin"></label></div><label>Heure<input name="heure" maxlength="40" placeholder="ex. 20 h 30"></label>` : ""}
+${type === "commerce" || type === "revendiquer" ? `<div class="g2"><label>Horaires<input name="horaires" maxlength="200" placeholder="ex. du mardi au samedi, 9 h - 19 h"></label><label>Site ou page Facebook<input name="site" maxlength="200" placeholder="https://…"></label></div>` : ""}
+<label>${T.texte} *<textarea name="texte" id="tx" required maxlength="4000"></textarea></label>
+<button type="button" class="ia" id="ia">✨ Corriger mes fautes</button>
+<div class="cor" id="cor"><b>Notre proposition de correction :</b><p id="corp"></p><button type="button" class="ok" id="cok">Utiliser cette version</button><button type="button" class="no" id="cno">Garder mon texte</button></div>
+<label>Une photo <small>(jpg, png ou webp, 6 Mo maximum ; vous devez en avoir les droits)</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+<div class="g2"><label>Votre nom *<input name="nom" required maxlength="80" autocomplete="name"></label><label>Votre téléphone *<input name="tel" type="tel" required maxlength="20" autocomplete="tel"></label></div>
+<label>Votre e-mail *<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+<p class="note">Votre nom, votre téléphone et votre e-mail ne sont pas publiés : ils servent seulement à vous joindre si besoin. Publication après vérification par la rédaction.</p>
+<p class="err" id="err"></p>
+<button class="go" id="go">Envoyer à la Gazette →</button>
+</form></div>
+<script>(function(){var f=document.getElementById("pf"),tx=document.getElementById("tx"),cor=document.getElementById("cor"),corp=document.getElementById("corp"),err=document.getElementById("err"),go=document.getElementById("go"),ia=document.getElementById("ia"),dejaVu=false,propose="";
+function corriger(){var t=tx.value.trim(),ti=f.titre.value.trim();if(t.length<10)return Promise.resolve(null);ia.disabled=true;ia.textContent="✨ Relecture en cours…";
+return fetch("/api/gazette/corriger",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({titre:ti,texte:t})}).then(function(r){return r.json()}).then(function(j){ia.disabled=false;ia.textContent="✨ Corriger mes fautes";dejaVu=true;
+if(j&&j.titre&&j.titre!==ti)f.titre.value=j.titre;if(j&&j.texte&&j.texte.trim()!==t){propose=j.texte;corp.textContent=j.texte;cor.style.display="block";return true}cor.style.display="none";return false}).catch(function(){ia.disabled=false;ia.textContent="✨ Corriger mes fautes";return null})}
+ia.onclick=function(){corriger().then(function(c){if(c===false){ia.textContent="✓ Aucune faute trouvée"}})};
+document.getElementById("cok").onclick=function(){tx.value=propose;cor.style.display="none"};document.getElementById("cno").onclick=function(){cor.style.display="none"};
+tx.oninput=function(){dejaVu=false};
+f.onsubmit=function(e){e.preventDefault();err.textContent="";var manque=[].filter.call(f.querySelectorAll("[required]"),function(i){return !i.value.trim()});if(manque.length){err.textContent="Il manque : "+manque.map(function(i){return i.closest("label").childNodes[0].textContent.replace(" *","").trim()}).join(", ");return}
+if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(f.email.value.trim())){err.textContent="L'e-mail ne semble pas valide.";return}
+var ph=f.photo.files[0];if(ph&&ph.size>6e6){err.textContent="La photo dépasse 6 Mo.";return}
+if(!dejaVu){corriger().then(function(c){if(c){err.textContent="On vous propose une correction juste au-dessus : choisissez une version, puis renvoyez.";cor.scrollIntoView({behavior:"smooth",block:"center"})}else envoyer()});return}
+envoyer()};
+function envoyer(){go.disabled=true;go.textContent="Envoi…";fetch("/api/gazette/proposer",{method:"POST",body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){if(j.ok){f.outerHTML='<div class="fin"><b>Merci, c\\'est envoyé !</b>On relit votre proposition et elle paraît dans la Gazette dès qu\\'elle est validée.<br><br><a href="${BASE}" style="text-decoration:underline">Retour à la gazette</a></div>';scrollTo(0,0)}else{err.textContent=j.erreur||"Oups, réessayez.";go.disabled=false;go.textContent="Envoyer à la Gazette →"}}).catch(function(){err.textContent="Oups, la connexion a coupé. Réessayez.";go.disabled=false;go.textContent="Envoyer à la Gazette →"})}
+})();</script>` + PIED(date) + `</body></html>`;
+}
+
+// ---------- Correction des fautes par l'IA (gratuite, Cloudflare) ----------
+const MODELES = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-4-scout-17b-16e-instruct"];
+export async function apiCorriger(env, request) {
+  let b = {}; try { b = await request.json(); } catch (e) {}
+  const titre = net(b.titre, 140), texte = netTexte(b.texte).slice(0, 3000);
+  if (!texte || !env.AI) return Response.json({});
+  const consigne = "Tu es correcteur en français. Corrige UNIQUEMENT l'orthographe, la grammaire, les accents, les majuscules et la ponctuation du titre et du texte donnés. Ne change pas le sens, ne reformule pas, n'ajoute ni ne retire aucune information, garde les retours à la ligne et le ton. Réponds uniquement en JSON : {\"titre\":\"...\",\"texte\":\"...\"}";
+  for (const m of MODELES) {
+    try {
+      const r = await env.AI.run(m, { messages: [{ role: "system", content: consigne }, { role: "user", content: JSON.stringify({ titre, texte }) }], max_tokens: 2000, temperature: 0.1 });
+      const out = typeof r?.response === "string" ? r.response : JSON.stringify(r?.response || "");
+      const j = JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1));
+      const t2 = netTexte(j.texte);
+      // garde-fou : une « correction » qui change trop la longueur n'est pas une correction
+      if (!t2 || Math.abs(t2.length - texte.length) > Math.max(40, texte.length * 0.25)) continue;
+      return Response.json({ titre: net(j.titre, 140) || titre, texte: t2 });
+    } catch (e) {}
+  }
+  return Response.json({});
+}
+
+// ---------- Réception d'une proposition ----------
+export async function apiPropose(env, request, o, alerter) {
+  let fd; try { fd = await request.formData(); } catch (e) { return Response.json({ erreur: "Formulaire illisible." }, { status: 400 }); }
+  const g = (k, n) => net(fd.get(k), n);
+  if (g("site_web")) return Response.json({ ok: true }); // robot
+  const type = TYPES[g("type")] ? g("type") : null;
+  const d = { titre: g("titre", 140), categorie: g("categorie", 80), lieu: g("lieu", 160), commune: g("commune", 80) || "Vendôme", date_debut: g("date_debut", 10), date_fin: g("date_fin", 10), heure: g("heure", 40), texte: netTexte(fd.get("texte")), horaires: g("horaires", 200), site: g("site", 200), nom: g("nom", 80), tel: g("tel", 20), email: g("email", 120) };
+  if (!type || !d.titre || !d.lieu || !d.texte || !d.nom || !d.tel || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return Response.json({ erreur: "Il manque des informations obligatoires." });
+  if (d.tel.replace(/\D/g, "").length < 9) return Response.json({ erreur: "Le téléphone ne semble pas valide." });
+  if (type === "agenda" && !/^\d{4}-\d{2}-\d{2}$/.test(d.date_debut)) return Response.json({ erreur: "Indiquez la date de l'événement." });
+  if (d.site && !/^https?:\/\//i.test(d.site)) d.site = "https://" + d.site;
+  await schemaProp(env);
+  const n = await env.DB.prepare("SELECT COUNT(*) n FROM propositions WHERE (email = ? OR tel = ?) AND cree_le > datetime('now','-1 day')").bind(d.email, d.tel).first();
+  if (n && n.n >= 8) return Response.json({ erreur: "Beaucoup de propositions aujourd'hui : réessayez demain." });
+  const jeton = jetonNeuf();
+  let photo = null;
+  const f = fd.get("photo");
+  if (f && typeof f === "object" && f.size > 0 && env.IMAGES) {
+    const ct = f.type || ""; const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[ct];
+    if (!ext) return Response.json({ erreur: "La photo doit être en jpg, png ou webp." });
+    if (f.size > 6e6) return Response.json({ erreur: "La photo dépasse 6 Mo." });
+    photo = `photo/prop-${jeton}.${ext}`;
+    await env.IMAGES.put(photo, await f.arrayBuffer(), { httpMetadata: { contentType: ct } });
+  }
+  await env.DB.prepare("INSERT INTO propositions (jeton, type, nom, email, tel, titre, categorie, lieu, commune, date_debut, date_fin, heure, texte, horaires, site, photo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(jeton, type, d.nom, d.email, d.tel, d.titre, d.categorie, d.lieu, d.commune, d.date_debut || null, d.date_fin || null, d.heure, d.texte, d.horaires, d.site, photo).run();
+  await alerter(env, `Gazette : ${TYPES[type].t} à valider`, [["Type", TYPES[type].t], ["Titre", d.titre], ["Catégorie", d.categorie], ["Lieu", `${d.lieu}, ${d.commune}`], ["Date", [d.date_debut, d.date_fin, d.heure].filter(Boolean).join(" · ")], ["Texte", d.texte.slice(0, 600)], ["Photo", photo ? "oui" : "non"], ["De", `${d.nom} · ${d.tel} · ${d.email}`], ["Valider ou refuser", `${o}${BASE}/valider/${jeton}`]]);
+  return Response.json({ ok: true });
+}
+
+// ---------- Validation par Karl (lien secret reçu par mail) ----------
+const fiche = (r) => `<div class="pv">${r.photo ? `<img src="/visuel/${esc(r.photo)}" alt="">` : ""}<dl>
+<dt>Type</dt><dd>${esc(TYPES[r.type]?.t || r.type)}</dd><dt>Titre</dt><dd>${esc(r.titre)}</dd><dt>Catégorie</dt><dd>${esc(r.categorie)}</dd><dt>Lieu</dt><dd>${esc(r.lieu)}, ${esc(r.commune)}</dd>
+${r.date_debut ? `<dt>Date</dt><dd>${esc([r.date_debut, r.date_fin, r.heure].filter(Boolean).join(" · "))}</dd>` : ""}${r.horaires ? `<dt>Horaires</dt><dd>${esc(r.horaires)}</dd>` : ""}${r.site ? `<dt>Site</dt><dd>${esc(r.site)}</dd>` : ""}
+<dt>Texte</dt><dd>${esc(r.texte)}</dd><dt>Proposé par</dt><dd>${esc(r.nom)} · ${esc(r.tel)} · ${esc(r.email)}</dd><dt>Reçu le</dt><dd>${esc(r.cree_le)} (UTC)</dd></dl></div>`;
+
+export async function pageValider(env, jeton) {
+  await schemaProp(env);
+  const r = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ?").bind(jeton).first();
+  const date = dateLongue();
+  const corps = !r ? `<h1>Lien inconnu</h1>` : r.statut !== "attente"
+    ? `<h1>Déjà traitée</h1><p class="sous">Cette proposition a été ${r.statut === "publie" ? "publiée" : "refusée"} le ${esc(r.traite_le)}.</p>${fiche(r)}${r.statut === "publie" ? `<p><a href="${BASE}/p/${esc(r.jeton)}" style="text-decoration:underline">Voir la publication</a></p>` : ""}`
+    : `<h1>À valider</h1><p class="sous">Rien n'est publié tant que tu n'as pas cliqué sur « Publier ».</p>${fiche(r)}
+<form method="post" class="pb"><button class="ok" name="action" value="publier">✓ Publier</button><button class="no" name="action" value="refuser" onclick="return confirm('Refuser cette proposition ?')">Refuser</button></form>`;
+  return tete("Validation · La Gazette vendômoise") + `<meta name="robots" content="noindex">` + ENTETE + `<style>${CSS}</style><div class="pf">${corps}</div>` + PIED(date) + `</body></html>`;
+}
+
+export async function apiValider(env, request, jeton, o) {
+  await schemaProp(env);
+  const fd = await request.formData().catch(() => null);
+  const action = fd && fd.get("action");
+  const r = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ? AND statut = 'attente'").bind(jeton).first();
+  if (r && action === "refuser") await env.DB.prepare("UPDATE propositions SET statut='refuse', traite_le=datetime('now') WHERE id=?").bind(r.id).run();
+  if (r && action === "publier") {
+    let slug = null;
+    if (r.type === "agenda") {
+      await env.DB.prepare("INSERT OR REPLACE INTO evenements (url, ville, titre, date_debut, date_fin, commune, categorie, image, description, horaires, adresse, source, detail) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)")
+        .bind(`${BASE}/p/${r.jeton}`, r.ville, r.titre, r.date_debut, r.date_fin || r.date_debut, r.commune, r.categorie, r.photo ? `/visuel/${r.photo}` : null, r.texte, r.heure, r.lieu, "proposition").run();
+    }
+    if (r.type === "actu") {
+      slug = (r.titre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "actu") + "-" + r.jeton.slice(0, 5);
+      await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, statut, origine, publie_le) VALUES (?,?,?,?,?,?, 'publie', 'lecteur', datetime('now'))")
+        .bind(r.ville, slug, "actu", r.titre, null, r.texte).run();
+    }
+    await env.DB.prepare("UPDATE propositions SET statut='publie', traite_le=datetime('now'), slug=? WHERE id=?").bind(slug, r.id).run();
+  }
+  return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
+}
+
+// ---------- Page publique d'une proposition publiée ----------
+export async function pageProp(env, jeton) {
+  await schemaProp(env);
+  const r = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ? AND statut = 'publie'").bind(jeton).first();
+  if (!r) return null;
+  const date = dateLongue();
+  const quand = r.date_debut ? new Date(r.date_debut + "T12:00:00Z") : null;
+  const dq = quand ? `${JOURS[quand.getUTCDay()]} ${quand.getUTCDate()} ${MOIS[quand.getUTCMonth()]} ${quand.getUTCFullYear()}` : "";
+  const corps = `<span class="ki">${esc(r.type === "agenda" ? "Agenda" : r.type === "actu" ? "Actu" : "Commerçant de Vendôme")}${r.categorie ? " · " + esc(r.categorie) : ""}</span><h1>${esc(r.titre)}</h1>
+${r.photo ? `<img src="/visuel/${esc(r.photo)}" alt="" style="width:100%;max-height:480px;object-fit:cover;border-radius:14px;margin:8px 0 14px">` : ""}
+<p style="font-weight:700">📍 ${esc(r.lieu)}, ${esc(r.commune)}${dq ? `<br>📅 ${esc(dq)}${r.heure ? " · " + esc(r.heure) : ""}` : ""}${r.horaires ? `<br>🕒 ${esc(r.horaires)}` : ""}${r.site ? `<br>🔗 <a href="${esc(r.site)}" target="_blank" rel="noopener nofollow" style="text-decoration:underline">${esc(r.site.replace(/^https?:\/\//, ""))}</a>` : ""}</p>
+${r.texte.split(/\n+/).map((x) => `<p>${esc(x)}</p>`).join("")}`;
+  return tete(`${r.titre} · La Gazette vendômoise`, r.texte.slice(0, 155)) + ENTETE + `<article class="art">${corps}<p style="margin-top:24px"><a href="${BASE}/proposer?type=${r.type === "revendiquer" ? "commerce" : r.type}" style="text-decoration:underline">➕ Vous aussi, proposez gratuitement à la Gazette</a></p></article>` + PIED(date) + `</body></html>`;
+}
+
+// Commerces publiés (pour le slider des commerçants)
+export async function commercesPublies(env) {
+  try { await schemaProp(env); return (await env.DB.prepare("SELECT jeton, titre, categorie, lieu, photo, type FROM propositions WHERE ville='vendome' AND statut='publie' AND type IN ('commerce','revendiquer') ORDER BY traite_le DESC LIMIT 20").all()).results; } catch (e) { return []; }
+}
+// Photo d'une actu proposée par un lecteur (page article)
+export async function photoArticle(env, slug) {
+  try { const r = await env.DB.prepare("SELECT photo FROM propositions WHERE slug = ? AND statut='publie'").bind(slug).first(); return r && r.photo; } catch (e) { return null; }
+}

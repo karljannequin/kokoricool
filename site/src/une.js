@@ -4,9 +4,9 @@ import { LOGO } from "./agence.js";
 import { meteo, METEO, CLINS, cLire } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { coinData, coinHtml, COIN_CSS } from "./coin.js";
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+export const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+export const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const iso = (d) => d.toISOString().slice(0, 10);
 const jr = (s) => { const d = new Date(s + "T12:00:00Z"); return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
 const net = (t) => String(t || "").replace(/\s+/g, " ").trim();
@@ -116,7 +116,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 @media (max-width:520px){.uc{grid-template-columns:1fr}.uc-i{aspect-ratio:2.2/1}}
 @media (max-width:420px){.vit{grid-template-columns:1fr 1fr;gap:10px}.vt{min-height:130px;padding:12px 8px}.pr{grid-template-columns:1fr 1fr}}`;
 
-const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
+export const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="pg">`;
 
 function bandeau(date, meteoH) {
@@ -126,7 +126,8 @@ function bandeau(date, meteoH) {
 <div class="ms-d">${meteoH || "Vendôme et alentours"}</div></div>`;
 }
 const NAV = `<nav class="nav"><a href="${BASE}#actus">Actus positives</a><a href="${BASE}#agenda">L'agenda des sorties</a><a href="${BASE}/jeu" class="j">🎯 Le jeu du jour</a><a href="${BASE}#commercants">Commerçants</a><a href="${BASE}#assos">Assos</a><a href="${BASE}#mairie">La mairie vous informe</a><a href="${BASE}#pratique">Vendôme pratique</a></nav>`;
-const PIED = (date) => `<div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Un média offert par <a href="/">Kokoricool, la boîte de kom atypique</a> · <a href="/contact">Votre vitrine dans la gazette</a></span></div></div>`;
+export const ENTETE = `<header class="gh"><a class="gh-t" href="${BASE}">La Gazette vendômoise</a><div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div><div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div></header><nav class="nav sub"><a href="${BASE}">← Retour à la gazette</a></nav>`;
+export const PIED = (date) => `<div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Un média offert par <a href="/">Kokoricool, la boîte de kom atypique</a> · <a href="/contact">Votre vitrine dans la gazette</a></span></div></div>`;
 
 function jeuH() {
   return `<section class="jeu" id="jeu"><div><h2>Le jeu du jour : <em>le mot vendômois</em></h2><p>Un mot de 5 lettres à trouver en 6 essais. Le même pour tout Vendôme, un nouveau chaque jour à minuit. <b>Vert</b> = bonne lettre bien placée, <b>orange</b> = bonne lettre mal placée.</p><p style="opacity:.75;font-size:13.5px">Bientôt : un cadeau à gagner chez les commerçants de la ville.</p></div>
@@ -156,6 +157,7 @@ export async function pageUne(env) {
   try { ouv = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville='vendome' AND type IN ('ouverture','reprise') ORDER BY date_annonce DESC LIMIT 30").all()).results.filter((e) => !/distance|internet|en ligne|e-commerce/i.test(e.activite || "")).slice(0, 6); } catch (e) {}
   try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 40").all()).results.filter(positif).slice(0, 13); } catch (e) {}
   try { assos = (await cLire(env, "assos:vendome")) || []; } catch (e) {}
+  let coms = []; try { coms = (await env.DB.prepare("SELECT jeton, titre, categorie, lieu, photo FROM propositions WHERE ville='vendome' AND statut='publie' AND type IN ('commerce','revendiquer') ORDER BY traite_le DESC LIMIT 20").all()).results || []; } catch (e) {}
   const court = evs.filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 6);
   const titre = (e) => net(e.titre).replace(/\s+à\s+Vend[ôo]me$/i, "");
   const quand = (e) => (e.date_debut <= S && e.date_fin >= S ? "Samedi" : e.date_debut <= D && e.date_fin >= D ? "Dimanche" : jr(e.date_debut));
@@ -179,7 +181,7 @@ export async function pageUne(env) {
   const jours = Object.keys(parJour).sort().slice(0, 6);
   const lignes = jours.map((j) => `<div><span class="ag-j">${esc(j === A ? "Aujourd'hui" : jr(j))}</span>${parJour[j].slice(0, 5).map((e) => `<a class="ev" href="${esc(e.url)}" target="_blank" rel="noopener"><i>${esc(e.commune || "Vendôme")}</i><b>${esc(titre(e))}</b></a>`).join("")}</div>`).join("");
 
-  const ouvH = ouv.length ? ouv.map((e) => `<li><b>${esc(net(e.nom))}</b>${e.activite ? ` <span>${esc(coupe(e.activite, 90))}</span>` : ""}${e.rue ? `<i>${esc(net(e.rue))}</i>` : ""}</li>`).join("") : `<li>Rien de nouveau cette semaine au registre officiel.</li>`;
+  const ouvH = ouv.length ? ouv.map((e) => `<li><b>${esc(net(e.nom))}</b>${e.activite ? ` <span>${esc(coupe(e.activite, 90))}</span>` : ""}${e.rue ? `<i>${esc(net(e.rue))}</i>` : ""}<a class="mien" href="${BASE}/proposer?type=revendiquer&nom=${encodeURIComponent(net(e.nom))}&adresse=${encodeURIComponent(net(e.rue || ""))}">C'est mon commerce ›</a></li>`).join("") : `<li>Rien de nouveau cette semaine au registre officiel.</li>`;
   const assosH = assos.length ? assos.slice(0, 6).map((a) => `<li><b>${esc(coupe(a.titre, 80))}</b>${a.objet ? `<i>${esc(coupe(a.objet, 150))}</i>` : ""}</li>`).join("") : `<li>Aucune nouvelle association publiée ces dernières semaines.</li>`;
 
   const IMG = { actu: "actus", sorties: "sorties", commerces: "commerces", bonsplans: "commerces" };
@@ -206,14 +208,14 @@ export async function pageUne(env) {
 </section>
 <nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Sorties</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 
-<section class="sec" id="actus"><h2>Les dernières actus positives <small>mises à jour chaque heure</small></h2>${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}</section>
+<section class="sec" id="actus"><h2>Les dernières actus positives <small>mises à jour chaque heure</small></h2>${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p></section>
 
 <section class="sec" id="commercants"><h2>Les commerçants de Vendôme <small>ils font vivre la ville</small></h2>
-<div class="sl sl-vt">${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
-<h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p>
+<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
+<h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p><p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p>
 <div class="bx" style="margin-top:14px"><h3>🏪 La fédération du commerce vous informe</h3><p>Animations, braderies, quinzaines commerciales, nouveaux adhérents : l'union commerciale de Vendôme publie ici directement, gratuitement.</p><a class="bt" href="/contact">Demander le lien de la fédération</a></div></section>
 
-<section class="sec" id="agenda"><h2>L'agenda des sorties <small>Vendôme et alentours</small></h2>${lignes ? `<div class="sl sl-ag">${lignes}</div><p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}</section>
+<section class="sec" id="agenda"><h2>L'agenda des sorties <small>Vendôme et alentours</small></h2>${lignes ? `<div class="sl sl-ag">${lignes}</div><p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}<p class="prop"><a href="${BASE}/proposer?type=agenda">➕ Ajouter un événement à l'agenda (gratuit)</a></p></section>
 ${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
 <section class="sec" id="assos"><h2>Les assos de Vendôme</h2><h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
 <div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>
@@ -224,7 +226,7 @@ ${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
 `+`<style>.sl{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 12px;margin:0;list-style:none;scroll-behavior:smooth}.sl::-webkit-scrollbar{display:none}
 .sl>*{flex:0 0 calc((100% - 48px)/4);scroll-snap-align:start;border:1.5px solid #dde1ea!important;border-radius:16px;padding:14px 16px!important;background:#fff;box-sizing:border-box}
 .sl>.ar{flex-basis:calc((100% - 32px)/3)}.sl-ag>*{flex-basis:calc((100% - 32px)/3)}.sl-ag .ag-j{margin-top:0}.sl-ag .ev:last-child,.sl>.ar{border-bottom:1.5px solid #dde1ea}
-.sl-vt>.vt{border:2px dashed #c9c9c2!important}.sl-h{font-size:15px;margin-top:18px!important}
+.sl-vt>.vt{border:2px dashed #c9c9c2!important}.sl-vt>.vt.cm{border:1.5px solid #dde1ea!important;text-align:left;justify-content:flex-start}.vt.cm img{width:100%;height:110px;object-fit:cover;border-radius:10px}.vt.cm b{text-transform:none}.prop{margin:12px 0 0}.prop a{display:inline-block;border:1.5px solid var(--noir);border-radius:99px;padding:9px 16px;font:700 14.5px Figtree}.prop a:hover{background:var(--noir);color:#fff}.mien{display:block;margin-top:6px;font:700 13px Figtree;color:var(--rouge)}.sl-h{font-size:15px;margin-top:18px!important}
 .slw{position:relative}@media(min-width:821px){.sec:has(>.slw:nth-child(2)) h2{padding-right:100px}}.slb{position:absolute;top:-46px;width:38px;height:38px;border-radius:50%;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 20px Figtree;cursor:pointer;display:flex;align-items:center;justify-content:center}.slb:hover{background:#0b1a3f;color:#fff}.slb.p{right:46px}.slb.n{right:0}
 @media(max-width:820px){.sl>*,.sl>.ar,.sl-ag>*{flex-basis:78%}.sl-vt>*,.sl-pr>*{flex-basis:44%}.slb{display:none}.sl{margin-right:-14px;padding-right:14px}}</style>
 <script>document.querySelectorAll(".sec .sl").forEach(function(l){if(l.children.length<2)return;var w=document.createElement("div");w.className="slw";l.parentNode.insertBefore(w,l);w.appendChild(l);[["p","‹",-1],["n","›",1]].forEach(function(b){var x=document.createElement("button");x.type="button";x.className="slb "+b[0];x.textContent=b[1];x.setAttribute("aria-label",b[2]<0?"Précédent":"Suivant");x.onclick=function(){l.scrollBy({left:b[2]*l.clientWidth*.9})};w.appendChild(x)})});</script>
@@ -235,7 +237,7 @@ export async function articleUne(env, slug) {
   if (slug === "jeu") {
     const p0 = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
     const d0 = `${JOURS[p0.getDay()]} ${p0.getDate()} ${MOIS[p0.getMonth()]} ${p0.getFullYear()}`;
-    return tete("Le jeu du jour · La Gazette vendômoise", "Le mot vendômois : un mot de 5 lettres à trouver chaque jour, gratuitement.") + bandeau(d0, "") + NAV + `<div style="margin:22px 0 30px">${jeuH()}</div>` + PIED(d0) + `</body></html>`;
+    return tete("Le jeu du jour · La Gazette vendômoise", "Le mot vendômois : un mot de 5 lettres à trouver chaque jour, gratuitement.") + ENTETE + `<div style="margin:22px 0 30px">${jeuH()}</div>` + PIED(d0) + `</body></html>`;
   }
   const a = await env.DB.prepare("SELECT * FROM articles WHERE ville='vendome' AND statut='publie' AND slug = ?").bind(slug).first();
   if (!a) return null;
@@ -243,7 +245,7 @@ export async function articleUne(env, slug) {
   const date = `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`;
   const autres = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville='vendome' AND statut='publie' AND id != ? ORDER BY publie_le DESC LIMIT 4").bind(a.id).all()).results;
   const src = a.source_url ? `<div class="orig">Info d'origine : ${esc(a.source_nom || "source")} · <a href="${esc(a.source_url)}" target="_blank" rel="noopener">Lire leur article</a></div>` : "";
-  return tete(a.titre + " · La gazette vendômoise", coupe(a.chapo || a.texte, 155)) + bandeau(date, "") + NAV + `
+  return tete(a.titre + " · La gazette vendômoise", coupe(a.chapo || a.texte, 155)) + ENTETE + `
 <article class="art"><span class="ki">${esc(rub(a.rubrique))}</span><h1>${esc(a.titre)}</h1><div class="meta">Publié le ${esc(dateFr(a.publie_le))} · La gazette vendômoise</div>${a.chapo ? `<p class="ch">${esc(a.chapo)}</p>` : ""}${corpsArticle(a.texte)}${src}
 ${autres.length ? `<section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section>` : ""}</article>
 ` + PIED(date) + `</body></html>`;

@@ -1,6 +1,7 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import { titresUne, pageUne, articleUne } from "./une.js";
 import { pageCats } from "./cats.js";
+import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp } from "./proposer.js";
 import { pageIdentite } from "./identite.js";
 import { introGazette, uneGazette } from "./gazette.js";
 import ACCUEIL from "./index.html";
@@ -205,6 +206,9 @@ export default {
     {
       const H = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" };
       const o = url.origin, p = url.pathname.replace(/\/+$/, "") || "/";
+      if (request.method === "POST" && p === "/api/gazette/corriger") return apiCorriger(env, request);
+      if (request.method === "POST" && p === "/api/gazette/proposer") return apiPropose(env, request, o, alerter);
+      if (p.startsWith("/vendome/valider/")) { const j = p.slice(17).replace(/[^0-9a-f]/g, ""); if (request.method === "POST") return apiValider(env, request, j, o); return new Response(await pageValider(env, j), { headers: { ...H, "cache-control": "no-store" } }); }
       if (request.method === "GET") {
         if (p === "/") { await ensureSchema(env.DB); return new Response(bandeauGazette(accueilConvertit(await agAccueil(env, o, 3)), "/vendome", true, await titresUne(env)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
@@ -214,6 +218,8 @@ export default {
     if (p === "/essai-categories") return new Response(pageCats(), { headers: { ...H, "cache-control": "no-cache" } });
     if (p === "/essai-une" || p === "/essai-accueil-gazette") return Response.redirect(o + (p === "/essai-une" ? "/vendome" : "/"), 301);
     if (p.startsWith("/essai-une/")) return Response.redirect(o + "/vendome/" + p.slice(11), 301);
+    if (p === "/vendome/proposer") return new Response(pagePropose(url.searchParams), { headers: { ...H, "cache-control": "no-cache" } });
+    if (p.startsWith("/vendome/p/")) { const h = await pageProp(env, p.slice(11).replace(/[^0-9a-f]/g, "")); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=300" } }) : Response.redirect(o + "/vendome", 302); }
     if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
     if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=600" } }) : Response.redirect(o + "/vendome", 302); }
     if (p === "/essai-identite") return new Response(pageIdentite(), { headers: { ...H, "cache-control": "no-cache" } });
