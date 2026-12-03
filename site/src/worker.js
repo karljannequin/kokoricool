@@ -14,6 +14,7 @@ import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js
 import { introDouble } from "./double.js";
 import { pageKV, robotsKV } from "./kv.js";
 import { accueilConvertit } from "./conv.js";
+import { bandeauGazette } from "./bandeau.js";
 import { studioCorps } from "./studio.js";
 import { creerCommande, confirmerCommande } from "./paiement.js";
 import { CGV_CORPS } from "./cgv.js";
@@ -215,6 +216,7 @@ export default {
       if (p === "/essai-une") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/essai-identite") return new Response(pageIdentite(), { headers: { ...H, "cache-control": "no-cache" } });
     if (p === "/essai-couv") { await ensureSchema(env.DB); return new Response(introGazette(accueilConvertit(await agAccueil(env, o, 3), true), await uneGazette(env), "/essai-gazette"), { headers: { ...H, "cache-control": "no-cache" } }); }
+    if (p === "/essai-accueil-gazette") { await ensureSchema(env.DB); return new Response(bandeauGazette(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } }); }
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/e6c710d74702ebf047a91dfeec49f5f8.txt") return new Response("e6c710d74702ebf047a91dfeec49f5f8", { headers: { "content-type": "text/plain; charset=utf-8" } });
