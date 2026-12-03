@@ -99,10 +99,10 @@ const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "s
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const iso = (d) => d.toISOString().slice(0, 10);
 const jourFr = (s) => { const d = new Date(s + "T12:00:00Z"); return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
-const METEO = { 0: ["☀️", "Grand soleil"], 1: ["🌤️", "Plutôt beau"], 2: ["⛅", "Éclaircies"], 3: ["☁️", "Gris"], 45: ["🌫️", "Brouillard"], 48: ["🌫️", "Brouillard givrant"], 51: ["🌦️", "Bruine"], 53: ["🌦️", "Bruine"], 55: ["🌧️", "Bruine"], 61: ["🌧️", "Un peu de pluie"], 63: ["🌧️", "Pluie"], 65: ["🌧️", "Grosse pluie"], 71: ["🌨️", "Un peu de neige"], 73: ["🌨️", "Neige"], 75: ["❄️", "Beaucoup de neige"], 80: ["🌦️", "Averses"], 81: ["🌧️", "Averses"], 82: ["⛈️", "Fortes averses"], 95: ["⛈️", "Orages"], 96: ["⛈️", "Orages"], 99: ["⛈️", "Orages"] };
-const CLINS = { 0: "Lunettes de soleil de rigueur 😎", 1: "Parfait pour une balade au bord du Loir", 2: "Ça se tente dehors", 3: "Ciel gris, mais l'agenda est plein", 61: "Prévoyez le parapluie", 63: "Sortie au chaud recommandée", 65: "Journée canapé… ou expo !", 71: "Sortez les bonnets", 73: "Bonhomme de neige en vue ?", 80: "Entre deux averses, ça passe" };
+export const METEO = { 0: ["☀️", "Grand soleil"], 1: ["🌤️", "Plutôt beau"], 2: ["⛅", "Éclaircies"], 3: ["☁️", "Gris"], 45: ["🌫️", "Brouillard"], 48: ["🌫️", "Brouillard givrant"], 51: ["🌦️", "Bruine"], 53: ["🌦️", "Bruine"], 55: ["🌧️", "Bruine"], 61: ["🌧️", "Un peu de pluie"], 63: ["🌧️", "Pluie"], 65: ["🌧️", "Grosse pluie"], 71: ["🌨️", "Un peu de neige"], 73: ["🌨️", "Neige"], 75: ["❄️", "Beaucoup de neige"], 80: ["🌦️", "Averses"], 81: ["🌧️", "Averses"], 82: ["⛈️", "Fortes averses"], 95: ["⛈️", "Orages"], 96: ["⛈️", "Orages"], 99: ["⛈️", "Orages"] };
+export const CLINS = { 0: "Lunettes de soleil de rigueur 😎", 1: "Parfait pour une balade au bord du Loir", 2: "Ça se tente dehors", 3: "Ciel gris, mais l'agenda est plein", 61: "Prévoyez le parapluie", 63: "Sortie au chaud recommandée", 65: "Journée canapé… ou expo !", 71: "Sortez les bonnets", 73: "Bonhomme de neige en vue ?", 80: "Entre deux averses, ça passe" };
 
-async function meteo(env, v) {
+export async function meteo(env, v) {
   const c = await cLire(env, "meteo:" + v.slug);
   if (c) return c;
   try {
