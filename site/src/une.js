@@ -107,7 +107,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 .jeu{background:#0b1a3f;border-radius:16px}
 .tab{display:none}
 @media (max-width:820px){.pg{padding:10px 14px 90px}.gh-o{font-size:14px}.gh-o .lk{font-size:22px}.gh-t{padding:0 44px;font-size:6vw;white-space:nowrap;text-align:center}
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0}.ct{width:25%;font-size:14.5px}
+.cats{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px 6px}.cats::-webkit-scrollbar{display:none}.ct{flex:0 0 30%;font-size:14px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;scroll-snap-align:start}
 .jb{gap:10px;padding:8px 10px}.jb img{width:64px;height:52px}.jb-t{padding-left:10px}.jb-go{font-size:16px;padding:8px 12px}
 .uc{grid-template-columns:44% 1fr;gap:12px;padding:8px}.uc p{font-size:14.5px;-webkit-line-clamp:2}.uc h3{font-size:19px}.ub{font-size:14px;padding:6px 10px}.uc-k{font-size:11.5px}
 .um{gap:12px;padding:10px 12px}.um img{width:96px;height:64px;padding-right:12px}
@@ -188,7 +188,7 @@ export async function pageUne(env) {
   const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
   const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#actus";
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "Actus positives" : rub(une.rubrique)) : "L'agenda des sorties";
-  const CATS = [["actus", "Actus", "#actus"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["commerces", "Commerces", "#commercants"], ["assos", "Assos & sports", "#assos"], ["jeu", "Jeux concours", "#jeu"], ["pratique", "Pratique", "#pratique"]];
+  const CATS = [["jeu", "Jeux concours", "#jeu"], ["actus", "Actus", "#actus"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"], ["pratique", "Pratique", "#pratique"]];
   const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
   return tete("La gazette vendômoise · le média 100 % positif de Vendôme") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="#mairie">Mairie</a><a href="/">Kokoricool, la boîte de kom</a></div></details>
@@ -198,7 +198,6 @@ export async function pageUne(env) {
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
-${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
 <a class="jb" href="#jeu"><img src="/visuel/photo/gz2-jeu.webp?v=1" alt=""><span class="jb-t"><b>Le jeu du jour</b><span>Tentez votre chance gratuitement</span></span><span class="jb-go">Jouer ›</span></a>
 <section class="sec" id="une"><h2>À la une</h2>
 <article class="uc"><a class="uc-i o" href="${uneL}"><img src="/visuel/photo/gz-${uneImg}.webp" alt=""></a><div><span class="uc-k">${esc(uneK)}</span><h3>${uneT}</h3><p>${esc(uneP)}</p><div class="uc-b"><a class="ub" href="${uneL}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${une ? `${BASE}/${esc(une.slug)}` : BASE}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>
@@ -207,21 +206,29 @@ ${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
 </section>
 <nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Sorties</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 
-<section class="sec" id="actus"><h2>Les dernières actus positives <small>mises à jour chaque heure</small></h2>${artsH ? `<div class="g3">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}</section>
-
-<section class="sec" id="agenda"><h2>L'agenda des sorties <small>Vendôme et alentours</small></h2>${lignes ? `<div class="ag">${lignes}</div><p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}</section>
 ${jeuH()}
+<section class="sec" id="actus"><h2>Les dernières actus positives <small>mises à jour chaque heure</small></h2>${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}</section>
+
 <section class="sec" id="commercants"><h2>Les commerçants de Vendôme <small>ils font vivre la ville</small></h2>
-<div class="vit">${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
-<div class="c2"><div><h3 class="ki" style="font-size:15px">Ça ouvre à Vendôme</h3><ul class="ls">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p></div>
-<div class="bx"><h3>🏪 La fédération du commerce vous informe</h3><p>Animations, braderies, quinzaines commerciales, nouveaux adhérents : l'union commerciale de Vendôme publie ici directement, gratuitement.</p><a class="bt" href="/contact">Demander le lien de la fédération</a></div></div></section>
+<div class="sl sl-vt">${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
+<h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p>
+<div class="bx" style="margin-top:14px"><h3>🏪 La fédération du commerce vous informe</h3><p>Animations, braderies, quinzaines commerciales, nouveaux adhérents : l'union commerciale de Vendôme publie ici directement, gratuitement.</p><a class="bt" href="/contact">Demander le lien de la fédération</a></div></section>
 
-<section class="sec" id="assos"><h2>Les assos de Vendôme</h2><div class="c2"><div><h3 class="ki" style="font-size:15px">Nouvelles associations</h3><ul class="ls">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p></div>
-<div class="bx"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></div></section>
+<section class="sec" id="agenda"><h2>L'agenda des sorties <small>Vendôme et alentours</small></h2>${lignes ? `<div class="sl sl-ag">${lignes}</div><p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}</section>
+${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
+<section class="sec" id="assos"><h2>Les assos de Vendôme</h2><h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
+<div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>
 
-<section class="sec" id="pratique"><h2>Vendôme pratique</h2><div class="pr">
+<section class="sec" id="pratique"><h2>Vendôme pratique</h2><div class="pr sl sl-pr">
 <a href="tel:15"><b>15</b><span>Samu, urgence médicale</span></a><a href="tel:112"><b>112</b><span>Urgences, depuis tout téléphone</span></a><a href="tel:3237"><b>32 37</b><span>Pharmacie de garde</span></a><a href="tel:116117"><b>116 117</b><span>Médecin de garde, soir et week-end</span></a>
 <a href="tel:18"><b>18</b><span>Pompiers</span></a><a href="tel:17"><b>17</b><span>Police, gendarmerie</span></a><div><b>Bientôt</b><span>Parkings, toilettes, déchetterie, marchés…</span></div><a href="/vendome"><b>⛽</b><span>Le plein le moins cher</span></a></div></section>
+`+`<style>.sl{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 12px;margin:0;list-style:none;scroll-behavior:smooth}.sl::-webkit-scrollbar{display:none}
+.sl>*{flex:0 0 calc((100% - 48px)/4);scroll-snap-align:start;border:1.5px solid #dde1ea!important;border-radius:16px;padding:14px 16px!important;background:#fff;box-sizing:border-box}
+.sl>.ar{flex-basis:calc((100% - 32px)/3)}.sl-ag>*{flex-basis:calc((100% - 32px)/3)}.sl-ag .ag-j{margin-top:0}.sl-ag .ev:last-child,.sl>.ar{border-bottom:1.5px solid #dde1ea}
+.sl-vt>.vt{border:2px dashed #c9c9c2!important}.sl-h{font-size:15px;margin-top:18px!important}
+.slw{position:relative}@media(min-width:821px){.sec:has(>.slw:nth-child(2)) h2{padding-right:100px}}.slb{position:absolute;top:-46px;width:38px;height:38px;border-radius:50%;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 20px Figtree;cursor:pointer;display:flex;align-items:center;justify-content:center}.slb:hover{background:#0b1a3f;color:#fff}.slb.p{right:46px}.slb.n{right:0}
+@media(max-width:820px){.sl>*,.sl>.ar,.sl-ag>*{flex-basis:78%}.sl-vt>*,.sl-pr>*{flex-basis:44%}.slb{display:none}.sl{margin-right:-14px;padding-right:14px}}</style>
+<script>document.querySelectorAll(".sec .sl").forEach(function(l){if(l.children.length<2)return;var w=document.createElement("div");w.className="slw";l.parentNode.insertBefore(w,l);w.appendChild(l);[["p","‹",-1],["n","›",1]].forEach(function(b){var x=document.createElement("button");x.type="button";x.className="slb "+b[0];x.textContent=b[1];x.setAttribute("aria-label",b[2]<0?"Précédent":"Suivant");x.onclick=function(){l.scrollBy({left:b[2]*l.clientWidth*.9})};w.appendChild(x)})});</script>
 ` + PIED(date) + `</body></html>`;
 }
 
