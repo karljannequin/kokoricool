@@ -1,4 +1,5 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
+import { introGazette, uneGazette } from "./gazette.js";
 import ACCUEIL from "./index.html";
 import GABARIT from "./ville.html";
 import { pageCelebre } from "./celebre.js";
@@ -206,6 +207,7 @@ export default {
         if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
         if (p === "/essai-accueil3") return Response.redirect(new URL("/", request.url).toString(), 301);
     if (p === "/essai-vendome") return Response.redirect(o + "/vendome", 301);
+    if (p === "/essai-couv") { await ensureSchema(env.DB); return new Response(introGazette(accueilConvertit(await agAccueil(env, o, 3), true), await uneGazette(env), "/essai-gazette"), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/e6c710d74702ebf047a91dfeec49f5f8.txt") return new Response("e6c710d74702ebf047a91dfeec49f5f8", { headers: { "content-type": "text/plain; charset=utf-8" } });
