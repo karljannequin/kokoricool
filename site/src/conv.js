@@ -12,7 +12,7 @@ export function accueilConvertit(html, essai = false) {
   html = html.replace(/<div class="a4i-m">[\s\S]*?<\/div>/, (m) => { manif = m; return ""; });
 
   const tete = `<head>${essai ? '<meta name="robots" content="noindex">' : ""}<script>(function(){try{var r=document.referrer||"",q=location.search;
-if(/google\\.|bing\\.|qwant\\.|duckduckgo\\.|yahoo\\.|ecosia\\./i.test(r)||/[?&](gclid|fbclid|utm_)/.test(q)||localStorage.getItem("kk_vu"))sessionStorage.setItem("kk_intro","1");
+if(/google\\.|bing\\.|qwant\\.|duckduckgo\\.|yahoo\\.|ecosia\\./i.test(r)||/[?&](gclid|fbclid|utm_)/.test(q)||false)sessionStorage.setItem("kk_intro","1");
 localStorage.setItem("kk_vu","1")}catch(e){}})();</script>`;
 
   const txt = `<p class="a4h-txt">Sites internet, visibilité Google et campagnes créatives pour les <b>TPE, PME, commerçants, artisans, associations et collectivités</b>.</p>
