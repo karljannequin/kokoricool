@@ -109,14 +109,14 @@ export const METEO = { 0: ["☀️", "Grand soleil"], 1: ["🌤️", "Plutôt be
 export const CLINS = { 0: "Lunettes de soleil de rigueur 😎", 1: "Parfait pour une balade au bord du Loir", 2: "Ça se tente dehors", 3: "Ciel gris, mais l'agenda est plein", 61: "Prévoyez le parapluie", 63: "Sortie au chaud recommandée", 65: "Journée canapé… ou expo !", 71: "Sortez les bonnets", 73: "Bonhomme de neige en vue ?", 80: "Entre deux averses, ça passe" };
 
 export async function meteo(env, v) {
-  const c = await cLire(env, "meteo:" + v.slug);
+  const c = await cLire(env, "meteo2:" + v.slug);
   if (c) return c;
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Europe%2FParis&forecast_days=8`);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration&timezone=Europe%2FParis&forecast_days=8`);
     if (!r.ok) return null;
     const d = (await r.json()).daily || {};
-    const out = {}; (d.time || []).forEach((t, i) => { out[t] = { code: d.weathercode[i], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]) }; });
-    await cEcrire(env, "meteo:" + v.slug, out, 3);
+    const out = {}; (d.time || []).forEach((t, i) => { out[t] = { code: d.weathercode[i], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]), lever: (d.sunrise || [])[i] ? d.sunrise[i].slice(11, 16) : null, coucher: (d.sunset || [])[i] ? d.sunset[i].slice(11, 16) : null, jour: (d.daylight_duration || [])[i] ?? null }; });
+    await cEcrire(env, "meteo2:" + v.slug, out, 3);
     return out;
   } catch (e) { return null; }
 }

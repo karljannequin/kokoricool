@@ -21,7 +21,18 @@ const positif = (a) => !/gr[èe]ve|col[èe]re|accident|bless|d[ée]c[èe]s|mort|
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde
 const MOTS = ["LOIRE", "PLACE", "FLEUR", "VIGNE", "POMME", "POIRE", "CREPE", "TARTE", "PECHE", "ROCHE", "VELOS", "PARCS", "RIVES", "FETES", "MUSEE", "ECOLE", "MAIRE", "PONTS", "BALLE", "CLAIR", "DANSE", "FARCE", "GALET", "HERBE", "LIVRE", "NOCES", "PIANO", "QUAIS", "RADIS", "SABLE", "USINE", "VALSE", "BOULE", "CIDRE", "PAINS", "BARGE", "CANNE", "PRUNE", "TERRE", "VERRE"];
 
-const CSS = `:root{--bleu:#0b2a8a;--rouge:#d7141a;--noir:#141414;--gris:#6b6b6b;--filet:#d9d9d4}
+const CSS = `.pb{margin:18px 0 6px}.pb-h{font:800 22px 'Playfair Display',serif;color:#0b1a3f;margin:0 0 10px}
+.pb-r{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(min-width:1100px){.pb-r{grid-template-columns:repeat(6,1fr)}}
+.pb-c{display:flex;flex-direction:column;gap:4px;border-radius:16px;padding:14px 14px 13px;color:#0b1a3f;text-decoration:none;transition:transform .2s}
+a.pb-c:hover{transform:translateY(-3px)}
+.pb-e{font-size:26px;line-height:1;margin-bottom:4px;display:inline-block;animation:pbS 4s ease-in-out infinite}
+.pb-c:nth-child(2n) .pb-e{animation-delay:-2s}
+@keyframes pbS{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) scale(1.08)}}
+.pb-c b{font:800 15.5px/1.25 'Roboto Condensed',sans-serif}.pb-c>span:last-child{font-size:13px;line-height:1.35;color:#3d4660}
+.pb-jaune{background:#fff6d6}.pb-vert{background:#e6f6ea}.pb-rouge{background:#fde8e8}.pb-bleu{background:#e7eefc}.pb-rose{background:#fbe9f3}.pb-creme{background:#f6f1e7}
+@media(max-width:820px){.pb-r{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.pb-r::-webkit-scrollbar{display:none}.pb-c{flex:0 0 62%;scroll-snap-align:start}.pb-h{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.pb-e{animation:none}}
+:root{--bleu:#0b2a8a;--rouge:#d7141a;--noir:#141414;--gris:#6b6b6b;--filet:#d9d9d4}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}body{margin:0;background:#ecebe6;font-family:Figtree,system-ui,sans-serif;color:var(--noir);-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
 .pg{max-width:1160px;margin:20px auto;background:#fff;padding:22px 34px 30px;box-shadow:0 6px 30px rgba(0,0,0,.1)}
@@ -160,6 +171,42 @@ const BAN_CSS = `.ban{display:flex;align-items:center;gap:22px;background:#01183
 @media(max-width:820px){.ban-cl{padding:0 0 0 14px;min-height:96px}.ban-cl .ban-i{height:96px;margin-left:-30px}.ban-cl h2{font-size:21px}.ban-cl .ban-t p{font-size:15px}}
 @media(max-width:420px){.ban-cl .ban-i{height:84px;margin-left:-40px}.ban-cl{min-height:84px}.ban-cl h2{font-size:19px}.ban-cl .ban-t p{font-size:13.5px}}
 .ban+.slw{margin-top:52px}@media(max-width:820px){.ban+.slw{margin-top:0}}`;
+
+// Les petits bonheurs du jour : que du vrai (météo, calendrier, agenda, registre officiel) + un mot doux
+const DOUX = ["Souriez, vous êtes à Vendôme.", "Un bonjour au boulanger avec le sourire : ça ne coûte rien et ça fait du bien.", "Un compliment par jour éloigne la grisaille.", "Aujourd'hui, prenez cinq minutes pour flâner au bord du Loir.", "Le meilleur filtre photo, c'est la bonne humeur.", "Appelez quelqu'un que vous n'avez pas eu depuis longtemps. Juste comme ça.", "Achetez local : votre commerçant vous dit merci (et nous aussi).", "Une journée sans rire est une journée perdue. Allez, on se rattrape !", "La vie est trop courte pour boire du mauvais café. Votre café du coin le sait.", "Laissez passer quelqu'un devant vous à la caisse. Effet garanti.", "Et si vous disiez merci à un bénévole aujourd'hui ?", "Levez les yeux en ville : Vendôme a de belles façades à vous montrer.", "Un sourire, c'est contagieux. Faites tourner.", "Aujourd'hui, on râle un peu moins et on rit un peu plus.", "Le bonheur est dans le pré… et parfois au marché du coin.", "Prenez soin de vous : vous êtes la seule personne avec qui vous passerez toute votre vie.", "Même les lundis ont leurs bons côtés. Si si, cherchez bien.", "Offrez-vous un petit plaisir : vous le valez bien (et c'est local)."];
+const FETES = [["01-06", "l'Épiphanie", "👑", "La galette, c'est pour bientôt"], ["02-02", "la Chandeleur", "🥞", "Sortez la poêle à crêpes"], ["02-14", "la Saint-Valentin", "❤️", "Pensez à votre chéri(e)"], ["05-01", "le 1er mai", "🌼", "Le muguet arrive"], ["06-21", "la Fête de la musique", "🎶", "Accordez vos guitares"], ["07-14", "le 14 juillet", "🎆", "Feux d'artifice en vue"], ["10-31", "Halloween", "🎃", "Préparez les bonbons"], ["12-25", "Noël", "🎄", "Les lutins s'activent"], ["12-31", "le Réveillon", "🥂", "Mettez les bulles au frais"]];
+function paques(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), j = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, j); }
+function bonheurs(auj, m, nbWe, nbOuv) {
+  const A = auj.toISOString().slice(0, 10), y = auj.getUTCFullYear(), dj = auj.getUTCDay(), c = [];
+  const hm = (s) => s ? s.replace(":", " h ").replace(/^0/, "") : "";
+  // 1. Le soleil
+  const t = m && m[A], dem = m && m[new Date(auj.getTime() + 864e5).toISOString().slice(0, 10)];
+  if (t && t.lever) {
+    let s = `Lever ${hm(t.lever)} · coucher ${hm(t.coucher)}`;
+    const sol = Date.UTC(y, 11, 21), j = Math.round((sol - auj.getTime()) / 864e5);
+    let b = "Le soleil est de sortie aujourd'hui";
+    if (dem && dem.jour != null && t.jour != null && dem.jour > t.jour) { const g = Math.round((dem.jour - t.jour) / 60); b = g >= 1 ? `Demain, ${g} min de jour en plus !` : "Les jours rallongent, doucement mais sûrement !"; }
+    else if (j > 0 && j <= 50) b = `Plus que ${j} jour${j > 1 ? "s" : ""} et les jours rallongent !`;
+    else if (j === 0) b = "C'est le jour le plus court : demain, ça rallonge !";
+    c.push(["☀️", b, s, "jaune"]);
+  }
+  // 2. Le week-end
+  c.push(dj === 6 || dj === 0 ? ["🛋️", "C'est le week-end !", "Profitez-en, on s'occupe des bonnes nouvelles.", "vert"] : dj === 5 ? ["🎉", "C'est vendredi !", "Le week-end commence ce soir.", "vert"] : ["⏳", `Plus que ${6 - dj} dodo${6 - dj > 1 ? "s" : ""} avant le week-end`, "Courage, ça arrive vite !", "vert"]);
+  // 3. La prochaine fête
+  const dates = [];
+  for (const yy of [y, y + 1]) { FETES.forEach(([d, n, e, p]) => dates.push([Date.UTC(yy, +d.slice(0, 2) - 1, +d.slice(3)), n, e, p])); dates.push([paques(yy), "Pâques", "🐣", "La chasse aux œufs approche"]); }
+  const f = dates.filter((x) => x[0] >= auj.getTime()).sort((a, b) => a[0] - b[0])[0];
+  if (f) { const n = Math.round((f[0] - auj.getTime()) / 864e5); c.push([f[2], n === 0 ? `C'est ${f[1]} aujourd'hui !` : `Plus que ${n} jour${n > 1 ? "s" : ""} avant ${f[1]}`, f[3] + ".", "rouge"]); }
+  // 4. Les sorties du week-end (agenda réel)
+  if (nbWe > 0) c.push(["🎈", `${nbWe} sortie${nbWe > 1 ? "s" : ""} ce week-end`, "À Vendôme et autour. Pas d'excuse pour s'ennuyer !", "bleu", "#agenda"]);
+  // 5. Les nouvelles entreprises (registre officiel)
+  if (nbOuv > 0) c.push(["🏪", `${nbOuv} nouvelle${nbOuv > 1 ? "s" : ""} entreprise${nbOuv > 1 ? "s" : ""} ce mois-ci`, "À Vendôme. Bienvenue à elles !", "rose", "#commercants"]);
+  // 6. Le mot doux du jour
+  const n = Math.floor((auj.getTime() - Date.UTC(y, 0, 0)) / 864e5);
+  c.push(["💛", "Le mot doux du jour", DOUX[n % DOUX.length], "creme"]);
+  return `<section class="pb" aria-label="Les petits bonheurs du jour"><h2 class="pb-h">Les petits bonheurs du jour</h2><div class="pb-r">${c.map(([e, b, s, k, h]) => `<${h ? `a href="${h}"` : "div"} class="pb-c pb-${k}"><span class="pb-e">${e}</span><b>${esc(b)}</b><span>${esc(s)}</span></${h ? "a" : "div"}>`).join("")}</div></section>`;
+}
+
 export async function pageUne(env) {
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first();
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
@@ -216,6 +263,7 @@ export async function pageUne(env) {
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
 <a class="jb" href="${BASE}/jeu"><img src="/visuel/photo/gz2-jeu.webp?v=1" alt=""><span class="jb-t"><b>Le jeu du jour</b><span>Tentez votre chance gratuitement</span></span><span class="jb-go">Jouer ›</span></a>
+${bonheurs(auj, m, we.length, ouv.filter((e) => (e.date_annonce || "") >= iso(new Date(auj.getTime() - 30 * 864e5))).length)}
 <section class="sec" id="une"><h2>À la une</h2>
 <article class="uc"><a class="uc-i o" href="${uneL}"><img src="/visuel/photo/gz-${uneImg}.webp" alt=""></a><div><span class="uc-k">${esc(uneK)}</span><h3>${uneT}</h3><p>${esc(uneP)}</p><div class="uc-b"><a class="ub" href="${uneL}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${une ? `${BASE}/${esc(une.slug)}` : BASE}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>
 <article class="uc"><a class="uc-i" href="/contact"><img src="/visuel/photo/gz-vitrine.webp" alt="Exemple de vitrine"></a><div><span class="uc-k">Vitrine partenaire · exemple</span><h3><a href="/contact">Votre commerce ici</a></h3><p>Votre vitrine dans la gazette, vue chaque jour par les Vendômois. Photo, horaires, itinéraire.</p><div class="uc-b"><a class="ub r" href="/contact">Réserver ma vitrine ›</a></div></div></article>
