@@ -13,7 +13,7 @@ export const SCHEMA_MEDIA = [
   `CREATE TABLE IF NOT EXISTS cache (cle TEXT PRIMARY KEY, valeur TEXT, expire INTEGER)`,
 ];
 
-export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Les petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Le quiz de la semaine", photos: "Vos photos", savoir: "Secrets d'ici", actu: "Actualités locales", bonnes: "Bonnes nouvelles", maires: "Les élus ont la parole" };
+export const RUBRIQUES = { faitsdivers: "À la une · faits divers, urgences, événements importants", sorties: "Sorties & événements", pratique: "Vie quotidienne", parler: "Ça fait parler !", commerces: "Commerces & entreprises", bonsplans: "Bons plans", sport: "Sport local", emploi: "Emploi & immobilier", carnet: "Les petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Le quiz de la semaine", photos: "Vos photos", savoir: "Secrets d'ici", actu: "Actualités locales", bonnes: "Bonnes nouvelles", maires: "La mairie a la parole" };
 const COULEURS = { faitsdivers: "rouge", carnet: "vert", tribunal: "bleu", agri: "vert", quiz: "jaune", photos: "rouge", bonsplans: "jaune", parler: "rouge", savoir: "jaune", actu: "bleu", sorties: "rouge", bonnes: "vert", commerces: "jaune", pratique: "bleu", sport: "vert", emploi: "jaune", maires: "bleu" };
 const EMOJI = { faitsdivers: "🚨", carnet: "🎂", tribunal: "⚖️", agri: "🌾", quiz: "❓", photos: "📸", bonsplans: "💰", parler: "🔥", savoir: "👀", actu: "📰", sorties: "🎭", bonnes: "🌟", commerces: "🛍️", pratique: "🚧", sport: "⚽", emploi: "💼", maires: "🎙️" };
 export const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -68,10 +68,10 @@ const affiche = (a, cls = "", typo = false) => {
   const mf = motFort(a);
   return `<div class="kk-affiche r-${esc(a.rubrique || "actu")} v${v} ${cls}" aria-hidden="true"><span class="ka-ville">${esc(lieu)}</span><span class="ka-mot" style="--n:${mf.length + (/!|\?/.test(a.titre) ? 2 : 0)}">${esc(mf)}${/!|\?/.test(a.titre) ? "&nbsp;!" : ""}</span>${tamp}</div>`;
 };
-const MOT_RUB = { actu: "Actu", sorties: "Sortie", sport: "Sport", commerces: "Commerce", bonsplans: "Bon plan", pratique: "Pratique", parler: "Ça fait parler", savoir: "Secrets d'ici", emploi: "Emploi", faitsdivers: "Info", carnet: "Carnet", bonnes: "Bonne nouvelle", maires: "Les élus", tribunal: "Justice", agri: "Agri", quiz: "Jeu", photos: "Photo" };
+const MOT_RUB = { actu: "Actu", sorties: "Sortie", sport: "Sport", commerces: "Commerce", bonsplans: "Bon plan", pratique: "Pratique", parler: "Ça fait parler", savoir: "Secrets d'ici", emploi: "Emploi", faitsdivers: "Info", carnet: "Carnet", bonnes: "Bonne nouvelle", maires: "La mairie", tribunal: "Justice", agri: "Agri", quiz: "Jeu", photos: "Photo" };
 const tampon = (a) => { const m = String(a.image_credit || "").match(/^([^·]{2,40}) · Photo/); const lieu = m ? m[1].trim() : NOMS_VILLES[a.ville] || ""; return `<span class="kk-tampon"><i>${esc(MOT_RUB[a.rubrique] || "Actu")}</i><b>${esc(lieu)}</b></span>`; };
 // Entête de famille (modèle de Karl, 25/11/2026) : le logo Kokoricool + la famille dans une étiquette bleue penchée
-const NOM_FAM = { actu: "L'actu", parler: "Ça fait parler !", maires: "Les élus ont la parole", sorties: "Agenda Sorties", savoir: "Secrets d'ici", commerces: "Commerces", pratique: "Vie pratique", bonsplans: "Bons plans", sport: "Sport", emploi: "Emploi & immobilier", bonnes: "Bonnes nouvelles", faitsdivers: "À la une", carnet: "Petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Jeux", photos: "Vos photos" };
+const NOM_FAM = { actu: "L'actu", parler: "Ça fait parler !", maires: "La mairie a la parole", sorties: "Agenda Sorties", savoir: "Secrets d'ici", commerces: "Commerces", pratique: "Vie pratique", bonsplans: "Bons plans", sport: "Sport", emploi: "Emploi & immobilier", bonnes: "Bonnes nouvelles", faitsdivers: "À la une", carnet: "Petits bonheurs", tribunal: "Au tribunal", agri: "Terres de chez nous", quiz: "Jeux", photos: "Vos photos" };
 // L'icône posée sur le « i » change selon la famille (Karl, 25/11/2026) ; le mégaphone reste celui du logo principal
 const R = 'fill="#d7141a"';
 const ICONES_FAM = {
@@ -112,7 +112,7 @@ export async function blocUne(env, ville) {
   const MENU = [
     ["actu", "L'actu", `/${ville}/rubrique-actu`, ["actu", "faitsdivers", "pratique", "commerces", "bonsplans", "bonnes", "savoir", "carnet", "agri", "tribunal", "photos", "quiz"]],
     ["parler", "Ça fait parler !", `/${ville}/rubrique-parler`, ["parler"]],
-    ["maires", "Les élus ont la parole", `/${ville}/rubrique-maires`, ["maires"]],
+    ["maires", "La mairie a la parole", `/${ville}/rubrique-maires`, ["maires"]],
     ["sorties", "Agenda Sorties", `/${ville}/rubrique-sorties`, ["sorties"]],
     ["quiz", "Jeux", `/${ville}/jeux`, null, "🎰 La roulette Kokoricool et le quiz du jour : chaque jour une nouvelle chance de gagner !"],
     ["rdv", "Rendez-vous Kokoricool", `/${ville}/rendez-vous`, null, "🍖 Les p'tits barbecs Koko · 🚶 On va kokorimarcher ? · 🎸 Les Bœufs Kokoricool : on se retrouve pour de vrai !"],
@@ -334,40 +334,51 @@ const PAGE_MAIRE = (titre, corps) => `<!doctype html><html lang="fr"><head><meta
 label{display:block;font-weight:700;margin:12px 0 6px}input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #dfe5f0;border-radius:14px;padding:12px;font:inherit}textarea{min-height:220px}button{margin-top:14px;background:#e30613;color:#fff;border:0;border-radius:999px;padding:13px 24px;font-weight:800;font-size:16px;cursor:pointer}
 .ok{background:#e8f7ee;color:#17693a;border-radius:14px;padding:14px;font-weight:700}li{margin:6px 0}.p{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;background:#fff4d6;color:#8a6200}.p.e{background:#e8f7ee;color:#17693a}</style></head><body><div class="w">${corps}</div></body></html>`;
 
-export async function pageMaire(env, jeton, envoye) {
+// « La mairie a la parole » (Karl, 04/12/2026) : publication immédiate, la mairie modifie ou retire elle-même ses textes,
+// voit le nombre de lecteurs ; Karl reçoit une alerte et peut retirer d'un clic (il reste directeur de la publication).
+export async function pageMaire(env, jeton, envoye, editSlug) {
   const m = await env.DB.prepare("SELECT * FROM maires WHERE jeton = ? AND actif = 1").bind(jeton).first();
   if (!m) return null;
-  const v = await env.DB.prepare("SELECT nom FROM villes WHERE slug = ?").bind(m.ville).first();
-  const deja = (await env.DB.prepare("SELECT titre, statut, slug, cree_le FROM articles WHERE ville = ? AND origine = ? ORDER BY cree_le DESC LIMIT 10").bind(m.ville, "maire:" + m.id).all()).results;
-  return PAGE_MAIRE("Les élus ont la parole", `<div class="c"><p class="n">🇫🇷 Kokoricool ${esc(v?.nom || "")} · Les élus ont la parole</p><h1>Bonjour ${esc(m.nom)}</h1>
-    <p>Cet espace est le vôtre, ${esc(m.fonction.toLowerCase())} (${esc(m.commune)}). Écrivez aux habitants quand vous le souhaitez : projets, travaux, événements, annonces, remerciements. <b>Kokoricool vous offre la primeur</b> et publie votre texte tel quel, sous votre nom.</p>
-    <p class="n">Ce lien est personnel : ne le transmettez pas. Gardez-le dans vos favoris.</p></div>
-    ${envoye ? `<div class="c ok">Merci ! Votre texte est bien reçu. Il sera publié après une relecture rapide (sous 24 h).</div>` : ""}
-    <div class="c"><h2>Nouveau message aux habitants</h2><form method="post">
-      <label for="ty">C'est…</label><select id="ty" name="type" style="width:100%;border:1.5px solid #dfe5f0;border-radius:14px;padding:12px;font:inherit"><option value="actu">Une actualité de la commune</option><option value="evenement">Un événement (fête, marché, loto, réunion…)</option><option value="pratique">Une info pratique (travaux, route fermée, horaires, coupure…)</option></select>
-      <label for="d">Date de l'événement ou des travaux (facultatif)</label><input id="d" name="date" type="date">
-      <label for="t">Titre</label><input id="t" name="titre" maxlength="140" required placeholder="Ex. : Les travaux de la place reprennent lundi">
-      <label for="x">Votre texte</label><textarea id="x" name="texte" maxlength="4000" required placeholder="Votre message aux habitants…"></textarea>
-      <p class="n">Pas de propos visant une personne nommée. En période électorale, les textes de promotion de votre action ne peuvent pas être publiés (code électoral).</p>
-      <button>Envoyer mon texte</button></form></div>
-    ${deja.length ? `<div class="c"><h2>Vos textes</h2><ul>${deja.map((a) => `<li>${a.statut === "publie" ? `<span class="p e">En ligne</span> <a href="/${m.ville}/${a.slug}">${esc(a.titre)}</a>` : `<span class="p">En relecture</span> ${esc(a.titre)}`}</li>`).join("")}</ul></div>` : ""}`);
+  try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN lus INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
+  const deja = (await env.DB.prepare("SELECT id, titre, texte, statut, slug, cree_le, lus FROM articles WHERE ville = ? AND origine = ? AND statut IN ('publie','a_valider') ORDER BY cree_le DESC LIMIT 30").bind(m.ville, "maire:" + m.id).all()).results;
+  const ed = editSlug ? deja.find((a) => a.slug === editSlug) : null;
+  const msg = { ok: "✅ C'est en ligne ! Votre texte est publié dans la Gazette.", modif: "✅ Votre texte est modifié.", retire: "Votre texte est retiré de la Gazette.", trop: "Vous avez déjà envoyé 5 textes cette heure-ci : réessayez un peu plus tard." }[envoye] || "";
+  return PAGE_MAIRE("La mairie a la parole", `<div class="c" style="border-top:6px solid;border-image:linear-gradient(90deg,#000091 33%,#fff 33% 66%,#e1000f 66%) 1"><p class="n">🏛️ La Gazette vendômoise · <b style="color:#e1000f">● En direct de votre mairie</b></p><h1 style="color:#000091">Bonjour ${esc(m.nom)}</h1>
+    <p>Cet espace est celui de la <b>mairie de ${esc(m.commune)}</b>. Parlez aux habitants <b>autant que vous voulez, quand vous voulez</b> : actualités, événements, infos pratiques. Votre texte est <b>publié tout de suite</b>, tel quel, sous votre nom. Vous pouvez le modifier ou le retirer à tout moment.</p>
+    <p class="n">Astuce : ajoutez cette page à l'écran d'accueil de votre téléphone. Ce lien est personnel : ne le transmettez pas.</p></div>
+    ${msg ? `<div class="c ok">${msg}</div>` : ""}
+    <div class="c"><h2>${ed ? "Modifier votre texte" : "Nouveau message aux habitants"}</h2><form method="post">${ed ? `<input type="hidden" name="edit" value="${esc(ed.slug)}">` : `
+      <label for="ty">C'est…</label><select id="ty" name="type" style="width:100%;border:1.5px solid #dfe5f0;border-radius:14px;padding:12px;font:inherit"><option value="actu">📣 Une actualité de la commune</option><option value="evenement">📅 Un événement (fête, marché, loto, réunion…) : il va aussi dans l'agenda</option><option value="pratique">🚧 Une info pratique (travaux, route fermée, horaires, coupure…)</option></select>
+      <label for="d">Date de l'événement ou des travaux (facultatif)</label><input id="d" name="date" type="date">`}
+      <label for="t">Titre</label><input id="t" name="titre" maxlength="140" required value="${ed ? esc(ed.titre) : ""}" placeholder="Ex. : Les travaux de la place reprennent lundi">
+      <label for="x">Votre texte</label><textarea id="x" name="texte" maxlength="6000" required placeholder="Votre message aux habitants… (vous pouvez coller un texte déjà publié ailleurs)">${ed ? esc(ed.texte) : ""}</textarea>
+      <p class="n">Pas de propos visant une personne nommée. Dans les 6 mois avant une élection, seulement des infos pratiques et des événements (code électoral).</p>
+      <button>${ed ? "Enregistrer" : "Publier maintenant"}</button>${ed ? ` <a href="?" style="margin-left:10px">Annuler</a>` : ""}</form></div>
+    ${deja.length ? `<div class="c"><h2>Vos textes dans la Gazette</h2><ul style="list-style:none;padding:0">${deja.map((a) => `<li style="border-bottom:1px solid #eef1f6;padding:10px 0"><span class="p e">En ligne</span> <a href="/${m.ville}/${a.slug}">${esc(a.titre)}</a><br><span class="n">👀 ${a.lus || 0} lecteur${(a.lus || 0) > 1 ? "s" : ""} · <a href="?edit=${esc(a.slug)}">Modifier</a> · </span><form method="post" style="display:inline" onsubmit="return confirm('Retirer ce texte de la Gazette ?')"><input type="hidden" name="retirer" value="${esc(a.slug)}"><button style="background:none;color:#e1000f;padding:0;margin:0;font-size:14px;font-weight:700">Retirer</button></form></li>`).join("")}</ul></div>` : ""}`);
 }
 
 export async function recevoirMaire(env, jeton, f) {
   const m = await env.DB.prepare("SELECT * FROM maires WHERE jeton = ? AND actif = 1").bind(jeton).first();
   if (!m) return null;
-  const titre = String(f.get("titre") || "").trim().slice(0, 140), texte = String(f.get("texte") || "").trim().slice(0, 4000);
+  const orig = "maire:" + m.id;
+  const ret = String(f.get("retirer") || "");
+  if (ret) { await env.DB.prepare("UPDATE articles SET statut = 'retire' WHERE ville = ? AND slug = ? AND origine = ?").bind(m.ville, ret, orig).run(); return { m, ok: true, etat: "retire" }; }
+  const titre = String(f.get("titre") || "").trim().slice(0, 140), texte = String(f.get("texte") || "").trim().slice(0, 6000);
   if (!titre || !texte) return { m, ok: false };
+  const edit = String(f.get("edit") || "");
+  if (edit) { await env.DB.prepare("UPDATE articles SET titre = ?, texte = ? WHERE ville = ? AND slug = ? AND origine = ?").bind(titre, texte, m.ville, edit, orig).run(); return { m, ok: true, etat: "modif", titre, slug: edit }; }
   const type = ["actu", "evenement", "pratique"].includes(String(f.get("type"))) ? String(f.get("type")) : "actu", date = /^\d{4}-\d\d-\d\d$/.test(String(f.get("date") || "")) ? String(f.get("date")) : null;
-  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE origine = ? AND cree_le > datetime('now', '-1 hour')").bind("maire:" + m.id).first();
-  if (recent.n >= 3) return { m, ok: false };
+  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE origine = ? AND cree_le > datetime('now', '-1 hour')").bind(orig).first();
+  if (recent.n >= 5) return { m, ok: false, etat: "trop" };
   let slug = slugify(titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(m.ville, slug).first()) slug += "-" + Date.now().toString(36);
-  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .bind(m.ville, slug, "maires", titre, `${m.fonction} de ${m.commune}, ${m.nom} s'adresse aux habitants.`, texte, `${m.nom}, ${m.fonction.toLowerCase()} de ${m.commune}`, type === "evenement" ? "📅" : type === "pratique" ? "🚧" : "🎙️", "a_valider", "maire:" + m.id).run();
-  // Validation en un clic depuis le mail d'alerte de Karl (Gazette, 04/12/2026)
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))")
+    .bind(m.ville, slug, "maires", titre, `La mairie de ${m.commune} s'adresse aux habitants.`, texte, `Mairie de ${m.commune} · ${m.nom}, ${m.fonction.toLowerCase()}`, type === "evenement" ? "📅" : type === "pratique" ? "🚧" : "📣", "publie", orig).run();
+  if (type === "evenement" && date)
+    try { await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail) VALUES (?,?,?,?,?,?,?,?,1)").bind(`/${m.ville}/${slug}`, m.ville, titre.slice(0, 200), date, date, m.commune, "Annoncé par la mairie", "Mairie de " + m.commune).run(); } catch (e) {}
+  // Retrait en un clic depuis le mail d'alerte de Karl
   const cle = crypto.randomUUID().replace(/-/g, "");
-  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?,?,?)").bind("eluok:" + cle, JSON.stringify({ ville: m.ville, slug, type, date, commune: m.commune, titre }), Date.now() + 30 * 864e5).run();
-  return { m, ok: true, titre, cle };
+  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?,?,?)").bind("eluok:" + cle, JSON.stringify({ ville: m.ville, slug, type, date, commune: m.commune, titre }), Date.now() + 60 * 864e5).run();
+  return { m, ok: true, etat: "ok", titre, cle, slug };
 }
 
 
@@ -409,7 +420,7 @@ export async function pageRubrique(env, ville, rub, gabarit, nomVille) {
 const FAMILLES_V2 = [
   ["actu", "⚡ L'actu", (v) => `/${v}/rubrique-actu`, ["actu", "faitsdivers", "pratique", "commerces", "bonsplans", "emploi", "sport", "bonnes", "savoir", "carnet", "agri", "tribunal"]],
   ["parler", "🔥 Ça fait parler", (v) => `/${v}/rubrique-parler`, ["parler"]],
-  ["maires", "🎙️ Les élus", (v) => `/${v}/rubrique-maires`, ["maires"]],
+  ["maires", "🏛️ La mairie", (v) => `/${v}/rubrique-maires`, ["maires"]],
   ["sorties", "🎉 Sorties", (v) => `/${v}/rubrique-sorties`, ["sorties"]],
   ["rdv", "🍖 Rendez-vous", (v) => `/${v}/rendez-vous`, []],
   ["quiz", "🎮 Jeux", (v) => `/${v}/jeux`, []],

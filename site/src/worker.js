@@ -462,12 +462,13 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
     const mm = url.pathname.match(/^\/(?:maire|elu)\/([A-Za-z0-9_-]{16,40})$/);
     if (mm) {
       await ensureSchema(env.DB);
-      let envoye = false;
+      let envoye = "";
       if (request.method === "POST") {
         const r = await recevoirMaire(env, mm[1], await request.formData());
-        if (r?.ok) { envoye = true; ctx.waitUntil(alerter(env, "🎙️ Texte d'un élu à publier · " + r.m.commune, [["Élu", r.m.nom + ", " + r.m.commune], ["Titre", r.titre], ["Publier en un clic", url.origin + "/" + r.m.ville + "/elu-ok/" + r.cle]])); }
+        if (r?.etat) envoye = r.etat;
+        if (r?.ok && r.etat !== "retire") ctx.waitUntil(alerter(env, (r.etat === "modif" ? "🏛️ Texte modifié par la mairie · " : "🏛️ La mairie a publié · ") + r.m.commune, [["Mairie", r.m.commune + " (" + r.m.nom + ")"], ["Titre", r.titre], ["Voir", url.origin + "/" + r.m.ville + "/" + r.slug], ...(r.cle ? [["Retirer en un clic si besoin", url.origin + "/" + r.m.ville + "/elu-ok/" + r.cle]] : [])]));
       }
-      const page = await pageMaire(env, mm[1], envoye);
+      const page = await pageMaire(env, mm[1], envoye, url.searchParams.get("edit"));
       return new Response(page || "Lien non valable.", { status: page ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
 

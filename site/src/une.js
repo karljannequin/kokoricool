@@ -45,7 +45,7 @@ const jr = (s) => { const d = new Date(s + "T12:00:00Z"); return `${JOURS[d.getU
 const net = (t) => String(t || "").replace(/\s+/g, " ").trim();
 const coupe = (t, n) => { t = net(t); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; };
 const dateFr = (s) => { if (!s) return ""; const d = new Date(String(s).replace(" ", "T") + (String(s).length <= 10 ? "T12:00:00Z" : "Z")); return `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
-const RUB = { maires: "Les élus ont la parole", positif: "Positive attitude", actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", sport: "Sport", vie: "Vie quotidienne", bonsplans: "Bons plans", histoire: "Vous ne le saviez pas", assos: "Assos", parle: "Ça fait parler" };
+const RUB = { maires: "La mairie a la parole", positif: "Positive attitude", actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", sport: "Sport", vie: "Vie quotidienne", bonsplans: "Bons plans", histoire: "Vous ne le saviez pas", assos: "Assos", parle: "Ça fait parler" };
 const rub = (r) => RUB[r] || "L'actu";
 const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
@@ -385,22 +385,22 @@ export async function pageUne(env) {
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
 <div class="haut">${copains}
 <div class="haut-a">
-<a class="elu" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis élu(e) dans le Vendômois et je voudrais mon lien pour publier dans la Gazette vendômoise.")}" target="_blank" rel="noopener"><span class="elu-g" aria-hidden="true"><b>LA GAZETTE</b><i></i><i></i><i></i><em>🎙️</em></span><span class="elu-t"><span class="elu-p">● En direct de vos mairies</span><b>Les élus ont la parole !</b><small>Maires et élus du Vendômois : vos projets, vos fêtes, vos travaux, publiés gratuitement.</small></span><span class="elu-b">Je veux mon lien ›</span></a>
-<style>.elu{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:12px 18px 12px 12px;border-radius:16px;background:linear-gradient(100deg,#fff6e8,#fff);border:2px solid #d7141a;text-decoration:none;color:#0b1a3f;animation:eluB 2.2s ease-in-out infinite;overflow:hidden}
-@keyframes eluB{0%,100%{box-shadow:0 0 0 0 rgba(215,20,26,.0)}50%{box-shadow:0 0 0 6px rgba(215,20,26,.18)}}
-.elu-g{flex:0 0 auto;position:relative;width:86px;height:64px;background:#fffdf7;border:1px solid #d9d2c3;border-radius:3px;transform:rotate(-8deg);box-shadow:3px 4px 0 #0b1a3f;padding:6px 7px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
-.elu-g b{font:900 9px 'Playfair Display',serif;color:#0b1a3f;letter-spacing:.5px}.elu-g i{display:block;height:3px;background:#cfc8b8;border-radius:2px}.elu-g i:nth-of-type(2){width:70%}.elu-g em{position:absolute;right:-8px;bottom:-8px;font-style:normal;font-size:24px}
-.elu-t{flex:1;display:flex;flex-direction:column;min-width:0}.elu-p{color:#d7141a;font:800 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.6px;animation:eluC 1.1s steps(2) infinite}@keyframes eluC{50%{opacity:.25}}
-.elu-t b{font:900 22px/1.1 'Playfair Display',serif}.elu-t small{color:#555;font-size:13.5px;margin-top:2px}.elu-b{flex:0 0 auto;background:#d7141a;color:#fff;border-radius:99px;padding:10px 16px;font:800 14px Figtree,sans-serif}
-@media(max-width:700px){.elu{gap:12px;padding:10px 12px 10px 10px}.elu-g{width:62px;height:48px}.elu-t b{font-size:18px}.elu-t small{display:none}.elu-b{padding:8px 11px;font-size:12.5px}}
-@media(prefers-reduced-motion:reduce){.elu,.elu-p{animation:none}}</style>
+<a class="elu" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise.")}" target="_blank" rel="noopener"><svg class="elu-g" viewBox="0 0 90 70" aria-hidden="true"><path d="M44 4v14" stroke="#555" stroke-width="1.6"/><path d="M44 4h7v4.5h-7z" fill="#000091"/><path d="M51 4h7v4.5h-7z" fill="#fff" stroke="#ddd" stroke-width=".4"/><path d="M58 4h7v4.5h-7z" fill="#e1000f" class="elu-dr"/><path d="M10 34 45 16l35 18z" fill="#000091"/><rect x="14" y="34" width="62" height="28" fill="#fff" stroke="#000091" stroke-width="2"/><g fill="#000091"><rect x="20" y="39" width="5" height="18"/><rect x="31" y="39" width="5" height="18"/><rect x="54" y="39" width="5" height="18"/><rect x="65" y="39" width="5" height="18"/></g><path d="M40 62V46a5 5 0 0 1 10 0v16z" fill="#e1000f"/><rect x="8" y="62" width="74" height="5" fill="#000091"/><circle cx="45" cy="27" r="3.4" fill="#fff"/></svg><span class="elu-t"><span class="elu-p">● En direct de votre mairie</span><b>La mairie a la parole !</b><small>Mairies du Vendômois : vos actus, vos fêtes, vos travaux, publiés tout de suite et gratuitement.</small></span><span class="elu-b">Je veux mon lien ›</span></a>
+<style>.elu{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:12px 18px 12px 18px;border-radius:16px;background:#fff;border:2px solid #000091;text-decoration:none;color:#0b1a3f;animation:eluB 2.2s ease-in-out infinite;overflow:hidden;position:relative}
+.elu:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(#000091 33%,#fff 33% 66%,#e1000f 66%)}
+@keyframes eluB{0%,100%{box-shadow:0 0 0 0 rgba(0,0,145,0)}50%{box-shadow:0 0 0 6px rgba(0,0,145,.16)}}
+.elu-g{flex:0 0 auto;width:86px;height:66px}.elu-dr{transform-origin:51px 6px;animation:eluD 1.6s ease-in-out infinite}@keyframes eluD{50%{transform:skewY(6deg)}}
+.elu-t{flex:1;display:flex;flex-direction:column;min-width:0}.elu-p{color:#e1000f;font:800 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.6px;animation:eluC 1.1s steps(2) infinite}@keyframes eluC{50%{opacity:.25}}
+.elu-t b{font:900 22px/1.1 'Playfair Display',serif;color:#000091}.elu-t small{color:#555;font-size:13.5px;margin-top:2px}.elu-b{flex:0 0 auto;background:#000091;color:#fff;border-radius:99px;padding:10px 16px;font:800 14px Figtree,sans-serif}
+@media(max-width:700px){.elu{gap:12px;padding:10px 12px 10px 16px}.elu-g{width:60px;height:46px}.elu-t b{font-size:18px}.elu-t small{display:none}.elu-b{padding:8px 11px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.elu,.elu-p,.elu-dr{animation:none}}</style>
 ${promoH}<style>.prm{display:flex;align-items:center;gap:12px;background:#0b1a3f;color:#fff;border-radius:14px;padding:10px 14px;margin:14px 0 6px;overflow:hidden;text-decoration:none}.prm-b{flex:0 0 auto;background:#d7141a;border-radius:99px;padding:6px 12px;font:800 13px Figtree,sans-serif;animation:prmB 1.2s steps(1) infinite}@keyframes prmB{50%{background:#ffcf33;color:#0b1a3f}}.prm-v{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}.prm-t{display:flex;gap:36px;width:max-content;animation:prmT 28s linear infinite}.prm-v:hover .prm-t{animation-play-state:paused}@keyframes prmT{to{transform:translateX(-50%)}}.prm-t a{color:#fff;text-decoration:none;font:600 15px Figtree,sans-serif;white-space:nowrap}.prm-t a b{color:#ffcf33;margin-right:6px}.prm-v0{flex:1;font:600 15px Figtree,sans-serif}.prm-o{flex:0 0 auto;font:600 12px Figtree,sans-serif;opacity:.75}@media(max-width:640px){.prm-o{display:none}.prm-v0{font-size:13.5px}}@media(prefers-reduced-motion:reduce){.prm-b,.prm-t{animation:none}}</style>
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
 
 </div><section class="sec" id="une"><h2>À la une</h2>
 ${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
 </section></div>
-${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis élu(e) dans le Vendômois et je voudrais mon lien pour publier dans la Gazette vendômoise."))}
+${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise."))}
 <style>/* Téléphone (Karl, 04/12/2026) : les actus d'abord, un seul menu (la barre du bas) */@media(max-width:700px){.haut{display:flex;flex-direction:column}.haut>#une{order:-1}.haut-a .cats{display:none}}</style>
 <nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Agenda</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 
@@ -516,6 +516,7 @@ export async function articleUne(env, slug) {
   }
   const a = await env.DB.prepare("SELECT * FROM articles WHERE ville='vendome' AND statut='publie' AND slug = ?").bind(slug).first();
   if (!a || !positif(a)) return null;
+  if (a.rubrique === "maires") try { await env.DB.prepare("UPDATE articles SET lus = COALESCE(lus,0) + 1 WHERE id = ?").bind(a.id).run(); } catch (e) {}
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const date = `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`;
   const autres = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville='vendome' AND statut='publie' AND id != ? ORDER BY publie_le DESC LIMIT 30").bind(a.id).all()).results.filter((x) => positif({ ...x, chapo: "" })).slice(0, 4);
