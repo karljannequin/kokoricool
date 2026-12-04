@@ -45,7 +45,7 @@ import { phraseCorps } from "./phrase.js";
 import { sixCorps } from "./six.js";
 import { gabarit as agGabarit, SERVICES as AG_SERVICES, SERVICES_RETIRES as AG_RETIRES, pageAccueil as agAccueil, pageService as agService, pageAgenceVille as agVille, pageMetier as agMetier, pageBlog as agBlog, pageArticleBlog as agArticle, pageContact as agContact, plansDuSite as agPlan, robotBlog, refaireImagesBlog, pageToutesVilles as agToutes } from "./agence.js";
 import KARL from "./img/karl.webp";
-import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
+import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotPatrimoineZone, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, blocAccueilV2, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
@@ -235,6 +235,7 @@ export default {
     if (p === "/vendome/commerces") { await ensureSchema(env.DB); return new Response(await pageAnnuaire(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/associations") { await ensureSchema(env.DB); return new Response(await pageAssos(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/essai-assos") { await ensureSchema(env.DB); return new Response(await pageAssosEssai(env, !!url.searchParams.get("go")), { headers: H }); }
+    if (p === "/vendome/essai-histoire") { await ensureSchema(env.DB); const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first(); const r = {}; try { if (url.searchParams.get("go") === "zone") { const { communes20 } = await import("./rattrapage.js"); r.zone = await robotPatrimoineZone(env, v, await communes20()); } if (url.searchParams.get("go") === "article") r.article = await robotHistoire(env, v); r.stock = await env.DB.prepare("SELECT COUNT(*) n, SUM(utilise IS NULL) libres FROM patrimoine WHERE ville='vendome'").first(); } catch (x) { r.err = String(x).slice(0, 200); } return Response.json(r, { headers: { "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-rattrapage") { await ensureSchema(env.DB); let r; try { r = await robotRattrapage(env, url.searchParams.get("go") || ""); } catch (x) { r = { err: String(x).slice(0, 200) }; } return Response.json(r, { headers: { "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-mairies") {
       await ensureSchema(env.DB);

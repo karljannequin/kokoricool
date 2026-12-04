@@ -6,7 +6,7 @@
 import { robotMairies } from "./mairies.js";
 import { esc } from "./media.js";
 import { LOGO } from "./agence.js";
-import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille } from "./robots.js";
+import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille, robotPatrimoineZone, robotHistoire } from "./robots.js";
 import { moderer } from "./communaute.js";
 import { coinData, cineData } from "./coin.js";
 import { robotCommerces } from "./commerces.js";
@@ -100,6 +100,9 @@ export async function robotsKV(env) {
     try { await cineData(env); } catch (e) {}
   }
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
+  // L'histoire de chez nous : monuments des communes à 20 km (une fois par semaine), puis une histoire par jour
+  try { if (!(await cLire(env, "patzone:vendome"))) { const { communes20 } = await import("./rattrapage.js"); r.patrimoine = await robotPatrimoineZone(env, v, await communes20()); await cEcrire(env, "patzone:vendome", { n: r.patrimoine }, 24 * 7); } } catch (e) { r.patrimoine = String(e).slice(0, 80); }
+  try { r.histoire = await robotHistoire(env, v); } catch (e) { r.histoire = String(e).slice(0, 80); }
   try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
   try { r.mairies = (await robotMairies(env)).phase; } catch (e) {}
   // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)

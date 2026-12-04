@@ -264,6 +264,24 @@ export async function robotPatrimoine(env, v, f = fetch) {
   return n;
 }
 
+// Monuments historiques de toutes les communes à 20 km de Vendôme (Karl, 04/12/2026 : « l'histoire de Vendôme et des alentours »)
+export async function robotPatrimoineZone(env, v, communes, f = fetch) {
+  try { await env.DB.prepare("ALTER TABLE patrimoine ADD COLUMN commune TEXT").run(); } catch (e) {}
+  const codes = communes.map((c) => c.insee).filter(Boolean);
+  if (!codes.length) return 0;
+  const noms = Object.fromEntries(communes.map((c) => [c.insee, c.nom]));
+  const q = `SELECT ?itemLabel ?merimee ?date ?statutLabel ?article ?insee WHERE { VALUES ?insee { ${codes.map((c) => `"${c}"`).join(" ")} } ?commune wdt:P374 ?insee. ?item wdt:P131 ?commune; wdt:P380 ?merimee. OPTIONAL { ?item p:P1435 ?st. ?st ps:P1435 ?statut. OPTIONAL { ?st pq:P580 ?date. } } OPTIONAL { ?article schema:about ?item; schema:isPartOf <https://fr.wikipedia.org/> } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr". } }`;
+  const r = await f(WD, { method: "POST", headers: { accept: "application/sparql-results+json", "content-type": "application/x-www-form-urlencoded", ...UA }, body: "query=" + encodeURIComponent(q) });
+  if (!r.ok) return 0;
+  let n = 0;
+  for (const b of (await r.json()).results.bindings) {
+    const res = await env.DB.prepare("INSERT OR IGNORE INTO patrimoine (merimee, ville, nom, statut, date_protection, wiki, commune) VALUES (?,?,?,?,?,?,?)")
+      .bind(b.merimee.value, v.slug, b.itemLabel.value, b.statutLabel?.value || null, b.date ? b.date.value.slice(0, 10) : "", b.article?.value || null, noms[b.insee.value] || null).run();
+    if (res.meta && res.meta.changes) n++;
+  }
+  return n;
+}
+
 async function introWiki(url, f) {
   if (!url) return "";
   try {
@@ -280,13 +298,14 @@ export async function robotHistoire(env, v, f = fetch) {
   const anniversaire = !!m;
   if (!m) {
     if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND origine = 'robot:histoire' AND cree_le > datetime('now', '-20 hours')").bind(v.slug).first()) return 0;
-    m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL ORDER BY (wiki IS NULL), date_protection LIMIT 1").bind(v.slug).first();
+    m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL ORDER BY (wiki IS NULL), RANDOM() LIMIT 1").bind(v.slug).first();
   }
   if (!m) return 0;
   const ans = m.date_protection ? new Date().getUTCFullYear() - Number(m.date_protection.slice(0, 4)) : null;
   const dateFr = m.date_protection ? new Date(m.date_protection + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
   const intro = await introWiki(m.wiki, f);
-  const brut = `Rubrique : Secrets d'ici (histoire et patrimoine de ${v.nom}). Ton bienveillant, curieux, une pointe d'humour, jamais moqueur.
+  const lieu = m.commune || v.nom;
+  const brut = `Rubrique : L'histoire de chez nous (histoire et patrimoine de ${lieu}${m.commune && m.commune !== v.nom ? `, près de ${v.nom}` : ""}). Écris un vrai article d'histoire de 300 à 500 mots, avec intertitres, qui raconte le lieu, son époque et ce qu'on peut y voir aujourd'hui. Ton bienveillant, curieux, une pointe d'humour, jamais moqueur. Le titre et le texte citent le nom de la commune (${lieu}). N'ajoute AUCUN fait, date ou chiffre absent des éléments ci-dessous.
 ${anniversaire ? `ANGLE : « Il y a ${ans} ans, jour pour jour » : le ${dateFr}, ce monument a été protégé.` : "ANGLE : faire découvrir ce lieu aux habitants qui passent devant sans le voir."}
 Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.
 Éléments d'encyclopédie (à réécrire, ne jamais recopier) : ${intro || "aucun"}`;
