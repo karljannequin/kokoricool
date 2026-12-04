@@ -253,11 +253,12 @@ function bonheurs(auj, m, nbWe, nbOuv, carb) {
   // 4. Les sorties du week-end (agenda réel)
   if (nbWe > 0) c.push(["🎈", `${nbWe} sortie${nbWe > 1 ? "s" : ""} ce week-end`, "À Vendôme et autour. Pas d'excuse pour s'ennuyer !", "bleu", "#agenda"]);
   // 5. Les nouvelles entreprises (registre officiel)
-  if (nbOuv > 0) c.push(["🏪", `${nbOuv} nouvelle${nbOuv > 1 ? "s" : ""} entreprise${nbOuv > 1 ? "s" : ""} ce mois-ci`, "À Vendôme. Bienvenue à elles !", "rose", "#commercants"]);
+  // (nouvelles entreprises : seulement dans leur rubrique Commerçants, Karl 04/12/2026)
   // 6. Le plein le moins cher (prix officiels des carburants, 15 km autour)
   const cb = carb && (carb.gazole || carb.e10);
-  if (cb) { const l = []; if (carb.gazole) l.push(`Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} €`); if (carb.e10) l.push(`SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} €`); const vl = (cb.ville || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase()); c.push(["⛽", "Le plein le moins cher", `${l.join(" · ")}${vl ? ` · ${vl}` : ""}`, "creme", "#pratique"]); }
-  return `<section class="pb" aria-label="Les petits bonheurs du jour"><h2 class="pb-h">Les petits bonheurs du jour</h2><div class="pb-r">${c.map(([e, b, s, k, h]) => `<${h ? `a href="${h}"` : "div"} class="pb-c pb-${k}"><span class="pb-e">${e}</span><b>${esc(b)}</b><span>${esc(s)}</span></${h ? "a" : "div"}>`).join("")}</div></section>`;
+  if (cb) { const l = []; if (carb.gazole) l.push(`Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} €`); if (carb.e10) l.push(`SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} €`); const vl = (cb.ville || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase()); c.unshift(["⛽", "Le plein le moins cher", `${l.join(" · ")}${vl ? ` · ${vl}` : ""}`, "creme", "#pratique"]); }
+  // Karl, 04/12/2026 : plus de bloc à part, ces cartes vont entre les actus de la une (le plein en premier)
+  return c;
 }
 
 export async function pageUne(env) {
@@ -339,9 +340,14 @@ export async function pageUne(env) {
   const jourN = Math.floor(Date.now() / 864e5);
   const BM_C = ["#fff4d6", "#e6f4ea", "#e8f0fe", "#fde8ec", "#efe8fd"];
   const carteBonMot = ([e, t, x, sn, su], i) => `<aside class="uc bm" style="background:${BM_C[i % BM_C.length]}"><span class="bm-e">${e}</span><span class="uc-k">${esc(t)}</span><p class="bm-x">${esc(x)}</p><span class="bm-s">Source : ${esc(sn)}</span></aside>`;
+  const BH_C = { jaune: "#fff6d6", vert: "#e6f6ea", rouge: "#fde8e8", bleu: "#e7eefc", rose: "#fbe9f3", creme: "#f6f1e7" };
+  const carteBh = ([e, b, x, k, h]) => `<${h ? `a href="${h}"` : "aside"} class="uc bm bh" style="background:${BH_C[k] || "#f6f1e7"}"><span class="bm-e">${e}</span><span class="uc-k">${esc(b)}</span><p class="bm-x">${esc(x)}</p></${h ? "a" : "aside"}>`;
+  const bhC = bonheurs(auj, m, we.length, 0, carb);
+  // entre les actus : d'abord les petits bonheurs du jour, puis les « Le saviez-vous ? »
+  const intercale = (n) => n < bhC.length ? carteBh(bhC[n]) : carteBonMot(bonMot(jourN, n - bhC.length), n - bhC.length);
   const kDe = (a) => a.rubrique === "actu" || !RUB[a.rubrique] ? "L'actu" : rub(a.rubrique);
   const uneS = une
-    ? `<div class="sl sl-un">${arts.map((a, i) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`) + (i % 3 === 2 && i < arts.length - 1 ? carteBonMot(bonMot(jourN, (i - 2) / 3), (i - 2) / 3) : "")).join("")}</div>`
+    ? `<div class="sl sl-un">${(bhC[0] && bhC[0][0] === "⛽" ? carteBh(bhC.shift(), 0) : "") + arts.map((a, i) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`) + (i % 2 === 1 && i < arts.length - 1 ? intercale((i - 1) / 2) : "")).join("")}</div>`
     : carteUne(uneL, uneImg, uneK, uneT, uneP, BASE);
   return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
@@ -362,7 +368,7 @@ export async function pageUne(env) {
 @media(prefers-reduced-motion:reduce){.elu,.elu-p{animation:none}}</style>
 ${promoH}<style>.prm{display:flex;align-items:center;gap:12px;background:#0b1a3f;color:#fff;border-radius:14px;padding:10px 14px;margin:14px 0 6px;overflow:hidden;text-decoration:none}.prm-b{flex:0 0 auto;background:#d7141a;border-radius:99px;padding:6px 12px;font:800 13px Figtree,sans-serif;animation:prmB 1.2s steps(1) infinite}@keyframes prmB{50%{background:#ffcf33;color:#0b1a3f}}.prm-v{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}.prm-t{display:flex;gap:36px;width:max-content;animation:prmT 28s linear infinite}.prm-v:hover .prm-t{animation-play-state:paused}@keyframes prmT{to{transform:translateX(-50%)}}.prm-t a{color:#fff;text-decoration:none;font:600 15px Figtree,sans-serif;white-space:nowrap}.prm-t a b{color:#ffcf33;margin-right:6px}.prm-v0{flex:1;font:600 15px Figtree,sans-serif}.prm-o{flex:0 0 auto;font:600 12px Figtree,sans-serif;opacity:.75}@media(max-width:640px){.prm-o{display:none}.prm-v0{font-size:13.5px}}@media(prefers-reduced-motion:reduce){.prm-b,.prm-t{animation:none}}</style>
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
-${bonheurs(auj, m, we.length, ouv.filter((e) => (e.date_annonce || "") >= iso(new Date(auj.getTime() - 30 * 864e5))).length, carb)}
+
 </div><section class="sec" id="une"><h2>À la une</h2>
 ${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
 </section></div>
@@ -401,7 +407,7 @@ ${await histoireH(env)}
 .sl>.ar{flex-basis:calc((100% - 32px)/3)}.sl-ag>*{flex-basis:calc((100% - 32px)/3)}.sl-ag .ag-j{margin-top:0}.sl-ag .ev:last-child,.sl>.ar{border-bottom:1.5px solid #dde1ea}
 .sl-vt>.vt{border:2px dashed #c9c9c2!important}.sl-vt>.vt.cm{border:1.5px solid #dde1ea!important;text-align:left;justify-content:flex-start}.vt.cm img{width:100%;height:110px;object-fit:cover;border-radius:10px}.vt.cm b{text-transform:none}.prop{margin:12px 0 0}.prop a{display:inline-block;border:1.5px solid var(--noir);border-radius:99px;padding:9px 16px;font:700 14.5px Figtree}.prop a:hover{background:var(--noir);color:#fff}.mien{display:block;margin-top:6px;font:700 13px Figtree;color:var(--rouge)}.sl-h{font-size:15px;margin-top:18px!important}
 .slw{position:relative}@media(min-width:821px){.sec:has(>.slw:nth-child(2)) h2{padding-right:100px}}.slb{position:absolute;top:-46px;width:38px;height:38px;border-radius:50%;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 20px Figtree;cursor:pointer;display:flex;align-items:center;justify-content:center}.slb:hover{background:#0b1a3f;color:#fff}.slb.p{right:46px}.slb.n{right:0}
-.sl.sl-un>.uc.bm{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 28px!important;border-radius:16px;border:0}.bm-e{font-size:46px;line-height:1}.bm .uc-k{color:#0b1a3f}.bm-x{font:700 clamp(18px,1.7vw,22px)/1.35 "Roboto Condensed",sans-serif;color:#0b1a3f;margin:0}.bm-s{font-size:12.5px;color:#5a6478}.sl.sl-un>.uc{flex-basis:calc((100% - 16px)/2);margin:0;padding:10px!important;grid-template-columns:40% 1fr;gap:16px}.sl-un .uc h3{font-size:clamp(19px,1.8vw,23px)}
+.sl.sl-un>.uc.bm{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 28px!important;border-radius:16px;border:0}.bm-e{font-size:46px;line-height:1}.bm .uc-k{color:#0b1a3f}.bm-x{font:700 clamp(18px,1.7vw,22px)/1.35 "Roboto Condensed",sans-serif;color:#0b1a3f;margin:0}.bm-s{font-size:12.5px;color:#5a6478}a.bh{text-decoration:none;color:inherit}.bh .uc-k{font-size:15px}.sl.sl-un>.uc{flex-basis:calc((100% - 16px)/2);margin:0;padding:10px!important;grid-template-columns:40% 1fr;gap:16px}.sl-un .uc h3{font-size:clamp(19px,1.8vw,23px)}
 @media(max-width:820px){.sl>*,.sl>.ar,.sl-ag>*{flex-basis:78%}.sl.sl-un>.uc{flex-basis:86%;grid-template-columns:1fr;gap:8px}.sl-un .uc-i{aspect-ratio:2.2/1}.sl-vt>*,.sl-pr>*{flex-basis:44%}.slb{display:none}.sl{margin-right:-14px;padding-right:14px}}</style>
 <script>document.querySelectorAll(".sec .sl").forEach(function(l){if(l.children.length<2)return;var w=document.createElement("div");w.className="slw";l.parentNode.insertBefore(w,l);w.appendChild(l);[["p","‹",-1],["n","›",1]].forEach(function(b){var x=document.createElement("button");x.type="button";x.className="slb "+b[0];x.textContent=b[1];x.setAttribute("aria-label",b[2]<0?"Précédent":"Suivant");x.onclick=function(){l.scrollBy({left:b[2]*l.clientWidth*.9})};w.appendChild(x)})});</script>
 <style>
