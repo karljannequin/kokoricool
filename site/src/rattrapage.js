@@ -45,8 +45,12 @@ export async function robotRattrapage(env, quoi) {
     const apres = (await env.DB.prepare("SELECT COUNT(*) n FROM veille WHERE ville = 'vendome'").first()).n;
     return { tranche: e.k, nouvelles: apres - avant, total: apres };
   }
+  if (quoi === "rouvrir") { // infos écartées par l'ancien tri « 100 % positif » : on les remet en file (Karl, 04/12/2026 : toute l'actu)
+    const r = await env.DB.prepare("UPDATE veille SET statut = 'nouveau' WHERE ville = 'vendome' AND local = 1 AND statut = 'traite' AND COALESCE(date, cree_le) > datetime('now','-16 days') AND lien NOT IN (SELECT source_url FROM articles WHERE ville = 'vendome' AND source_url IS NOT NULL)").run();
+    return { rouvertes: r.meta.changes };
+  }
   if (quoi === "articles") {
-    const n = await robotArticlesVeille(env, v, moderer, 3, true);
+    const n = await robotArticlesVeille(env, v, moderer, 5, true);
     const reste = (await env.DB.prepare("SELECT COUNT(*) n FROM veille WHERE ville = 'vendome' AND local = 1 AND statut = 'nouveau' AND COALESCE(date, cree_le) > datetime('now','-16 days')").first()).n;
     return { articles: n, reste };
   }
