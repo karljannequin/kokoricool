@@ -13,8 +13,8 @@ async function copainsH(env, base) {
   try { r = (await env.DB.prepare("SELECT * FROM partenaires WHERE ville = 'vendome' AND actif = 1 AND (jusqu_au IS NULL OR jusqu_au >= date('now')) ORDER BY ordre, id LIMIT 8").all()).results; } catch (e) {}
   const libres = Math.max(r.length < 4 ? 4 - r.length : 1, 0);
   const wa = "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je voudrais mon commerce dans les copains commerçants de la Gazette vendômoise.");
-  const carte = (x, i) => `<a class="cp" style="--d:${(i * 0.45).toFixed(2)}s" href="${esc(x.url || "#")}"${x.url ? ' target="_blank" rel="noopener sponsored"' : ""}><span class="cp-i">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : `<b>${esc(x.emoji || "🏪")}</b>`}</span><span class="cp-t"><b>${esc(x.nom)}</b><small>${esc(x.activite || "")}</small></span><span class="cp-g">J'y vais ›</span></a>`;
-  const vides = Array.from({ length: libres }, (_, k) => `<a class="cp cp0" style="--d:${((r.length + k) * 0.45).toFixed(2)}s" href="${wa}" target="_blank" rel="noopener"><span class="cp-i"><b>✨</b></span><span class="cp-t"><b>Votre commerce ici</b><small>Rejoignez les copains</small></span><span class="cp-g">Je veux ma place ›</span></a>`).join("");
+  const carte = (x, i) => `<a class="cp" style="--d:${(i * 0.45).toFixed(2)}s" href="${esc(x.url || "#")}"${x.url ? ' target="_blank" rel="noopener sponsored"' : ""}><span class="cp-i">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : `<b>${esc(x.emoji || "🏪")}</b>`}</span><span class="cp-t"><b>${esc(x.nom)}</b><small>${esc(x.activite || "")}</small><span class="cp-g">J'y vais ›</span></span></a>`;
+  const vides = Array.from({ length: libres }, (_, k) => `<a class="cp cp0" style="--d:${((r.length + k) * 0.45).toFixed(2)}s" href="${wa}" target="_blank" rel="noopener"><span class="cp-i"><b>✨</b></span><span class="cp-t"><b>Votre commerce ici</b><small>Rejoignez les copains</small><span class="cp-g">Je veux ma place ›</span></span></a>`).join("");
   return `<section class="cps" aria-label="Ils soutiennent votre Gazette"><p class="cps-h"><b>🤝 Ils soutiennent votre Gazette, merci à eux !</b><span>Partenaires</span></p><div class="cps-l">${r.map(carte).join("")}${vides}</div></section>
 <style>.cps{margin:14px 0 8px}.cps-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}.cps-h b{font:900 20px 'Playfair Display',serif;color:#0b1a3f}.cps-h span{font:700 12px Figtree,sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.05em}
 .cps-l{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -23,8 +23,8 @@ async function copainsH(env, base) {
 .cp::after{content:"";position:absolute;inset:1px;border-radius:15px;background:#fff;z-index:-1}
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes cpT{to{--a:360deg}}@keyframes cpB{0%,100%{opacity:1;filter:drop-shadow(0 0 6px rgba(215,20,26,.55))}50%{opacity:.35;filter:none}}
 .cp-i{flex:0 0 52px;height:52px;border-radius:12px;background:#fff4e6;display:grid;place-items:center;overflow:hidden}.cp-i img{width:100%;height:100%;object-fit:cover}.cp-i b{font-size:28px}
-.cp-t{flex:1;min-width:0;display:flex;flex-direction:column}.cp-t b{font:800 16px/1.2 'Roboto Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cp-t small{color:#64748b;font-size:12.5px}
-.cp-g{font:800 12.5px Figtree,sans-serif;color:#d7141a;white-space:nowrap}.cp0 .cp-i{background:#f1f5f9}.cp0 .cp-t b{color:#475569}
+.cp-t{flex:1;min-width:0;display:flex;flex-direction:column}.cp-t b{font:800 16px/1.2 'Roboto Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cp-t small{color:#64748b;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-g{font:800 12.5px Figtree,sans-serif;color:#d7141a;white-space:nowrap;margin-top:3px}.cp0 .cp-i{background:#f1f5f9}.cp0 .cp-t b{color:#475569}
 @media(max-width:1000px){.cps-l{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.cps-l{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:4px 2px 8px;scrollbar-width:none}.cp{flex:0 0 78%;scroll-snap-align:start}.cps-h b{font-size:18px}.haut>.cps{order:-2}}
 @media(prefers-reduced-motion:reduce){.cp::before{animation:none}}</style>`;
@@ -57,7 +57,7 @@ const sansA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g
 const aZone = (v) => { const noms = ["vendome", "vendomois", ...String(v?.alentours || "").split(",").map((x) => sansA(x.trim())).filter((x) => x.length > 2)]; const re = new RegExp("\\b(" + noms.map((x) => x.replace(/[^a-z0-9]+/g, ".?")).join("|") + ")\\b"); return (a) => re.test(sansA(a.titre + " " + (a.chapo || "") + " " + String(a.texte || "").slice(0, 2500))); };
 const unique = () => { const vus = []; return (a) => { const m = new Set(sansA(a.titre).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["vendome", "pour", "dans", "avec", "cest", "quoi", "sont"].includes(x))); if (vus.some((v) => [...m].filter((x) => v.has(x)).length >= Math.min(3, Math.max(2, m.size - 1)))) return false; vus.push(m); return true; }; };
 // Articles retirés à la main (faits non vérifiés)
-const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition", "le-pouvoir-d-achat-en-france-une-histoire-de-transferts"]);
+const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition", "le-pouvoir-d-achat-en-france-une-histoire-de-transferts", "loir-et-cher-ca-bouge-contre-la-vie-chere"]);
 const positif = (a) => !RETIRES.has(a.slug) && positif0(a) && !/domino/i.test((a.titre || "") + " " + (a.chapo || "")) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
 
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde
