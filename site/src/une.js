@@ -3,6 +3,7 @@
 import { LOGO } from "./agence.js";
 import { meteo, METEO, CLINS, cLire } from "./kv.js";
 import { corpsArticle } from "./media.js";
+import { exclureVille } from "./robots.js";
 import { coinData, coinHtml, COIN_CSS } from "./coin.js";
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
@@ -16,13 +17,15 @@ const RUB = { actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", spo
 const rub = (r) => RUB[r] || "L'actu";
 const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
-const positif = (a) => !/gr[èe]ve|col[èe]re|accident|bless|d[ée]c[èe]s|mort|rappel|incendie|vol |cambriol|agress|tribunal|condamn|liquidation|fermeture|licenci|plainte|enqu[êe]te|drame|danger|risque|alerte|pol[ée]mique/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
+const positif0 = (a) => !/gr[èe]ve|col[èe]re|accident|bless|d[ée]c[èe]s|mort|rappel|incendie|vol |cambriol|agress|tribunal|condamn|liquidation|fermeture|licenci|plainte|enqu[êe]te|drame|danger|risque|alerte|pol[ée]mique/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
+const HOMO = exclureVille({ slug: "vendome" });
+const positif = (a) => positif0(a) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
 
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde
 const MOTS = ["LOIRE", "PLACE", "FLEUR", "VIGNE", "POMME", "POIRE", "CREPE", "TARTE", "PECHE", "ROCHE", "VELOS", "PARCS", "RIVES", "FETES", "MUSEE", "ECOLE", "MAIRE", "PONTS", "BALLE", "CLAIR", "DANSE", "FARCE", "GALET", "HERBE", "LIVRE", "NOCES", "PIANO", "QUAIS", "RADIS", "SABLE", "USINE", "VALSE", "BOULE", "CIDRE", "PAINS", "BARGE", "CANNE", "PRUNE", "TERRE", "VERRE"];
 
 const CSS = `.pb{margin:18px 0 6px}.pb-h{font:800 22px 'Playfair Display',serif;color:#0b1a3f;margin:0 0 10px}
-.pb-r{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(min-width:1100px){.pb-r{grid-template-columns:repeat(5,1fr)}}
+.pb-r{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(min-width:1100px){.pb-r{grid-template-columns:repeat(6,1fr)}}
 .pb-c{display:flex;flex-direction:column;gap:4px;border-radius:16px;padding:14px 14px 13px;color:#0b1a3f;text-decoration:none;transition:transform .2s}
 a.pb-c:hover{transform:translateY(-3px)}
 .pb-e{font-size:26px;line-height:1;margin-bottom:4px;display:inline-block;animation:pbS 4s ease-in-out infinite}
@@ -120,7 +123,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 .tab{display:none}
 @media (max-width:820px){.pg{padding:10px 14px 90px}.gh-o{font-size:14px}.gh-o .lk{font-size:22px}.gh-t{padding:0 44px;font-size:6vw;white-space:nowrap;text-align:center}
 .cats{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px 6px}.cats::-webkit-scrollbar{display:none}.ct{flex:0 0 30%;font-size:14px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;scroll-snap-align:start}
-.jb{flex-direction:column-reverse;min-height:0}.jb-i{width:100%;max-width:none;height:170px}.jb-i:before{background:linear-gradient(0deg,#13214a 0,rgba(19,33,74,0) 45%)}.jb-t{padding:4px 18px 20px}.jb-go{font-size:16px}
+.jb{flex-direction:column-reverse;min-height:0}.jb-i{width:100%;max-width:none;height:130px}.jb-i:before{background:linear-gradient(0deg,#13214a 0,rgba(19,33,74,0) 45%)}.jb-t{padding:4px 18px 20px}.jb-go{font-size:16px}
 .uc{grid-template-columns:44% 1fr;gap:12px;padding:8px}.uc p{font-size:14.5px;-webkit-line-clamp:2}.uc h3{font-size:19px}.ub{font-size:14px;padding:6px 10px}.uc-k{font-size:11.5px}
 .um{gap:12px;padding:10px 12px}.um img{width:96px;height:64px;padding-right:12px}
 .tab{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1.5px solid #dde1ea;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
@@ -176,7 +179,7 @@ const BAN_CSS = `.ban{display:flex;align-items:center;gap:22px;background:#01183
 // Les petits bonheurs du jour : que du vrai (météo, calendrier, agenda, registre officiel) + un mot doux
 const FETES = [["01-06", "l'Épiphanie", "👑", "La galette, c'est pour bientôt"], ["02-02", "la Chandeleur", "🥞", "Sortez la poêle à crêpes"], ["02-14", "la Saint-Valentin", "❤️", "Pensez à votre chéri(e)"], ["05-01", "le 1er mai", "🌼", "Le muguet arrive"], ["06-21", "la Fête de la musique", "🎶", "Accordez vos guitares"], ["07-14", "le 14 juillet", "🎆", "Feux d'artifice en vue"], ["10-31", "Halloween", "🎃", "Préparez les bonbons"], ["12-25", "Noël", "🎄", "Les lutins s'activent"], ["12-31", "le Réveillon", "🥂", "Mettez les bulles au frais"]];
 function paques(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), j = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, j); }
-function bonheurs(auj, m, nbWe, nbOuv) {
+function bonheurs(auj, m, nbWe, nbOuv, carb) {
   const A = auj.toISOString().slice(0, 10), y = auj.getUTCFullYear(), dj = auj.getUTCDay(), c = [];
   const hm = (s) => s ? s.replace(":", " h ").replace(/^0/, "") : "";
   // 1. Le soleil
@@ -201,7 +204,9 @@ function bonheurs(auj, m, nbWe, nbOuv) {
   if (nbWe > 0) c.push(["🎈", `${nbWe} sortie${nbWe > 1 ? "s" : ""} ce week-end`, "À Vendôme et autour. Pas d'excuse pour s'ennuyer !", "bleu", "#agenda"]);
   // 5. Les nouvelles entreprises (registre officiel)
   if (nbOuv > 0) c.push(["🏪", `${nbOuv} nouvelle${nbOuv > 1 ? "s" : ""} entreprise${nbOuv > 1 ? "s" : ""} ce mois-ci`, "À Vendôme. Bienvenue à elles !", "rose", "#commercants"]);
-  // 6. Le mot doux du jour
+  // 6. Le plein le moins cher (prix officiels des carburants, 15 km autour)
+  const cb = carb && (carb.gazole || carb.e10);
+  if (cb) { const l = []; if (carb.gazole) l.push(`Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} €`); if (carb.e10) l.push(`SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} €`); const vl = (cb.ville || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase()); c.push(["⛽", "Le plein le moins cher", `${l.join(" · ")}${vl ? ` · ${vl}` : ""}`, "creme", "#pratique"]); }
   return `<section class="pb" aria-label="Les petits bonheurs du jour"><h2 class="pb-h">Les petits bonheurs du jour</h2><div class="pb-r">${c.map(([e, b, s, k, h]) => `<${h ? `a href="${h}"` : "div"} class="pb-c pb-${k}"><span class="pb-e">${e}</span><b>${esc(b)}</b><span>${esc(s)}</span></${h ? "a" : "div"}>`).join("")}</div></section>`;
 }
 
@@ -210,6 +215,7 @@ export async function pageUne(env) {
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const auj = new Date(Date.UTC(p.getFullYear(), p.getMonth(), p.getDate()));
   const dj = auj.getUTCDay();
+  const carb = await cLire(env, "carb:vendome").catch(() => null);
   const sam = new Date(auj.getTime() + ((6 - dj + 7) % 7 - (dj === 0 ? 7 : 0)) * 864e5);
   const S = iso(sam), D = iso(new Date(sam.getTime() + 864e5)), A = iso(auj), dans14 = iso(new Date(auj.getTime() + 14 * 864e5));
   let evs = [], ouv = [], arts = [], assos = [];
@@ -260,8 +266,8 @@ export async function pageUne(env) {
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
-<a class="jb" href="${BASE}/jeu"><span class="jb-t"><span class="jb-k">🎁 Le jeu du jour</span><b>Des cadeaux à gagner chaque jour !</b><span class="jb-p">Cadeaux et coupons de réduction chez vos commerçants du Vendômois et des alentours.</span><span class="jb-go">Je tente ma chance ›</span><span class="jb-s">Premiers lots très bientôt</span></span><span class="jb-i"><img src="/visuel/photo/gz-roue.webp?v=1" alt="La roue des cadeaux"></span></a>
-${bonheurs(auj, m, we.length, ouv.filter((e) => (e.date_annonce || "") >= iso(new Date(auj.getTime() - 30 * 864e5))).length)}
+<a class="jb" href="${BASE}/jeu"><span class="jb-t"><span class="jb-k">🎁 Le jeu du jour</span><b>Des cadeaux à gagner chaque&nbsp;jour&nbsp;!</b><span class="jb-p">Cadeaux et coupons de réduction chez vos commerçants du Vendômois et des alentours.</span><span class="jb-go">Je tente ma chance ›</span><span class="jb-s">Premiers lots très bientôt</span></span><span class="jb-i"><img src="/visuel/photo/gz-roue.webp?v=1" alt="La roue des cadeaux"></span></a>
+${bonheurs(auj, m, we.length, ouv.filter((e) => (e.date_annonce || "") >= iso(new Date(auj.getTime() - 30 * 864e5))).length, carb)}
 <section class="sec" id="une"><h2>À la une</h2>
 <article class="uc"><a class="uc-i o" href="${uneL}"><img src="/visuel/photo/gz-${uneImg}.webp" alt=""></a><div><span class="uc-k">${esc(uneK)}</span><h3>${uneT}</h3><p>${esc(uneP)}</p><div class="uc-b"><a class="ub" href="${uneL}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${une ? `${BASE}/${esc(une.slug)}` : BASE}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>
 <article class="uc"><a class="uc-i" href="/contact"><img src="/visuel/photo/gz-vitrine.webp" alt="Exemple de vitrine"></a><div><span class="uc-k">Vitrine partenaire · exemple</span><h3><a href="/contact">Votre commerce ici</a></h3><p>Votre vitrine dans la gazette, vue chaque jour par les Vendômois. Photo, horaires, itinéraire.</p><div class="uc-b"><a class="ub r" href="/contact">Réserver ma vitrine ›</a></div></div></article>
@@ -301,7 +307,7 @@ export async function articleUne(env, slug) {
     return tete("Le jeu du jour · La Gazette vendômoise", "Le mot vendômois : un mot de 5 lettres à trouver chaque jour, gratuitement.") + ENTETE + `<div style="margin:22px 0 30px">${jeuH()}</div>` + PIED(d0) + `</body></html>`;
   }
   const a = await env.DB.prepare("SELECT * FROM articles WHERE ville='vendome' AND statut='publie' AND slug = ?").bind(slug).first();
-  if (!a) return null;
+  if (!a || (HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "")))) return null;
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const date = `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`;
   const autres = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville='vendome' AND statut='publie' AND id != ? ORDER BY publie_le DESC LIMIT 4").bind(a.id).all()).results;

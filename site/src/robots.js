@@ -42,6 +42,9 @@ async function dejaVu(env, cle) {
 // Robot des fils : chaque nouvel article d'une source officielle devient un brouillon rédigé par l'IA (ton Kokoricool)
 // Veille des confrères (France 3…) : uniquement les TITRES, pour savoir de quoi on parle. Jamais publiés, jamais recopiés :
 // le back-office les montre avec la consigne « aller à la source officielle ».
+// Homonymes à écarter : réglage « exclure » de la ville dans la base ; à défaut, liste connue (la place Vendôme de Paris = Ritz, joailliers, ministère de la Justice)
+const HOMONYMES = { vendome: "place vend[oô]me|choose vend[oô]me|\\britz\\b|joaill|chancellerie|garde des sceaux|minist[eè]re de la justice|ministre de la justice|darmanin|haute couture|paris 1er|1er arrondissement" };
+export function exclureVille(v) { const x = (v && (v.exclure || HOMONYMES[v.slug])) || ""; return x ? new RegExp(x, "i") : null; }
 export async function robotVeille(env, v, f = fetch, forceTranche = null) {
   const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'veille'").bind(v.slug).all()).results;
   const nomV = v.nom_officiel || v.nom;
@@ -62,12 +65,15 @@ export async function robotVeille(env, v, f = fetch, forceTranche = null) {
   const villeSeule = new RegExp("\\b" + motif(nomV) + "\\b", "i");
   const secteur = new RegExp(String(v.secteur || "(?!)"), "i");
   const local = new RegExp([nomV, ...String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean)].map((x) => "\\b" + motif(x) + "\\b").join("|"), "i");
+  // Homonymes à écarter (réglage « exclure » de la ville, ex. Vendôme : la place Vendôme de Paris, le ministère de la Justice)
+  const exclu = exclureVille(v);
   for (const s of sources) {
     try {
       const r = await f(s.url, { headers: UA }); if (!r.ok) { console.log("veille " + s.nom + " : HTTP " + r.status); continue; }
       const items = lireFil(await r.text()); console.log("veille " + s.nom + " : " + items.length + " titres");
       for (const it of items.slice(0, 40)) {
         if (ailleurs.test(it.titre)) continue;
+        if (exclu && exclu.test(it.titre + " " + (it.texte || ""))) continue;
         if (it.date && Date.now() - it.date.getTime() > 21 * 864e5) continue;
         const estBing = s.url.includes("bing.com/news");
         if (estBing) { try { const u = new URL(it.lien).searchParams.get("url"); if (u) it.lien = u; } catch (e) {} }
@@ -543,6 +549,7 @@ export async function robotArticlesVeille(env, v, moderer, max = 4) {
   for (const it of items) {
     const st = await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ? AND statut = 'nouveau'").bind(it.id).run();
     if (!st.meta || !st.meta.changes) continue; // déjà pris par un article qui croise plusieurs sources
+    if (exclureVille(v) && exclureVille(v).test(it.titre + " " + (it.resume || ""))) continue; // homonyme (ex. place Vendôme à Paris)
     if (/avis d'obs|décès|nécrolog|résultats? (des |du )?(élection|municipales|législatives|1er tour|second tour)|en direct|live/i.test(it.titre) || /\/resultats\/|\/elections\/resultats/i.test(it.lien) || !it.date) continue;
     // Le même sujet vu par d'autres médias : on croise toutes les sources pour un article plus complet
     const mt = [...motsT(it.titre)].filter((x) => !nomsVille.has(x));
