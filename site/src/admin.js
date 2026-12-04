@@ -133,6 +133,41 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   }
 
 
+  // ===== La Gazette vendômoise : listes pour Karl (commerçants, assos, marcheurs, propositions, archives) =====
+  if (p === "/admin/gazette") {
+    const t = url.searchParams.get("t") || "commercants";
+    const q = async (sql) => { try { return (await env.DB.prepare(sql).all()).results; } catch (e) { return []; } };
+    const tab = (k, l) => `<a class="btn ${t === k ? "rouge" : "clair"}" href="/admin/gazette?t=${k}">${l}</a>`;
+    const T = (cols, rows) => rows.length ? `<table><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((v) => `<td>${v ?? ""}</td>`).join("")}</tr>`).join("")}</table>` : `<p class="note">Rien pour l'instant.</p>`;
+    const e = (v) => escM(v ?? "");
+    const lienF = (j) => `<input readonly value="${url.origin}/vendome/ma-fiche/${e(j)}" onclick="this.select()" style="width:100%">`;
+    let c = "";
+    if (t === "commercants") {
+      const f = await q("SELECT f.*, COALESCE(c.osm_nom, c.fcv_nom, c.enseigne, c.nom) n FROM fiches f LEFT JOIN commerces c ON c.siret = f.siret WHERE f.masque = 0 ORDER BY f.maj DESC");
+      const tous = await q("SELECT COALESCE(NULLIF(osm_nom,''), NULLIF(fcv_nom,''), NULLIF(enseigne,''), nom) n, activite, rue, tel, site, (logo IS NOT NULL) lg FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR (COALESCE(enseigne,'') <> '' AND lat IS NOT NULL) OR siret LIKE 'prop:%') ORDER BY n");
+      c = `<div class="carte"><h2>Fiches tenues par leur commerçant (${f.length})</h2>${T(["Commerce", "Gérant", "Contact", "Promo", "Commande", "Photos", "Son lien privé"], f.map((x) => [`<b>${e(x.n || x.siret)}</b>`, e(x.nom), `${e(x.tel)}<br>${e(x.email)}`, x.promo ? `${e(x.promo)}<br><span class="note">jusqu'au ${e(x.promo_fin || "—")}</span>` : "", e(x.commande), String((JSON.parse(x.photos || "[]")).length), lienF(x.jeton)]))}</div>
+<div class="carte"><h2>Tous les commerces publiés (${tous.length})</h2>${T(["Nom", "Activité", "Rue", "Téléphone", "Logo"], tous.map((x) => [e(x.n), e(x.activite), e(x.rue), e(x.tel), x.lg ? "✓" : ""]))}</div>`;
+    } else if (t === "assos") {
+      const a = await q("SELECT titre, domaine, creation, derniere, site, (logo IS NOT NULL) lg FROM assos WHERE ville = 'vendome' AND (derniere >= date('now','-10 years') OR site IS NOT NULL) ORDER BY titre");
+      c = `<div class="carte"><h2>Associations actives (${a.length})</h2>${T(["Nom", "Domaine", "Créée", "Dernière déclaration", "Site", "Logo"], a.map((x) => [`<b>${e(x.titre)}</b>`, e(x.domaine), e((x.creation || "").slice(0, 4)), e(x.derniere), x.site ? `<a href="${e(x.site)}" target="_blank" rel="noopener">site</a>` : "", x.lg ? "✓" : ""]))}</div>`;
+    } else if (t === "marcheurs") {
+      const ab = await q("SELECT prenom, email, actif, cree_le FROM marcheurs ORDER BY cree_le DESC");
+      const ms = await q("SELECT m.*, (SELECT group_concat(prenom || ' (' || email || ')', ', ') FROM marche_inscrits i WHERE i.marche_id = m.id) ins FROM marches m ORDER BY m.quand DESC LIMIT 100");
+      c = `<div class="carte"><h2>Les marches proposées (${ms.length})</h2>${T(["Quand", "Où", "Par", "Statut", "Partants"], ms.map((x) => [e(x.quand.replace("T", " à ")), `${e(x.lieu)}${x.parcours ? `<br><span class="note">${e(x.parcours)}</span>` : ""}`, `${e(x.prenom)}<br><span class="note">${e(x.email)}</span>`, x.statut === "publie" ? "En ligne" : "Pas confirmée", e(x.ins)]))}</div>
+<div class="carte"><h2>Inscrits aux alertes « marche » (${ab.filter((x) => x.actif).length} actifs)</h2>${T(["Prénom", "E-mail", "État", "Depuis"], ab.map((x) => [e(x.prenom), e(x.email), x.actif ? "✓ actif" : "pas confirmé / désinscrit", e(x.cree_le.slice(0, 10))]))}</div>
+<p class="note">Les joueurs du jeu du jour : pas encore de liste (le jeu ne demande rien aux joueurs tant que les lots ne sont pas en place).</p>`;
+    } else if (t === "propositions") {
+      const pr = await q("SELECT * FROM propositions ORDER BY cree_le DESC LIMIT 200");
+      c = `<div class="carte"><h2>Propositions des lecteurs (${pr.length})</h2>${T(["Reçue", "Type", "Titre", "De", "Statut", ""], pr.map((x) => [e(x.cree_le.slice(0, 16)), e(x.type), `<b>${e(x.titre)}</b>`, `${e(x.nom)}<br><span class="note">${e(x.tel)} · ${e(x.email)}</span>`, x.statut === "attente" ? "<b>À valider</b>" : x.statut === "publie" ? "Publiée" : "Refusée", `<a href="/vendome/valider/${e(x.jeton)}">Ouvrir</a>`]))}</div>`;
+    } else if (t === "archives") {
+      const f = await q("SELECT f.*, COALESCE(c.osm_nom, c.fcv_nom, c.enseigne, c.nom) n FROM fiches f LEFT JOIN commerces c ON c.siret = f.siret WHERE f.masque = 1 ORDER BY f.maj DESC");
+      const pr = await q("SELECT * FROM propositions WHERE statut = 'refuse' ORDER BY traite_le DESC LIMIT 200");
+      c = `<div class="carte"><h2>Fiches retirées par leur commerçant (${f.length})</h2><p class="note">Rien n'est effacé : le commerçant peut la remettre avec son lien.</p>${T(["Commerce", "Gérant", "Contact", "Retirée le", "Son lien"], f.map((x) => [`<b>${e(x.n || x.siret)}</b>`, e(x.nom), `${e(x.tel)}<br>${e(x.email)}`, e((x.maj || "").slice(0, 16)), lienF(x.jeton)]))}</div>
+<div class="carte"><h2>Propositions refusées (${pr.length})</h2>${T(["Refusée le", "Type", "Titre", "De"], pr.map((x) => [e((x.traite_le || "").slice(0, 16)), e(x.type), e(x.titre), `${e(x.nom)} · ${e(x.email)}`]))}</div>`;
+    }
+    return html(PAGE("Gazette", `<p><a href="/admin">← Tableau de bord</a></p><h1>📰 La Gazette vendômoise</h1><p>${tab("commercants", "🏪 Commerçants")} ${tab("assos", "🤝 Assos")} ${tab("marcheurs", "🚶 Marcheurs")} ${tab("propositions", "✉️ Propositions")} ${tab("archives", "🗄️ Archives")}</p>${c}`));
+  }
+
   // ===== Les élus ont la parole : un lien personnel par maire (Karl l'envoie lui-même) =====
   if (p === "/admin/maires") {
     const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
@@ -314,6 +349,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
+  corps += `<p><a class="btn rouge" href="/admin/gazette">📰 Gazette : commerçants, assos, marcheurs, archives</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🎙️ Les élus ont la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a> <a class="btn clair" href="/admin/communaute">🗣️ Le média des gens</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 

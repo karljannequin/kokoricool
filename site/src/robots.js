@@ -44,6 +44,8 @@ async function dejaVu(env, cle) {
 // le back-office les montre avec la consigne « aller à la source officielle ».
 // Homonymes à écarter : réglage « exclure » de la ville dans la base ; à défaut, liste connue (la place Vendôme de Paris = Ritz, joailliers, ministère de la Justice)
 const HOMONYMES = { vendome: "place vend[oô]me|choose vend[oô]me|\\britz\\b|joaill|chancellerie|garde des sceaux|minist[eè]re de la justice|ministre de la justice|darmanin|haute couture|paris 1er|1er arrondissement" };
+// La Gazette est 100 % positive (Karl) : on n'écrit pas sur les grèves, accidents, drames, procès… (ni la justice nationale)
+export const NEGATIF = /gr[èe]ve|grévist|col[èe]re|accident|bless|d[ée]c[èe]s|\bmort|tu[ée]s?\b|rappel conso|rappel de produit|incendie|\bvols?\b|cambriol|agress|tribunal|proc[èe]s|justice|condamn|liquidation|redressement|fermeture|licenci|plan social|plainte|enqu[êe]te|drame|danger|alerte|pol[ée]mique|garde à vue|interpell|violence|viol\b|meurtre|suicide|faits divers|chômage|faillite|manifestation/i;
 export function exclureVille(v) { const x = (v && (v.exclure || HOMONYMES[v.slug])) || ""; return x ? new RegExp(x, "i") : null; }
 export async function robotVeille(env, v, f = fetch, forceTranche = null) {
   const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'veille'").bind(v.slug).all()).results;
@@ -87,7 +89,8 @@ export async function robotVeille(env, v, f = fetch, forceTranche = null) {
         // Pas d'annonces (immobilier, emploi) ni de presse people
         if (/immobilier|seloger|leboncoin|logic-immo|bienici|emploi|indeed|jobs?\b|hellowork|pagesjaunes|entrevue|voici|gala|closer|purepeople/i.test(hote)) continue;
         // Vraiment chez nous : le nom de la ville, ou une commune voisine ET un indice du secteur (département, ville, média local)
-        const chezNous = villeSeule.test(sansAccent) || (local.test(sansAccent) && (secteur.test(sansAccent) || MEDIAS_LOCAUX.test(hote)));
+        const chezNous = /^Mairie de /.test(s.nom) || villeSeule.test(sansAccent) || (local.test(sansAccent) && (secteur.test(sansAccent) || MEDIAS_LOCAUX.test(hote)));
+        if (/^Mairie de /.test(s.nom)) media = s.nom;
         if (!chezNous) continue; // on ne garde que ce qui se passe chez nous (les flux nationaux ramènent surtout autre chose)
         await env.DB.prepare("INSERT OR IGNORE INTO veille (ville, media, titre, lien, date, local, resume) VALUES (?,?,?,?,?,?,?)").bind(v.slug, media.trim(), it.titre.slice(0, 200), it.lien, it.date ? it.date.toISOString() : null, chezNous ? 1 : 0, String(it.texte || "").slice(0, 1500)).run();
       }
@@ -543,13 +546,21 @@ async function photoSujet(env, v, motcles, articleId) {
 
 export async function robotArticlesVeille(env, v, moderer, max = 4) {
   if (!(await iaDisponible(env, 0))) return 0; // quota IA du jour épuisé : on garde les infos pour le prochain passage (rien de perdu)
-  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max).all()).results;
+  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max * 6).all()).results;
+  const recents = (await env.DB.prepare("SELECT titre FROM articles WHERE ville = ? AND cree_le > datetime('now','-10 days')").bind(v.slug).all()).results.map((a) => a.titre);
   const VIDES = new Set("pour dans avec sans plus elle elles sont cette leur leurs nous vous mais apres avant entre chez tous toute toutes comme quoi quel quelle deux trois sera etre fait faire".split(" "));
   const motsT = (t) => new Set(sansAcc(t).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !VIDES.has(x)));
   const nomsVille = new Set([v.nom, v.nom_officiel, ...String(v.alentours || "").split(",")].filter(Boolean).flatMap((x) => [...motsT(x)]));
   let n = 0;
   for (const it of items) {
+    if (n >= max) break;
     const st = await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ? AND statut = 'nouveau'").bind(it.id).run();
+    if (st.meta && st.meta.changes && v.slug === "vendome") {
+      if (NEGATIF.test(it.titre + " " + (it.resume || "").slice(0, 400))) continue;
+      // Déjà traité ces 10 derniers jours (même sujet, autre média) : pas de doublon
+      const mt0 = [...motsT(it.titre)].filter((x) => !nomsVille.has(x));
+      if (mt0.length >= 2 && recents.some((t) => { const m2 = motsT(t); return mt0.filter((w) => m2.has(w)).length >= Math.min(3, mt0.length); })) continue;
+    }
     if (!st.meta || !st.meta.changes) continue; // déjà pris par un article qui croise plusieurs sources
     if (exclureVille(v) && exclureVille(v).test(it.titre + " " + (it.resume || ""))) continue; // homonyme (ex. place Vendôme à Paris)
     if (/avis d'obs|décès|nécrolog|résultats? (des |du )?(élection|municipales|législatives|1er tour|second tour)|en direct|live/i.test(it.titre) || /\/resultats\/|\/elections\/resultats/i.test(it.lien) || !it.date) continue;
@@ -564,13 +575,15 @@ export async function robotArticlesVeille(env, v, moderer, max = 4) {
     if (textes.join("").length < 400) continue; // trop maigre pour faire un vrai article
     // Dernière vérification : ça se passe bien chez nous (la ville ou un indice du secteur dans les textes)
     const tout = sansAcc(textes.join(" "));
-    if (!new RegExp("\\b" + sansAcc(v.nom_officiel || v.nom).replace(/[^a-z]+/g, ".?") + "\\b").test(tout) && !(v.secteur && new RegExp(v.secteur, "i").test(tout))) { console.log("veille : hors secteur, ignoré"); continue; }
+    if (!/^Mairie de /.test(it.media || "") && !new RegExp("\\b" + sansAcc(v.nom_officiel || v.nom).replace(/[^a-z]+/g, ".?") + "\\b").test(tout) && !(v.secteur && new RegExp(v.secteur, "i").test(tout))) { console.log("veille : hors secteur, ignoré"); continue; }
     const brut = `Informations publiées au sujet de ${v.nom} (${toutes.length} source${toutes.length > 1 ? "s" : ""}). Écris NOTRE article Kokoricool, un vrai article complet qui rassemble tous les faits de ces sources : réécris ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase, ne garde pas leur plan), avec notre angle et notre ton. Kokoricool est un MÉDIA POSITIF au ton taquin, drôle et bien français (gouaille bon enfant, jeux de mots, clins d'œil) : choisis toujours l'angle utile et encourageant (ce qu'on peut faire, la bonne nouvelle, l'initiative), jamais anxiogène, jamais méchant. Titre accrocheur et taquin qui donne envie de cliquer, ponctuation expressive (« ! », « ?! »). N'ajoute AUCUN fait absent des textes ci-dessous ; n'écris jamais « n'a pas commenté », « n'a pas répondu » ni aucune supposition. Fait divers : ne nomme jamais une personne mise en cause. Ajoute dans le JSON un champ "motcles" : 3 mots-clés concrets et visuels pour trouver une photo du sujet, et un champ "commune" : le nom de la commune où se passe l'info.
 ${textes.join("\n\n").slice(0, 11000)}`;
     const ia = await rediger(env, brut, { long: true });
     if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 300) { console.log("veille : article trop court, ignoré"); continue; }
+    if (v.slug === "vendome" && (NEGATIF.test(ia.titre + " " + (ia.chapo || "")) || (exclureVille(v) && exclureVille(v).test(ia.titre + " " + (ia.chapo || "") + " " + String(ia.texte).slice(0, 1500))))) { console.log("veille : pas positif ou homonyme, ignoré"); continue; }
     const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
     if (!m.ok) { console.log("veille refusée : " + m.raison); continue; }
+    recents.push(ia.titre);
     let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
     const medias = [...new Set(toutes.map((s) => s.media.trim()))].join(", ");
     const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")

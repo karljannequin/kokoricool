@@ -3,6 +3,7 @@
 // Contenu 100 % automatique : agenda (office de tourisme), météo (Open-Meteo), carburant (État),
 // ils ouvrent / ils ferment (BODACC), se soigner (FINESS). On ne recopie ni les textes ni les photos des sources :
 // titre, date, lieu et lien vers la fiche d'origine seulement.
+import { robotMairies } from "./mairies.js";
 import { esc } from "./media.js";
 import { LOGO } from "./agence.js";
 import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille } from "./robots.js";
@@ -100,8 +101,9 @@ export async function robotsKV(env) {
   }
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
   try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
+  try { r.mairies = (await robotMairies(env)).phase; } catch (e) {}
   // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
-  try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 2); } catch (e) { r.articles = String(e).slice(0, 80); }
+  try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 3); } catch (e) { r.articles = String(e).slice(0, 80); }
   return r;
 }
 

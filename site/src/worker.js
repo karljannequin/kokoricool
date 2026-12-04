@@ -4,6 +4,8 @@ import { pageCats } from "./cats.js";
 import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp } from "./proposer.js";
 import { pageMaFiche, apiMaFiche } from "./fiche.js";
 import { apiMarche, pageMarcheLien } from "./marche.js";
+import { robotMairies } from "./mairies.js";
+import { cLire as cLireM } from "./kv.js";
 import { pageIdentite } from "./identite.js";
 import { introGazette, uneGazette } from "./gazette.js";
 import ACCUEIL from "./index.html";
@@ -232,6 +234,14 @@ export default {
     if (p === "/vendome/commerces") { await ensureSchema(env.DB); return new Response(await pageAnnuaire(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/associations") { await ensureSchema(env.DB); return new Response(await pageAssos(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/essai-assos") { await ensureSchema(env.DB); return new Response(await pageAssosEssai(env, !!url.searchParams.get("go")), { headers: H }); }
+    if (p === "/vendome/essai-mairies") {
+      await ensureSchema(env.DB);
+      const e = url.searchParams.get("go") ? await robotMairies(env) : ((await cLireM(env, "mairies:etat")) || {});
+      const src = (await env.DB.prepare("SELECT nom, url FROM sources WHERE ville = 'vendome' AND nom LIKE 'Mairie de %'").all()).results;
+      const st = { veille7j: (await env.DB.prepare("SELECT COUNT(*) n FROM veille WHERE ville='vendome' AND cree_le > datetime('now','-7 days')").first()).n, articles24h: (await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE ville='vendome' AND cree_le > datetime('now','-1 day')").first()).n, articles: (await env.DB.prepare("SELECT statut, COUNT(*) n FROM articles WHERE ville='vendome' GROUP BY statut").all()).results };
+      const esc2 = (t) => String(t ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]);
+      return new Response(`<!--STATS ${JSON.stringify(st)}--><!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Mairies · contrôle</title><body style="font:15px system-ui;max-width:900px;margin:auto;padding:16px"><h1>Mairies à 15 km : contrôle</h1><p>Étape : ${esc2(e.phase)} ${e.i != null ? `(${e.i}/${(e.cs || []).length})` : ""} ${e.err ? "· " + esc2(e.err) : ""}</p><h2>Derniers articles</h2><ol>${(await env.DB.prepare("SELECT titre, cree_le, publie_le, statut, origine FROM articles WHERE ville='vendome' ORDER BY id DESC LIMIT 40").all()).results.map((a) => `<li>${esc2(a.cree_le)} · ${esc2(a.statut)} · ${esc2(a.origine)} · ${esc2(a.titre)}</li>`).join("")}</ol><h2>Fils trouvés (${src.length})</h2><ul>${src.map((x) => `<li>${esc2(x.nom)} · ${esc2(x.url)}</li>`).join("")}</ul><h2>Communes</h2><ul>${(e.cs || []).map((c) => `<li>${esc2(c.nom)} (${c.km} km) ${c.site ? "· " + esc2(c.site) : ""} ${c.fil ? "· <b>fil ✓</b>" : ""}</li>`).join("")}</ul>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
     if (p === "/vendome/essai-commerces") { await ensureSchema(env.DB); let dbg = ""; if (url.searchParams.get("go")) { try { dbg = JSON.stringify(await robotCommerces(env)); } catch (x) { dbg = "ERR " + x; } } else ctx.waitUntil(robotCommerces(env).catch(() => {})); return new Response((await pageCommercesEssai(env)).replace("</h1>", "</h1><!--" + dbg.replace(/--/g, "") + "-->"), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
     if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=600" } }) : Response.redirect(o + "/vendome", 302); }
