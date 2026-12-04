@@ -433,16 +433,16 @@ x.textAlign="center";x.fillStyle="#fff";x.font="800 32px Figtree";x.fillText("ko
 function ellip(x,t,max){t=String(t);if(x.measureText(t).width<=max)return t;while(t.length>3&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t.trim()+"…"}
 function tick(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,1);x.strokeStyle="#d7141a";x.lineWidth=4;x.lineCap="round";x.beginPath();x.moveTo(-8,-12);x.lineTo(0,-4);x.moveTo(-12,4);x.lineTo(0,4);x.moveTo(-8,20);x.lineTo(0,12);x.stroke();x.restore()}
 function kick(x,t,cx,y){x.font="800 22px Figtree";x.fillStyle="#0b1a3f";x.textAlign="center";const s=t.toUpperCase().split("").join(String.fromCharCode(8202,8202));x.fillText(s,cx,y);const w=x.measureText(s).width;tick(x,cx-w/2-22,y-8,1);tick(x,cx+w/2+22,y-8,-1)}
-function dessineReveil(cv,p){const D=p.data,x=cv.getContext("2d"),W=1080,H=1350,N="#0b1a3f",R="#d7141a";cv.width=W;cv.height=H;
+function papier(cv,p){const D=p.data,x=cv.getContext("2d"),W=1080,H=1350,N="#0b1a3f",R="#d7141a";cv.width=W;cv.height=H;
 x.fillStyle="#faf6ec";x.fillRect(0,0,W,H);for(let k=0;k<9000;k++){x.fillStyle="rgba(90,70,30,"+(Math.random()*.05)+")";x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
 const v=x.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(120,90,40,.12)");x.fillStyle=v;x.fillRect(0,0,W,H);
 x.strokeStyle=N;x.lineWidth=3;x.strokeRect(28,28,W-56,H-56);x.lineWidth=1;x.strokeRect(38,38,W-76,H-76);
 const L=70,Rr=W-70;x.font="700 19px Figtree";x.fillStyle=N;x.textAlign="left";x.fillText("VENDÔME ET ALENTOURS",L,86);x.textAlign="right";x.fillText("100 % POSITIF · 100 % GRATUIT",Rr,86);
 x.fillRect(L,100,Rr-L,1.5);
-x.textAlign="center";let fs=100;x.font="italic 800 "+fs+"px 'Playfair Display'";while(x.measureText("La Gazette vendômoise").width>900){fs-=2;x.font="italic 800 "+fs+"px 'Playfair Display'"}x.fillStyle=N;x.fillText("La Gazette vendômoise",W/2,205);
-const tw=x.measureText("La Gazette vendômoise").width,vw=x.measureText("vendômoise").width,x1=W/2+tw/2-vw+10,x2=W/2+tw/2;x.strokeStyle=R;x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(x1,232);x.bezierCurveTo(x1+vw*.3,220,x2-vw*.3,218,x2+4,224);x.stroke();
-x.font="italic 400 29px 'Playfair Display'";x.fillStyle="#2b3550";x.fillText("La bonne humeur se partage près de chez vous",W/2,282);
-x.fillStyle=N;x.fillRect(L,306,Rr-L,3);x.fillRect(L,314,Rr-L,1);
+x.textAlign="center";let fs=104;x.font="900 "+fs+"px 'Playfair Display'";while(x.measureText("La Gazette vendômoise").width>920){fs-=2;x.font="900 "+fs+"px 'Playfair Display'"}x.fillStyle=N;x.fillText("La Gazette vendômoise",W/2,200);
+x.font="italic 800 34px 'Playfair Display'";const st="Le média 100 % positif de votre ville",sw=x.measureText(st).width;x.fillStyle=N;x.fillText(st,W/2,250);x.fillStyle=R;x.fillRect(L,240,(Rr-L-sw)/2-24,3);x.fillRect(W/2+sw/2+24,240,(Rr-L-sw)/2-24,3);
+x.font="italic 400 25px 'Playfair Display'";const ot="Offert par la boîte de kom ";x.font="900 30px Figtree";const k1=x.measureText("Kokori").width,k2=x.measureText("cool").width;x.font="italic 400 25px 'Playfair Display'";const ow=x.measureText(ot).width,ox=W/2-(ow+k1+k2)/2;x.textAlign="left";x.fillStyle="#2b3550";x.fillText(ot,ox,290);x.font="900 30px Figtree";x.fillStyle="#0b2a8a";x.fillText("Kokori",ox+ow,290);x.fillStyle=R;x.fillText("cool",ox+ow+k1,290);x.textAlign="center";
+x.fillStyle=N;x.fillRect(L,312,Rr-L,3);x.fillRect(L,320,Rr-L,1);
 /* La date, bien visible */
 x.font="900 250px 'Playfair Display'";const nw=x.measureText(String(D.num)).width;x.font="900 50px Figtree";const jw=x.measureText(D.jour.toUpperCase()).width;x.font="italic 800 62px 'Playfair Display'";const mw=Math.max(jw,x.measureText(D.mois+" "+D.an).width);
 const gx=W/2-(nw+40+mw)/2;x.textAlign="left";x.fillStyle=N;x.font="900 250px 'Playfair Display'";x.fillText(String(D.num),gx,538);
@@ -463,6 +463,14 @@ for(const t of liste.slice(0,3)){x.fillStyle=R;x.fillRect(L,y-20,12,12);x.fillSt
 if(D.hier.length&&D.nbS){x.font="800 27px Figtree";x.fillStyle=R;x.textAlign="center";x.fillText("🎉 Aujourd'hui : "+D.nbS+" sortie"+(D.nbS>1?"s":"")+" près de chez vous",W/2,y+2)}
 /* Pied */
 x.fillStyle=N;x.fillRect(38,H-128,W-76,90);x.textAlign="left";x.fillStyle="#fff";x.font="italic 800 31px 'Playfair Display'";x.fillText("Il fait bon vivre dans le Vendômois ☀️",L,H-71);x.textAlign="right";x.font="800 27px Figtree";x.fillText("kokoricool.fr/vendome",Rr,H-71)}
+function dessineReveil(cv,p){const W=1080,H=1350,f=document.createElement("canvas");papier(f,p);cv.width=W;cv.height=H;const x=cv.getContext("2d");
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#ece6db");g.addColorStop(1,"#d9d1c3");x.fillStyle=g;x.fillRect(0,0,W,H);
+for(let k=0;k<26000;k++){const c=Math.random();x.fillStyle=c<.5?"rgba(255,255,255,"+(Math.random()*.25)+")":"rgba(90,70,40,"+(Math.random()*.07)+")";x.fillRect(Math.random()*W,Math.random()*H,2,2)}
+const lu=x.createRadialGradient(W*.3,H*.1,50,W*.3,H*.1,H);lu.addColorStop(0,"rgba(255,248,230,.45)");lu.addColorStop(1,"rgba(60,40,20,.18)");x.fillStyle=lu;x.fillRect(0,0,W,H);
+const pw=W*.86,ph=H*.86;x.save();x.translate(W/2,H/2+18);x.rotate(-.018);x.shadowColor="rgba(40,25,10,.38)";x.shadowBlur=36;x.shadowOffsetX=10;x.shadowOffsetY=18;x.fillStyle="#faf6ec";x.fillRect(-pw/2,-ph/2,pw,ph);x.shadowColor="transparent";x.drawImage(f,-pw/2,-ph/2,pw,ph);
+const cg=x.createLinearGradient(0,-ph/2,0,-ph/2+120);cg.addColorStop(0,"rgba(0,0,0,.06)");cg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=cg;x.fillRect(-pw/2,-ph/2,pw,120);x.restore();
+const px=W/2,py=H/2+18-ph/2+30;x.fillStyle="rgba(40,25,10,.35)";x.beginPath();x.ellipse(px+14,py+16,22,12,.5,0,7);x.fill();x.strokeStyle="#9aa0a8";x.lineWidth=4;x.beginPath();x.moveTo(px,py);x.lineTo(px+6,py+14);x.stroke();
+const rg=x.createRadialGradient(px-8,py-10,3,px,py,28);rg.addColorStop(0,"#ff8a8e");rg.addColorStop(.35,"#e3121b");rg.addColorStop(1,"#8f0a10");x.fillStyle=rg;x.beginPath();x.arc(px,py,26,0,7);x.fill();x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.ellipse(px-9,py-11,7,4,-.6,0,7);x.fill()}
 document.fonts.load("italic 800 64px 'Playfair Display'").then(()=>document.fonts.load("italic 400 30px 'Playfair Display'")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("900 50px Figtree")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("800 58px 'Roboto Condensed'")).then(()=>document.fonts.load("600 34px Figtree")).finally(()=>{
 P.forEach((p,i)=>{const d=document.createElement("div");d.className="c"+(p.cle===DUJ||p.cle==="marchejour"||p.cle==="reveil"?" auj":"");d.innerHTML='<div><canvas></canvas><div class="b"><button class="cl" data-a="img">⬇️ Télécharger l\\'image</button></div></div><div><span class="k">'+p.jour+(p.cle===DUJ?" · aujourd\\'hui":"")+'</span><h2>'+p.emoji+" "+p.kicker+'</h2><textarea></textarea><div class="b"><button data-a="txt">📋 Copier le texte</button><a class="bt cl" target="_blank" href="https://www.facebook.com/">Ouvrir Facebook ↗</a></div></div>';
 d.querySelector("textarea").value=p.texte;L.appendChild(d);const cv=d.querySelector("canvas");(p.data?dessineReveil:dessine)(cv,p);

@@ -347,7 +347,7 @@ export async function pageUne(env) {
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "L'actu" : rub(une.rubrique)) : "L'agenda des sorties";
   const CATS = [["actus", "Actus", "#une"], ["agenda", "Agenda", "#agenda"], ["commerces", "Commerces", "#commercants"], ["pratique", "Pratique", "#pratique"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"]];
   const vl0 = (x) => (x || "").toLowerCase().replace(/(^|[\s-])\S/g, (y) => y.toUpperCase());
-  const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom}</b><small>${(carb[k].top || [carb[k]]).map((x, i) => `${i ? "" : "🥇 "}<strong>${x.prix.toFixed(3).replace(".", ",")} €</strong> · ${esc(vl0(x.adresse))}, ${esc(vl0(x.ville))}`).join("<br>")}</small></div>`).join("") : "";
+  const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom}</b><small>${(carb[k].top || [carb[k]]).map((x, i) => `${i ? "" : "🥇 "}<strong>${x.prix.toFixed(3).replace(".", ",")} €</strong> · ${x.station ? `<b>${esc(x.station)}</b>, ` : ""}${esc(vl0(x.adresse))}, ${esc(vl0(x.ville))}`).join("<br>")}</small></div>`).join("") : "";
   const prat = await pratData(env);
   const pratH = pratHtml(prat, carbH);
   // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
@@ -679,7 +679,7 @@ export async function postsFacebook(env) {
   // 8. Le plein le moins cher + ce qui change
   const carb = await cLire(env, "carb:vendome").catch(() => null), nat = (await q("SELECT slug, titre FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='national' AND publie_le >= ? ORDER BY publie_le DESC LIMIT 4", iso(new Date(auj.getTime() - 7 * 864e5))));
   const vl = (s) => String(s || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase());
-  const pl = carb ? [carb.gazole && `Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} € · ${vl(carb.gazole.adresse)}, ${vl(carb.gazole.ville)}`, carb.e10 && `SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} € · ${vl(carb.e10.adresse)}, ${vl(carb.e10.ville)}`].filter(Boolean) : [];
+  const pl = carb ? [carb.gazole && `Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} € · ${carb.gazole.station ? carb.gazole.station + ", " : ""}${vl(carb.gazole.adresse)}, ${vl(carb.gazole.ville)}`, carb.e10 && `SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} € · ${carb.e10.station ? carb.e10.station + ", " : ""}${vl(carb.e10.adresse)}, ${vl(carb.e10.ville)}`].filter(Boolean) : [];
   if (pl.length || nat.length) ajoute("plein", "Dimanche soir", "⛽", "Pour bien commencer la semaine", "Le plein le moins cher", [...pl, ...nat.map((a) => a.titre)],
     `⛽ Le plein le moins cher autour de Vendôme cette semaine :\n${pl.map((x) => "• " + x).join("\n")}${nat.length ? `\n\n🇫🇷 Ce qui change pour vous :\n${nat.map((a) => "• " + net(a.titre)).join("\n")}` : ""}\n\n(Prix officiels relevés par l'État.) Toutes les infos pratiques sont dans La Gazette vendômoise.`, U + "#pratique");
 

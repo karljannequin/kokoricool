@@ -158,9 +158,15 @@ export async function robotCarburant(env, v, f = fetch) {
     // Seulement les prix mis à jour ces 4 derniers jours (un vieux prix n'est plus vrai), les 3 moins chers à 25 km
     const frais = (x) => x[k + "_maj"] && Date.now() - new Date(x[k + "_maj"]).getTime() < 4 * 864e5;
     const ok = st.filter((s) => s[k + "_prix"] && frais(s)).sort((a, b) => a[k + "_prix"] - b[k + "_prix"]);
-    const top = ok.slice(0, 3).map((x) => ({ prix: x[k + "_prix"], adresse: x.adresse, ville: x.ville, maj: x[k + "_maj"] }));
+    const top = ok.slice(0, 3).map((x) => ({ prix: x[k + "_prix"], adresse: x.adresse, ville: x.ville, maj: x[k + "_maj"], id: x.id }));
     if (ok.length) out[k] = { nom, ...top[0], top, n: ok.length };
   }
+  // Nom de l'enseigne (Leclerc, Total Access…) : annuaire gratuit qui reprend les données officielles, une demande par station
+  const noms = {};
+  for (const id of [...new Set(Object.values(out).flatMap((c) => c.top.map((t) => t.id)))]) {
+    try { const j = await (await f(`https://api.prix-carburants.2aaz.fr/station/${id}`, { headers: { "user-agent": "Kokoricool-Gazette/1.0 (kokoricool.fr)", accept: "application/json" }, signal: AbortSignal.timeout(5000) })).json(); const b = j.Brand && j.Brand.name; noms[id] = b && !/^(aucune|autre|indépendant sans enseigne)$/i.test(b) ? b : (j.name || ""); } catch (e) {}
+  }
+  for (const c of Object.values(out)) { for (const t of c.top) t.station = noms[t.id] || ""; c.station = c.top[0].station; }
   await cacheEcrire(env, "carb:" + v.slug, out, 30);
   return out;
 }
