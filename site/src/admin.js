@@ -435,6 +435,31 @@ function tick(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,1);x.strokeStyle=
 function kick(x,t,cx,y){x.font="800 22px Figtree";x.fillStyle="#0b1a3f";x.textAlign="center";const s=t.toUpperCase().split("").join(String.fromCharCode(8202,8202));x.fillText(s,cx,y);const w=x.measureText(s).width;tick(x,cx-w/2-22,y-8,1);tick(x,cx+w/2+22,y-8,-1)}
 function swoosh(x,cx,y,w){x.save();x.strokeStyle="#d7141a";x.lineWidth=5;x.lineCap="round";x.beginPath();x.moveTo(cx-w/2,y+4);x.quadraticCurveTo(cx,y-8,cx+w/2,y+2);x.stroke();x.restore()}
 function fitF(x,t,st,max,fs){x.font=st.replace("#",fs);while(x.measureText(t).width>max&&fs>12){fs-=2;x.font=st.replace("#",fs)}return fs}
+function encre(x){x.strokeStyle="#1a2440";x.lineCap="round";x.lineJoin="round"}
+function hach(x,clip,x0,y0,x1,y1,pas,ang,lw){x.save();clip();x.clip();x.lineWidth=lw||1.2;x.beginPath();const d=(y1-y0)*Math.tan(ang||0.6);for(let k=x0-Math.abs(d)-10;k<x1+10;k+=pas){x.moveTo(k,y1);x.lineTo(k+d,y0)}x.stroke();x.restore()}
+function nuage(x,cx,cy,s,fond){const C=[[-.55,.12,.32],[-.22,-.12,.42],[.18,-.2,.38],[.5,.05,.3],[0,.15,.36]].map(c=>[cx+c[0]*s,cy+c[1]*s,c[2]*s]);const P=()=>{x.beginPath();for(const c of C){x.moveTo(c[0]+c[2],c[1]);x.arc(c[0],c[1],c[2],0,7)}x.rect(cx-.62*s,cy+.1*s,1.18*s,.32*s)};
+x.save();encre(x);x.lineWidth=5;P();x.stroke();x.fillStyle=fond;P();x.fill();hach(x,P,cx-s,cy+.12*s,cx+s,cy+.5*s,8,.5,1.1);x.lineWidth=1.4;x.beginPath();x.moveTo(cx-.3*s,cy-.05*s);x.quadraticCurveTo(cx-.1*s,cy-.25*s,cx+.1*s,cy-.12*s);x.moveTo(cx+.25*s,cy-.1*s);x.quadraticCurveTo(cx+.42*s,cy-.25*s,cx+.55*s,cy-.05*s);x.stroke();x.restore()}
+function soleilEncre(x,cx,cy,r){x.save();encre(x);x.lineWidth=2.6;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();hach(x,()=>{x.beginPath();x.arc(cx,cy,r,0,7)},cx-r,cy-r,cx+r,cy+r,6,.5,1.1);for(let k=0;k<12;k++){const a=k*Math.PI/6;x.beginPath();x.moveTo(cx+Math.cos(a)*(r+8),cy+Math.sin(a)*(r+8));x.lineTo(cx+Math.cos(a)*(r+(k%2?18:26)),cy+Math.sin(a)*(r+(k%2?18:26)));x.stroke()}x.restore()}
+function meteoEncre(x,e,cx,cy,fond){x.save();encre(x);x.lineWidth=2.4;const sous=(f)=>{for(let k=0;k<5;k++)f(cx-46+k*24,cy+44+(k%2)*10)};
+if(/☀/.test(e)&&!/[⛅🌤]/.test(e)){soleilEncre(x,cx,cy,30)}
+else if(/[⛅🌤]/.test(e)){soleilEncre(x,cx+34,cy-22,22);nuage(x,cx-8,cy+8,92,fond)}
+else if(/🌫/.test(e)){nuage(x,cx,cy-14,90,fond);x.lineWidth=2.4;for(let k=0;k<3;k++){x.beginPath();x.moveTo(cx-60,cy+36+k*13);x.bezierCurveTo(cx-20,cy+28+k*13,cx+20,cy+44+k*13,cx+60,cy+36+k*13);x.stroke()}}
+else{nuage(x,cx+26,cy-14,52,fond);nuage(x,cx-14,cy+6,78,fond);
+if(/[🌧🌦]/.test(e))sous((a,b)=>{x.beginPath();x.moveTo(a,b);x.lineTo(a-8,b+18);x.stroke()});
+if(/[🌨❄]/.test(e))sous((a,b)=>{for(let k=0;k<3;k++){const g=k*Math.PI/3;x.beginPath();x.moveTo(a-Math.cos(g)*6,b+8-Math.sin(g)*6);x.lineTo(a+Math.cos(g)*6,b+8+Math.sin(g)*6);x.stroke()}});
+if(/⛈/.test(e)){x.fillStyle="#c8141a";x.beginPath();x.moveTo(cx+4,cy+34);x.lineTo(cx-14,cy+64);x.lineTo(cx-2,cy+64);x.lineTo(cx-12,cy+90);x.lineTo(cx+16,cy+56);x.lineTo(cx+4,cy+56);x.closePath();x.fill()}}x.restore()}
+function cafeEncre(x,cx,cy,fond){x.save();encre(x);
+/* soucoupe */x.lineWidth=2.6;x.fillStyle=fond;x.beginPath();x.ellipse(cx,cy+46,104,24,0,0,7);x.fill();x.stroke();x.lineWidth=1.4;x.beginPath();x.ellipse(cx,cy+42,66,13,0,0,7);x.stroke();hach(x,()=>{x.beginPath();x.ellipse(cx,cy+46,104,24,0,0,7)},cx-104,cy+50,cx+104,cy+72,6,.9,1);
+/* anse */x.lineWidth=3;x.beginPath();x.ellipse(cx+66,cy-8,24,19,0,-1.7,1.9);x.stroke();x.lineWidth=2;x.beginPath();x.ellipse(cx+64,cy-8,14,10,0,-1.6,1.8);x.stroke();
+/* tasse */const T=()=>{x.beginPath();x.moveTo(cx-64,cy-30);x.bezierCurveTo(cx-62,cy+20,cx-40,cy+42,cx,cy+42);x.bezierCurveTo(cx+40,cy+42,cx+62,cy+20,cx+64,cy-30);x.closePath()};x.fillStyle=fond;T();x.fill();x.lineWidth=2.8;T();x.stroke();
+hach(x,T,cx+18,cy-24,cx+66,cy+44,6,.15,1.2);hach(x,T,cx-66,cy-24,cx-44,cy+44,7,-.15,1);
+x.lineWidth=2.8;x.fillStyle=fond;x.beginPath();x.ellipse(cx,cy-30,64,15,0,0,7);x.fill();x.stroke();x.fillStyle="#1a2440";x.beginPath();x.ellipse(cx,cy-28,54,10,0,0,7);x.fill();x.strokeStyle=fond;x.lineWidth=1.5;x.beginPath();x.ellipse(cx-8,cy-29,24,4,0,3.4,5.6);x.stroke();encre(x);
+/* vapeur */x.lineWidth=2.2;for(const d of[-14,8]){x.beginPath();x.moveTo(cx+d,cy-48);x.bezierCurveTo(cx+d-14,cy-66,cx+d+14,cy-80,cx+d,cy-98);x.bezierCurveTo(cx+d-12,cy-112,cx+d+8,cy-122,cx+d+2,cy-132);x.stroke()}x.restore()}
+function croissantEncre(x,cx,cy,fond){x.save();encre(x);const K=[0,6,1,5,2,4,3];
+for(const k of K){const d=Math.abs(k-3),a=(k-3)*.27,px=cx+Math.sin(a)*96,py=cy+96-Math.cos(a)*96,ry=34*(1-d*.18),rx=19*(1-d*.13);x.save();x.translate(px,py);x.rotate(a);
+const E=()=>{x.beginPath();x.ellipse(0,0,rx,ry,0,0,7)};x.fillStyle=fond;E();x.fill();x.lineWidth=2.5;E();x.stroke();x.save();E();x.clip();x.lineWidth=1.1;
+const sg=k<3?-1:1;for(let j=1;j<=3;j++){const u=sg*rx*(.25+j*.2);x.beginPath();x.moveTo(u,-ry);x.quadraticCurveTo(u-sg*rx*.35,0,u,ry);x.stroke()}x.restore();x.restore()}
+x.restore()}
 function dessineReveil(cv,p){const D=p.data,W=1080,H=1350,N="#0b1a3f",R="#c8141a",PF="'Playfair Display'";cv.style.fontVariantNumeric="lining-nums";cv.style.fontFeatureSettings="'lnum' 1";cv.width=W;cv.height=H;const x=cv.getContext("2d");
 const z=(t)=>String(t||"").replace(/^0(\d)/,"$1");
 x.fillStyle="#f1ebdf";x.fillRect(0,0,W,H);
@@ -442,7 +467,7 @@ const feuille=(px,py,pw,ph,rot)=>{x.save();x.translate(px+pw/2,py+ph/2);x.rotate
 /* Journal du dessous */
 feuille(52,40,900,1250,-.035);x.save();x.translate(502,665);x.rotate(-.035);x.fillStyle="rgba(11,26,63,.55)";x.textAlign="center";x.font="900 74px "+PF;x.fillText("La Gazette vendômoise",10,-548);x.restore();
 /* Journal du dessus */
-const X0=88,Y0=112,PW=940,PH=1222,cx=X0+PW/2,L=X0+42,Rr=X0+PW-42;feuille(X0,Y0,PW,PH,0);
+const X0=88,Y0=112,PW=940,PH=1222,cx=X0+PW/2,L=X0+42,Rr=X0+PW-42;feuille(X0-16,Y0+14,PW,PH,-.012);feuille(X0-8,Y0+7,PW,PH,-.006);x.save();x.translate(cx,Y0+PH/2);x.rotate(-.01);x.translate(-cx,-(Y0+PH/2));feuille(X0,Y0,PW,PH,0);
 const ligne=(y,a,b,c)=>{x.fillStyle=c||"#3a4258";x.fillRect(a,y,b-a,1.6)},rouge=(a,y,w)=>{x.fillStyle=R;x.fillRect(a,y,w,3)};
 const fit=(t,st,max,fs)=>{x.font=st.replace("#",fs);while(x.measureText(t).width>max&&fs>12){fs-=1;x.font=st.replace("#",fs)}return x.measureText(t).width};
 x.textAlign="center";x.fillStyle=N;fit("La Gazette vendômoise","900 #px "+PF,PW-90,86);x.fillText("La Gazette vendômoise",cx,218);
@@ -450,7 +475,7 @@ x.font="italic 400 38px "+PF;const s1="100 % positif · 100 % gratuit",w1=x.meas
 /* Offert par + logo Kokoricool */
 x.font="italic 400 30px "+PF;const o="Offert par la boîte de kom",wo=x.measureText(o).width;x.font="900 46px Figtree";const wk=x.measureText("Kokor").width,wi=x.measureText("ı").width,wc=x.measureText("cool").width,wl=wk+wi+wc,gx=cx-(wo+22+wl)/2;
 x.textAlign="left";x.fillStyle=N;x.font="italic 400 30px "+PF;x.fillText(o,gx,330);let lx=gx+wo+22;x.font="900 46px Figtree";x.fillStyle="#0b2a8a";x.fillText("Kokor",lx,332);lx+=wk;x.fillStyle=R;x.fillText("ı",lx,332);const ix=lx+wi/2;lx+=wi;x.fillText("cool",lx,332);
-const hp=new Image();hp.onload=()=>x.drawImage(hp,ix-13,276,34,30);hp.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(HP);
+const hp=new Image();hp.onload=()=>{x.save();x.translate(cx,Y0+PH/2);x.rotate(-.01);x.translate(-cx,-(Y0+PH/2));x.drawImage(hp,ix-13,276,34,30);x.restore()};hp.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(HP);
 ligne(362,L,Rr);
 /* Rendez-vous du matin */
 x.fillStyle=R;x.font="800 30px "+PF;x.fillText("LE RENDEZ-VOUS DU MATIN",L,414);
@@ -466,10 +491,10 @@ const mid=cx+30;x.fillStyle="#3a4258";x.fillRect(mid,812,1.6,150);
 x.fillStyle=R;x.font="800 28px "+PF;
 if(D.fete&&D.fete.length){x.fillText("NOUS FÊTONS LES",L,850);const nm=D.fete.slice(0,2).join(" et ");x.fillStyle=N;fit(nm,"900 #px "+PF,mid-L-30,86);x.fillText(nm,L,944)}else{x.fillText("BONNE JOURNÉE",L,850);x.fillStyle=N;fit("à tous !","900 #px "+PF,mid-L-30,86);x.fillText("à tous !",L,944)}
 const mx=mid+36;x.fillStyle=R;x.font="800 28px "+PF;x.fillText("LA MÉTÉO",mx,850);
-if(D.meteo){x.fillStyle=N;fit(D.meteo.t,"italic 800 #px "+PF,Rr-mx-120,40);x.fillText(D.meteo.t,mx,900);x.font="800 44px "+PF;x.fillText(D.meteo.min+" à "+D.meteo.max+" °C",mx,954);x.textAlign="center";x.font="96px serif";x.fillText(D.meteo.e,Rr-58,946);x.textAlign="left"}else{x.fillStyle=N;x.font="italic 800 36px "+PF;x.fillText("Belle journée",mx,920)}
+if(D.meteo){const mt=({Gris:"Ciel couvert"})[D.meteo.t]||D.meteo.t;x.fillStyle=N;fit(mt,"italic 800 #px "+PF,Rr-mx-160,40);x.fillText(mt,mx,900);x.font="800 44px "+PF;x.fillText(D.meteo.min+" à "+D.meteo.max+"\u2009°C",mx,954);meteoEncre(x,D.meteo.e,Rr-62,904,"#f7f0e1")}else{x.fillStyle=N;x.font="italic 800 36px "+PF;x.fillText("Belle journée",mx,920)}
 ligne(990,L,Rr);
 /* Café + soleil */
-x.fillStyle="#3a4258";x.fillRect(mid,1008,1.6,124);x.textAlign="center";x.font="112px serif";x.fillText("☕🥐",(L+mid)/2,1112);x.textAlign="left";
+x.fillStyle="#3a4258";x.fillRect(mid,1008,1.6,124);x.save();x.translate(L+120,1090);x.scale(.78,.78);cafeEncre(x,0,0,"#f7f0e1");x.restore();x.save();x.translate(L+320,1062);x.scale(.92,.92);croissantEncre(x,0,0,"#f7f0e1");x.restore();x.textAlign="left";
 const soleil=(sx,sy,couche)=>{x.save();x.strokeStyle=R;x.lineWidth=3;x.lineCap="round";x.beginPath();x.arc(sx,sy,15,Math.PI,0);x.stroke();x.beginPath();x.moveTo(sx-30,sy+1);x.lineTo(sx+30,sy+1);x.stroke();if(couche){x.beginPath();x.moveTo(sx-20,sy+10);x.lineTo(sx+20,sy+10);x.stroke()}for(const a of[-2.6,-2,-1.57,-1.14,-.54]){x.beginPath();x.moveTo(sx+Math.cos(a)*22,sy+Math.sin(a)*22);x.lineTo(sx+Math.cos(a)*31,sy+Math.sin(a)*31);x.stroke()}x.restore()};
 x.fillStyle=N;
 if(D.lever){soleil(mx+30,1046,false);fit("Lever du soleil : "+z(D.lever),"italic 800 #px "+PF,Rr-mx-80,31);x.fillText("Lever du soleil : "+z(D.lever),mx+76,1054);soleil(mx+30,1104,true);fit("Coucher du soleil : "+z(D.coucher),"italic 800 #px "+PF,Rr-mx-80,31);x.fillText("Coucher du soleil : "+z(D.coucher),mx+76,1112)}
@@ -478,7 +503,7 @@ ligne(1150,L,Rr);
 /* Fin */
 x.textAlign="center";x.fillStyle=N;fit("Il fait bon vivre dans le Vendômois","900 #px "+PF,PW-90,58);x.fillText("Il fait bon vivre dans le Vendômois",cx,1218);
 x.fillStyle=R;x.font="italic 800 48px "+PF;const bj="Belle journée à tous !",wb=x.measureText(bj).width;x.fillText(bj,cx,1276);rouge(L+40,1262,cx-wb/2-30-L-40);rouge(cx+wb/2+30,1262,Rr-40-(cx+wb/2+30));
-x.fillStyle=N;x.font="800 26px Figtree";const u="kokoricool.fr/vendome",wu=x.measureText(u).width;x.fillText(u,cx,1316);ligne(1306,L+40,cx-wu/2-20);ligne(1306,cx+wu/2+20,Rr-40)}
+x.fillStyle=N;x.font="800 26px Figtree";const u="kokoricool.fr/vendome",wu=x.measureText(u).width;x.fillText(u,cx,1316);ligne(1306,L+40,cx-wu/2-20);ligne(1306,cx+wu/2+20,Rr-40);x.restore()}
 document.fonts.load("italic 800 64px 'Playfair Display'").then(()=>document.fonts.load("italic 400 30px 'Playfair Display'")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("900 50px Figtree")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("800 58px 'Roboto Condensed'")).then(()=>document.fonts.load("600 34px Figtree")).finally(()=>{
 P.forEach((p,i)=>{const d=document.createElement("div");d.className="c"+(p.cle===DUJ||p.cle==="marchejour"||p.cle==="reveil"?" auj":"");d.innerHTML='<div><canvas></canvas><div class="b"><button class="cl" data-a="img">⬇️ Télécharger l\\'image</button></div></div><div><span class="k">'+p.jour+(p.cle===DUJ?" · aujourd\\'hui":"")+'</span><h2>'+p.emoji+" "+p.kicker+'</h2><textarea></textarea><div class="b"><button data-a="txt">📋 Copier le texte</button><a class="bt cl" target="_blank" href="https://www.facebook.com/">Ouvrir Facebook ↗</a></div></div>';
 d.querySelector("textarea").value=p.texte;L.appendChild(d);const cv=d.querySelector("canvas");(p.data?dessineReveil:dessine)(cv,p);

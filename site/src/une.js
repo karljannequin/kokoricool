@@ -416,7 +416,7 @@ export async function pageUne(env) {
   const promos = comR.filter((r) => r.promo);
   const promoH = promos.length
     ? `<div class="prm"><span class="prm-b">🔥 Les promos du moment</span><div class="prm-v"><div class="prm-t">${promos.concat(promos).map((r) => `<a href="#commercants" data-n="${esc(r.nomA)}"><b>${esc(r.nomA)}</b> ${esc(r.promo)}</a>`).join("")}</div></div><span class="prm-o">offert par Kokoricool</span></div>`
-    : `<a class="prm0l" href="${BASE}/proposer?type=revendiquer">🔥 <b>Commerçants :</b> votre promo mise en avant ici, offert par Kokoricool <span>J'en profite ›</span></a><style>.prm0l{display:block;margin:10px 0 4px;padding:8px 14px;border-radius:99px;background:#f4f6fa;color:#0b1a3f;text-decoration:none;font:600 13.5px Figtree,sans-serif}.prm0l span{color:#d7141a;font-weight:800;white-space:nowrap}</style>`;
+    : "";
   const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
   // À la une (Karl, 04/12/2026 : « les actus à la une, ça doit être du scroll ») : les 8 dernières actus en slider
   const imgDe = (a) => /carburant|plein|essence|pharmac|santé|médecin/i.test(a.titre) ? "pratique" : IMG[a.rubrique] || "actus";
