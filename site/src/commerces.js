@@ -33,7 +33,7 @@ const dist = (a, b, c, d) => { const R = 6371e3, r = Math.PI / 180, x = (d - b) 
 
 async function etapeSirene(env, e) {
   let pages = 0;
-  while (e.req < REQS.length && pages < 18) {
+  while (e.req < REQS.length && pages < 6) {
     const u = `https://recherche-entreprises.api.gouv.fr/search?${REQS[e.req]}&code_commune=${INSEE}&etat_administratif=A&per_page=25&limite_matching_etablissements=50&page=${e.page}`;
     const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15000) });
     pages++;
@@ -58,6 +58,7 @@ async function etapeSirene(env, e) {
     }
     e.total = e.total || {}; e.total[e.req] = j.total_results;
     if (e.page >= (j.total_pages || 1) || e.page >= 400) { e.req++; e.page = 1; } else e.page++;
+    await cEcrire(env, "comm:etat", e, 24 * 30);
     await attendre(250);
   }
   if (e.req >= REQS.length) e.phase = "osm";
@@ -116,7 +117,7 @@ export async function robotCommerces(env) {
     e = { phase: "sirene", req: 0, page: 1 };
   }
   if (await cLire(env, "comm:verrou")) return e;
-  await cEcrire(env, "comm:verrou", 1, 0.08);
+  await cEcrire(env, "comm:verrou", 1, 0.02);
   try {
     if (e.phase === "sirene") await etapeSirene(env, e);
     else if (e.phase === "osm") await etapeOsm(env, e);
