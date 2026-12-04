@@ -54,9 +54,8 @@ const HOMONYMES = { vendome: "(?:rue|avenue|boulevard|cours|passage|place|quai) 
 export const NEGATIF = /accident|bless|d[ée]c[èe]s|\bmort|tu[ée]s?\b|rappel conso|rappel de produit|incendie|\bvols?\b|cambriol|agress|garde à vue|interpell|violence|viol\b|meurtre|suicide|faits divers|drame/i; // drames et faits divers seulement : le reste (grève, politique, pollution, justice…) se traite avec objectivité
 export function exclureVille(v) { const x = (v && (v.exclure || HOMONYMES[v.slug])) || ""; return x ? new RegExp(x, "i") : null; }
 export async function robotVeille(env, v, f = fetch, forceTranche = null) {
-  // Le Petit Vendômois (Karl, 04/12/2026) : environ 3 articles par jour ; 4 pages du fil = les 40 derniers (environ 2 semaines)
-  if (v.slug === "vendome") for (const u of ["https://lepetitvendomois.fr/feed/", "https://lepetitvendomois.fr/feed/?paged=2", "https://lepetitvendomois.fr/feed/?paged=3", "https://lepetitvendomois.fr/feed/?paged=4"]) { try { await env.DB.prepare("INSERT OR IGNORE INTO sources (ville, nom, url, type, actif) VALUES ('vendome', 'Le Petit Vendômois', ?, 'veille', 1)").bind(u).run(); } catch (e) {} }
-  const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'veille'").bind(v.slug).all()).results;
+  // Le Petit Vendômois : EN PAUSE (04/12/2026) — reprise systématique de leurs articles = risque de parasitisme ; en attente de leur accord
+  const sources = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? AND actif = 1 AND type = 'veille'").bind(v.slug).all()).results.filter((x) => x.nom !== "Le Petit Vendômois");
   const nomV = v.nom_officiel || v.nom;
   // TOUT ce qui se passe dans la ville : ~60 recherches par thème + chaque commune des alentours (réglage « alentours » de la ville),
   // en rotation : une tranche différente à chaque passage horaire (limite de requêtes par passage), tout est couvert plusieurs fois par jour.
@@ -637,7 +636,7 @@ async function photoSujet(env, v, motcles, articleId) {
 
 export async function robotArticlesVeille(env, v, moderer, max = 4, dater = false) {
   if (!(await iaDisponible(env, 0))) return 0; // quota IA du jour épuisé : on garde les infos pour le prochain passage (rien de perdu)
-  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max * 6).all()).results;
+  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media <> 'Le Petit Vendômois' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max * 6).all()).results;
   const recents = (await env.DB.prepare("SELECT titre FROM articles WHERE ville = ? AND cree_le > datetime('now','-10 days')").bind(v.slug).all()).results.map((a) => a.titre);
   const VIDES = new Set("pour dans avec sans plus elle elles sont cette leur leurs nous vous mais apres avant entre chez tous toute toutes comme quoi quel quelle deux trois sera etre fait faire conseil conseils municipal municipale municipaux communautaire mairie ville commune communes jeunes seance reunion".split(" "));
   const motsT = (t) => new Set(sansAcc(t).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !VIDES.has(x)));

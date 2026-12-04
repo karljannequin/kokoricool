@@ -89,8 +89,6 @@ export async function robotAgendaOT(env, v, src, parPassage = 12) {
 export async function robotsKV(env) {
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first();
   if (!v) return null;
-  // Le Petit Vendômois : leur fil d'articles (Karl, 04/12/2026 : « très important, il publie beaucoup tous les jours »)
-  try { await env.DB.prepare("INSERT OR IGNORE INTO sources (ville, nom, url, type, actif) VALUES ('vendome', 'Le Petit Vendômois', 'https://lepetitvendomois.fr/feed/', 'veille', 1)").run(); } catch (e) {}
   const r = { agenda: await robotAgendaOT(env, v, OT_VENDOME) };
   // Autres sources d'agenda (brocantes, marchés de Noël, Territoires vendômois), toutes les 6 heures
   if (!(await cLire(env, "agplus:vendome"))) { await cEcrire(env, "agplus:vendome", 1, 6); try { r.agendaPlus = await (await import("./agenda2.js")).robotAgendaPlus(env, v); } catch (e) {} }
