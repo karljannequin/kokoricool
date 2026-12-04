@@ -438,7 +438,7 @@ export async function robotPhotos(env, max = 8) {
 // Réécrit avec nos mots et notre ton, jamais une phrase copiée, jamais leur photo ; le média d'origine est cité en bas avec un lien.
 // Publication automatique si la modération l'accepte (Karl ne valide pas chaque article).
 // Lit l'article d'origine (la partie librement accessible) : texte de l'article, sans menus ni publicités
-async function lireArticle(url) {
+export async function lireArticle(url) {
   try {
     const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; KokoricoolBot/1.0; +https://kokoricool.fr)", accept: "text/html" }, redirect: "follow" });
     if (!r.ok) return "";

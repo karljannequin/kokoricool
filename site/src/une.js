@@ -18,7 +18,7 @@ const jr = (s) => { const d = new Date(s + "T12:00:00Z"); return `${JOURS[d.getU
 const net = (t) => String(t || "").replace(/\s+/g, " ").trim();
 const coupe = (t, n) => { t = net(t); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; };
 const dateFr = (s) => { if (!s) return ""; const d = new Date(String(s).replace(" ", "T") + (String(s).length <= 10 ? "T12:00:00Z" : "Z")); return `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
-const RUB = { actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", sport: "Sport", vie: "Vie quotidienne", bonsplans: "Bons plans", histoire: "Vous ne le saviez pas", assos: "Assos", parle: "Ça fait parler" };
+const RUB = { positif: "Positive attitude", actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", sport: "Sport", vie: "Vie quotidienne", bonsplans: "Bons plans", histoire: "Vous ne le saviez pas", assos: "Assos", parle: "Ça fait parler" };
 const rub = (r) => RUB[r] || "L'actu";
 const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
@@ -29,7 +29,7 @@ const sansA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g
 const aZone = (v) => { const noms = ["vendome", "vendomois", ...String(v?.alentours || "").split(",").map((x) => sansA(x.trim())).filter((x) => x.length > 2)]; const re = new RegExp("\\b(" + noms.map((x) => x.replace(/[^a-z0-9]+/g, ".?")).join("|") + ")\\b"); return (a) => re.test(sansA(a.titre + " " + (a.chapo || "") + " " + String(a.texte || "").slice(0, 2500))); };
 const unique = () => { const vus = []; return (a) => { const m = new Set(sansA(a.titre).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["vendome", "pour", "dans", "avec", "cest", "quoi", "sont"].includes(x))); if (vus.some((v) => [...m].filter((x) => v.has(x)).length >= Math.min(3, Math.max(2, m.size - 1)))) return false; vus.push(m); return true; }; };
 // Articles retirés à la main (faits non vérifiés)
-const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition"]);
+const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition", "le-pouvoir-d-achat-en-france-une-histoire-de-transferts"]);
 const positif = (a) => !RETIRES.has(a.slug) && positif0(a) && !/domino/i.test((a.titre || "") + " " + (a.chapo || "")) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
 
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde
@@ -272,7 +272,7 @@ export async function pageUne(env) {
   let evs = [], ouv = [], arts = [], assos = [];
   try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_debut IS NOT NULL AND date_fin >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut, titre").bind(A, dans14).all()).results; } catch (e) {}
   try { ouv = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville='vendome' AND type IN ('ouverture','reprise') ORDER BY date_annonce DESC LIMIT 30").all()).results.filter((e) => !/distance|internet|en ligne|e-commerce/i.test(e.activite || "")).slice(0, 6); } catch (e) {}
-  try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 160").all()).results.filter((a) => a.rubrique !== "savoir").filter(positif).filter(aZone(v)).filter(unique()).slice(0, 40); } catch (e) {}
+  try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 160").all()).results.filter((a) => a.rubrique !== "savoir").filter(positif).filter((a) => a.rubrique === "positif" || aZone(v)(a)).filter(unique()).slice(0, 40); } catch (e) {}
   try { assos = (await cLire(env, "assos:vendome")) || []; } catch (e) {}
   let coms = []; try { coms = (await env.DB.prepare("SELECT jeton, titre, categorie, lieu, photo FROM propositions WHERE ville='vendome' AND statut='publie' AND type IN ('commerce','revendiquer') AND fiche IS NULL ORDER BY traite_le DESC LIMIT 20").all()).results || []; } catch (e) {}
   const court = evs.filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 6);
@@ -336,7 +336,7 @@ export async function pageUne(env) {
   const carteUne = (L, img, k, t, p, u) => `<article class="uc"><a class="uc-i o" href="${L}"><img src="/visuel/photo/gz-${img}.webp" alt=""></a><div><span class="uc-k">${esc(k)}</span><h3>${t}</h3><p>${esc(p)}</p><div class="uc-b"><a class="ub" href="${L}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${u}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>`;
   const jourN = Math.floor(Date.now() / 864e5);
   const BM_C = ["#fff4d6", "#e6f4ea", "#e8f0fe", "#fde8ec", "#efe8fd"];
-  const carteBonMot = ([e, t, x, sn, su], i) => `<aside class="uc bm" style="background:${BM_C[i % BM_C.length]}"><span class="bm-e">${e}</span><span class="uc-k">${esc(t)}</span><p class="bm-x">${esc(x)}</p>${su ? `<a class="bm-s" href="${esc(su)}" target="_blank" rel="noopener">Source : ${esc(sn)} ›</a>` : `<span class="bm-s">${esc(sn)}</span>`}</aside>`;
+  const carteBonMot = ([e, t, x, sn, su], i) => `<aside class="uc bm" style="background:${BM_C[i % BM_C.length]}"><span class="bm-e">${e}</span><span class="uc-k">${esc(t)}</span><p class="bm-x">${esc(x)}</p><span class="bm-s">Source : ${esc(sn)}</span></aside>`;
   const kDe = (a) => a.rubrique === "actu" || !RUB[a.rubrique] ? "L'actu" : rub(a.rubrique);
   const uneS = une
     ? `<div class="sl sl-un">${arts.map((a, i) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`) + (i % 3 === 2 && i < arts.length - 1 ? carteBonMot(bonMot(jourN, (i - 2) / 3), (i - 2) / 3) : "")).join("")}</div>`
@@ -396,7 +396,7 @@ ${await histoireH(env)}
 .sl>.ar{flex-basis:calc((100% - 32px)/3)}.sl-ag>*{flex-basis:calc((100% - 32px)/3)}.sl-ag .ag-j{margin-top:0}.sl-ag .ev:last-child,.sl>.ar{border-bottom:1.5px solid #dde1ea}
 .sl-vt>.vt{border:2px dashed #c9c9c2!important}.sl-vt>.vt.cm{border:1.5px solid #dde1ea!important;text-align:left;justify-content:flex-start}.vt.cm img{width:100%;height:110px;object-fit:cover;border-radius:10px}.vt.cm b{text-transform:none}.prop{margin:12px 0 0}.prop a{display:inline-block;border:1.5px solid var(--noir);border-radius:99px;padding:9px 16px;font:700 14.5px Figtree}.prop a:hover{background:var(--noir);color:#fff}.mien{display:block;margin-top:6px;font:700 13px Figtree;color:var(--rouge)}.sl-h{font-size:15px;margin-top:18px!important}
 .slw{position:relative}@media(min-width:821px){.sec:has(>.slw:nth-child(2)) h2{padding-right:100px}}.slb{position:absolute;top:-46px;width:38px;height:38px;border-radius:50%;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 20px Figtree;cursor:pointer;display:flex;align-items:center;justify-content:center}.slb:hover{background:#0b1a3f;color:#fff}.slb.p{right:46px}.slb.n{right:0}
-.sl.sl-un>.uc.bm{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 28px!important;border-radius:16px;border:0}.bm-e{font-size:46px;line-height:1}.bm .uc-k{color:#0b1a3f}.bm-x{font:700 clamp(18px,1.7vw,22px)/1.35 "Roboto Condensed",sans-serif;color:#0b1a3f;margin:0}.bm-s{font-size:13px;color:#5a6478;text-decoration:underline}.sl.sl-un>.uc{flex-basis:calc((100% - 16px)/2);margin:0;padding:10px!important;grid-template-columns:40% 1fr;gap:16px}.sl-un .uc h3{font-size:clamp(19px,1.8vw,23px)}
+.sl.sl-un>.uc.bm{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:26px 28px!important;border-radius:16px;border:0}.bm-e{font-size:46px;line-height:1}.bm .uc-k{color:#0b1a3f}.bm-x{font:700 clamp(18px,1.7vw,22px)/1.35 "Roboto Condensed",sans-serif;color:#0b1a3f;margin:0}.bm-s{font-size:12.5px;color:#5a6478}.sl.sl-un>.uc{flex-basis:calc((100% - 16px)/2);margin:0;padding:10px!important;grid-template-columns:40% 1fr;gap:16px}.sl-un .uc h3{font-size:clamp(19px,1.8vw,23px)}
 @media(max-width:820px){.sl>*,.sl>.ar,.sl-ag>*{flex-basis:78%}.sl.sl-un>.uc{flex-basis:86%;grid-template-columns:1fr;gap:8px}.sl-un .uc-i{aspect-ratio:2.2/1}.sl-vt>*,.sl-pr>*{flex-basis:44%}.slb{display:none}.sl{margin-right:-14px;padding-right:14px}}</style>
 <script>document.querySelectorAll(".sec .sl").forEach(function(l){if(l.children.length<2)return;var w=document.createElement("div");w.className="slw";l.parentNode.insertBefore(w,l);w.appendChild(l);[["p","‹",-1],["n","›",1]].forEach(function(b){var x=document.createElement("button");x.type="button";x.className="slb "+b[0];x.textContent=b[1];x.setAttribute("aria-label",b[2]<0?"Précédent":"Suivant");x.onclick=function(){l.scrollBy({left:b[2]*l.clientWidth*.9})};w.appendChild(x)})});</script>
 <style>
@@ -427,7 +427,7 @@ els.forEach(function(e){if(e.getBoundingClientRect().top<innerHeight*.9)return;e
 var b=document.getElementById("lecture"),h=document.getElementById("haut");
 addEventListener("scroll",function(){var m=d.scrollHeight-innerHeight;b.style.width=(m>0?scrollY/m*100:0)+"%";h.classList.toggle("on",scrollY>900)},{passive:true});
 h.onclick=function(){scrollTo({top:0,behavior:"smooth"})};})();</script>
-` + feteHtml(fete, auj.toISOString().slice(0, 10)) + PIED(date) + `</body></html>`;
+` + feteHtml(fete, auj.toISOString().slice(0, 10)) + (await liensCoin(env)) + PIED(date) + `</body></html>`;
 }
 
 // Une page par commune autour de Vendôme (Karl, 04/12/2026 : « toutes les communes une par une pour le référencement »)
@@ -469,7 +469,7 @@ export async function articleUne(env, slug) {
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const date = `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`;
   const autres = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville='vendome' AND statut='publie' AND id != ? ORDER BY publie_le DESC LIMIT 30").bind(a.id).all()).results.filter((x) => positif({ ...x, chapo: "" })).slice(0, 4);
-  const src = a.source_url ? `<div class="orig">Info d'origine : ${esc(a.source_nom || "source")} · <a href="${esc(a.source_url)}" target="_blank" rel="noopener">Lire leur article</a></div>` : "";
+  const src = a.source_nom ? `<div class="orig">Info d'origine : ${esc(a.source_nom)}</div>` : "";
   return tete(a.titre + " · La gazette vendômoise", coupe(a.chapo || a.texte, 155)) + ENTETE + `
 <article class="art"><span class="ki">${esc(rub(a.rubrique))}</span><h1>${esc(a.titre)}</h1><div class="meta">Publié le ${esc(dateFr(a.publie_le))} · La gazette vendômoise</div>${a.chapo ? `<p class="ch">${esc(a.chapo)}</p>` : ""}${corpsArticle(a.texte)}${src}
 ${autres.length ? `<section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section>` : ""}</article>
@@ -488,4 +488,19 @@ async function histoireH(env) {
   let arts = [];
   try { arts = (await env.DB.prepare("SELECT slug, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='savoir' ORDER BY publie_le DESC LIMIT 12").all()).results; } catch (e) {}
   return `<section class="sec" id="histoire"><div class="ban">${BAN_HIST}<i class="ban-b"></i><div class="ban-t"><h2>L'histoire de chez nous</h2><p>Vendôme et ses alentours, d'hier à aujourd'hui<u></u></p></div><i class="ban-b ban-b2"></i><p class="ban-c">Une histoire par jour !<u></u></p></div>${arts.length ? `<div class="sl">${arts.map((a) => `<a class="ar hi" href="${BASE}/${esc(a.slug)}"><span class="ki">🏰 L'histoire</span><h3>${esc(a.titre)}</h3><p>${esc(coupe(a.chapo || a.texte, 150))}</p></a>`).join("")}</div>` : `<p class="vide">La première histoire arrive très vite !</p>`}<p class="src">D'après la base Mérimée (ministère de la Culture) et les sources citées dans chaque article.</p><style>.ar.hi{background:#fbf6ea;border-radius:14px;padding:16px 18px}.ar.hi p{font-size:14px;color:#4a5468;margin:6px 0 0}</style></section>`;
+}
+
+
+// Liens du coin (Karl, 04/12/2026) : pharmacies proches, médiathèques, mairies des alentours (ici, des liens : pas le choix)
+async function liensCoin(env) {
+  let d = {}, mairies = [];
+  try { d = await pratData(env); } catch (e) {}
+  try { const e = await cLire(env, "mairies:etat"); mairies = ((e && e.cs) || []).filter((c) => c.site && c.nom !== "Vendôme").sort((a, b) => (a.km ?? 99) - (b.km ?? 99)); } catch (e) {}
+  const bloc = (titre, e, L) => L.length ? `<h3 class="lu-h">${e} ${titre}</h3><div>${L.join("")}</div>` : "";
+  const lien = (o) => `<a href="${esc(o.site || o.lien)}" target="_blank" rel="noopener"><span>${o.e}</span>${esc(o.nom)}${o.sous ? `<small>${esc(o.sous)}</small>` : ""}</a>`;
+  const ph = (d.pharma || []).slice(0, 8).map((o) => lien({ ...o, e: "💊", sous: o.rue }));
+  const bi = (d.biblio || []).slice(0, 6).map((o) => lien({ ...o, e: "📚", sous: o.rue }));
+  const ma = mairies.slice(0, 40).map((c) => lien({ nom: "Mairie de " + c.nom, site: c.site, e: "🏛️" }));
+  if (!ph.length && !bi.length && !ma.length) return "";
+  return `<section class="lu lu2"><h2>Près de chez vous</h2>${bloc("Les pharmacies du coin", "💊", ph)}${bloc("Les médiathèques", "📚", bi)}${bloc("Les mairies des alentours", "🏛️", ma)}<style>.lu2 .lu-h{font:800 16px Figtree,sans-serif;color:#0b1a3f;margin:16px 0 8px}.lu2 a{flex-wrap:wrap}.lu2 a small{flex-basis:100%;font:500 12px Figtree,sans-serif;color:#6a7388;margin:-4px 0 0 30px}</style></section>`;
 }

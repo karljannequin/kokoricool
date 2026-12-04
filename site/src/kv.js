@@ -102,6 +102,7 @@ export async function robotsKV(env) {
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
   // L'histoire de chez nous : monuments des communes à 20 km (une fois par semaine), puis une histoire par jour
   try { if (!(await cLire(env, "patzone:vendome"))) { const { communes20 } = await import("./rattrapage.js"); r.patrimoine = await robotPatrimoineZone(env, v, await communes20()); await cEcrire(env, "patzone:vendome", { n: r.patrimoine }, 24 * 7); } } catch (e) { r.patrimoine = String(e).slice(0, 80); }
+  try { const { robotPositif } = await import("./positif.js"); r.positif = await robotPositif(env, v); } catch (e) { r.positif = String(e).slice(0, 80); }
   try { r.histoire = await robotHistoire(env, v); } catch (e) { r.histoire = String(e).slice(0, 80); }
   try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
   try { r.mairies = (await robotMairies(env)).phase; } catch (e) {}
