@@ -5,6 +5,8 @@ import { meteo, METEO, CLINS, cLire, cEcrire } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille } from "./robots.js";
 import { bonMot } from "./bonsmots.js";
+// Lien du jeu du jour : Karl gère le jeu de son côté et donne le lien (vide = page /vendome/jeu en attendant)
+const JEU_LIEN = "";
 import { elusH } from "./elus.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
 import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS } from "./commerces.js";
@@ -356,7 +358,10 @@ export async function pageUne(env) {
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
-<div class="haut"><div class="haut-a">
+<div class="haut"><a class="jdj" href="${JEU_LIEN || BASE + "/jeu"}"><img src="/visuel/photo/gz-roue.webp" alt="" loading="lazy"><span class="jdj-t"><span class="jdj-p">🎁 Le jeu du jour</span><b>Des cadeaux à gagner chaque jour !</b><small>Chez vos commerçants du Vendômois. Premiers lots très bientôt.</small></span><span class="jdj-b">Jouer ›</span></a>
+<style>.jdj{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:10px 18px 10px 10px;border-radius:16px;background:linear-gradient(100deg,#0b1a3f,#1b2f66);color:#fff;text-decoration:none;overflow:hidden}.jdj img{flex:0 0 auto;width:68px;height:68px;border-radius:50%;object-fit:cover;animation:jdjR 14s linear infinite}@keyframes jdjR{to{transform:rotate(360deg)}}.jdj-t{flex:1;display:flex;flex-direction:column;min-width:0}.jdj-p{color:#ffcf33;font:800 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.6px}.jdj-t b{font:900 21px/1.15 'Playfair Display',serif}.jdj-t small{color:#c9d3ea;font-size:13.5px;margin-top:2px}.jdj-b{flex:0 0 auto;background:#d7141a;color:#fff;border-radius:99px;padding:10px 18px;font:800 14px Figtree,sans-serif}
+@media(max-width:700px){.jdj{gap:12px;padding:8px 12px 8px 8px}.jdj img{width:52px;height:52px}.jdj-t b{font-size:17px}.jdj-t small{display:none}.jdj-b{padding:8px 12px;font-size:13px}.haut>.jdj{order:-2}}@media(prefers-reduced-motion:reduce){.jdj img{animation:none}}</style>
+<div class="haut-a">
 <a class="elu" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis élu(e) dans le Vendômois et je voudrais mon lien pour publier dans la Gazette vendômoise.")}" target="_blank" rel="noopener"><span class="elu-g" aria-hidden="true"><b>LA GAZETTE</b><i></i><i></i><i></i><em>🎙️</em></span><span class="elu-t"><span class="elu-p">● En direct de vos mairies</span><b>Les élus ont la parole !</b><small>Maires et élus du Vendômois : vos projets, vos fêtes, vos travaux, publiés gratuitement.</small></span><span class="elu-b">Je veux mon lien ›</span></a>
 <style>.elu{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:12px 18px 12px 12px;border-radius:16px;background:linear-gradient(100deg,#fff6e8,#fff);border:2px solid #d7141a;text-decoration:none;color:#0b1a3f;animation:eluB 2.2s ease-in-out infinite;overflow:hidden}
 @keyframes eluB{0%,100%{box-shadow:0 0 0 0 rgba(215,20,26,.0)}50%{box-shadow:0 0 0 6px rgba(215,20,26,.18)}}
