@@ -86,10 +86,9 @@ export function coinHtml(d, films) {
   // À pied, à vélo, en VTT (Karl, 04/12/2026 : « proposer ces parcours ») : tracés balisés OpenStreetMap, carte et GPX sur Waymarked Trails
   const M = [["pied", "🚶 À pied"], ["velo", "🚲 À vélo"], ["vtt", "🚵 En VTT"]].map(([k, l]) => [k, l, d.marche.filter((o) => o.mode === k || (!o.mode && k === "pied"))]).filter((x) => x[2].length);
   const lg = (o) => ligne(o, `${o.dist ? o.dist + " km · " : ""}${aKm(o)} · carte et tracé GPX`);
-  cartes.push(`<div class="cn cn-m"><span class="cn-e">🚶</span><h3>On va marcher ou pédaler ?</h3>${M.length
-    ? `<p>${d.marche.length} parcours balisés autour de Vendôme, avec la carte et le tracé à télécharger :</p><div class="cn-t">${M.map(([k, l, L], i) => `<button type="button" data-m="${k}"${i ? "" : ' class="on"'}>${l} <em>${L.length}</em></button>`).join("")}</div>${M.map(([k, , L], i) => `<div class="cn-l" data-m="${k}"${i ? ' hidden' : ""}>${L.slice(0, 9).map(lg).join("")}${L.length > 9 ? `<details><summary>Voir les ${L.length - 9} autres</summary><div class="cn-l2">${L.slice(9).map(lg).join("")}</div></details>` : ""}</div>`).join("")}<script>document.querySelectorAll(".cn-t").forEach(function(t){t.onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(t.children,function(x){x.classList.toggle("on",x===b)});t.parentNode.querySelectorAll(".cn-l[data-m]").forEach(function(l){l.hidden=l.dataset.m!==b.dataset.m})}})</script>`
-    : `<p>Les balades du coin arrivent.</p>`}</div>`);
-  return `<section class="coin" id="coin"><h2 class="coin-t">Et si on sortait&nbsp;?</h2>${cineHtml(films)}<div class="coin-r">${cartes.join("")}</div><p class="coin-src">Parcours : © les contributeurs OpenStreetMap, cartes Waymarked Trails · © les contributeurs OpenStreetMap</p></section>`;
+  // « On va marcher ou pédaler ? » retiré (Karl, 04/12/2026 : il y a déjà des clubs ; à refaire plus tard)
+
+  return `<section class="coin" id="coin"><h2 class="coin-t">Et si on sortait&nbsp;?</h2>${cineHtml(films)}${cartes.length ? `<div class="coin-r">${cartes.join("")}</div>` : ""}</section>`;
 }
 
 export const COIN_CSS = `.cin{background:#0b1a3f;border-radius:18px;padding:18px 18px 12px;margin:0 0 22px;color:#fff;box-shadow:5px 5px 0 #d7141a}
