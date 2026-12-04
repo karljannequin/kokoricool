@@ -433,44 +433,33 @@ x.textAlign="center";x.fillStyle="#fff";x.font="800 32px Figtree";x.fillText("ko
 function ellip(x,t,max){t=String(t);if(x.measureText(t).width<=max)return t;while(t.length>3&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t.trim()+"…"}
 function tick(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,1);x.strokeStyle="#d7141a";x.lineWidth=4;x.lineCap="round";x.beginPath();x.moveTo(-8,-12);x.lineTo(0,-4);x.moveTo(-12,4);x.lineTo(0,4);x.moveTo(-8,20);x.lineTo(0,12);x.stroke();x.restore()}
 function kick(x,t,cx,y){x.font="800 22px Figtree";x.fillStyle="#0b1a3f";x.textAlign="center";const s=t.toUpperCase().split("").join(String.fromCharCode(8202,8202));x.fillText(s,cx,y);const w=x.measureText(s).width;tick(x,cx-w/2-22,y-8,1);tick(x,cx+w/2+22,y-8,-1)}
-function papier(cv,p){const D=p.data,x=cv.getContext("2d"),W=1080,H=1350,N="#0b1a3f",R="#d7141a";cv.width=W;cv.height=H;
-x.fillStyle="#faf6ec";x.fillRect(0,0,W,H);for(let k=0;k<9000;k++){x.fillStyle="rgba(90,70,30,"+(Math.random()*.05)+")";x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
-const v=x.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(120,90,40,.12)");x.fillStyle=v;x.fillRect(0,0,W,H);
-x.strokeStyle=N;x.lineWidth=3;x.strokeRect(28,28,W-56,H-56);x.lineWidth=1;x.strokeRect(38,38,W-76,H-76);
-const L=70,Rr=W-70;x.font="700 19px Figtree";x.fillStyle=N;x.textAlign="left";x.fillText("VENDÔME ET ALENTOURS",L,86);x.textAlign="right";x.fillText("100 % POSITIF · 100 % GRATUIT",Rr,86);
-x.fillRect(L,100,Rr-L,1.5);
-x.textAlign="center";let fs=104;x.font="900 "+fs+"px 'Playfair Display'";while(x.measureText("La Gazette vendômoise").width>920){fs-=2;x.font="900 "+fs+"px 'Playfair Display'"}x.fillStyle=N;x.fillText("La Gazette vendômoise",W/2,200);
-x.font="italic 800 34px 'Playfair Display'";const st="Le média 100 % positif de votre ville",sw=x.measureText(st).width;x.fillStyle=N;x.fillText(st,W/2,250);x.fillStyle=R;x.fillRect(L,240,(Rr-L-sw)/2-24,3);x.fillRect(W/2+sw/2+24,240,(Rr-L-sw)/2-24,3);
-x.font="italic 400 25px 'Playfair Display'";const ot="Offert par la boîte de kom ";x.font="900 30px Figtree";const k1=x.measureText("Kokori").width,k2=x.measureText("cool").width;x.font="italic 400 25px 'Playfair Display'";const ow=x.measureText(ot).width,ox=W/2-(ow+k1+k2)/2;x.textAlign="left";x.fillStyle="#2b3550";x.fillText(ot,ox,290);x.font="900 30px Figtree";x.fillStyle="#0b2a8a";x.fillText("Kokori",ox+ow,290);x.fillStyle=R;x.fillText("cool",ox+ow+k1,290);x.textAlign="center";
-x.fillStyle=N;x.fillRect(L,312,Rr-L,3);x.fillRect(L,320,Rr-L,1);
-/* La date, bien visible */
-x.font="900 250px 'Playfair Display'";const nw=x.measureText(String(D.num)).width;x.font="900 50px Figtree";const jw=x.measureText(D.jour.toUpperCase()).width;x.font="italic 800 62px 'Playfair Display'";const mw=Math.max(jw,x.measureText(D.mois+" "+D.an).width);
-const gx=W/2-(nw+40+mw)/2;x.textAlign="left";x.fillStyle=N;x.font="900 250px 'Playfair Display'";x.fillText(String(D.num),gx,538);
-x.fillStyle=R;x.fillRect(gx+nw+18,370,3,176);
-const tx=gx+nw+40;x.fillStyle=R;x.font="900 50px Figtree";x.fillText(D.jour.toUpperCase(),tx,416);x.fillStyle=N;x.font="italic 800 62px 'Playfair Display'";x.fillText(D.mois+" "+D.an,tx,486);x.font="600 26px Figtree";x.fillStyle="#5f6b88";x.fillText(D.nj+(D.nj===1?"ᵉʳ":"ᵉ")+" jour de l'année",tx,530);
-/* Bon réveil */
-x.save();x.translate(W/2,625);x.rotate(-.025);x.font="900 38px Figtree";const bt="⏰  Hop hop hop, bon réveil à tous !",bw=x.measureText(bt).width+70;x.fillStyle=R;x.beginPath();x.roundRect(-bw/2,-40,bw,70,35);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText(bt,0,9);x.restore();
-x.fillStyle=N;x.fillRect(L,690,Rr-L,1.5);
-/* Éphéméride | Météo */
-x.fillRect(W/2+70,712,1.5,250);
-kick(x,"L'éphéméride",(L+W/2+70)/2,738);x.textAlign="left";let y=794;const ep=[];if(D.fete.length)ep.push(["🎂","Bonne fête aux "+D.fete[0]+" !"]);if(D.lever)ep.push(["🌅","Lever "+D.lever+" · coucher "+D.coucher]);if(D.duree)ep.push(["⏳",D.duree+" de jour"]);if(D.noel)ep.push(["🎄","Plus que "+D.noel+" jours avant Noël"]);
-for(const [e,t] of ep.slice(0,4)){x.font="32px serif";x.fillText(e,L,y);x.font="italic 800 30px 'Playfair Display'";x.fillStyle=N;x.fillText(ellip(x,t,W/2+40-L-56),L+52,y);y+=50}
-const mx=(W/2+70+Rr)/2;kick(x,"La météo",mx,738);x.textAlign="center";if(D.meteo){x.font="96px serif";x.fillText(D.meteo.e,mx,850);x.fillStyle=N;x.font="900 62px Figtree";x.fillText(D.meteo.min+"° / "+D.meteo.max+"°",mx,935);x.font="600 24px Figtree";x.fillStyle="#5f6b88";x.fillText(ellip(x,D.meteo.t+" à Vendôme",Rr-W/2-90),mx,970)}else{x.font="italic 800 30px 'Playfair Display'";x.fillStyle=N;x.fillText("Belle journée !",mx,850)}
-x.fillStyle=N;x.fillRect(L,984,Rr-L,1.5);
-/* Hier dans la Gazette / aujourd'hui */
-const liste=D.hier.length?D.hier:D.sorties;kick(x,D.hier.length?"Hier dans la Gazette":"Aujourd'hui près de chez vous",W/2,1020);x.textAlign="left";y=1068;
-for(const t of liste.slice(0,3)){x.fillStyle=R;x.fillRect(L,y-20,12,12);x.fillStyle=N;x.font="800 31px 'Playfair Display'";x.fillText(ellip(x,t,Rr-L-34),L+30,y);y+=45}
-if(D.hier.length&&D.nbS){x.font="800 27px Figtree";x.fillStyle=R;x.textAlign="center";x.fillText("🎉 Aujourd'hui : "+D.nbS+" sortie"+(D.nbS>1?"s":"")+" près de chez vous",W/2,y+2)}
+function swoosh(x,cx,y,w){x.save();x.strokeStyle="#d7141a";x.lineWidth=5;x.lineCap="round";x.beginPath();x.moveTo(cx-w/2,y+4);x.quadraticCurveTo(cx,y-8,cx+w/2,y+2);x.stroke();x.restore()}
+function fitF(x,t,st,max,fs){x.font=st.replace("#",fs);while(x.measureText(t).width>max&&fs>12){fs-=2;x.font=st.replace("#",fs)}return fs}
+function dessineReveil(cv,p){const D=p.data,W=1080,H=1350,N="#0b1a3f",R="#d7141a";cv.width=W;cv.height=H;const x=cv.getContext("2d");
+x.fillStyle="#f7f0e1";x.fillRect(0,0,W,H);for(let k=0;k<12000;k++){x.fillStyle="rgba(110,85,40,"+(Math.random()*.05)+")";x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
+x.strokeStyle=N;x.lineWidth=3;x.strokeRect(12,12,W-24,H-24);x.lineWidth=1;x.strokeRect(20,20,W-40,H-40);
+/* Titre */
+x.fillStyle=N;x.textAlign="center";x.font="900 92px 'Playfair Display'";x.fillText("La Gazette",440,112);x.fillText("vendômoise",440,198);
+x.font="700 17px Figtree";const st="LE MÉDIA 100 % POSITIF DE VOTRE VILLE".split("").join(String.fromCharCode(8202,8202)),sw=x.measureText(st).width;x.fillText(st,440,232);x.fillRect(440-sw/2-58,226,40,2);x.fillRect(440+sw/2+18,226,40,2);
+/* Date */
+const bx=800,by=44,bw=212,bh=168;x.strokeStyle=R;x.lineWidth=2.5;x.beginPath();x.roundRect(bx,by,bw,bh,12);x.stroke();x.lineWidth=1;x.beginPath();x.roundRect(bx+7,by+7,bw-14,bh-14,8);x.stroke();
+const cx=bx+bw/2;x.fillStyle=N;x.font="800 22px Figtree";x.fillText(D.jour.toUpperCase().split("").join(String.fromCharCode(8202)),cx,by+42);x.fillStyle=R;x.font="900 86px 'Playfair Display'";x.fillText(String(D.num),cx,by+112);x.fillStyle=N;fitF(x,D.mois.toUpperCase(),"800 #px Figtree",bw-30,22);x.fillText(D.mois.toUpperCase(),cx,by+138);x.font="800 22px Figtree";x.fillText(String(D.an),cx,by+160);
+/* Bonjour */
+x.fillStyle=R;fitF(x,"Bonjour Vendôme !","italic 900 #px 'Playfair Display'",960,100);x.fillText("Bonjour Vendôme !",W/2,338);
+x.fillStyle=N;x.font="italic 800 34px 'Playfair Display'";x.fillText("Le café est chaud, la Gazette aussi.",W/2,390);swoosh(x,W/2,414,250);
+/* Fêtes et Noël */
+const carte=(l,emo,a,b,petitHaut)=>{const w=470,h=152,y=918;x.save();x.fillStyle="rgba(255,252,244,.9)";x.strokeStyle="#7b7f8f";x.lineWidth=1.5;x.beginPath();x.roundRect(l,y,w,h,10);x.fill();x.stroke();x.beginPath();x.roundRect(l+6,y+6,w-12,h-12,7);x.lineWidth=.8;x.stroke();
+x.textAlign="center";x.font="72px serif";x.fillStyle=N;x.fillText(emo,l+82,y+102);x.fillStyle=R;x.fillRect(l+150,y+32,3,h-64);x.textAlign="left";
+if(petitHaut){x.fillStyle=N;x.font="800 30px Figtree";x.fillText(a,l+176,y+64);x.fillStyle=R;fitF(x,b,"italic 900 #px 'Playfair Display'",w-200,60);x.fillText(b,l+174,y+122)}else{x.fillStyle=R;fitF(x,a,"italic 900 #px 'Playfair Display'",w-200,78);x.fillText(a,l+174,y+86);x.fillStyle=N;x.font="800 28px Figtree";x.fillText(b,l+176,y+124)}x.restore()};
+if(D.fete.length)carte(58,"🌸","ON FÊTE LES",String(D.fete[0]).toUpperCase(),true);else carte(58,"🌅","LEVER "+(D.lever||""),"Coucher "+(D.coucher||""),true);
+if(D.noel)carte(552,"🎄","J–"+D.noel,"AVANT NOËL",false);else if(D.meteo)carte(552,D.meteo.e,D.meteo.min+"° / "+D.meteo.max+"°",ellip(x,String(D.meteo.t).toUpperCase(),260),false);else carte(552,"☀️","Belle journée","À VENDÔME",false);
+/* Question */
+x.textAlign="center";x.fillStyle=R;const q="Et vous, quoi de prévu aujourd’hui ?";fitF(x,q,"italic 900 #px 'Playfair Display'",860,52);x.fillText(q,W/2,1150);const qw=x.measureText(q).width;x.fillRect(W/2-qw/2-58,1136,36,2.5);x.fillRect(W/2+qw/2+22,1136,36,2.5);
+x.fillStyle=N;x.font="500 25px Figtree";x.fillText("Racontez-nous en commentaire.",W/2,1190);swoosh(x,W/2,1214,250);
 /* Pied */
-x.fillStyle=N;x.fillRect(38,H-128,W-76,90);x.textAlign="left";x.fillStyle="#fff";x.font="italic 800 31px 'Playfair Display'";x.fillText("Il fait bon vivre dans le Vendômois ☀️",L,H-71);x.textAlign="right";x.font="800 27px Figtree";x.fillText("kokoricool.fr/vendome",Rr,H-71)}
-function dessineReveil(cv,p){const W=1080,H=1350,f=document.createElement("canvas");papier(f,p);cv.width=W;cv.height=H;const x=cv.getContext("2d");
-const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#ece6db");g.addColorStop(1,"#d9d1c3");x.fillStyle=g;x.fillRect(0,0,W,H);
-for(let k=0;k<26000;k++){const c=Math.random();x.fillStyle=c<.5?"rgba(255,255,255,"+(Math.random()*.25)+")":"rgba(90,70,40,"+(Math.random()*.07)+")";x.fillRect(Math.random()*W,Math.random()*H,2,2)}
-const lu=x.createRadialGradient(W*.3,H*.1,50,W*.3,H*.1,H);lu.addColorStop(0,"rgba(255,248,230,.45)");lu.addColorStop(1,"rgba(60,40,20,.18)");x.fillStyle=lu;x.fillRect(0,0,W,H);
-const pw=W*.86,ph=H*.86;x.save();x.translate(W/2,H/2+18);x.rotate(-.018);x.shadowColor="rgba(40,25,10,.38)";x.shadowBlur=36;x.shadowOffsetX=10;x.shadowOffsetY=18;x.fillStyle="#faf6ec";x.fillRect(-pw/2,-ph/2,pw,ph);x.shadowColor="transparent";x.drawImage(f,-pw/2,-ph/2,pw,ph);
-const cg=x.createLinearGradient(0,-ph/2,0,-ph/2+120);cg.addColorStop(0,"rgba(0,0,0,.06)");cg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=cg;x.fillRect(-pw/2,-ph/2,pw,120);x.restore();
-const px=W/2,py=H/2+18-ph/2+30;x.fillStyle="rgba(40,25,10,.35)";x.beginPath();x.ellipse(px+14,py+16,22,12,.5,0,7);x.fill();x.strokeStyle="#9aa0a8";x.lineWidth=4;x.beginPath();x.moveTo(px,py);x.lineTo(px+6,py+14);x.stroke();
-const rg=x.createRadialGradient(px-8,py-10,3,px,py,28);rg.addColorStop(0,"#ff8a8e");rg.addColorStop(.35,"#e3121b");rg.addColorStop(1,"#8f0a10");x.fillStyle=rg;x.beginPath();x.arc(px,py,26,0,7);x.fill();x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.ellipse(px-9,py-11,7,4,-.6,0,7);x.fill()}
+x.fillStyle=N;x.fillRect(20,1240,W-40,90);x.textAlign="left";x.fillStyle="#fff";x.font="italic 800 30px 'Playfair Display'";x.fillText("La bonne humeur se partage près de chez vous.",48,1295);x.fillStyle=R;x.fillRect(752,1258,3,54);x.fillStyle="#fff";x.font="800 24px Figtree";x.fillText("Offert par Kokoricool",778,1280);x.font="500 23px Figtree";x.fillText("kokoricool.fr/vendome",778,1312);
+/* Illustration de Vendôme */
+const im=new Image();im.onload=()=>{const iy=426,ih=488;x.drawImage(im,22,iy,W-44,ih);const g1=x.createLinearGradient(0,iy,0,iy+60);g1.addColorStop(0,"#f7f0e1");g1.addColorStop(1,"rgba(247,240,225,0)");x.fillStyle=g1;x.fillRect(22,iy,W-44,60);const g2=x.createLinearGradient(0,iy+ih-40,0,iy+ih);g2.addColorStop(0,"rgba(247,240,225,0)");g2.addColorStop(1,"#f7f0e1");x.fillStyle=g2;x.fillRect(22,iy+ih-40,W-44,40)};im.src="/visuel/photo/reveil-scene.webp?v=1"}
 document.fonts.load("italic 800 64px 'Playfair Display'").then(()=>document.fonts.load("italic 400 30px 'Playfair Display'")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("900 50px Figtree")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("800 58px 'Roboto Condensed'")).then(()=>document.fonts.load("600 34px Figtree")).finally(()=>{
 P.forEach((p,i)=>{const d=document.createElement("div");d.className="c"+(p.cle===DUJ||p.cle==="marchejour"||p.cle==="reveil"?" auj":"");d.innerHTML='<div><canvas></canvas><div class="b"><button class="cl" data-a="img">⬇️ Télécharger l\\'image</button></div></div><div><span class="k">'+p.jour+(p.cle===DUJ?" · aujourd\\'hui":"")+'</span><h2>'+p.emoji+" "+p.kicker+'</h2><textarea></textarea><div class="b"><button data-a="txt">📋 Copier le texte</button><a class="bt cl" target="_blank" href="https://www.facebook.com/">Ouvrir Facebook ↗</a></div></div>';
 d.querySelector("textarea").value=p.texte;L.appendChild(d);const cv=d.querySelector("canvas");(p.data?dessineReveil:dessine)(cv,p);
