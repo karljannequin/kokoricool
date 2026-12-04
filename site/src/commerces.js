@@ -358,7 +358,7 @@ export const secteur = (r) => {
 // Commerces publiés (répertoire officiel + carte, ou adhérents de la Fédération), avec leur secteur
 export async function annuaireRows(env, extra) {
   await schema(env);
-  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR (COALESCE(enseigne, '') <> '' AND lat IS NOT NULL) OR siret LIKE 'prop:%')").all();
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%')").all();
   for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   tous.sort((a, b) => (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
