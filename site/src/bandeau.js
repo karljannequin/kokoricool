@@ -33,7 +33,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 .igz-o{display:none;justify-content:center;margin-top:6px}
 .igz-o a{background:#d7141a;color:#fff;text-decoration:none;font:900 18px Figtree,sans-serif;padding:13px 26px;border-radius:999px;box-shadow:0 8px 20px rgba(215,20,26,.35)}
 .igz-x{position:absolute;top:2%;right:2%;z-index:4;width:40px;height:40px;border-radius:50%;border:2px solid #0b1a3f;background:#fff;color:#0b1a3f;font:900 20px/1 Figtree,sans-serif;cursor:pointer;display:none}
-@media(min-width:1000px){#intro .i2{padding-right:42vw}}
+
 #intro .i2{transition:filter .6s,opacity .6s}
 #intro.gz-on .i2{filter:blur(4px);opacity:.2}
 #intro.gz-on .igz{right:50%;top:50%;width:min(92vw,980px);transform:translate(50%,-50%)}
@@ -45,19 +45,30 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 @keyframes igzF{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-.6deg)}}
 @keyframes igzB{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 @keyframes igzUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:999px){.igz{top:auto;bottom:-8px;right:50%;width:min(96vw,560px);transform:translateX(50%)}#intro .i2-aide{display:none}#intro .i2{justify-content:flex-start;padding-top:40px}#intro .i2-chien{width:min(30vh,60vw);margin-top:0}.igz-g{position:absolute;top:-6px;right:8%;margin:0;font-size:14px;transform:rotate(3deg)}.igz-g span{font-size:0}.igz-g span:after{content:"Glissez pour l’ouvrir";font-size:14px}.igz-g b{font-size:16px}
-#intro.gz-on .igz{bottom:auto;top:50%;right:50%;width:98vw;transform:translate(50%,-50%)}}
 @media(prefers-reduced-motion:reduce){.igz-in,.igz-img{animation:none}}
 @media(max-width:1320px){.bgz-s{display:none}}@media(max-width:760px){.bgz-t{white-space:normal}}@media(max-width:760px){.bgz{padding:46px 0 34px}.pile{width:124px;height:80px;margin:-40px 0 4px;flex-basis:100%;max-width:124px}.jp b{font-size:12px}.bgz-in{flex-wrap:wrap;gap:10px;padding:13px 16px}.bgz-s{display:none}.bgz-go{font-size:14px;padding:8px 16px}}
 </style>`;
   const b = `<div class="bgz"><a class="bgz-r" href="${lien}"><div class="bgz-in"><span class="pile" aria-hidden="true">${[0,1,2,3].map(() => `<span class="jp"><b>La Gazette<br>vendômoise</b><i></i><em>Votre ville, du bon côté.</em><u><s></s><s></s></u></span>`).join("")}</span><span class="bgz-new">NOUVEAU</span><span class="bgz-t">📰 Découvrez la <em>gazette</em> de votre ville</span><span class="bgz-s">100 % positive · offerte par Kokoricool</span><span class="bgz-go">Lire la gazette →</span></div></a></div>`;
   const pile = `<span class="pile" aria-hidden="true">${[0,1,2,3].map(() => `<span class="jp"><b>La Gazette<br>vendômoise</b><i></i><em>Votre ville, du bon côté.</em><u><s></s><s></s></u></span>`).join("")}</span>`;
-  const gz = `<div class="igz" role="button" tabindex="0" aria-label="Ouvrir la Gazette vendômoise"><span class="igz-in"><img class="igz-img" src="/visuel/photo/gz-une-pliee.webp?v=2" alt="La Gazette vendômoise : agenda, sorties, jeux-concours. 100 % positif, 100 % gratuit, offert par Kokoricool"><span class="igz-g"><span>Faites défiler pour l'ouvrir</span><b>↓</b></span></span><span class="igz-o"><a href="${lien}">Lire la gazette →</a></span><button class="igz-x" type="button" aria-label="Refermer la gazette">×</button></div>
-<script>(function(){var I=document.getElementById("intro"),g=I&&I.querySelector(".igz");if(!g)return;var ok=0;function ouvre(){if(!document.getElementById("intro")||I.classList.contains("gz-on"))return;I.classList.add("gz-on");g.classList.add("on")}function ferme(e){e&&e.stopPropagation();I.classList.remove("gz-on");g.classList.remove("on");ok=Date.now()}
-window.addEventListener("wheel",function(e){if(e.deltaY>8&&Date.now()-ok>900)ouvre()},{passive:true});var y0=null;window.addEventListener("touchstart",function(e){y0=e.touches[0].clientY},{passive:true});window.addEventListener("touchmove",function(e){if(y0!==null&&y0-e.touches[0].clientY>30){y0=null;ouvre()}},{passive:true});
-window.addEventListener("keydown",function(e){if(/ArrowDown|PageDown|^ $/.test(e.key))ouvre();if(e.key==="Escape")ferme()});
-g.addEventListener("click",function(e){if(e.target.closest("a"))return;if(!I.classList.contains("gz-on")){ouvre();return}location.href="${lien}"});g.querySelector(".igz-x").addEventListener("click",ferme);
-I.addEventListener("click",function(e){if(I.classList.contains("gz-on")&&!e.target.closest(".igz"))ferme(e)})})();</script>`;
+  const tick = (r) => `<svg class="i3-t" viewBox="0 0 30 30" aria-hidden="true" style="transform:scaleX(${r})"><path d="M6 6l6 6M2 16h9M6 26l6-6" stroke="#d7141a" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  const gz = `<div class="i3-d"><a class="i3-in" href="${lien}" aria-label="Ouvrir la Gazette vendômoise"><p class="i3-k">${tick(1)}<span>Notre média local</span>${tick(-1)}</p><h2 class="i3-h">La Gazette <span>vendômoise<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C80 4 200 2 296 9" stroke="#d7141a" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span></h2><p class="i3-s">La bonne humeur se partage près de chez vous.</p><span class="i3-img"><img src="/visuel/photo/gz-une-pliee.webp?v=2" alt="La Gazette vendômoise : agenda, sorties, jeux-concours. Offerte par Kokoricool"><b class="i3-pill">100 % positif •<br>100 % gratuit</b>${tick(-1).replace('class="i3-t"', 'class="i3-t i3-tp"')}</span><span class="i3-btn">Ouvrir la Gazette <i>→</i></span><p class="i3-r">Actus locales · Sorties · Commerces · Jeux</p></a></div>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,800&display=swap" rel="stylesheet">
+<style>
+@media(min-width:1000px){#intro .i2{right:50%}#intro .i2-chien{width:min(52vh,40vw)}.i3-d{position:absolute;left:50%;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:4vh 3vw}.i3-d:before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:1px;background:#e3e6ee}}
+.i3-in{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#0b1a3f;width:100%;max-width:640px;animation:i2-fade .8s 1.6s both}
+.i3-k{display:flex;align-items:center;gap:12px;margin:0;font:800 clamp(14px,1.3vw,19px) Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase}.i3-t{width:26px;height:26px;flex:0 0 auto}
+.i3-h{margin:1.2vh 0 0;font:italic 800 clamp(32px,3.5vw,58px)/1.05 "Playfair Display",Georgia,serif;letter-spacing:-.01em;color:#0b1a3f}.i3-h span{position:relative;display:inline-block}.i3-h svg{position:absolute;left:8%;right:-2%;bottom:-.22em;width:94%;height:.3em}
+.i3-s{margin:2.2vh 0 0;font:italic 400 clamp(16px,1.35vw,21px) "Playfair Display",Georgia,serif;color:#2b3550}
+.i3-img{position:relative;display:block;width:min(100%,560px);margin:2vh 0 0}.i3-img img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px rgba(11,26,63,.16));animation:igzF 5s ease-in-out infinite;transition:transform .3s}.i3-in:hover .i3-img img{transform:scale(1.03) rotate(-1deg)}
+@media(min-width:1000px){.i3-img{width:min(100%,560px,62vh)}}
+.i3-pill{position:absolute;right:-2%;top:12%;background:#e3121b;color:#fff;font:800 clamp(13px,1.3vw,19px)/1.15 Figtree,sans-serif;padding:.55em 1em;border-radius:999px;transform:rotate(-14deg);box-shadow:0 8px 18px rgba(215,20,26,.3);text-align:center}
+.i3-tp{position:absolute;right:-5%;top:2%;width:30px;height:30px}
+.i3-btn{margin-top:2.4vh;background:#0b2a6b;color:#fff;font:800 clamp(16px,1.4vw,21px) Figtree,sans-serif;padding:.75em 2.2em;border-radius:999px;box-shadow:0 10px 22px rgba(11,42,107,.28);transition:transform .2s}.i3-btn i{font-style:normal}.i3-in:hover .i3-btn{transform:translateY(-3px)}
+.i3-r{margin:1.8vh 0 0;font:italic 500 clamp(14px,1.2vw,18px) Figtree,sans-serif;color:#2b3550}
+#intro.sort .i3-d{animation:i2-cache .1s .5s forwards}
+@media(max-width:999px){#intro{overflow-y:auto}#intro .i2{position:relative;inset:auto;min-height:auto;padding:30px 16px 26px}#intro .i2-chien{width:min(34vh,62vw)}#intro .i2-aide{display:none}.i3-d{position:relative;padding:26px 16px 40px;border-top:1px solid #e3e6ee;margin:0 6%}.i3-img{width:min(100%,460px)}.i3-pill{right:0;top:6%}}
+@media(prefers-reduced-motion:reduce){.i3-img img{animation:none}}
+</style>`;
   html = html.replace('<p class="i2-aide">Psst… touchez le chien !</p></div>', '<p class="i2-aide">Psst… touchez le chien !</p></div>' + gz);
   return html.replace("</head>", css + "</head>").replace("<main>", "<main>" + b).replace("<head>", enLigne ? "<head>" : '<head><meta name="robots" content="noindex,nofollow">');
 }
