@@ -14,6 +14,7 @@ import { inapercuCorps } from "./inapercu.js";
 import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js";
 import { introDouble } from "./double.js";
 import { pageKV, robotsKV } from "./kv.js";
+import { robotCommerces, pageCommercesEssai } from "./commerces.js";
 import { accueilConvertit } from "./conv.js";
 import { bandeauGazette } from "./bandeau.js";
 import { studioCorps } from "./studio.js";
@@ -220,6 +221,7 @@ export default {
     if (p.startsWith("/essai-une/")) return Response.redirect(o + "/vendome/" + p.slice(11), 301);
     if (p === "/vendome/proposer") return new Response(pagePropose(url.searchParams), { headers: { ...H, "cache-control": "no-cache" } });
     if (p.startsWith("/vendome/p/")) { const h = await pageProp(env, p.slice(11).replace(/[^0-9a-f]/g, "")); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=300" } }) : Response.redirect(o + "/vendome", 302); }
+    if (p === "/vendome/essai-commerces") { await ensureSchema(env.DB); ctx.waitUntil(robotCommerces(env).catch(() => {})); return new Response(await pageCommercesEssai(env), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
     if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=600" } }) : Response.redirect(o + "/vendome", 302); }
     if (p === "/essai-identite") return new Response(pageIdentite(), { headers: { ...H, "cache-control": "no-cache" } });
