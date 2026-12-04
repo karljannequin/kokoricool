@@ -581,6 +581,8 @@ ${textes.join("\n\n").slice(0, 11000)}`;
     const ia = await rediger(env, brut, { long: true });
     if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 300) { console.log("veille : article trop court, ignoré"); continue; }
     if (v.slug === "vendome" && (NEGATIF.test(ia.titre + " " + (ia.chapo || "")) || (exclureVille(v) && exclureVille(v).test(ia.titre + " " + (ia.chapo || "") + " " + String(ia.texte).slice(0, 1500))))) { console.log("veille : pas positif ou homonyme, ignoré"); continue; }
+    // Gazette : l'article doit se passer à 20 km (Vendôme, le Vendômois ou une commune des alentours), sinon on l'écarte (Beauval, Tours…)
+    if (v.slug === "vendome") { const zs = ["vendome", "vendomois", ...String(v.alentours || "").split(",").map((x) => sansAcc(x.trim())).filter((x) => x.length > 2)]; if (!new RegExp("\\b(" + zs.map((x) => x.replace(/[^a-z0-9]+/g, ".?")).join("|") + ")\\b").test(sansAcc(ia.titre + " " + (ia.chapo || "") + " " + String(ia.texte).slice(0, 2500)))) { console.log("veille : hors zone, ignoré"); continue; } }
     const m = moderer ? await moderer(env, ia.titre + "\n" + String(ia.texte).slice(0, 3000), "article d'un média local") : { ok: true };
     if (!m.ok) { console.log("veille refusée : " + m.raison); continue; }
     recents.push(ia.titre);

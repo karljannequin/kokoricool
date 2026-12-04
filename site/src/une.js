@@ -23,6 +23,10 @@ const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
 const positif0 = (a) => !/gr[èe]ve|col[èe]re|accident|bless|d[ée]c[èe]s|mort|rappel|incendie|vol |cambriol|agress|tribunal|condamn|liquidation|fermeture|licenci|plainte|enqu[êe]te|drame|danger|risque|alerte|pol[ée]mique/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
 const HOMO = exclureVille({ slug: "vendome" });
+// Seulement ce qui se passe à 20 km (Vendôme, le Vendômois ou une commune des alentours citée), et chaque sujet une seule fois
+const sansA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const aZone = (v) => { const noms = ["vendome", "vendomois", ...String(v?.alentours || "").split(",").map((x) => sansA(x.trim())).filter((x) => x.length > 2)]; const re = new RegExp("\\b(" + noms.map((x) => x.replace(/[^a-z0-9]+/g, ".?")).join("|") + ")\\b"); return (a) => re.test(sansA(a.titre + " " + (a.chapo || "") + " " + String(a.texte || "").slice(0, 2500))); };
+const unique = () => { const vus = []; return (a) => { const m = new Set(sansA(a.titre).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["vendome", "pour", "dans", "avec", "cest", "quoi", "sont"].includes(x))); if (vus.some((v) => [...m].filter((x) => v.has(x)).length >= Math.min(3, Math.max(2, m.size - 1)))) return false; vus.push(m); return true; }; };
 const positif = (a) => positif0(a) && !/domino/i.test((a.titre || "") + " " + (a.chapo || "")) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
 
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde
@@ -265,7 +269,7 @@ export async function pageUne(env) {
   let evs = [], ouv = [], arts = [], assos = [];
   try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_debut IS NOT NULL AND date_fin >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut, titre").bind(A, dans14).all()).results; } catch (e) {}
   try { ouv = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville='vendome' AND type IN ('ouverture','reprise') ORDER BY date_annonce DESC LIMIT 30").all()).results.filter((e) => !/distance|internet|en ligne|e-commerce/i.test(e.activite || "")).slice(0, 6); } catch (e) {}
-  try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 120").all()).results.filter(positif).slice(0, 40); } catch (e) {}
+  try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 160").all()).results.filter(positif).filter(aZone(v)).filter(unique()).slice(0, 40); } catch (e) {}
   try { assos = (await cLire(env, "assos:vendome")) || []; } catch (e) {}
   let coms = []; try { coms = (await env.DB.prepare("SELECT jeton, titre, categorie, lieu, photo FROM propositions WHERE ville='vendome' AND statut='publie' AND type IN ('commerce','revendiquer') AND fiche IS NULL ORDER BY traite_le DESC LIMIT 20").all()).results || []; } catch (e) {}
   const court = evs.filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 6);
