@@ -93,6 +93,23 @@ async function depuisActus(env, v) {
   return out;
 }
 
+// Le Petit Vendômois (Karl, 04/12/2026) : leur agenda complet en flux calendrier public (lepetitvendomois.fr/?mec-ical-feed=1).
+// On ne garde que les dates ponctuelles (les cours et marchés hebdomadaires répétés toute l'année sont écartés).
+export async function petitVendomois(lire) {
+  const t = (await lire("https://lepetitvendomois.fr/?mec-ical-feed=1")).replace(/\r?\n[ \t]/g, "");
+  const out = [];
+  const iso = (x) => { const m = String(x || "").match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/); return m ? `${m[1]}-${m[2]}-${m[3]}` + (m[4] ? `T${m[4]}:${m[5]}` : "") : ""; };
+  for (const ev of t.split("BEGIN:VEVENT").slice(1)) {
+    if (/^RRULE/m.test(ev)) continue;
+    const g = (k) => { const m = ev.match(new RegExp("^" + k + "(?:;[^:\\r\\n]*)?:(.*)$", "m")); return m ? m[1].trim() : ""; };
+    const titre = deco(g("SUMMARY").replace(/\\,/g, ",").replace(/\\;/g, ";")), url = g("URL");
+    if (!titre || !url) continue;
+    const commune = deco(g("LOCATION").replace(/\\,/g, ",")).replace(/\s*\(\d{2}\)\s*$/, "").split(",")[0];
+    out.push({ titre, debut: iso(g("DTSTART")), fin: iso(g("DTEND")) || iso(g("DTSTART")), commune, url, source: "Le Petit Vendômois" });
+  }
+  return out;
+}
+
 export async function robotAgendaPlus(env, v) {
   const LAT = 47.7929, LON = 1.0656, RAYON = 20;
   const trouves = [];
@@ -107,6 +124,7 @@ export async function robotAgendaPlus(env, v) {
       trouves.push({ titre: deco((e.title || {}).fr), debut: t.begin || "", fin: (e.lastTiming || t).end || t.begin || "", commune: deco(l.city), lat: +l.latitude, lon: +l.longitude, url: `https://openagenda.com/territoires-vendomois/events/${e.slug}`, source: "Territoires vendômois (OpenAgenda)" });
     }
   } catch (e) {}
+  try { trouves.push(...(await petitVendomois(lire))); } catch (e) {}
   try { trouves.push(...(await hectare(lire))); } catch (e) {}
   try { trouves.push(...(await fest(lire))); } catch (e) {}
   try { trouves.push(...(await depuisActus(env, v))); } catch (e) {}
