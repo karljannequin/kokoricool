@@ -5,6 +5,7 @@ import { meteo, METEO, CLINS, cLire } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille } from "./robots.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
+import { pratData, pratHtml, PRAT_CSS } from "./pratique.js";
 import { assosListe, assosCompte, carteAsso, ASSO_CSS } from "./assos.js";
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
@@ -272,7 +273,10 @@ export async function pageUne(env) {
   const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
   const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#actus";
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "Actus positives" : rub(une.rubrique)) : "L'agenda des sorties";
-  const CATS = [["actus", "Actus", "#actus"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"], ["pratique", "Pratique", "#pratique"]];
+  const CATS = [["actus", "Actus", "#une"], ["pratique", "Pratique", "#pratique"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"]];
+  const vl0 = (x) => (x || "").toLowerCase().replace(/(^|[\s-])\S/g, (y) => y.toUpperCase());
+  const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom} · ${carb[k].prix.toFixed(3).replace(".", ",")} €</b><small>${esc(vl0(carb[k].adresse))}, ${esc(vl0(carb[k].ville))}</small></div>`).join("") : "";
+  const pratH = pratHtml(await pratData(env), carbH);
   const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
   // À la une (Karl, 04/12/2026 : « les actus à la une, ça doit être du scroll ») : les 8 dernières actus en slider
   const imgDe = (a) => /carburant|plein|essence|pharmac|santé|médecin/i.test(a.titre) ? "pratique" : IMG[a.rubrique] || "actus";
@@ -297,6 +301,7 @@ ${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Propose
 
 ${artsH || !une ? `<section class="sec" id="actus">${banniere("actus", "Les dernières actus positives", "Les bonnes nouvelles de Vendôme et alentours", "Ça bouge près<br>de chez vous !")}${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p></section>` : ""}
 
+<section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pratH}</section>
 <section class="sec" id="commercants">${banniere("commerces2", "Les commerçants", "Chez qui il fait bon se rendre !", "")}
 <div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
 <a class="anb" href="${BASE}/commerces"><span>📒</span><b>L'annuaire des commerçants de Vendôme</b><em>${nbCom} commerces · adresse, téléphone, horaires ›</em></a>
@@ -316,10 +321,7 @@ ${coinHtml(await coinData(env), await cineData(env))}<style>${COIN_CSS}</style>
 <section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}${assosV.length ? `<div class="sl sl-as">${assosV.map(carteAsso).join("")}</div><a class="anb" href="${BASE}/associations"><span>📒</span><b>L'annuaire des associations de Vendôme</b><em>${nbAssos} associations · sport, culture, solidarité, loisirs ›</em></a><style>${ASSO_CSS}</style>` : ""}<h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
 <div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>
 
-<section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}<div class="pr sl sl-pr">
-<a href="tel:15"><b>15</b><span>Samu, urgence médicale</span></a><a href="tel:112"><b>112</b><span>Urgences, depuis tout téléphone</span></a><a href="tel:3237"><b>32 37</b><span>Pharmacie de garde</span></a><a href="tel:116117"><b>116 117</b><span>Médecin de garde, soir et week-end</span></a>
-<a href="tel:18"><b>18</b><span>Pompiers</span></a><a href="tel:17"><b>17</b><span>Police, gendarmerie</span></a><div><b>Bientôt</b><span>Parkings, toilettes, déchetterie, marchés…</span></div><a href="/vendome"><b>⛽</b><span>Le plein le moins cher</span></a></div></section>
-`+`<style>.sl{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 12px;margin:0;list-style:none;scroll-behavior:smooth}.sl::-webkit-scrollbar{display:none}
+`+`<style>${PRAT_CSS}</style><style>.sl{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 12px;margin:0;list-style:none;scroll-behavior:smooth}.sl::-webkit-scrollbar{display:none}
 .sl>*{flex:0 0 calc((100% - 48px)/4);scroll-snap-align:start;border:1.5px solid #dde1ea!important;border-radius:16px;padding:14px 16px!important;background:#fff;box-sizing:border-box}
 .sl>.ar{flex-basis:calc((100% - 32px)/3)}.sl-ag>*{flex-basis:calc((100% - 32px)/3)}.sl-ag .ag-j{margin-top:0}.sl-ag .ev:last-child,.sl>.ar{border-bottom:1.5px solid #dde1ea}
 .sl-vt>.vt{border:2px dashed #c9c9c2!important}.sl-vt>.vt.cm{border:1.5px solid #dde1ea!important;text-align:left;justify-content:flex-start}.vt.cm img{width:100%;height:110px;object-fit:cover;border-radius:10px}.vt.cm b{text-transform:none}.prop{margin:12px 0 0}.prop a{display:inline-block;border:1.5px solid var(--noir);border-radius:99px;padding:9px 16px;font:700 14.5px Figtree}.prop a:hover{background:var(--noir);color:#fff}.mien{display:block;margin-top:6px;font:700 13px Figtree;color:var(--rouge)}.sl-h{font-size:15px;margin-top:18px!important}
