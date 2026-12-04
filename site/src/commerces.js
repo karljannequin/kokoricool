@@ -148,3 +148,49 @@ export async function pageCommercesEssai(env) {
 <h2>Seulement au répertoire officiel (${autres.length}) : à vérifier</h2><p><small>Souvent : siège sans boutique, activité arrêtée mais pas déclarée, ou commerce absent de la carte.</small></p>${liste(autres)}
 </body></html>`;
 }
+
+// ----- L'annuaire public (Karl, 04/12/2026 : « tu me les mets tous en ligne ») : seulement les commerces « sûrs » (répertoire officiel + carte)
+const EMO = { "Restaurants, cafés": "🍽️", "Métiers de bouche": "🥖", "Beauté, fleurs, cadeaux": "💐", "Maison, loisirs, culture": "🏡", "Coiffure, beauté, pressing": "💇", "Auto, moto": "🚗", "Mode, chaussures": "👗", "Pharmacie, optique, santé": "💊", "Alimentation générale": "🛒", "Agences immobilières": "🔑", "Hôtels": "🛏️", "Photo, voyages, sport": "📸", "Stations-service": "⛽", "Réparation, cordonnerie": "🔧", "Marchés": "🧺", "Autres commerces": "🏪" };
+const COUL = ["#d7141a", "#0b1a3f", "#1f6feb", "#2e8b57", "#c9761a", "#7a3fb0"];
+const JRS = { Mo: "lun", Tu: "mar", We: "mer", Th: "jeu", Fr: "ven", Sa: "sam", Su: "dim", PH: "fériés" };
+const horairesFr = (h) => String(h || "").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (m) => JRS[m]).replace(/\boff\b/g, "fermé").replace(/;\s*/g, " · ").replace(/,/g, ", ").slice(0, 140);
+const siteOk = (u) => /^https?:\/\//i.test(u || "") ? u : (u ? "https://" + u : "");
+const OSMF = [[/^(bakery|butcher|pastry|cheese|confectionery|deli|seafood|chocolate|wine|greengrocer|tea|coffee)$/, "Métiers de bouche"], [/^(restaurant|cafe|bar|pub|fast_food|ice_cream)$/, "Restaurants, cafés"], [/^(hairdresser|beauty|cosmetics|massage|dry_cleaning|laundry)$/, "Coiffure, beauté, pressing"], [/^(pharmacy|optician|hearing_aids|medical_supply)$/, "Pharmacie, optique, santé"], [/^(clothes|shoes|fashion_accessories|bag|jewelry|watches)$/, "Mode, chaussures"], [/^(supermarket|convenience|general|frozen_food)$/, "Alimentation générale"], [/^(florist|gift|perfumery|tobacco|newsagent)$/, "Beauté, fleurs, cadeaux"], [/^(car|car_repair|car_parts|motorcycle|tyres)$/, "Auto, moto"], [/^fuel$/, "Stations-service"], [/^estate_agent$/, "Agences immobilières"], [/^hotel$/, "Hôtels"]];
+const famOsm = (r) => { const x = OSMF.find(([re]) => re.test(r.osm_type || "")); return x ? x[1] : (r.activite || "Autres commerces"); };
+const rueJolie = (s) => String(s || "").replace(/^(B|BIS|TER|C|D)\s+/i, "").toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Du|Des|La|Le|Les|Et|D'|L')\b/g, (m) => m.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
+export async function compteCommerces(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND osm_id IS NOT NULL").first()).n || 0; } catch (e) { return 0; } }
+export async function pageAnnuaire(env, tete, ENTETE, PIED) {
+  await env.DB.prepare(DDL).run();
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND osm_id IS NOT NULL ORDER BY osm_nom COLLATE NOCASE").all();
+  for (const r of rows) { r.activite = famOsm(r); r.rue = rueJolie(r.rue); }
+  const fams = {}; for (const r of rows) fams[r.activite] = (fams[r.activite] || 0) + 1;
+  const ordre = Object.entries(fams).sort((a, b) => b[1] - a[1]);
+  const carte = (r, i) => {
+    const f = r.activite || "Autres commerces", c = COUL[i % COUL.length];
+    const it = r.lat && r.lon ? `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=19/${r.lat}/${r.lon}` : "";
+    return `<article class="an-c" data-f="${esc(f)}" data-q="${esc((r.osm_nom + " " + f + " " + (r.rue || "")).toLowerCase())}"><div class="an-fa" style="--c:${c}"><i class="an-st"></i><span class="an-e">${EMO[f] || "🏪"}</span><b>${esc(r.osm_nom)}</b></div>
+<div class="an-b"><small>${esc(f)}</small><p>📍 ${esc(r.rue || "")}, Vendôme</p>${r.tel ? `<p>📞 <a href="tel:${esc(r.tel.replace(/\s/g, ""))}">${esc(r.tel)}</a></p>` : ""}${r.horaires ? `<p>🕒 ${esc(horairesFr(r.horaires))}</p>` : ""}
+<div class="an-l">${r.site ? `<a href="${esc(siteOk(r.site))}" target="_blank" rel="noopener">Site</a>` : ""}${it ? `<a href="${it}" target="_blank" rel="noopener">Itinéraire</a>` : ""}<a class="an-m" href="/vendome/proposer?type=revendiquer&nom=${encodeURIComponent(r.osm_nom)}&adresse=${encodeURIComponent(r.rue || "")}">C'est mon commerce</a></div></div></article>`;
+  };
+  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  return tete(`Les ${rows.length} commerçants de Vendôme · La Gazette vendômoise`, `L'annuaire des commerces de Vendôme : restaurants, boulangeries, boutiques, coiffeurs… adresse, téléphone, horaires et site.`) + ENTETE + `
+<style>.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw,40px) 'Playfair Display',serif;margin:0;color:#0b1a3f}.an-h p{color:#444;margin:6px 0 0}
+.an-r{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}.an-r input{flex:1 1 260px;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}
+.an-f{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:12px}.an-f button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.an-f button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}
+.an-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:26px}
+.an-c{border:1.5px solid #dde1ea;border-radius:16px;overflow:hidden;background:#fff;transition:transform .25s,box-shadow .25s}.an-c:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(11,26,63,.12)}
+.an-fa{position:relative;height:118px;background:#f6f1e7;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px 12px;text-align:center}
+.an-st{position:absolute;top:0;left:0;right:0;height:30px;background:repeating-linear-gradient(90deg,var(--c) 0 22px,#fff 22px 44px);-webkit-mask:radial-gradient(circle 11px at 11px 30px,transparent 10px,#000 11px) 0 0/22px 100%;mask:radial-gradient(circle 11px at 11px 30px,transparent 10px,#000 11px) 0 0/22px 100%}
+.an-e{font-size:30px;margin-bottom:4px}.an-fa b{font:800 17px/1.15 'Roboto Condensed',Figtree,sans-serif;color:#0b1a3f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.an-b{padding:12px 14px 14px}.an-b small{font:800 11.5px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#d7141a}.an-b p{margin:5px 0;font-size:14px;color:#333}.an-b a{color:#0b1a3f}
+.an-l{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.an-l a{border:1.5px solid #0b1a3f;border-radius:99px;padding:5px 11px;font:700 12.5px Figtree,sans-serif;text-decoration:none}.an-l a:hover{background:#0b1a3f;color:#fff}.an-l .an-m{border-color:#d7141a;color:#d7141a}
+.an-s{font-size:12.5px;color:#666;margin:0 0 26px}.an-v{display:none;color:#666}</style>
+<div class="an-h"><h1>Les commerçants de Vendôme</h1><p>${rows.length} commerces de Vendôme, avec leur adresse et, quand on les a, leur téléphone, leurs horaires et leur site. Allez les voir, ils font vivre la ville !</p></div>
+<div class="an-r"><input type="search" id="anq" placeholder="Rechercher : boulangerie, coiffeur, nom…" aria-label="Rechercher un commerce"></div>
+<div class="an-f" id="anf"><button class="on" data-f="">Tous (${rows.length})</button>${ordre.map(([f, n]) => `<button data-f="${esc(f)}">${EMO[f] || "🏪"} ${esc(f)} (${n})</button>`).join("")}</div>
+<div class="an-g" id="ang">${rows.map(carte).join("")}</div><p class="an-v" id="anv">Aucun commerce trouvé. Il manque le vôtre ? <a href="/vendome/proposer?type=commerce">Ajoutez-le gratuitement</a>.</p>
+<p class="an-s">Sources : répertoire officiel des entreprises (Sirene) et OpenStreetMap (© les contributeurs OpenStreetMap). Seuls les commerces présents dans les deux sont affichés. Une info à corriger, un commerce qui manque ? <a href="/vendome/proposer?type=commerce">Dites-le-nous</a>.</p>
+<script>(function(){var q=document.getElementById("anq"),f="",cs=[].slice.call(document.querySelectorAll(".an-c")),v=document.getElementById("anv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block"}
+q.oninput=m;document.getElementById("anf").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>
+` + PIED(`${d.getDate()} ${["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][d.getMonth()]} ${d.getFullYear()}`) + `</body></html>`;
+}
