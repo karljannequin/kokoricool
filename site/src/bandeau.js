@@ -66,7 +66,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 .i3-btn{margin-top:2.4vh;background:#0b2a6b;color:#fff;font:800 clamp(16px,1.4vw,21px) Figtree,sans-serif;padding:.75em 2.2em;border-radius:999px;box-shadow:0 10px 22px rgba(11,42,107,.28);transition:transform .2s}.i3-btn i{font-style:normal}.i3-in:hover .i3-btn{transform:translateY(-3px)}
 .i3-r{margin:1.8vh 0 0;font:italic 500 clamp(14px,1.2vw,18px) Figtree,sans-serif;color:#2b3550}
 #intro.sort .i3-d{animation:i2-cache .1s .5s forwards}
-@media(max-width:999px){#intro{overflow-y:auto}#intro .i2{position:relative;inset:auto;min-height:auto;padding:30px 16px 26px}#intro .i2-chien{width:min(34vh,62vw)}#intro .i2-aide{display:none}.i3-d{position:relative;padding:26px 16px 40px;border-top:1px solid #e3e6ee;margin:0 6%}.i3-img{width:min(100%,460px)}.i3-pill{right:0;top:6%}}
+@media(max-width:999px){#intro{overflow-y:auto!important;-webkit-overflow-scrolling:touch}#intro .i2{position:relative;inset:auto;min-height:auto;padding:30px 16px 26px}#intro .i2-chien{width:min(34vh,62vw)}#intro .i2-aide{display:none}.i3-d{position:relative;padding:26px 16px 40px;border-top:1px solid #e3e6ee;margin:0 6%}.i3-img{width:min(100%,460px)}.i3-pill{right:0;top:6%}}
 @media(prefers-reduced-motion:reduce){.i3-img img{animation:none}}
 </style>`;
   html = html.replace('<p class="i2-aide">Psst… touchez le chien !</p></div>', '<p class="i2-aide">Psst… touchez le chien !</p></div>' + gz);
