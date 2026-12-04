@@ -396,15 +396,37 @@ export async function pageUne(env) {
   const sts = [];
   const plein = bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", plein[4] || "#pratique"]);
   if (evTous.length) sts.push(["🎉", "Aujourd'hui", evTous.length + " sortie" + (evTous.length > 1 ? "s" : ""), titre(evAuj[0] || evTous[0]), "#agenda"]);
-  sts.push(derMairie ? ["🏛️", "La mairie a la parole", derMairie.titre, "", `${BASE}/${esc(derMairie.slug)}`] : ["🏛️", "La mairie a la parole", "En direct de votre mairie", "Bientôt ici", "#elus"]);
-  const pr = comR.find((r) => r.promo); sts.push(pr ? ["🔥", "Promo du moment", pr.nomA, pr.promo, "#commercants"] : ["🏪", "Les commerçants", comR.length + " commerces", "chez qui il fait bon se rendre", "#commercants"]);
+  if (derMairie) sts.push(["🏛️", "La mairie a la parole", derMairie.titre, "", `${BASE}/${esc(derMairie.slug)}`]);
+  const pr = comR.find((r) => r.promo); sts.push(pr ? ["🔥", "Promo du moment", pr.nomA, pr.promo, "#commercants"] : ["🛍️", "Consommez local", comR.length + " commerces", "chez qui il fait bon se rendre", "#commercants"]);
   for (const b of bhC) if (b[0] !== "⛽") sts.push([b[0], b[1], b[2], "", b[4] || ""]);
   for (let n = 0; n < 2; n++) { const bm = bonMot(jourN, n); sts.push([bm[0], bm[1], bm[2], "Source : " + bm[3], ""]); }
-  const storiesH = `<div class="sts"><p class="sts-h">✨ Les boosts du jour</p><div class="sts-l">${sts.map((x, i) => story(...x, i)).join("")}</div></div>
-<style>.sts{margin:4px 0 8px}.sts-h{margin:0 0 8px;font:900 13px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.5px}.sts-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin;overscroll-behavior-x:contain}
-.st{flex:0 0 148px;aspect-ratio:9/14;scroll-snap-align:start;border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#0b1a3f;box-sizing:border-box;overflow:hidden;transition:transform .2s;box-shadow:0 2px 8px rgba(11,26,63,.06)}a.st:hover{transform:translateY(-4px)}
-.st-e{font-size:34px;line-height:1}.st-k{font:900 11.5px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.3px}.st-t{font:800 16px/1.2 'Roboto Condensed',sans-serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.st-x{margin-top:auto;font-size:12px;line-height:1.3;color:#5b6475;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:700px){.st{flex-basis:128px}.st-t{font-size:15px}}</style>`;
+  // Le fil de la une (Karl, 04/12/2026) : actus locales et boosts mélangés (3 actus, un boost, puis toutes les 4),
+  // slider sur ordinateur, cartes à balayer façon Tinder sur téléphone. Les jours passés restent (7 jours).
+  const fil = []; let nb = 0, ib = 0;
+  for (const g of jours) for (const a of g.l) {
+    fil.push(`<a class="tc tc-a" href="${BASE}/${esc(a.slug)}"><span class="tc-j">${esc(nomJour(g.k))}</span><span class="tc-e">${EMB[a.rubrique] || "📰"}</span><b>${esc(a.titre)}</b><p>${esc(coupe(a.chapo || a.texte, 230))}</p><i>Lire la suite ›</i></a>`);
+    nb++; if ((nb === 3 || (nb > 3 && (nb - 3) % 4 === 0)) && ib < sts.length) { const x = sts[ib]; fil.push(`<${x[4] ? `a href="${x[4]}"` : "div"} class="tc tc-b" style="background:${ST_C[ib % ST_C.length]}"><span class="tc-e2">${x[0]}</span><span class="tc-k">${esc(x[1])}</span><b>${esc(x[2])}</b>${x[3] ? `<p>${esc(x[3])}</p>` : ""}</${x[4] ? "a" : "div"}>`); ib++; }
+  }
+  const storiesH = fil.length ? `<div class="tf-w"><p class="tf-h">⚡ L'actu locale <small>${nb} infos sur 7 jours</small></p><div class="tf" id="tf">${fil.join("")}</div><div class="tf-n"><button type="button" data-d="-1" aria-label="Précédent">‹</button><span id="tf-c"></span><button type="button" data-d="1" aria-label="Suivant">›</button></div></div>
+<style>.tf-h{margin:0 0 10px;font:900 20px Figtree,sans-serif;color:#0b1a3f}.tf-h small{font:600 13px Figtree,sans-serif;color:#64748b;margin-left:6px}
+.tf{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 12px;scrollbar-width:none}.tf::-webkit-scrollbar{display:none}
+.tc{flex:0 0 calc((100% - 42px)/4);min-height:300px;scroll-snap-align:start;box-sizing:border-box;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:7px;text-decoration:none;color:#0b1a3f;background:#fff;border:1.5px solid #e6e9f0;box-shadow:0 4px 14px rgba(11,26,63,.06);transition:transform .2s;overflow:hidden;user-select:none;-webkit-user-select:none}
+a.tc:hover{transform:translateY(-4px)}.tc-j{font:900 11.5px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.4px}.tc-e{font-size:22px}.tc b{font:800 18px/1.22 'Roboto Condensed',sans-serif}.tc p{margin:0;color:#475569;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.tc i{margin-top:auto;font-style:normal;font-weight:800;color:#d7141a;font-size:14px}
+.tc-b{border:0;justify-content:center}.tc-e2{font-size:46px;line-height:1}.tc-k{font:900 13px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.4px}.tc-b b{font-size:22px}
+.tf-n{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:2px}.tf-n button{width:40px;height:40px;border-radius:50%;border:1.5px solid #d6dbe6;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:#0b1a3f}.tf-n span{font:700 13px Figtree,sans-serif;color:#64748b;min-width:56px;text-align:center}
+@media(max-width:1000px) and (min-width:821px){.tc{flex-basis:calc((100% - 28px)/3)}}
+@media(max-width:820px){.tf{display:block;position:relative;height:350px;overflow:visible;padding:0;margin-bottom:22px}.tc{position:absolute;inset:0 6px 18px;min-height:0;transition:transform .32s ease,opacity .32s;touch-action:pan-y;will-change:transform}.tc b{font-size:21px}.tc p{-webkit-line-clamp:6;font-size:15px}.tc-b b{font-size:26px}.tc-e2{font-size:60px}.tf-n{justify-content:center}.tf-n button{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){.tc{transition:none}}</style>
+<script>(function(){var f=document.getElementById("tf");if(!f)return;var c=[].slice.call(f.children),n=c.length,o=c.map(function(_,i){return i}),cpt=document.getElementById("tf-c"),mob=matchMedia("(max-width:820px)");
+function pose(){if(!mob.matches){c.forEach(function(e){e.style.transform="";e.style.zIndex="";e.style.opacity=""});return}o.forEach(function(k,i){var e=c[k];e.style.zIndex=n-i;e.style.opacity=i>2?0:1;e.style.pointerEvents=i?"none":"";e.style.transform="translateY("+(i*12)+"px) scale("+(1-i*.05)+")"});cpt.textContent=(o[0]+1)+" / "+n}
+function suiv(d){if(mob.matches){if(d>0){var t=c[o[0]];t.style.transform="translateX(130%) rotate(16deg)";t.style.opacity=0;setTimeout(function(){o.push(o.shift());pose()},260)}else{o.unshift(o.pop());pose()}}else{f.scrollBy({left:d*f.clientWidth*.9})}}
+document.querySelectorAll(".tf-n button").forEach(function(b){b.onclick=function(){suiv(+b.dataset.d)}});
+var x0=0,dx=0,tir=false,bouge=false;f.addEventListener("pointerdown",function(e){if(!mob.matches)return;var t=c[o[0]];if(!t.contains(e.target))return;x0=e.clientX;dx=0;tir=true;bouge=false;t.style.transition="none"});
+f.addEventListener("pointermove",function(e){if(!tir)return;dx=e.clientX-x0;if(Math.abs(dx)>6)bouge=true;c[o[0]].style.transform="translateX("+dx+"px) rotate("+(dx/18)+"deg)"});
+function fin(){if(!tir)return;tir=false;var t=c[o[0]];t.style.transition="";if(Math.abs(dx)>80){t.style.transform="translateX("+(dx>0?130:-130)+"%) rotate("+(dx>0?16:-16)+"deg)";t.style.opacity=0;setTimeout(function(){o.push(o.shift());pose()},260)}else pose()}
+f.addEventListener("pointerup",fin);f.addEventListener("pointercancel",fin);f.addEventListener("click",function(e){if(bouge){e.preventDefault();bouge=false}},true);
+function cmpt(){if(mob.matches)return;var w=c[0].offsetWidth+14,i=Math.round(f.scrollLeft/w)+1;cpt.textContent=Math.min(i,n)+" / "+n}f.addEventListener("scroll",cmpt,{passive:true});
+(mob.addEventListener?mob.addEventListener("change",pose):0);pose();cmpt()})();</script>` : "";
   const copains = await copainsH(env, BASE);
   return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
@@ -428,7 +450,7 @@ ${promoH}<style>.prm{display:flex;align-items:center;gap:12px;background:#0b1a3f
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
 
 </div><section class="sec" id="une"><h2>À la une</h2>
-${brefH}${storiesH}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
+${storiesH}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
 </section></div>
 ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise."))}
 <style>/* Téléphone (Karl, 04/12/2026) : les actus d'abord, un seul menu (la barre du bas) */@media(max-width:700px){.haut{display:flex;flex-direction:column}.haut>#une{order:-1}.haut-a .cats{display:none}}</style>
