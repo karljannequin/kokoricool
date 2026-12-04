@@ -7,6 +7,64 @@ import { exclureVille } from "./robots.js";
 import { bonMot } from "./bonsmots.js";
 // Nos copains commerçants (Karl, 04/12/2026 : à la place du jeu en attendant ; bannières côte à côte au contour qui clignote)
 // Données : table partenaires (/admin/partenaires). Toujours marqué « Partenaires » (contenu promotionnel identifiable).
+// « Les maires ont la parole » (Karl, 04/12/2026) : à gauche le titre et les communes, à droite le portrait de chaque maire.
+// La photo est envoyée par le maire lui-même (lien personnel) : jamais de photo copiée ailleurs (droit d'auteur du photographe).
+const MAIRIE_SVG = `<svg viewBox="0 0 90 70" aria-hidden="true"><path d="M44 4v14" stroke="#555" stroke-width="1.6"/><path d="M44 4h7v4.5h-7z" fill="#000091"/><path d="M51 4h7v4.5h-7z" fill="#fff" stroke="#ddd" stroke-width=".4"/><path d="M58 4h7v4.5h-7z" fill="#e1000f"/><path d="M10 34 45 16l35 18z" fill="#000091"/><rect x="14" y="34" width="62" height="28" fill="#fff" stroke="#000091" stroke-width="2"/><g fill="#000091"><rect x="20" y="39" width="5" height="18"/><rect x="31" y="39" width="5" height="18"/><rect x="54" y="39" width="5" height="18"/><rect x="65" y="39" width="5" height="18"/></g><path d="M40 62V46a5 5 0 0 1 10 0v16z" fill="#e1000f"/><rect x="8" y="62" width="74" height="5" fill="#000091"/></svg>`;
+async function mairesH(env, base) {
+  let m = [], comm = [];
+  try { m = (await env.DB.prepare("SELECT * FROM maires WHERE ville = 'vendome' AND actif = 1 ORDER BY (commune = 'Vendôme') DESC, commune").all()).results; } catch (e) {}
+  try { const v = await env.DB.prepare("SELECT alentours FROM villes WHERE slug = 'vendome'").first(); comm = String(v?.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } catch (e) {}
+  const wa = "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis maire (ou à la mairie) d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise.");
+  const der = {};
+  try { for (const a of (await env.DB.prepare("SELECT slug, origine FROM articles WHERE ville = 'vendome' AND rubrique = 'maires' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 200").all()).results) if (!der[a.origine]) der[a.origine] = a.slug; } catch (e) {}
+  const ini = (n) => String(n).split(/[\s-]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
+  const port = m.map((x) => { const mairie = x.fonction === "Mairie"; const h = der["maire:" + x.id] ? `${base}/${esc(der["maire:" + x.id])}` : "";
+    return `<${h ? `a href="${h}"` : "div"} class="mp"><span class="mp-r">${x.photo ? `<img src="/visuel/${esc(x.photo)}" alt="${esc(x.nom)}" loading="lazy">` : mairie ? MAIRIE_SVG : `<b>${esc(ini(x.nom))}</b>`}</span><strong>${esc(mairie ? "Mairie" : x.nom)}</strong><small>${esc(x.commune)}</small></${h ? "a" : "div"}>`; }).join("");
+  const libres = Array.from({ length: Math.max(1, 5 - m.length) }, () => `<a class="mp mp0" href="${wa}" target="_blank" rel="noopener"><span class="mp-r"><b>+</b></span><strong>Votre portrait ici</strong><small>Maires du Vendômois</small></a>`).join("");
+  const cites = ["Vendôme", ...comm.filter((c) => c !== "Vendôme")].slice(0, 14);
+  return `<section class="mx" aria-label="Les maires ont la parole"><div class="mx-g"><span class="mx-p">● En direct de vos mairies</span><h2>🎙️ Les maires ont la parole !</h2><p>${esc(cites.join(", "))}${comm.length > 13 ? ` et ${comm.length - 13} autres communes` : ""} : chaque mairie du Vendômois a sa place, gratuitement, publiée tout de suite.</p><a class="mx-b" href="${wa}" target="_blank" rel="noopener">Je suis maire, je veux mon lien ›</a></div><div class="mx-d">${port}${libres}</div></section>
+<style>.mx{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;margin:14px 0 6px;padding:16px 18px;border-radius:16px;background:#fff;border:2px solid #000091;position:relative;overflow:hidden}
+.mx:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#000091 33%,#fff 33% 66%,#e1000f 66%)}
+.mx-p{color:#e1000f;font:800 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.6px;animation:eluC 1.1s steps(2) infinite}@keyframes eluC{50%{opacity:.25}}
+.mx h2{margin:4px 0 6px;font:900 24px/1.1 'Playfair Display',serif;color:#000091}.mx-g p{margin:0 0 10px;color:#555;font-size:13.5px;line-height:1.45}
+.mx-b{display:inline-block;background:#000091;color:#fff;border-radius:99px;padding:9px 15px;font:800 13.5px Figtree,sans-serif;text-decoration:none}
+.mx-d{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px 2px}.mp{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#0b1a3f}
+.mp-r{width:76px;height:76px;border-radius:50%;border:3px solid #000091;box-shadow:0 0 0 3px #fff,0 0 0 5px #e1000f;display:grid;place-items:center;overflow:hidden;background:#eef1fb;transition:transform .2s}.mp:hover .mp-r{transform:scale(1.07)}
+.mp-r img{width:100%;height:100%;object-fit:cover}.mp-r svg{width:58px}.mp-r b{font:900 24px 'Playfair Display',serif;color:#000091}
+.mp strong{margin-top:7px;font:800 13px/1.15 'Roboto Condensed',sans-serif}.mp small{color:#64748b;font-size:11.5px}.mp0 .mp-r{border-style:dashed;background:#fff;box-shadow:none}.mp0 .mp-r b{color:#e1000f;font-size:30px}.mp0 strong{color:#475569}
+@media(max-width:800px){.mx{grid-template-columns:1fr;gap:12px;padding:16px 14px 12px}.mx h2{font-size:20px}.mp{flex-basis:80px}.mp-r{width:64px;height:64px}}</style>`;
+}
+
+// Recherche sur la Gazette (Karl, 04/12/2026 : « une barre de recherche pour qqun qui cherche un truc précis »)
+const RECH = `<form class="rq" action="${BASE}/recherche" role="search"><input name="q" type="search" placeholder="Rechercher : une sortie, un commerce, une asso, une actu…" aria-label="Rechercher dans la Gazette" maxlength="80"><button aria-label="Rechercher">🔍</button></form>
+<style>.rq{display:flex;max-width:620px;margin:10px auto 6px;border:2px solid #0b1a3f;border-radius:99px;overflow:hidden;background:#fff}.rq input{flex:1;min-width:0;border:0;padding:11px 16px;font:500 15px Figtree,sans-serif;outline:0;background:none}.rq button{border:0;background:#0b1a3f;color:#fff;padding:0 18px;font-size:17px;cursor:pointer}@media(max-width:700px){.rq{margin:8px 12px 4px}.rq input{font-size:16px;padding:10px 14px}}</style>`;
+export async function rechercheUne(env, q0) {
+  const q = String(q0 || "").trim().slice(0, 80), sa = (x) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const mots = sa(q).split(/[^a-z0-9]+/).filter((m) => m.length > 1);
+  const ok = (t) => { const z = sa(t); return mots.length && mots.every((m) => z.includes(m)); };
+  const A = new Date().toISOString().slice(0, 10);
+  let arts = [], evs = [], com = [], as = [];
+  if (mots.length) {
+    const like = "%" + mots.sort((a, b) => b.length - a.length)[0] + "%";
+    try { arts = (await env.DB.prepare("SELECT slug, titre, chapo, texte, rubrique, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 1500").all()).results.filter(positif).filter((a) => ok(a.titre + " " + a.chapo + " " + String(a.texte).slice(0, 3000))).slice(0, 30); } catch (e) {}
+    try { evs = (await env.DB.prepare("SELECT url, titre, date_debut, date_fin, commune FROM evenements WHERE ville='vendome' AND date_fin >= ? ORDER BY date_debut LIMIT 2000").bind(A).all()).results.filter((e) => ok(e.titre + " " + e.commune)).slice(0, 20); } catch (e) {}
+    try { com = (await annuaireRows(env)).filter((r) => ok([r.nomA, r.activite, r.rue].join(" "))).slice(0, 20); } catch (e) {}
+    try { as = (await env.DB.prepare("SELECT titre, objet, site FROM assos WHERE ville='vendome' AND vis = 1").all()).results.filter((a) => ok(a.titre + " " + a.objet)).slice(0, 20); } catch (e) {}
+    void like;
+  }
+  const dt = (d) => { const x = new Date(d + "T12:00:00Z"); return `${JOURS[x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`; };
+  const bloc = (t, l) => l.length ? `<h2 class="rs-h">${t} <small>${l.length}</small></h2><ul class="rs">${l.join("")}</ul>` : "";
+  const n = arts.length + evs.length + com.length + as.length;
+  const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  return tete(`Recherche${q ? " : " + q : ""} · La Gazette vendômoise`, "Rechercher dans la Gazette vendômoise : actus, sorties, commerçants, associations.") + ENTETE + `<section class="sec">${RECH}
+<p class="rs-n">${q ? (n ? `${n} résultat${n > 1 ? "s" : ""} pour « ${esc(q)} »` : `Aucun résultat pour « ${esc(q)} ». Essayez un autre mot (ex. : marché, loto, boulangerie, concert).`) : "Tapez ce que vous cherchez."}</p>
+${bloc("📰 Les actus", arts.map((a) => `<li><a href="${BASE}/${esc(a.slug)}"><b>${esc(a.titre)}</b><span>${esc(coupe(a.chapo || a.texte, 140))}</span></a></li>`))}
+${bloc("🎉 L'agenda", evs.map((e) => `<li><a href="${esc(e.url)}"${/^https?:/.test(e.url) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(net(e.titre))}</b><span>${esc(dt(e.date_debut))}${e.date_fin > e.date_debut ? " → " + esc(dt(e.date_fin)) : ""}${e.commune ? " · " + esc(e.commune) : ""}</span></a></li>`))}
+${bloc("🏪 Les commerçants", com.map((r) => `<li><a href="${BASE}#commercants"><b>${esc(r.nomA)}</b><span>${esc([r.activite, r.rue].filter(Boolean).join(" · "))}</span></a></li>`))}
+${bloc("🤝 Les associations", as.map((a) => `<li>${a.site ? `<a href="${esc(a.site)}" target="_blank" rel="noopener">` : "<div>"}<b>${esc(a.titre)}</b><span>${esc(coupe(a.objet, 140))}</span>${a.site ? "</a>" : "</div>"}</li>`))}
+</section><style>.rs-n{text-align:center;color:#475569;margin:8px 0 18px}.rs-h{font:900 22px 'Playfair Display',serif;color:#0b1a3f;margin:22px 0 8px}.rs-h small{font:700 13px Figtree,sans-serif;color:#d7141a}.rs{list-style:none;margin:0;padding:0}.rs li>*{display:block;padding:11px 4px;border-bottom:1px solid #e6e9f0;text-decoration:none;color:#0b1a3f}.rs b{display:block;font:800 17px/1.25 'Roboto Condensed',sans-serif}.rs span{display:block;color:#64748b;font-size:14px;margin-top:3px}.rs a:hover b{color:#d7141a}</style>` + PIED(`${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`) + `</body></html>`;
+}
+
 async function copainsH(env, base) {
   try { await env.DB.prepare("ALTER TABLE partenaires ADD COLUMN image TEXT").run(); } catch (e) {}
   let r = [];
@@ -244,7 +302,7 @@ async function feteDuJour(env, auj) {
 }
 const feteHtml = (f, cle) => !f ? "" : `<div id="fete" class="ft" role="dialog" aria-label="La fête du jour" hidden><div class="ft-b"><button class="ft-x" type="button" aria-label="Fermer">×</button>
 <p class="ft-h">Hop hop ! 🎉</p><p class="ft-t">Aujourd'hui, c'est la <b>${f.fem ? "Sainte" : "Saint"} ${esc(f.noms[0])}</b>${f.noms.length > 1 ? `<small> (et aussi ${esc(f.noms.slice(1).join(", "))})</small>` : ""}.<br>Pensez à lui souhaiter sa fête !</p>
-<a class="ft-m" href="#marcher">🚶 Et sinon… on va marcher aujourd'hui ? ›</a><small class="ft-s">Fête du jour : Nominis</small></div></div>
+<a class="ft-m" href="#agenda">🎉 Et sinon… on sort aujourd'hui ? ›</a><small class="ft-s">Fête du jour : Nominis</small></div></div>
 <style>.ft{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(11,26,63,.35);animation:ftf .3s}.ft[hidden]{display:none}.ft-b{position:relative;background:#fff;border-radius:22px;padding:22px 22px 16px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(11,26,63,.3);animation:ftu .45s cubic-bezier(.2,1.4,.4,1)}@media(min-width:700px){.ft{align-items:center}}
 .ft-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:28px;cursor:pointer;color:#0b1a3f}.ft-h{font:900 30px Figtree,sans-serif;color:#d7141a;margin:0 0 6px}.ft-t{font:17px/1.4 Figtree,sans-serif;color:#0b1a3f;margin:0 0 14px}.ft-t small{color:#666}
 .ft-m{display:block;text-align:center;background:#0b1a3f;color:#fff;border-radius:99px;padding:12px 16px;font:700 15px Figtree,sans-serif;text-decoration:none}.ft-s{display:block;text-align:center;color:#999;font-size:11px;margin-top:10px}
@@ -256,7 +314,7 @@ function bonheurs(auj, m, nbWe, nbOuv, carb) {
   const A = auj.toISOString().slice(0, 10), y = auj.getUTCFullYear(), dj = auj.getUTCDay(), c = [];
   const jA = Math.floor(auj.getTime() / 864e5);
   c.push(["💪", "La motivation du jour", MOTIV[jA % MOTIV.length], "rose"]);
-  c.push(["🌅", "En forme ce matin", FORME[jA % FORME.length] + " Et pourquoi pas une marche à plusieurs ?", "vert", "#marcher"]);
+  c.push(["🌅", "En forme ce matin", FORME[jA % FORME.length] + "", "vert", "#coin"]);
   const hm = (s) => s ? s.replace(":", " h ").replace(/^0/, "") : "";
   // 1. Le soleil
   const t = m && m[A], dem = m && m[new Date(auj.getTime() + 864e5).toISOString().slice(0, 10)];
@@ -394,28 +452,30 @@ export async function pageUne(env) {
   const ST_C = ["#fff1d6", "#e3f1ff", "#ffe4e6", "#e6f6ea", "#efe7ff", "#fdf0e3", "#e0f7f6", "#fbe9f6"];
   const story = (e, k, t, x, h, i) => `<${h ? `a href="${h}"` : "div"} class="st" style="background:${ST_C[i % ST_C.length]}"><span class="st-e">${e}</span><span class="st-k">${esc(k)}</span><b class="st-t">${esc(t)}</b>${x ? `<span class="st-x">${esc(x)}</span>` : ""}</${h ? "a" : "div"}>`;
   const sts = [];
-  const plein = bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", plein[4] || "#pratique"]);
-  if (evTous.length) sts.push(["🎉", "Aujourd'hui", evTous.length + " sortie" + (evTous.length > 1 ? "s" : ""), titre(evAuj[0] || evTous[0]), "#agenda"]);
-  if (derMairie) sts.push(["🏛️", "La mairie a la parole", derMairie.titre, "", `${BASE}/${esc(derMairie.slug)}`]);
-  const pr = comR.find((r) => r.promo); sts.push(pr ? ["🔥", "Promo du moment", pr.nomA, pr.promo, "#commercants"] : ["🛍️", "Consommez local", comR.length + " commerces", "chez qui il fait bon se rendre", "#commercants"]);
-  for (const b of bhC) if (b[0] !== "⛽") sts.push([b[0], b[1], b[2], "", b[4] || ""]);
+  const plein = bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", plein[4] || "#pratique", [], "Voir tous les prix et les stations"]);
+  if (evTous.length) { const l = (evAuj.length ? evAuj : evTous); sts.push(["🎉", "Aujourd'hui", evTous.length + " sortie" + (evTous.length > 1 ? "s" : "") + " près de chez vous", "", "#agenda", l.slice(0, 4).map((e) => titre(e) + (e.commune ? " · " + e.commune : "")), "Découvrir toutes les sorties de l'agenda"]); }
+  if (derMairie) sts.push(["🏛️", "La mairie a la parole", derMairie.titre, "", `${BASE}/${esc(derMairie.slug)}`, [], "Lire le message de la mairie"]);
+  const pr = comR.find((r) => r.promo); const pick = comR.filter((r) => r.nomA).sort((a, b) => ((a.nomA.length * 7 + jourN) % 13) - ((b.nomA.length * 7 + jourN) % 13)).slice(0, 4).map((r) => r.nomA);
+  sts.push(pr ? ["🔥", "Promo du moment", pr.nomA, pr.promo, "#commercants", [], "Voir toutes les promos et les commerçants"] : ["🛍️", "Consommez local", comR.length + " commerces près de chez vous", "", "#commercants", pick, "Découvrir tous les commerçants"]);
+  for (const b of bhC) if (b[0] !== "⛽") sts.push([b[0], b[1], b[2], "", b[4] || "", [], b[4] ? "En savoir plus" : ""]);
   for (let n = 0; n < 2; n++) { const bm = bonMot(jourN, n); sts.push([bm[0], bm[1], bm[2], "Source : " + bm[3], ""]); }
   // Le fil de la une (Karl, 04/12/2026) : actus locales et boosts mélangés (3 actus, un boost, puis toutes les 4),
   // slider sur ordinateur, cartes à balayer façon Tinder sur téléphone. Les jours passés restent (7 jours).
   const fil = []; let nb = 0, ib = 0;
   for (const g of jours) for (const a of g.l) {
     fil.push(`<a class="tc tc-a" href="${BASE}/${esc(a.slug)}"><span class="tc-j">${esc(nomJour(g.k))}</span><span class="tc-e">${EMB[a.rubrique] || "📰"}</span><b>${esc(a.titre)}</b><p>${esc(coupe(a.chapo || a.texte, 230))}</p><i>Lire la suite ›</i></a>`);
-    nb++; if ((nb === 3 || (nb > 3 && (nb - 3) % 4 === 0)) && ib < sts.length) { const x = sts[ib]; fil.push(`<${x[4] ? `a href="${x[4]}"` : "div"} class="tc tc-b" style="background:${ST_C[ib % ST_C.length]}"><span class="tc-e2">${x[0]}</span><span class="tc-k">${esc(x[1])}</span><b>${esc(x[2])}</b>${x[3] ? `<p>${esc(x[3])}</p>` : ""}</${x[4] ? "a" : "div"}>`); ib++; }
+    nb++; if ((nb === 3 || (nb > 3 && (nb - 3) % 4 === 0)) && ib < sts.length) { const x = sts[ib]; fil.push(`<${x[4] ? `a href="${x[4]}"` : "div"} class="tc tc-b" style="background:${ST_C[ib % ST_C.length]}"><span class="tc-e2">${x[0]}</span><span class="tc-k">${esc(x[1])}</span><b>${esc(x[2])}</b>${x[3] ? `<p>${esc(x[3])}</p>` : ""}${x[5] && x[5].length ? `<ul class="tc-l">${x[5].map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${x[6] && x[4] ? `<i class="tc-c">${esc(x[6])} ›</i>` : ""}</${x[4] ? "a" : "div"}>`); ib++; }
   }
   const storiesH = fil.length ? `<div class="tf-w"><p class="tf-h">⚡ L'actu locale <small>${nb} infos sur 7 jours</small></p><div class="tf" id="tf">${fil.join("")}</div><div class="tf-n"><button type="button" data-d="-1" aria-label="Précédent">‹</button><span id="tf-c"></span><button type="button" data-d="1" aria-label="Suivant">›</button></div></div>
-<style>.tf-h{margin:0 0 10px;font:900 20px Figtree,sans-serif;color:#0b1a3f}.tf-h small{font:600 13px Figtree,sans-serif;color:#64748b;margin-left:6px}
+<style>.tc-l{list-style:none;margin:8px 0 0;padding:0;text-align:left;width:100%}.tc-l li{font:600 13px/1.3 Figtree,sans-serif;color:#0b1a3f;padding:5px 0 5px 14px;border-top:1px solid rgba(11,26,63,.1);position:relative;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tc-l li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:#d7141a}.tc-c{display:block;margin-top:auto;padding-top:10px;color:#d7141a;font:800 13px Figtree,sans-serif;font-style:normal}
+.tf-h{margin:0 0 10px;font:900 20px Figtree,sans-serif;color:#0b1a3f}.tf-h small{font:600 13px Figtree,sans-serif;color:#64748b;margin-left:6px}
 .tf{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 12px;scrollbar-width:none}.tf::-webkit-scrollbar{display:none}
 .tc{flex:0 0 calc((100% - 42px)/4);min-height:300px;scroll-snap-align:start;box-sizing:border-box;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:7px;text-decoration:none;color:#0b1a3f;background:#fff;border:1.5px solid #e6e9f0;box-shadow:0 4px 14px rgba(11,26,63,.06);transition:transform .2s;overflow:hidden;user-select:none;-webkit-user-select:none}
 a.tc:hover{transform:translateY(-4px)}.tc-j{font:900 11.5px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.4px}.tc-e{font-size:22px}.tc b{font:800 18px/1.22 'Roboto Condensed',sans-serif}.tc p{margin:0;color:#475569;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.tc i{margin-top:auto;font-style:normal;font-weight:800;color:#d7141a;font-size:14px}
-.tc-b{border:0;justify-content:center}.tc-e2{font-size:46px;line-height:1}.tc-k{font:900 13px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.4px}.tc-b b{font-size:22px}
+.tc-b{border:0;justify-content:center}.tc-b:has(.tc-l){justify-content:flex-start}.tc-a b:after{content:"";display:block;width:34px;height:3px;background:#d7141a;border-radius:2px;margin-top:9px}.tc-a p{color:#64748b;font-weight:400}.tc-e2{font-size:46px;line-height:1}.tc-k{font:900 13px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.4px}.tc-b b{font-size:22px}
 .tf-n{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:2px}.tf-n button{width:40px;height:40px;border-radius:50%;border:1.5px solid #d6dbe6;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:#0b1a3f}.tf-n span{font:700 13px Figtree,sans-serif;color:#64748b;min-width:56px;text-align:center}
 @media(max-width:1000px) and (min-width:821px){.tc{flex-basis:calc((100% - 28px)/3)}}
-@media(max-width:820px){.tf{display:block;position:relative;height:350px;overflow:visible;padding:0;margin-bottom:22px}.tc{position:absolute;inset:0 6px 18px;min-height:0;transition:transform .32s ease,opacity .32s;touch-action:pan-y;will-change:transform}.tc b{font-size:21px}.tc p{-webkit-line-clamp:6;font-size:15px}.tc-b b{font-size:26px}.tc-e2{font-size:60px}.tf-n{justify-content:center}.tf-n button{width:48px;height:48px}}
+@media(max-width:820px){.tf{display:block;position:relative;height:350px;overflow:visible;padding:0;margin-bottom:22px}.tc{position:absolute;inset:0 6px 18px;min-height:0;transition:transform .32s ease,opacity .32s;touch-action:pan-y;will-change:transform}.tc b{font-size:22px;font-weight:900;color:#0b1a3f}.tc p{-webkit-line-clamp:6;font-size:14.5px}.tc-l li{-webkit-line-clamp:1}.tc-b b{font-size:26px}.tc-e2{font-size:60px}.tf-n{justify-content:center}.tf-n button{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.tc{transition:none}}</style>
 <script>(function(){var f=document.getElementById("tf");if(!f)return;var c=[].slice.call(f.children),n=c.length,o=c.map(function(_,i){return i}),cpt=document.getElementById("tf-c"),mob=matchMedia("(max-width:820px)");
 function pose(){if(!mob.matches){c.forEach(function(e){e.style.transform="";e.style.zIndex="";e.style.opacity=""});return}o.forEach(function(k,i){var e=c[k];e.style.zIndex=n-i;e.style.opacity=i>2?0:1;e.style.pointerEvents=i?"none":"";e.style.transform="translateY("+(i*12)+"px) scale("+(1-i*.05)+")"});cpt.textContent=(o[0]+1)+" / "+n}
@@ -428,16 +488,17 @@ f.addEventListener("pointerup",fin);f.addEventListener("pointercancel",fin);f.ad
 function cmpt(){if(mob.matches)return;var w=c[0].offsetWidth+14,i=Math.round(f.scrollLeft/w)+1;cpt.textContent=Math.min(i,n)+" / "+n}f.addEventListener("scroll",cmpt,{passive:true});
 (mob.addEventListener?mob.addEventListener("change",pose):0);pose();cmpt()})();</script>` : "";
   const copains = await copainsH(env, BASE);
+  // « Les maires ont la parole » retiré tant qu'on n'a pas le trafic (Karl, 04/12/2026) : mairesH reste prêt.
   return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
 <a class="gh-t" href="${BASE}">La Gazette vendômoise</a>
 <div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div>
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
-<p class="gh-b">Votre ville, du <u>bon côté.</u></p></header>
-<div class="haut">${copains}
+<p class="gh-b">Votre ville, du <u>bon côté.</u></p>${RECH}</header>
+<div class="haut">
 <div class="haut-a">
-<a class="elu" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise.")}" target="_blank" rel="noopener"><svg class="elu-g" viewBox="0 0 90 70" aria-hidden="true"><path d="M44 4v14" stroke="#555" stroke-width="1.6"/><path d="M44 4h7v4.5h-7z" fill="#000091"/><path d="M51 4h7v4.5h-7z" fill="#fff" stroke="#ddd" stroke-width=".4"/><path d="M58 4h7v4.5h-7z" fill="#e1000f" class="elu-dr"/><path d="M10 34 45 16l35 18z" fill="#000091"/><rect x="14" y="34" width="62" height="28" fill="#fff" stroke="#000091" stroke-width="2"/><g fill="#000091"><rect x="20" y="39" width="5" height="18"/><rect x="31" y="39" width="5" height="18"/><rect x="54" y="39" width="5" height="18"/><rect x="65" y="39" width="5" height="18"/></g><path d="M40 62V46a5 5 0 0 1 10 0v16z" fill="#e1000f"/><rect x="8" y="62" width="74" height="5" fill="#000091"/><circle cx="45" cy="27" r="3.4" fill="#fff"/></svg><span class="elu-t"><span class="elu-p">● En direct de votre mairie</span><b>La mairie a la parole !</b><small>Mairies du Vendômois : vos actus, vos fêtes, vos travaux, publiés tout de suite et gratuitement.</small></span><span class="elu-b">Je veux mon lien ›</span></a>
+
 <style>.elu{display:flex;align-items:center;gap:16px;margin:14px 0 6px;padding:12px 18px 12px 18px;border-radius:16px;background:#fff;border:2px solid #000091;text-decoration:none;color:#0b1a3f;animation:eluB 2.2s ease-in-out infinite;overflow:hidden;position:relative}
 .elu:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(#000091 33%,#fff 33% 66%,#e1000f 66%)}
 @keyframes eluB{0%,100%{box-shadow:0 0 0 0 rgba(0,0,145,0)}50%{box-shadow:0 0 0 6px rgba(0,0,145,.16)}}
@@ -474,10 +535,10 @@ ${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href=
 .sl.sl-cm>.an-c{flex-basis:calc((100% - 48px)/4);padding:0!important}@media(min-width:821px){.sl.sl-cm{display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);align-items:start}.sl.sl-cm>.an-c{scroll-snap-align:start}}.cmf+.slw .slb{top:120px;box-shadow:0 4px 14px rgba(11,26,63,.18);z-index:3}.cmf+.slw .slb.p{left:-14px;right:auto}.cmf+.slw .slb.n{right:-14px}@media(max-width:820px){.sl.sl-cm>.an-c{flex-basis:78%}}</style>
 <script>(function(){var q=document.getElementById("cmq"),f="",g=document.getElementById("cmg"),cs=[].slice.call(g.children),v=document.getElementById("cmv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block";g.scrollLeft=0}q.oninput=m;document.getElementById("cmp").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>
 <h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p><p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p>
-<a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=2" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a></section>
+<a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=3" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a></section>
 
 <section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pratH}</section>
-${coinHtml(coinD, await cineData(env))}<style>${COIN_CSS}</style>${marcheHtml(await marchesProchaines(env), coinD.marche)}<style>${MARCHE_CSS}</style>
+${coinHtml(coinD, await cineData(env))}<style>${COIN_CSS}</style>
 ${await histoireH(env)}
 <section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}${assosV.length ? `<div class="cmf"><input type="search" id="asq" placeholder="🔎 Foot, théâtre, chorale, un nom…" aria-label="Rechercher une association"><div class="cmp" id="asp"><button class="on" data-f="">Toutes (${assosV.length})</button>${famillesAssos(assosV).map(([f, [e, n]]) => `<button data-f="${esc(f)}">${e} ${esc(f)} <em>${n}</em></button>`).join("")}</div></div><div class="sl sl-as" id="asg">${assosV.map(carteAsso).join("")}</div><p class="vide" id="asv" style="display:none">Aucune association trouvée. Il manque la vôtre ? <a href="${BASE}/proposer?type=actu">Parlez-nous d'elle</a>.</p><style>${ASSO_CSS}.cmf+.slw .slb{top:110px;z-index:3}.cmf+.slw .slb.p{left:-14px;right:auto}.cmf+.slw .slb.n{right:-14px}</style><script>(function(){var q=document.getElementById("asq"),f="",g=document.getElementById("asg"),cs=[].slice.call(g.children),v=document.getElementById("asv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block";g.scrollLeft=0}q.oninput=m;document.getElementById("asp").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>` : ""}<h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
 <div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>

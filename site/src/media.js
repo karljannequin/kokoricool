@@ -342,11 +342,12 @@ export async function pageMaire(env, jeton, envoye, editSlug) {
   try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN lus INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
   const deja = (await env.DB.prepare("SELECT id, titre, texte, statut, slug, cree_le, lus FROM articles WHERE ville = ? AND origine = ? AND statut IN ('publie','a_valider') ORDER BY cree_le DESC LIMIT 30").bind(m.ville, "maire:" + m.id).all()).results;
   const ed = editSlug ? deja.find((a) => a.slug === editSlug) : null;
-  const msg = { ok: "✅ C'est en ligne ! Votre texte est publié dans la Gazette.", modif: "✅ Votre texte est modifié.", retire: "Votre texte est retiré de la Gazette.", trop: "Vous avez déjà envoyé 5 textes cette heure-ci : réessayez un peu plus tard." }[envoye] || "";
+  const msg = { ok: "✅ C'est en ligne ! Votre texte est publié dans la Gazette.", modif: "✅ Votre texte est modifié.", retire: "Votre texte est retiré de la Gazette.", trop: "Vous avez déjà envoyé 5 textes cette heure-ci : réessayez un peu plus tard.", photo: "✅ Votre portrait est en ligne dans la Gazette.", photo0: "Votre portrait est retiré.", photoko: "Photo refusée : JPG, PNG ou WEBP de moins de 6 Mo." }[envoye] || "";
   return PAGE_MAIRE("La mairie a la parole", `<div class="c" style="border-top:6px solid;border-image:linear-gradient(90deg,#000091 33%,#fff 33% 66%,#e1000f 66%) 1"><p class="n">🏛️ La Gazette vendômoise · <b style="color:#e1000f">● En direct de votre mairie</b></p><h1 style="color:#000091">Bonjour ${esc(m.nom)}</h1>
     <p>Cet espace est celui de la <b>mairie de ${esc(m.commune)}</b>. Parlez aux habitants <b>autant que vous voulez, quand vous voulez</b> : actualités, événements, infos pratiques. Votre texte est <b>publié tout de suite</b>, tel quel, sous votre nom. Vous pouvez le modifier ou le retirer à tout moment.</p>
     <p class="n">Astuce : ajoutez cette page à l'écran d'accueil de votre téléphone. Ce lien est personnel : ne le transmettez pas.</p></div>
     ${msg ? `<div class="c ok">${msg}</div>` : ""}
+    ${m.fonction === "Mairie" ? "" : `<div class="c"><h2>📸 Votre portrait dans « Les maires ont la parole »</h2><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${m.photo ? `<img src="/visuel/${esc(m.photo)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #000091">` : `<span style="width:96px;height:96px;border-radius:50%;background:#eef1fb;display:grid;place-items:center;font-size:40px">🏛️</span>`}<form method="post" enctype="multipart/form-data" style="flex:1;min-width:220px"><p class="n" style="margin:0 0 6px">Envoyez votre photo officielle (une photo dont vous avez les droits). Elle s'affiche en rond, avec votre nom et votre commune.</p><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><button>${m.photo ? "Changer ma photo" : "Mettre ma photo"}</button></form>${m.photo ? `<form method="post"><input type="hidden" name="sansphoto" value="1"><button style="background:none;color:#e1000f;padding:0;font-size:14px">Retirer ma photo</button></form>` : ""}</div></div>`}
     <div class="c"><h2>${ed ? "Modifier votre texte" : "Nouveau message aux habitants"}</h2><form method="post">${ed ? `<input type="hidden" name="edit" value="${esc(ed.slug)}">` : `
       <label for="ty">C'est…</label><select id="ty" name="type" style="width:100%;border:1.5px solid #dfe5f0;border-radius:14px;padding:12px;font:inherit"><option value="actu">📣 Une actualité de la commune</option><option value="evenement">📅 Un événement (fête, marché, loto, réunion…) : il va aussi dans l'agenda</option><option value="pratique">🚧 Une info pratique (travaux, route fermée, horaires, coupure…)</option></select>
       <label for="d">Date de l'événement ou des travaux (facultatif)</label><input id="d" name="date" type="date">`}
@@ -361,6 +362,16 @@ export async function recevoirMaire(env, jeton, f) {
   const m = await env.DB.prepare("SELECT * FROM maires WHERE jeton = ? AND actif = 1").bind(jeton).first();
   if (!m) return null;
   const orig = "maire:" + m.id;
+  const ph = f.get("photo");
+  if (ph && typeof ph === "object" && ph.size) {
+    if (ph.size > 6e6 || !/^image\/(jpeg|png|webp)$/.test(ph.type)) return { m, ok: false, etat: "photoko" };
+    try { await env.DB.prepare("ALTER TABLE maires ADD COLUMN photo TEXT").run(); } catch (e) {}
+    const cle = `photo/maire-${m.id}-${Date.now().toString(36)}`;
+    await env.IMAGES.put(cle, await ph.arrayBuffer(), { httpMetadata: { contentType: ph.type } });
+    await env.DB.prepare("UPDATE maires SET photo = ? WHERE id = ?").bind(cle, m.id).run();
+    return { m, ok: true, etat: "photo", titre: "Nouvelle photo", slug: "" };
+  }
+  if (f.get("sansphoto")) { try { await env.DB.prepare("UPDATE maires SET photo = NULL WHERE id = ?").bind(m.id).run(); } catch (e) {} return { m, ok: true, etat: "photo0" }; }
   const ret = String(f.get("retirer") || "");
   if (ret) { await env.DB.prepare("UPDATE articles SET statut = 'retire' WHERE ville = ? AND slug = ? AND origine = ?").bind(m.ville, ret, orig).run(); return { m, ok: true, etat: "retire" }; }
   const titre = String(f.get("titre") || "").trim().slice(0, 140), texte = String(f.get("texte") || "").trim().slice(0, 6000);

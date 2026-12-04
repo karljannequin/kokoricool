@@ -252,6 +252,7 @@ export default {
     }
     if (p === "/vendome/essai-commerces") { await ensureSchema(env.DB); let dbg = ""; if (url.searchParams.get("go") === "couv") { try { dbg = JSON.stringify(await couvertures(env, 4)); } catch (x) { dbg = "ERR " + x; } } else if (url.searchParams.get("go")) { try { dbg = JSON.stringify(await robotCommerces(env)); } catch (x) { dbg = "ERR " + x; } } else ctx.waitUntil(robotCommerces(env).catch(() => {})); return new Response((await pageCommercesEssai(env)).replace("</h1>", "</h1><!--" + dbg.replace(/--/g, "") + "-->"), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
+    if (p === "/vendome/recherche") { await ensureSchema(env.DB); const { rechercheUne } = await import("./une.js"); return new Response(await rechercheUne(env, url.searchParams.get("q")), { headers: { ...H, "cache-control": "no-store" } }); }
     if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=600" } }) : Response.redirect(o + "/vendome", 302); }
     if (p === "/essai-identite") return new Response(pageIdentite(), { headers: { ...H, "cache-control": "no-cache" } });
     if (p === "/essai-couv") { await ensureSchema(env.DB); return new Response(introGazette(accueilConvertit(await agAccueil(env, o, 3), true), await uneGazette(env), "/essai-gazette"), { headers: { ...H, "cache-control": "no-cache" } }); }
@@ -468,7 +469,7 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
       if (request.method === "POST") {
         const r = await recevoirMaire(env, mm[1], await request.formData());
         if (r?.etat) envoye = r.etat;
-        if (r?.ok && r.etat !== "retire") ctx.waitUntil(alerter(env, (r.etat === "modif" ? "🏛️ Texte modifié par la mairie · " : "🏛️ La mairie a publié · ") + r.m.commune, [["Mairie", r.m.commune + " (" + r.m.nom + ")"], ["Titre", r.titre], ["Voir", url.origin + "/" + r.m.ville + "/" + r.slug], ...(r.cle ? [["Retirer en un clic si besoin", url.origin + "/" + r.m.ville + "/elu-ok/" + r.cle]] : [])]));
+        if (r?.ok && !["retire", "photo0"].includes(r.etat)) ctx.waitUntil(alerter(env, (r.etat === "modif" ? "🏛️ Texte modifié par la mairie · " : "🏛️ La mairie a publié · ") + r.m.commune, [["Mairie", r.m.commune + " (" + r.m.nom + ")"], ["Titre", r.titre], ["Voir", url.origin + "/" + r.m.ville + "/" + r.slug], ...(r.cle ? [["Retirer en un clic si besoin", url.origin + "/" + r.m.ville + "/elu-ok/" + r.cle]] : [])]));
       }
       const page = await pageMaire(env, mm[1], envoye, url.searchParams.get("edit"));
       return new Response(page || "Lien non valable.", { status: page ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
