@@ -645,10 +645,14 @@ export async function postsFacebook(env) {
       `🎉 Que faire ce week-end à Vendôme et alentours ?\n\n${[bloc(S, s1), bloc(D, s2)].filter(Boolean).join("\n\n")}\n\nTout l'agenda, jour par jour, est dans La Gazette vendômoise. Bon week-end à tous !`, U + "#agenda");
   }
 
-  // 3. Debout Vendôme ! (le matin)
+  // 3. Le réveil du matin (Karl, 04/12/2026) : bon réveil, météo, éphéméride, récap d'hier, sorties du jour
   const fete = await feteDuJour(env, auj).catch(() => null), m = met && met[A], lA = duJour(A);
-  ajoute("debout", "Lundi matin (ou chaque matin)", "☀️", "Debout Vendôme !", `Bonjour, nous sommes ${jf(A)}`, [fete ? `Bonne fête aux ${fete.noms.join(", ")} !` : "", mt(A) ? "Météo : " + mt(A) : "", lA.length ? `${lA.length} sorties aujourd'hui` : ""].filter(Boolean),
-    `☀️ Debout Vendôme ! Nous sommes ${jf(A)}.\n\n${fete ? `🎂 Bonne fête aux ${fete.noms.join(", ")} !\n` : ""}${m ? `${mt(A)}${m.lever ? ` · lever du soleil ${m.lever.replace(":", " h ")}, coucher ${m.coucher.replace(":", " h ")}` : ""}\n` : ""}${lA.length ? `\nAujourd'hui près de chez vous :\n${lA.slice(0, 4).map((e) => `• ${tit(e)} (${lieu(e)})`).join("\n")}\n` : ""}\nBelle journée à tous !`, U);
+  const nj = Math.round((auj - Date.UTC(auj.getUTCFullYear(), 0, 1)) / 864e5) + 1;
+  const noel = Math.round((Date.UTC(auj.getUTCFullYear(), 11, 25) - auj) / 864e5);
+  const dureeJ = m && m.jour ? `${Math.floor(m.jour / 3600)} h ${String(Math.round((m.jour % 3600) / 60)).padStart(2, "0")}` : "";
+  const eph = [`${nj}${nj === 1 ? "er" : "e"} jour de l'année`, fete ? `bonne fête aux ${fete.noms.join(", ")} !` : "", m && m.lever ? `lever du soleil ${m.lever.replace(":", " h ")}, coucher ${m.coucher.replace(":", " h ")}${dureeJ ? ` (${dureeJ} de jour)` : ""}` : "", noel > 0 && noel <= 40 ? `plus que ${noel} jours avant Noël 🎄` : ""].filter(Boolean);
+  ajoute("reveil", "Chaque matin vers 7 h 30", "⏰", "Bon réveil à tous !", `Nous sommes ${jf(A)}`, [mt(A) ? "Météo : " + mt(A) : "", fete ? `Bonne fête aux ${fete.noms.join(", ")} !` : "", ...arts.slice(0, 3).map((a) => a.titre)].filter(Boolean),
+    `⏰ Hop hop hop, bon réveil à tous ! Nous sommes ${jf(A)}.\n\n${m ? `${(METEO[m.code] || ["🌡️", ""])[0]} La météo du jour à Vendôme : ${(METEO[m.code] || ["", ""])[1].toLowerCase()}, de ${m.min}° à ${m.max}°.${CLINS[m.code] ? " " + CLINS[m.code] : ""}\n\n` : ""}📅 L'éphéméride : ${eph.join(" · ")}\n${arts.length ? `\n📰 Ce qu'il fallait retenir hier :\n${arts.slice(0, 5).map((a) => "• " + net(a.titre)).join("\n")}\n` : ""}${lA.length ? `\n🎉 Aujourd'hui près de chez vous : ${lA.length} sortie${lA.length > 1 ? "s" : ""}, dont ${lA.slice(0, 2).map((e) => `${tit(e)} (${lieu(e)})`).join(" et ")}.\n` : ""}\nBelle journée à tous ! Il fait bon vivre dans le Vendômois ☀️`, U);
 
   // 4. Ça ouvre à Vendôme
   const ouv = (await q("SELECT * FROM entreprises WHERE ville='vendome' AND type IN ('ouverture','reprise') AND date_annonce >= ? ORDER BY date_annonce DESC LIMIT 30", iso(new Date(auj.getTime() - 30 * 864e5)))).filter((e) => !/distance|internet|en ligne|e-commerce/i.test(e.activite || "") && !/domino/i.test(e.nom)).slice(0, 6);
@@ -697,7 +701,7 @@ export async function postsFacebook(env) {
       `🧺 N'oubliez pas, aujourd'hui c'est jour de marché !\n\n${mj.slice(0, 6).map((o) => `• ${o.nom}${o.rue ? " (" + o.rue + ")" : ""}${o.d[0] ? " : " + o.d[0] : ""}`).join("\n")}\n\nProduits frais, producteurs du coin et bonne humeur : on consomme local ! Tous les marchés sont dans La Gazette vendômoise.`, U + "#pratique");
   }
   // Le rendez-vous du jour en premier
-  const duJ = { 1: "debout", 2: "ouvre", 3: "cine", 4: "histoire", 5: "weekend", 6: "marche", 0: "plein" }[dj];
-  P.sort((a, b) => (b.cle === "marchejour") - (a.cle === "marchejour") || (b.cle === duJ) - (a.cle === duJ) || (b.cle === "recap") - (a.cle === "recap"));
+  const duJ = { 1: "reveil", 2: "ouvre", 3: "cine", 4: "histoire", 5: "weekend", 6: "marche", 0: "plein" }[dj];
+  P.sort((a, b) => (b.cle === "reveil") - (a.cle === "reveil") || (b.cle === "marchejour") - (a.cle === "marchejour") || (b.cle === duJ) - (a.cle === duJ) || (b.cle === "recap") - (a.cle === "recap"));
   return { posts: P, duJ, date: jf(A) };
 }

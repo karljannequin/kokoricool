@@ -284,6 +284,41 @@ export async function robotPatrimoineZone(env, v, communes, f = fetch) {
   return n;
 }
 
+
+// Plus d'histoires (Karl, 04/12/2026 : « à 20 min d'ici il y a de quoi en avoir d'autres ») : communes à 30 km,
+// tous les lieux qui ont un article Wikipédia (châteaux, églises, chapelles, manoirs, moulins, lavoirs, abbayes, dolmens, ponts, musées…),
+// protégés ou non, + l'histoire de chaque village. Faits réécrits, jamais recopiés.
+const TYPES_PAT = ["Q23413", "Q16970", "Q108325", "Q879050", "Q44494", "Q1501038", "Q160742", "Q2750108", "Q101659", "Q193475", "Q12280", "Q33506", "Q1802963", "Q2977", "Q44613", "Q751876", "Q57821", "Q1080701", "Q34627", "Q1440300", "Q1497375", "Q120560", "Q15840011", "Q4989906", "Q570116"];
+export async function robotPatrimoinePlus(env, v, communes, f = fetch) {
+  try { await env.DB.prepare("ALTER TABLE patrimoine ADD COLUMN commune TEXT").run(); } catch (e) {}
+  const noms = Object.fromEntries(communes.map((c) => [c.insee, c.nom]));
+  const ins = (cle, nom, statut, wiki, commune) => env.DB.prepare("INSERT OR IGNORE INTO patrimoine (merimee, ville, nom, statut, date_protection, wiki, commune) VALUES (?,?,?,?,?,?,?)").bind(cle, v.slug, nom, statut, "", wiki, commune).run();
+  let n = 0;
+  for (let i = 0; i < communes.length; i += 30) {
+    const lot = communes.slice(i, i + 30).map((c) => c.insee).filter(Boolean);
+    const q = `SELECT ?item ?itemLabel ?typeLabel ?merimee ?article ?insee WHERE { VALUES ?insee { ${lot.map((c) => `"${c}"`).join(" ")} } VALUES ?type { ${TYPES_PAT.map((t) => "wd:" + t).join(" ")} } ?commune wdt:P374 ?insee. ?item wdt:P131 ?commune; wdt:P31 ?type. ?article schema:about ?item; schema:isPartOf <https://fr.wikipedia.org/>. OPTIONAL { ?item wdt:P380 ?merimee. } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr". } }`;
+    try {
+      const r = await f(WD, { method: "POST", headers: { accept: "application/sparql-results+json", "content-type": "application/x-www-form-urlencoded", ...UA }, body: "query=" + encodeURIComponent(q), signal: AbortSignal.timeout(25000) });
+      if (r.ok) for (const b of (await r.json()).results.bindings) {
+        const nom = b.itemLabel?.value || ""; if (!nom || /^Q\d+$/.test(nom)) continue;
+        const res = await ins(b.merimee?.value || "wd:" + b.item.value.split("/").pop(), nom, b.typeLabel?.value || "lieu chargé d'histoire", b.article.value, noms[b.insee.value] || null);
+        if (res.meta && res.meta.changes) n++;
+      }
+    } catch (e) {}
+    // L'histoire de chaque village (article Wikipédia de la commune)
+    const q2 = `SELECT ?commune ?article ?insee WHERE { VALUES ?insee { ${lot.map((c) => `"${c}"`).join(" ")} } ?commune wdt:P374 ?insee. ?article schema:about ?commune; schema:isPartOf <https://fr.wikipedia.org/>. }`;
+    try {
+      const r = await f(WD, { method: "POST", headers: { accept: "application/sparql-results+json", "content-type": "application/x-www-form-urlencoded", ...UA }, body: "query=" + encodeURIComponent(q2), signal: AbortSignal.timeout(25000) });
+      if (r.ok) for (const b of (await r.json()).results.bindings) {
+        const c = noms[b.insee.value]; if (!c || /^vend[oô]me$/i.test(c)) continue;
+        const res = await ins("village:" + b.insee.value, c, "village", b.article.value, c);
+        if (res.meta && res.meta.changes) n++;
+      }
+    } catch (e) {}
+  }
+  return n;
+}
+
 async function introWiki(url, f) {
   if (!url) return "";
   try {
@@ -299,8 +334,8 @@ export async function robotHistoire(env, v, f = fetch, force = false) {
   let m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND substr(date_protection, 6, 5) = ? AND (utilise IS NULL OR utilise < ?) LIMIT 1").bind(v.slug, jour, new Date().toISOString().slice(0, 4)).first();
   const anniversaire = !!m;
   if (!m) {
-    // Karl, 04/12/2026 : « plein d'articles sur l'histoire de chez nous » : une histoire toutes les 3 heures environ
-    if (!force && await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND origine = 'robot:histoire' AND cree_le > datetime('now', '-170 minutes')").bind(v.slug).first()) return 0;
+    // Karl, 04/12/2026 : « plein d'articles sur l'histoire de chez nous » : une histoire toutes les 2 heures environ (stock élargi à 30 km le 04/12)
+    if (!force && await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND origine = 'robot:histoire' AND cree_le > datetime('now', '-110 minutes')").bind(v.slug).first()) return 0;
     m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL ORDER BY (wiki IS NULL), RANDOM() LIMIT 1").bind(v.slug).first();
   }
   if (!m) return 0;
@@ -310,13 +345,13 @@ export async function robotHistoire(env, v, f = fetch, force = false) {
   const lieu = m.commune || v.nom;
   const brut = `Rubrique : L'histoire de chez nous (histoire et patrimoine de ${lieu}${m.commune && m.commune !== v.nom ? `, près de ${v.nom}` : ""}). Écris un vrai article d'histoire de 300 à 500 mots, avec intertitres, qui raconte le lieu, son époque et ce qu'on peut y voir aujourd'hui. TON GAZETTE (Karl, 04/12/2026) : bienveillant, chaleureux, valorisant, un brin flatteur pour la ville, ses habitants, ses commerçants, ses associations et ses élus ; on met en avant ce qui est beau, utile, réussi (exemple d'angle : « un bel exemple de réhabilitation qui fait revivre le patrimoine et crée des emplois »). Titre affirmatif, clair et positif, JAMAIS de question provocatrice ni de pique (interdit : « Et si c'était chez vous ? », « Mais que reste-t-il… ? », « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? »), aucune ironie, aucun sous-entendu ; ne termine jamais par une question aux lecteurs ni par « Dites-le en commentaire ». Le titre et le texte citent le nom de la commune (${lieu}). N'ajoute AUCUN fait, date ou chiffre absent des éléments ci-dessous.
 ${anniversaire ? `ANGLE : « Il y a ${ans} ans, jour pour jour » : le ${dateFr}, ce monument a été protégé.` : "ANGLE : faire découvrir ce lieu aux habitants qui passent devant sans le voir."}
-Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.
+${String(m.merimee).startsWith("village:") ? `Sujet : l'histoire du village de ${m.nom} (Loir-et-Cher et alentours) : ses origines, son nom, ses grandes époques, ses lieux à voir, ce qui fait sa fierté aujourd'hui. Titre qui contient le nom du village.` : String(m.merimee).startsWith("wd:") ? `Sujet : « ${m.nom} » (${m.statut}) à ${lieu}. Ne dis pas qu'il est classé ou protégé si les éléments ci-dessous ne le disent pas.` : `Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.`}
 Éléments d'encyclopédie (à réécrire, ne jamais recopier) : ${intro || "aucun"}`;
   const ia = await rediger(env, brut);
   if (!ia) return 0;
   let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
-    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), "Base Mérimée (ministère de la Culture)", `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), /^(wd|village):/.test(m.merimee) ? "Wikipédia (réécrit par la Gazette)" : "Base Mérimée (ministère de la Culture)", /^(wd|village):/.test(m.merimee) ? m.wiki : `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
   await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(new Date().toISOString().slice(0, 10), v.slug, m.merimee).run();
   return 1;
 }

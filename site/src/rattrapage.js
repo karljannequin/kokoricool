@@ -10,13 +10,13 @@ import { moderer } from "./communaute.js";
 const CENTRE = [47.793, 1.066], RAYON = 20;
 const km = (a, b, c, d) => { const p = Math.PI / 180, x = Math.sin((c - a) * p / 2) ** 2 + Math.cos(a * p) * Math.cos(c * p) * Math.sin((d - b) * p / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 
-export async function communes20() {
+export async function communes20(rayon = RAYON) {
   const out = [];
   for (const dep of ["41", "28", "72"]) {
     try {
       const r = await fetch(`https://geo.api.gouv.fr/departements/${dep}/communes?fields=nom,code,centre,population`, { signal: AbortSignal.timeout(15000) });
       if (!r.ok) continue;
-      for (const c of await r.json()) { const [lo, la] = c.centre?.coordinates || []; if (la == null) continue; const d = km(CENTRE[0], CENTRE[1], la, lo); if (d <= RAYON) out.push({ nom: c.nom, insee: c.code, km: Math.round(d * 10) / 10, pop: c.population || 0, lat: la, lon: lo }); }
+      for (const c of await r.json()) { const [lo, la] = c.centre?.coordinates || []; if (la == null) continue; const d = km(CENTRE[0], CENTRE[1], la, lo); if (d <= rayon) out.push({ nom: c.nom, insee: c.code, km: Math.round(d * 10) / 10, pop: c.population || 0, lat: la, lon: lo }); }
     } catch (e) {}
   }
   return out.sort((a, b) => a.km - b.km);
