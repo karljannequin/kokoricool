@@ -373,7 +373,7 @@ export async function pageUne(env) {
   const intercale = (n) => n < bhC.length ? carteBh(bhC[n]) : carteBonMot(bonMot(jourN, n - bhC.length), n - bhC.length);
   const kDe = (a) => a.rubrique === "actu" || !RUB[a.rubrique] ? "L'actu" : rub(a.rubrique);
   const uneS = une
-    ? `<div class="sl sl-un">${(bhC[0] && bhC[0][0] === "⛽" ? carteBh(bhC.shift(), 0) : "") + arts.map((a, i) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`) + (i % 2 === 1 && i < arts.length - 1 ? intercale((i - 1) / 2) : "")).join("")}</div>`
+    ? `<div class="sl sl-un">${"" + arts.map((a, i) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`) + (i % 2 === 1 && i < arts.length - 1 ? intercale((i - 1) / 2) : "")).join("")}</div>`
     : carteUne(uneL, uneImg, uneK, uneT, uneP, BASE);
   // ⚡ En bref (Karl, 04/12/2026 : « les gens verraient tout en speed ») : une ligne par actu des dernières 48 h
   const EMB = { national: "🇫🇷", actu: "📰", positif: "😊", sorties: "🎉", commerces: "🏪", sport: "⚽", pratique: "🚧", maires: "🏛️", assos: "🤝", emploi: "💼", bonsplans: "💰" };
@@ -385,6 +385,23 @@ export async function pageUne(env) {
   const blocJ = (g) => `<p class="br-j">${esc(nomJour(g.k))} <i>${g.l.length} info${g.l.length > 1 ? "s" : ""}</i></p><ul>${g.l.map(ligneB).join("")}</ul>`;
   const brefH = jours.length ? `<div class="br"><h3>⚡ L'actu locale en bref <small>l'essentiel en 30 secondes</small></h3>${blocJ(jours[0])}${jours.length > 1 ? `<details><summary>Les jours passés (${jours.slice(1).reduce((n, g) => n + g.l.length, 0)} infos) ›</summary>${jours.slice(1).map(blocJ).join("")}</details>` : ""}</div>
 <style>.br{background:#f6f8fc;border-radius:16px;padding:14px 16px 8px;margin:0 0 16px}.br h3{margin:0 0 4px;font:900 20px Figtree,sans-serif;color:#0b1a3f}.br h3 small{font:600 13px Figtree,sans-serif;color:#64748b;margin-left:6px}.br-j{margin:12px 0 2px;font:900 13px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.5px}.br-j i{font-style:normal;color:#94a3b8;font-weight:700;text-transform:none;letter-spacing:0;margin-left:4px}.br ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.br li a{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e3e8f1;text-decoration:none;color:#0b1a3f}.br li a:hover b{color:#d7141a}.br-e{font-size:18px;line-height:1.2}.br-t{min-width:0;display:flex;flex-direction:column}.br-t b{font:800 15.5px/1.25 'Roboto Condensed',sans-serif}.br-t small{color:#5b6475;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br summary{cursor:pointer;font:800 14px Figtree,sans-serif;color:#d7141a;padding:12px 0 8px;list-style:none}.br details[open] summary{display:none}@media(max-width:820px){.br ul{grid-template-columns:1fr}.br{padding:12px 12px 6px}}</style>` : "";
+  // Les boosts du jour (Karl, 04/12/2026 : « des visuels en vertical pas larges ») : à la place des gros carrés d'actus (doublon du bref)
+  let derMairie = null; try { derMairie = await env.DB.prepare("SELECT slug, titre FROM articles WHERE ville='vendome' AND rubrique='maires' AND statut='publie' ORDER BY publie_le DESC LIMIT 1").first(); } catch (e) {}
+  const evTous = evs.filter((e) => e.date_debut <= A && e.date_fin >= A), evAuj = evTous.filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 6);
+  const ST_C = ["#fff1d6", "#e3f1ff", "#ffe4e6", "#e6f6ea", "#efe7ff", "#fdf0e3", "#e0f7f6", "#fbe9f6"];
+  const story = (e, k, t, x, h, i) => `<${h ? `a href="${h}"` : "div"} class="st" style="background:${ST_C[i % ST_C.length]}"><span class="st-e">${e}</span><span class="st-k">${esc(k)}</span><b class="st-t">${esc(t)}</b>${x ? `<span class="st-x">${esc(x)}</span>` : ""}</${h ? "a" : "div"}>`;
+  const sts = [];
+  const plein = bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", plein[4] || "#pratique"]);
+  if (evTous.length) sts.push(["🎉", "Aujourd'hui", evTous.length + " sortie" + (evTous.length > 1 ? "s" : ""), titre(evAuj[0] || evTous[0]), "#agenda"]);
+  sts.push(derMairie ? ["🏛️", "La mairie a la parole", derMairie.titre, "", `${BASE}/${esc(derMairie.slug)}`] : ["🏛️", "La mairie a la parole", "En direct de votre mairie", "Bientôt ici", "#elus"]);
+  const pr = comR.find((r) => r.promo); sts.push(pr ? ["🔥", "Promo du moment", pr.nomA, pr.promo, "#commercants"] : ["🏪", "Les commerçants", comR.length + " commerces", "chez qui il fait bon se rendre", "#commercants"]);
+  for (const b of bhC) if (b[0] !== "⛽") sts.push([b[0], b[1], b[2], "", b[4] || ""]);
+  for (let n = 0; n < 2; n++) { const bm = bonMot(jourN, n); sts.push([bm[0], bm[1], bm[2], "Source : " + bm[3], ""]); }
+  const storiesH = `<div class="sts"><p class="sts-h">✨ Les boosts du jour</p><div class="sts-l">${sts.map((x, i) => story(...x, i)).join("")}</div></div>
+<style>.sts{margin:4px 0 8px}.sts-h{margin:0 0 8px;font:900 13px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.5px}.sts-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.st{flex:0 0 148px;aspect-ratio:9/14;scroll-snap-align:start;border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#0b1a3f;box-sizing:border-box;overflow:hidden;transition:transform .2s;box-shadow:0 2px 8px rgba(11,26,63,.06)}a.st:hover{transform:translateY(-4px)}
+.st-e{font-size:34px;line-height:1}.st-k{font:900 11.5px Figtree,sans-serif;color:#d7141a;text-transform:uppercase;letter-spacing:.3px}.st-t{font:800 16px/1.2 'Roboto Condensed',sans-serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.st-x{margin-top:auto;font-size:12px;line-height:1.3;color:#5b6475;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:700px){.st{flex-basis:128px}.st-t{font-size:15px}}</style>`;
   const copains = await copainsH(env, BASE);
   return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
@@ -408,7 +425,7 @@ ${promoH}<style>.prm{display:flex;align-items:center;gap:12px;background:#0b1a3f
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
 
 </div><section class="sec" id="une"><h2>À la une</h2>
-${brefH}${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
+${brefH}${storiesH}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
 </section></div>
 ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise."))}
 <style>/* Téléphone (Karl, 04/12/2026) : les actus d'abord, un seul menu (la barre du bas) */@media(max-width:700px){.haut{display:flex;flex-direction:column}.haut>#une{order:-1}.haut-a .cats{display:none}}</style>
