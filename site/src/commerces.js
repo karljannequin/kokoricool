@@ -274,6 +274,7 @@ export async function pageCommercesEssai(env) {
   const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' ORDER BY activite, COALESCE(NULLIF(osm_nom,''), NULLIF(enseigne,''), nom)").all();
   const surs = rows.filter((r) => r.osm_id), autres = rows.filter((r) => !r.osm_id);
   const stats = { total: rows.length, fcv1: rows.filter((r) => r.fcv == 1).length, fcvRows: rows.filter((r) => String(r.siret).startsWith("fcv:")).length, fcvRowsF1: rows.filter((r) => String(r.siret).startsWith("fcv:") && r.fcv == 1).length, logos: rows.filter((r) => r.logo).length, villes: [...new Set(rows.map((r) => r.ville))] };
+  try { stats.articles = (await env.DB.prepare("SELECT statut, count(*) n FROM articles WHERE ville='vendome' GROUP BY statut").all()).results; } catch (x) {}
   const statsTxt = `<!--STATS ${JSON.stringify(stats)}-->`;
   const osm = (await cLire(env, "comm:osm")) || [];
   const groupe = (l) => { const g = {}; for (const r of l) (g[r.activite] = g[r.activite] || []).push(r); return Object.entries(g).sort((a, b) => b[1].length - a[1].length); };
