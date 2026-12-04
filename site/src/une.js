@@ -4,7 +4,8 @@ import { LOGO } from "./agence.js";
 import { meteo, METEO, CLINS, cLire } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille } from "./robots.js";
-import { coinData, coinHtml, COIN_CSS } from "./coin.js";
+import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
+import { assosListe, assosCompte, carteAsso, ASSO_CSS } from "./assos.js";
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 export const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -220,7 +221,8 @@ export async function pageUne(env) {
   const auj = new Date(Date.UTC(p.getFullYear(), p.getMonth(), p.getDate()));
   const dj = auj.getUTCDay();
   const carb = await cLire(env, "carb:vendome").catch(() => null);
-  let nbCom = 0; try { nbCom = (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND osm_id IS NOT NULL").first()).n || 0; } catch (e) {}
+  const [assosV, nbAssos] = await Promise.all([assosListe(env, 12), assosCompte(env)]);
+  let nbCom = 0; try { nbCom = (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").first()).n || 0; } catch (e) {}
   const sam = new Date(auj.getTime() + ((6 - dj + 7) % 7 - (dj === 0 ? 7 : 0)) * 864e5);
   const S = iso(sam), D = iso(new Date(sam.getTime() + 864e5)), A = iso(auj), dans14 = iso(new Date(auj.getTime() + 14 * 864e5));
   let evs = [], ouv = [], arts = [], assos = [];
@@ -248,9 +250,18 @@ export async function pageUne(env) {
 
   const artsH = arts.slice(une ? 1 : 0, 13).map((a) => `<a class="ar" href="${BASE}/${esc(a.slug)}"><span class="ki">${esc(rub(a.rubrique))}</span><h3>${esc(a.titre)}</h3><p>${esc(coupe(a.chapo || a.texte, 260))}</p><small>${esc(dateFr(a.publie_le))}</small></a>`).join("");
 
-  const parJour = {}; court.forEach((e) => { const j = e.date_debut < A ? A : e.date_debut; (parJour[j] = parJour[j] || []).push(e); });
-  const jours = Object.keys(parJour).sort().slice(0, 6);
-  const lignes = jours.map((j) => `<div><span class="ag-j">${esc(j === A ? "Aujourd'hui" : jr(j))}</span>${parJour[j].slice(0, 5).map((e) => `<a class="ev" href="${esc(e.url)}" target="_blank" rel="noopener"><i>${esc(e.commune || "Vendôme")}</i><b>${esc(titre(e))}</b></a>`).join("")}</div>`).join("");
+  // Agenda (Karl, 04/12/2026 : « choisir un jour, et en dessous la liste des sorties »)
+  const longs = evs.filter((e) => !court.includes(e) && (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 60); // au-delà de 2 mois : marchés de toute l'année, saisons entières (pas utile au jour le jour)
+  const jIso = (k) => iso(new Date(new Date(A + "T12:00:00Z").getTime() + k * 864e5));
+  const jours14 = Array.from({ length: 14 }, (_, k) => jIso(k));
+  const actif = (e, j) => e.date_debut <= j && e.date_fin >= j;
+  const ligneEv = (e) => `<a class="ag2-e" href="${esc(e.url)}" target="_blank" rel="noopener"><span class="ag2-c">${esc(e.commune || "Vendôme")}</span><b>${esc(titre(e))}</b>${e.horaires ? `<small>${esc(coupe(net(e.horaires), 90))}</small>` : e.categorie ? `<small>${esc(e.categorie)}</small>` : ""}<i>›</i></a>`;
+  const nbJ = jours14.map((j) => court.filter((e) => actif(e, j)).length);
+  const jDef = Math.max(0, nbJ.findIndex((n) => n > 0));
+  const nomJ = (j, k) => k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : jr(j).replace(/^(\S+) (\d+) (\S+)$/, (m, a, b, c) => `${a.slice(0, 3)}. ${b}`);
+  const puces = jours14.map((j, k) => `<button type="button" class="ag2-p${k === jDef ? " on" : ""}${nbJ[k] ? "" : " vide"}" data-j="${j}"><span>${esc(nomJ(j, k))}</span><em>${nbJ[k]} sortie${nbJ[k] > 1 ? "s" : ""}</em></button>`).join("");
+  const listes = jours14.map((j, k) => { const l = court.filter((e) => actif(e, j)), lg = longs.filter((e) => actif(e, j)); return `<div class="ag2-l" data-j="${j}"${k === jDef ? "" : " hidden"}><h3>${esc(k === 0 ? "Aujourd'hui, " + jr(j) : k === 1 ? "Demain, " + jr(j) : jr(j))}</h3>${l.length ? l.map(ligneEv).join("") : `<p class="vide">Pas de sortie annoncée ce jour-là pour l'instant.</p>`}${lg.length ? `<details class="ag2-d"><summary>Et aussi : expos et animations en cours (${lg.length})</summary>${lg.map(ligneEv).join("")}</details>` : ""}</div>`; }).join("");
+  const lignes = evs.length ? `<div class="ag2"><div class="ag2-ps">${puces}</div>${listes}</div>` : "";
 
   const ouvH = ouv.length ? ouv.map((e) => `<li><b>${esc(net(e.nom))}</b>${e.activite ? ` <span>${esc(coupe(e.activite, 90))}</span>` : ""}${e.rue ? `<i>${esc(net(e.rue))}</i>` : ""}<a class="mien" href="${BASE}/proposer?type=revendiquer&nom=${encodeURIComponent(net(e.nom))}&adresse=${encodeURIComponent(net(e.rue || ""))}">C'est mon commerce ›</a></li>`).join("") : `<li>Rien de nouveau cette semaine au registre officiel.</li>`;
   const assosH = assos.length ? assos.slice(0, 6).map((a) => `<li><b>${esc(coupe(a.titre, 80))}</b>${a.objet ? `<i>${esc(coupe(a.objet, 150))}</i>` : ""}</li>`).join("") : `<li>Aucune nouvelle association publiée ces dernières semaines.</li>`;
@@ -288,9 +299,17 @@ ${bonheurs(auj, m, we.length, ouv.filter((e) => (e.date_annonce || "") >= iso(ne
 <h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p><p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p>
 <a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=1" alt="La Fédération du Commerce Vendômois vous informe : animations, braderies et actualités des commerçants" loading="lazy"></a></section>
 
-<section class="sec" id="agenda">${banniere("agenda", "L'agenda", "Les sorties et rendez-vous à ne pas manquer !", "")}${lignes ? `<div class="sl sl-ag">${lignes}</div><p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}<p class="prop"><a href="${BASE}/proposer?type=agenda">➕ Ajouter un événement à l'agenda (gratuit)</a></p></section>
-${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
-<section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}<h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
+<section class="sec" id="agenda">${banniere("agenda", "L'agenda", "Les sorties et rendez-vous à ne pas manquer !", "")}${lignes ? `${lignes}<p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}<p class="prop"><a href="${BASE}/proposer?type=agenda">➕ Ajouter un événement à l'agenda (gratuit)</a></p><style>.ag2-ps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 2px 10px;scroll-snap-type:x proximity}.ag2-ps::-webkit-scrollbar{display:none}
+.ag2-p{flex:0 0 auto;scroll-snap-align:start;border:1.5px solid #dde1ea;background:#fff;border-radius:14px;padding:9px 14px;cursor:pointer;text-align:left;font-family:Figtree,sans-serif;color:#0b1a3f;transition:transform .2s,background .2s}.ag2-p:hover{transform:translateY(-2px)}
+.ag2-p span{display:block;font:800 15px Figtree,sans-serif;white-space:nowrap}.ag2-p em{display:block;font-style:normal;font-size:12px;color:#d7141a;font-weight:700}.ag2-p.vide em{color:#999}
+.ag2-p.on{background:#0b1a3f;border-color:#0b1a3f;color:#fff}.ag2-p.on em{color:#ffb3b5}
+.ag2-l h3{font:900 22px 'Playfair Display',serif;margin:10px 0 6px;color:#0b1a3f}.ag2-d{margin-top:16px}.ag2-d summary{cursor:pointer;font:800 15px Figtree,sans-serif;color:#0b1a3f;padding:10px 14px;border:1.5px solid #dde1ea;border-radius:99px;display:inline-block}.ag2-d[open] summary{margin-bottom:6px}.ag2-l h4{font:800 14px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#666;margin:22px 0 4px}
+.ag2-e{display:grid;grid-template-columns:120px 1fr 20px;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid #e6e8ee;text-decoration:none;color:#0b1a3f;border-radius:10px;transition:background .2s}.ag2-e:hover{background:#f6f7fa}
+.ag2-c{grid-row:span 2;font:700 13px Figtree,sans-serif;color:#666}.ag2-e b{font:800 18px/1.2 'Roboto Condensed',sans-serif}.ag2-e small{grid-column:2;color:#666;font-size:13px}.ag2-e i{grid-row:1/span 2;grid-column:3;font-style:normal;font-weight:800;color:#d7141a}.ag2-e:hover b{color:#d7141a}
+@media(max-width:700px){.ag2-e{grid-template-columns:1fr 18px}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
+<script>document.addEventListener("click",function(e){var b=e.target.closest(".ag2-p");if(!b)return;var r=b.closest(".ag2");r.querySelectorAll(".ag2-p").forEach(function(x){x.classList.toggle("on",x===b)});r.querySelectorAll(".ag2-l").forEach(function(l){l.hidden=l.dataset.j!==b.dataset.j})});</script></section>
+${coinHtml(await coinData(env), await cineData(env))}<style>${COIN_CSS}</style>
+<section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}${assosV.length ? `<div class="sl sl-as">${assosV.map(carteAsso).join("")}</div><a class="anb" href="${BASE}/associations"><span>📒</span><b>L'annuaire des associations de Vendôme</b><em>${nbAssos} associations · sport, culture, solidarité, loisirs ›</em></a><style>${ASSO_CSS}</style>` : ""}<h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
 <div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>
 
 <section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}<div class="pr sl sl-pr">

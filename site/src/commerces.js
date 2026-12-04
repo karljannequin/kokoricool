@@ -12,6 +12,14 @@ const DDL = `CREATE TABLE IF NOT EXISTS commerces (siret TEXT PRIMARY KEY, ville
   naf TEXT, activite TEXT, rue TEXT, adresse TEXT, lat REAL, lon REAL, creation TEXT, osm_nom TEXT, osm_id TEXT, osm_type TEXT, site TEXT, tel TEXT, horaires TEXT,
   maj TEXT NOT NULL DEFAULT (datetime('now')))`;
 
+const COLS = ["logo TEXT", "photo TEXT", "fb TEXT", "insta TEXT", "fcv INTEGER NOT NULL DEFAULT 0", "fcv_nom TEXT", "fcv_cat TEXT", "cle INTEGER NOT NULL DEFAULT 0", "cheque INTEGER NOT NULL DEFAULT 0", "commune TEXT", "img_osm TEXT", "wd TEXT", "vis INTEGER NOT NULL DEFAULT 0"];
+async function schema(env) {
+  await env.DB.prepare(DDL).run();
+  if (await cLire(env, "comm:cols2")) return;
+  for (const c of COLS) { try { await env.DB.prepare("ALTER TABLE commerces ADD COLUMN " + c).run(); } catch (e) {} }
+  await cEcrire(env, "comm:cols2", 1, 24 * 365);
+}
+
 // Requêtes Sirene : commerce, hébergement-restauration, services aux personnes ; + boulangeries, charcuteries, photo, agences
 const REQS = [
   "section_activite_principale=G,I,S",
@@ -79,7 +87,7 @@ async function etapeOsm(env, e) {
   for (const x of j.elements || []) {
     const t = x.tags || {}, la = x.lat ?? x.center?.lat, lo = x.lon ?? x.center?.lon;
     if (la == null || t.disused || t["disused:shop"] || t.shop === "vacant") continue;
-    osm.push({ id: x.type[0] + x.id, nom: t.name || t.brand || "", type: t.shop || t.amenity || t.craft || t.office || t.tourism, la, lo, site: t.website || t["contact:website"] || "", tel: t.phone || t["contact:phone"] || "", h: t.opening_hours || "" });
+    osm.push({ id: x.type[0] + x.id, nom: t.name || t.brand || "", type: t.shop || t.amenity || t.craft || t.office || t.tourism, la, lo, site: t.website || t["contact:website"] || "", tel: t.phone || t["contact:phone"] || "", h: t.opening_hours || "", img: t.logo || t.image || "", wd: t["brand:wikidata"] || "", fb: t["contact:facebook"] || "", ig: t["contact:instagram"] || "" });
   }
   await cEcrire(env, "comm:osm", osm, 24 * 8);
   const { results: rows } = await env.DB.prepare("SELECT siret, nom, enseigne, lat, lon FROM commerces WHERE ville = 'vendome'").all();
@@ -100,27 +108,157 @@ async function etapeOsm(env, e) {
     }
     if (best) {
       pris.add(best.id);
-      st.push(env.DB.prepare("UPDATE commerces SET osm_nom=?, osm_id=?, osm_type=?, site=?, tel=?, horaires=? WHERE siret=?").bind(best.nom, best.id, best.type, best.site, best.tel, best.h, c.siret));
+      st.push(env.DB.prepare("UPDATE commerces SET osm_nom=?, osm_id=?, osm_type=?, site=?, tel=?, horaires=?, img_osm=?, wd=?, fb=COALESCE(fb, NULLIF(?, '')), insta=COALESCE(insta, NULLIF(?, '')) WHERE siret=?").bind(best.nom, best.id, best.type, best.site, best.tel, best.h, best.img, best.wd, best.fb, best.ig, c.siret));
     }
   }
   for (let i = 0; i < st.length; i += 50) await env.DB.batch(st.slice(i, i + 50));
   e.osm = osm.length; e.osmNommes = osm.filter((o) => o.nom).length; e.croises = st.length;
-  e.phase = "fini"; e.fini = new Date().toISOString();
+  e.phase = "fcv";
+}
+
+// Les adhérents de la Fédération du Commerce Vendômois (achetezvendomois.fr, partenaire de la gazette) : logo, site, téléphone,
+// réseaux, Clé Vendômoise et chèques cadeaux. Logos copiés dans notre stockage (une seule lecture par semaine, on ménage leur site).
+const FCV = "https://achetezvendomois.fr/";
+const FCV_CATS = { 1: "Mode, chaussures", 2: "Pharmacie, optique, santé", 3: "Restaurants, cafés", 4: "Maison, loisirs, culture", 5: "Services", 6: "Maison, loisirs, culture" };
+const dec = (t) => String(t || "").replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/<[^>]+>/g, "").trim();
+const chiffres = (t) => String(t || "").replace(/\D/g, "").replace(/^33/, "0").slice(-10);
+const jolie = (t) => { t = dec(t); return t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s'(/-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : t; };
+async function listeFcv(env) {
+  const adh = [];
+  for (let c = 1; c <= 6; c++) {
+    for (let p = 1; p <= 6; p++) {
+      let s = "";
+      try { const r = await fetch(`${FCV}commerces.php?page=${p}&categorie=${c}&q=`, { headers: { "user-agent": UA["user-agent"] }, signal: AbortSignal.timeout(12000) }); s = await r.text(); } catch (x) { break; }
+      const lignes = s.split('class="tab-row"').slice(1);
+      for (const b of lignes) {
+        const nom = (b.match(/class="field-name">\s*(?:<a[^>]*>)?([^<]+)/) || [])[1];
+        if (!nom) continue;
+        const logo = (b.match(/tab-column-img">[\s\S]*?<img src="([^"]+)"/) || [])[1] || "";
+        adh.push({
+          nom: jolie(nom), cat: c,
+          site: (b.match(/class="field-name">\s*<a href="([^"]+)"/) || [])[1] || "",
+          logo: logo ? FCV + logo.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+/g, "/") : "",
+          rue: dec((b.match(/class="field-adresse">([^<]*)/) || [])[1]),
+          adr: dec((b.match(/class="field-adresse-complete">([^<]*)/) || [])[1]),
+          tel: chiffres((b.match(/href="tel:([^"]+)"/) || [])[1]),
+          fb: (b.match(/href="(https?:\/\/(?:www\.)?facebook\.com\/[^"]+)"/) || [])[1] || "",
+          ig: (b.match(/href="(https?:\/\/(?:www\.)?instagram\.com\/[^"]+)"/) || [])[1] || "",
+          cle: /field-logo-cv/.test(b) ? 1 : 0, cheque: /field-logo-cc/.test(b) ? 1 : 0,
+        });
+      }
+      if (lignes.length < 10) break;
+      await attendre(300);
+    }
+  }
+  return adh;
+}
+async function etapeFcv(env, e) {
+  let adh = await cLire(env, "comm:fcvliste");
+  if (!adh || e.fcvI == null) {
+    adh = await listeFcv(env);
+    if (adh.length < 20) { e.err = "fédération illisible (" + adh.length + ")"; e.phase = "visuels"; return; }
+    const vus = new Set(); adh = adh.filter((a) => { const n = norm(a.nom); if (!n || vus.has(n)) return false; vus.add(n); return true; });
+    await cEcrire(env, "comm:fcvliste", adh, 24 * 8);
+    await env.DB.prepare("UPDATE commerces SET fcv = 0 WHERE ville = 'vendome'").run();
+    e.fcvI = 0; e.fcvPris = []; e.fcv = { adherents: adh.length, lies: 0, ajoutes: 0, logos: 0 };
+    return;
+  }
+  const lot = adh.slice(e.fcvI, e.fcvI + 20);
+  const pris = new Set(e.fcvPris || []);
+  const { results: rows } = await env.DB.prepare("SELECT siret, nom, enseigne, osm_nom, tel FROM commerces WHERE ville = 'vendome'").all();
+  const st = [];
+  let lies = 0, ajoutes = 0, logos = 0;
+  await Promise.all(lot.map(async (a) => {
+    const na = norm(a.nom);
+    let cleLogo = "";
+    if (a.logo) {
+      cleLogo = "photo/fcv/" + na.replace(/ /g, "-").slice(0, 60) + "." + ((a.logo.match(/\.(png|jpe?g|webp|gif|svg)$/i) || [, "jpg"])[1].toLowerCase());
+      try {
+        const r = await fetch(encodeURI(a.logo), { headers: { "user-agent": UA["user-agent"] }, signal: AbortSignal.timeout(10000) });
+        const ct = r.headers.get("content-type") || "";
+        if (r.ok && /^image\//.test(ct)) { await env.IMAGES.put(cleLogo, await r.arrayBuffer(), { httpMetadata: { contentType: ct, cacheControl: "public, max-age=604800" } }); logos++; } else cleLogo = "";
+      } catch (x) { cleLogo = ""; }
+    }
+    const logoUrl = cleLogo ? "/visuel/" + cleLogo : "";
+    const commune = (a.adr.match(/\d{5}\s+(.+)$/) || [])[1] || "Vendôme";
+    const cle = "fcv:" + na.replace(/ /g, "-");
+    const nomEg = (r) => [r.osm_nom, r.enseigne, r.nom].some((n) => norm(n) === na);
+    const nomProche = (r) => [r.osm_nom, r.enseigne].some((n) => { const x = norm(n); return x && x.length > 4 && na.length > 4 && (x.includes(na) || na.includes(x)); });
+    const libre = rows.filter((r) => !pris.has(r.siret) && !String(r.siret).startsWith("fcv:"));
+    const m = libre.find((r) => a.tel && r.tel && chiffres(r.tel) === a.tel) || libre.find(nomEg) || libre.find(nomProche) || null;
+    if (m) pris.add(m.siret);
+    if (m) {
+      lies++;
+      st.push(env.DB.prepare("UPDATE commerces SET fcv=1, fcv_nom=?, fcv_cat=?, cle=?, cheque=?, logo=COALESCE(NULLIF(?, ''), logo), site=COALESCE(NULLIF(site, ''), ?), tel=COALESCE(NULLIF(tel, ''), ?), fb=COALESCE(NULLIF(?, ''), fb), insta=COALESCE(NULLIF(?, ''), insta), commune=? WHERE siret=?")
+        .bind(a.nom, FCV_CATS[a.cat], a.cle, a.cheque, logoUrl, a.site, a.tel, a.fb, a.ig, commune, m.siret));
+    } else {
+      ajoutes++;
+      st.push(env.DB.prepare("INSERT OR REPLACE INTO commerces (siret, ville, nom, ei, activite, rue, adresse, fcv, fcv_nom, fcv_cat, cle, cheque, logo, site, tel, fb, insta, commune) VALUES (?, 'vendome', ?, 0, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(cle, a.nom, FCV_CATS[a.cat], a.rue, a.adr, a.nom, FCV_CATS[a.cat], a.cle, a.cheque, logoUrl, a.site, a.tel, a.fb, a.ig, commune));
+    }
+  }));
+  if (st.length) await env.DB.batch(st);
+  e.fcv.lies += lies; e.fcv.ajoutes += ajoutes; e.fcv.logos += logos;
+  e.fcvI += lot.length; e.fcvPris = [...pris];
+  if (e.fcvI >= adh.length) { e.phase = "visuels"; delete e.fcvI; delete e.fcvPris; await env.DB.prepare("DELETE FROM commerces WHERE ville = 'vendome' AND siret LIKE 'fcv:%' AND fcv = 0").run(); }
+}
+
+// Visuels des autres commerces, depuis leurs propres sources : logo indiqué dans OpenStreetMap, logo de la marque (Wikimedia Commons,
+// licence libre), sinon l'icône et l'image de partage de leur propre site. 12 commerces par passage.
+const absolu = (u, base) => { try { return new URL(u.replace(/&amp;/g, "&"), base).href; } catch (e) { return ""; } };
+export async function visuelsSite(site) {
+  const r = await fetch(siteOk(site), { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://kokoricool.fr/vendome)", accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return {};
+  const base = r.url, s = (await r.text()).slice(0, 200000);
+  const meta = (k) => { const m = s.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*>`, "i")); return m ? (m[0].match(/content=["']([^"']+)/i) || [])[1] || "" : ""; };
+  const liens = [...s.matchAll(/<link[^>]+>/gi)].map((m) => m[0]);
+  const lien = (re) => { let best = "", taille = -1; for (const l of liens) { if (!re.test((l.match(/rel=["']([^"']+)/i) || [])[1] || "")) continue; const h = (l.match(/href=["']([^"']+)/i) || [])[1]; const t = parseInt((l.match(/sizes=["'](\d+)/i) || [])[1] || "0"); if (h && t > taille) { best = h; taille = t; } } return best; };
+  let logo = (s.match(/"logo"\s*:\s*(?:\{[^}]*?"url"\s*:\s*)?"([^"]+\.(?:png|jpe?g|webp|svg)[^"]*)"/i) || [])[1] || "";
+  if (!logo) { const im = s.match(/<img[^>]+(?:class|id|alt)=["'][^"']*logo[^"']*["'][^>]*>/i); if (im) logo = (im[0].match(/(?:data-src|src)=["']([^"']+)/i) || [])[1] || ""; }
+  if (!logo || /^data:/.test(logo)) logo = lien(/apple-touch-icon/i) || lien(/^(shortcut )?icon$/i);
+  const photo = meta("og:image") || meta("twitter:image");
+  return { logo: logo ? absolu(logo, base) : "", photo: photo ? absolu(photo, base) : "" };
+}
+async function logoWikidata(q) {
+  const r = await fetch(`https://www.wikidata.org/wiki/Special:EntityData/${encodeURIComponent(q)}.json`, { headers: UA, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return "";
+  const j = await r.json(), ent = Object.values(j.entities || {})[0] || {};
+  const f = ent.claims?.P154?.[0]?.mainsnak?.datavalue?.value;
+  return f ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=240` : "";
+}
+async function etapeVisuels(env, e) {
+  const { results: rows } = await env.DB.prepare("SELECT siret, site, img_osm, wd, logo, photo FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1) AND vis = 0 LIMIT 12").all();
+  if (!rows.length) { e.phase = "fini"; e.fini = new Date().toISOString(); return; }
+  await Promise.all(rows.map(async (c) => {
+    let logo = c.logo || "", photo = c.photo || "";
+    try { if (!logo && /^https?:\/\/.+\.(png|jpe?g|webp|svg)/i.test(c.img_osm || "")) logo = c.img_osm; } catch (x) {}
+    try { if (!logo && c.wd) logo = await logoWikidata(c.wd.split(";")[0]); } catch (x) {}
+    try { if (c.site && (!logo || !photo)) { const v = await visuelsSite(c.site); logo = logo || v.logo || ""; photo = photo || v.photo || ""; } } catch (x) {}
+    if (/linktr\.ee|linktree|wix(static)?\.com\/favicon|squarespace|favicon\.ico$|s\.w\.org|pagesjaunes|solocal/i.test(logo)) logo = "";
+    await env.DB.prepare("UPDATE commerces SET logo=NULLIF(?, ''), photo=NULLIF(?, ''), vis=1 WHERE siret=?").bind(logo, photo, c.siret).run();
+  }));
+  e.vis = (e.vis || 0) + rows.length;
 }
 
 // Une étape par passage (limites de Cloudflare) ; liste refaite chaque semaine
 export async function robotCommerces(env) {
-  await env.DB.prepare(DDL).run();
+  await schema(env);
   let e = (await cLire(env, "comm:etat")) || { phase: "sirene", req: 0, page: 1 };
+  if (e.phase === "fini" && (!e.fcv || !e.fcv4)) { e.phase = "fcv"; e.fcv4 = 1; delete e.fcvI; }
+  if (e.phase === "fini" && !e.vis2) { e.phase = "visuels"; e.vis2 = 1; e.vis = 0; await env.DB.prepare("UPDATE commerces SET logo = NULL, photo = NULL, vis = 0 WHERE ville = 'vendome' AND (logo IS NULL OR logo NOT LIKE '/visuel/%')").run(); }
+  if (e.phase === "osm") delete e.fcvI;
   if (e.phase === "fini") {
     if (Date.now() - Date.parse(e.fini) < 7 * 864e5) return e;
     e = { phase: "sirene", req: 0, page: 1 };
+    await env.DB.prepare("UPDATE commerces SET vis = 0 WHERE ville = 'vendome'").run();
   }
   if (await cLire(env, "comm:verrou")) return e;
   await cEcrire(env, "comm:verrou", 1, 0.02);
   try {
     if (e.phase === "sirene") await etapeSirene(env, e);
     else if (e.phase === "osm") await etapeOsm(env, e);
+    else if (e.phase === "fcv") await etapeFcv(env, e);
+    else if (e.phase === "visuels") await etapeVisuels(env, e);
   } catch (x) { e.err = String(x).slice(0, 160); }
   await cEcrire(env, "comm:etat", e, 24 * 30);
   await env.DB.prepare("DELETE FROM cache WHERE cle = 'comm:verrou'").run();
@@ -135,11 +273,13 @@ export async function pageCommercesEssai(env) {
   const e = (await cLire(env, "comm:etat")) || {};
   const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' ORDER BY activite, COALESCE(NULLIF(osm_nom,''), NULLIF(enseigne,''), nom)").all();
   const surs = rows.filter((r) => r.osm_id), autres = rows.filter((r) => !r.osm_id);
+  const stats = { total: rows.length, fcv1: rows.filter((r) => r.fcv == 1).length, fcvRows: rows.filter((r) => String(r.siret).startsWith("fcv:")).length, fcvRowsF1: rows.filter((r) => String(r.siret).startsWith("fcv:") && r.fcv == 1).length, logos: rows.filter((r) => r.logo).length, villes: [...new Set(rows.map((r) => r.ville))] };
+  const statsTxt = `<!--STATS ${JSON.stringify(stats)}-->`;
   const osm = (await cLire(env, "comm:osm")) || [];
   const groupe = (l) => { const g = {}; for (const r of l) (g[r.activite] = g[r.activite] || []).push(r); return Object.entries(g).sort((a, b) => b[1].length - a[1].length); };
   const nomDe = (r) => r.osm_nom || r.enseigne || r.nom || "<i>Entrepreneur individuel sans enseigne</i>";
   const liste = (l) => groupe(l).map(([f, xs]) => `<h3>${esc(f)} <small>(${xs.length})</small></h3><ul>${xs.map((r) => `<li><b>${r.osm_nom || r.enseigne || r.nom ? esc(nomDe(r)) : nomDe(r)}</b> · ${esc(r.rue || "")}${r.site ? ` · <a href="${esc(r.site)}" target="_blank" rel="noopener">site</a>` : ""}</li>`).join("")}</ul>`).join("");
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Commerçants de Vendôme · contrôle</title>
+  return statsTxt + `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Commerçants de Vendôme · contrôle</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#0b1a3f}h1{font-size:24px}.k{display:flex;gap:10px;flex-wrap:wrap}.k div{background:#f5f6f8;border-radius:12px;padding:12px 16px}.k b{display:block;font-size:26px}.k .s{background:#e8f6ec}h2{margin-top:28px;border-bottom:2px solid #d7141a}h3{margin:16px 0 4px;font-size:16px}ul{margin:0;padding-left:18px}small{color:#666}</style></head><body>
 <h1>Commerçants de Vendôme : le contrôle</h1>
 <p>${e.phase === "fini" ? `Liste à jour du ${esc(String(e.fini).slice(0, 10))}.` : `Le robot travaille (étape : ${esc(e.phase || "pas commencé")}). Revenez dans une heure.`}${e.err ? ` <small>Dernier souci : ${esc(e.err)}</small>` : ""}</p>
@@ -158,19 +298,27 @@ const siteOk = (u) => /^https?:\/\//i.test(u || "") ? u : (u ? "https://" + u : 
 const OSMF = [[/^(bakery|butcher|pastry|cheese|confectionery|deli|seafood|chocolate|wine|greengrocer|tea|coffee)$/, "Métiers de bouche"], [/^(restaurant|cafe|bar|pub|fast_food|ice_cream)$/, "Restaurants, cafés"], [/^(hairdresser|beauty|cosmetics|massage|dry_cleaning|laundry)$/, "Coiffure, beauté, pressing"], [/^(pharmacy|optician|hearing_aids|medical_supply)$/, "Pharmacie, optique, santé"], [/^(clothes|shoes|fashion_accessories|bag|jewelry|watches)$/, "Mode, chaussures"], [/^(supermarket|convenience|general|frozen_food)$/, "Alimentation générale"], [/^(florist|gift|perfumery|tobacco|newsagent)$/, "Beauté, fleurs, cadeaux"], [/^(car|car_repair|car_parts|motorcycle|tyres)$/, "Auto, moto"], [/^fuel$/, "Stations-service"], [/^estate_agent$/, "Agences immobilières"], [/^hotel$/, "Hôtels"]];
 const famOsm = (r) => { const x = OSMF.find(([re]) => re.test(r.osm_type || "")); return x ? x[1] : (r.activite || "Autres commerces"); };
 const rueJolie = (s) => String(s || "").replace(/^(B|BIS|TER|C|D)\s+/i, "").toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Du|Des|La|Le|Les|Et|D'|L')\b/g, (m) => m.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
-export async function compteCommerces(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND osm_id IS NOT NULL").first()).n || 0; } catch (e) { return 0; } }
+export async function compteCommerces(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").first()).n || 0; } catch (e) { return 0; } }
 export async function pageAnnuaire(env, tete, ENTETE, PIED) {
-  await env.DB.prepare(DDL).run();
-  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND osm_id IS NOT NULL ORDER BY osm_nom COLLATE NOCASE").all();
-  for (const r of rows) { r.activite = famOsm(r); r.rue = rueJolie(r.rue); }
+  await schema(env);
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").all();
+  for (const r of rows) { r.activite = r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r)); r.rue = rueJolie(r.rue); r.nomA = r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; }
+  // Les commerces avec logo et adhérents de la Fédération d'abord, puis l'ordre alphabétique
+  rows.sort((a, b) => (!!b.logo - !!a.logo) || (b.fcv - a.fcv) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
   const fams = {}; for (const r of rows) fams[r.activite] = (fams[r.activite] || 0) + 1;
   const ordre = Object.entries(fams).sort((a, b) => b[1] - a[1]);
   const carte = (r, i) => {
     const f = r.activite || "Autres commerces", c = COUL[i % COUL.length];
     const it = r.lat && r.lon ? `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=19/${r.lat}/${r.lon}` : "";
-    return `<article class="an-c" data-f="${esc(f)}" data-q="${esc((r.osm_nom + " " + f + " " + (r.rue || "")).toLowerCase())}"><div class="an-fa" style="--c:${c}"><i class="an-st"></i><span class="an-e">${EMO[f] || "🏪"}</span><b>${esc(r.osm_nom)}</b></div>
-<div class="an-b"><small>${esc(f)}</small><p>📍 ${esc(r.rue || "")}, Vendôme</p>${r.tel ? `<p>📞 <a href="tel:${esc(r.tel.replace(/\s/g, ""))}">${esc(r.tel)}</a></p>` : ""}${r.horaires ? `<p>🕒 ${esc(horairesFr(r.horaires))}</p>` : ""}
-<div class="an-l">${r.site ? `<a href="${esc(siteOk(r.site))}" target="_blank" rel="noopener">Site</a>` : ""}${it ? `<a href="${it}" target="_blank" rel="noopener">Itinéraire</a>` : ""}<a class="an-m" href="/vendome/proposer?type=revendiquer&nom=${encodeURIComponent(r.osm_nom)}&adresse=${encodeURIComponent(r.rue || "")}">C'est mon commerce</a></div></div></article>`;
+    const vis = r.logo
+      ? `<div class="an-fa an-lo" style="--c:${c}${r.photo ? `;--ph:url('${esc(r.photo).replace(/'/g, "%27")}')` : ""}"><i class="an-st"></i><span class="an-pl"><img src="${esc(r.logo)}" alt="Logo ${esc(r.nomA)}" loading="lazy" onerror="this.closest('.an-fa').classList.add('an-ko')"></span><b>${esc(r.nomA)}</b><span class="an-e an-e2">${EMO[f] || "🏪"}</span></div>`
+      : r.photo
+        ? `<div class="an-fa an-ph" style="--c:${c};--ph:url('${esc(r.photo).replace(/'/g, "%27")}')"><i class="an-st"></i><b>${esc(r.nomA)}</b></div>`
+        : `<div class="an-fa" style="--c:${c}"><i class="an-st"></i><span class="an-e">${EMO[f] || "🏪"}</span><b>${esc(r.nomA)}</b></div>`;
+    const badges = [r.fcv ? `<span class="an-bd">🤝 Fédération du commerce</span>` : "", r.cle ? `<span class="an-bd">🔑 Clé Vendômoise</span>` : "", r.cheque ? `<span class="an-bd">🎁 Chèques cadeaux</span>` : ""].join("");
+    return `<article class="an-c" data-f="${esc(f)}" data-q="${esc((r.nomA + " " + f + " " + (r.rue || "") + " " + r.commune).toLowerCase())}">${vis}
+<div class="an-b"><small>${esc(f)}</small>${badges ? `<div class="an-bds">${badges}</div>` : ""}<p>📍 ${esc(r.rue || "")}${r.rue ? ", " : ""}${esc(r.commune)}</p>${r.tel ? `<p>📞 <a href="tel:${esc(r.tel.replace(/\s/g, ""))}">${esc(r.tel)}</a></p>` : ""}${r.horaires ? `<p>🕒 ${esc(horairesFr(r.horaires))}</p>` : ""}
+<div class="an-l">${r.site ? `<a href="${esc(siteOk(r.site))}" target="_blank" rel="noopener">Site</a>` : ""}${r.fb ? `<a href="${esc(r.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}${r.insta ? `<a href="${esc(r.insta)}" target="_blank" rel="noopener">Instagram</a>` : ""}${it ? `<a href="${it}" target="_blank" rel="noopener">Itinéraire</a>` : ""}<a class="an-m" href="/vendome/proposer?type=revendiquer&nom=${encodeURIComponent(r.nomA)}&adresse=${encodeURIComponent(r.rue || "")}">C'est mon commerce</a></div></div></article>`;
   };
   const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   return tete(`Les ${rows.length} commerçants de Vendôme · La Gazette vendômoise`, `L'annuaire des commerces de Vendôme : restaurants, boulangeries, boutiques, coiffeurs… adresse, téléphone, horaires et site.`) + ENTETE + `
@@ -184,12 +332,16 @@ export async function pageAnnuaire(env, tete, ENTETE, PIED) {
 .an-e{font-size:30px;margin-bottom:4px}.an-fa b{font:800 17px/1.15 'Roboto Condensed',Figtree,sans-serif;color:#0b1a3f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .an-b{padding:12px 14px 14px}.an-b small{font:800 11.5px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#d7141a}.an-b p{margin:5px 0;font-size:14px;color:#333}.an-b a{color:#0b1a3f}
 .an-l{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.an-l a{border:1.5px solid #0b1a3f;border-radius:99px;padding:5px 11px;font:700 12.5px Figtree,sans-serif;text-decoration:none}.an-l a:hover{background:#0b1a3f;color:#fff}.an-l .an-m{border-color:#d7141a;color:#d7141a}
+.an-lo{background:#fff}.an-pl{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:36px 8px 4px;min-height:0}.an-pl img{max-width:78%;max-height:64px;object-fit:contain}
+.an-lo b{font-size:14px}.an-e2{display:none}.an-ko .an-pl{display:none}.an-ko .an-e2{display:block}
+.an-ph{background:var(--ph) center/cover}.an-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(11,26,63,.85))}.an-ph b{position:relative;z-index:1;color:#fff}
+.an-bds{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.an-bd{background:#fff4d6;color:#7a4b00;border-radius:99px;padding:3px 8px;font:700 11.5px Figtree,sans-serif}
 .an-s{font-size:12.5px;color:#666;margin:0 0 26px}.an-v{display:none;color:#666}</style>
-<div class="an-h"><h1>Les commerçants de Vendôme</h1><p>${rows.length} commerces de Vendôme, avec leur adresse et, quand on les a, leur téléphone, leurs horaires et leur site. Allez les voir, ils font vivre la ville !</p></div>
+<div class="an-h"><h1>Les commerçants de Vendôme</h1><p>${rows.length} commerces de Vendôme et alentours, avec leur adresse et, quand on les a, leur téléphone, leurs horaires et leur site. Allez les voir, ils font vivre la ville !</p></div>
 <div class="an-r"><input type="search" id="anq" placeholder="Rechercher : boulangerie, coiffeur, nom…" aria-label="Rechercher un commerce"></div>
 <div class="an-f" id="anf"><button class="on" data-f="">Tous (${rows.length})</button>${ordre.map(([f, n]) => `<button data-f="${esc(f)}">${EMO[f] || "🏪"} ${esc(f)} (${n})</button>`).join("")}</div>
 <div class="an-g" id="ang">${rows.map(carte).join("")}</div><p class="an-v" id="anv">Aucun commerce trouvé. Il manque le vôtre ? <a href="/vendome/proposer?type=commerce">Ajoutez-le gratuitement</a>.</p>
-<p class="an-s">Sources : répertoire officiel des entreprises (Sirene) et OpenStreetMap (© les contributeurs OpenStreetMap). Seuls les commerces présents dans les deux sont affichés. Une info à corriger, un commerce qui manque ? <a href="/vendome/proposer?type=commerce">Dites-le-nous</a>.</p>
+<p class="an-s">Sources : Fédération du Commerce Vendômois (adhérents, logos, Clé Vendômoise et chèques cadeaux : <a href="https://achetezvendomois.fr/" target="_blank" rel="noopener">achetezvendomois.fr</a>), répertoire officiel des entreprises (Sirene) et OpenStreetMap (© les contributeurs OpenStreetMap) ; logos et images de partage issus des sites des commerçants eux-mêmes. Un logo à changer ou à retirer ? Une info à corriger, un commerce qui manque ? <a href="/vendome/proposer?type=commerce">Dites-le-nous</a>.</p>
 <script>(function(){var q=document.getElementById("anq"),f="",cs=[].slice.call(document.querySelectorAll(".an-c")),v=document.getElementById("anv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block"}
 q.oninput=m;document.getElementById("anf").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>
 ` + PIED(`${d.getDate()} ${["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][d.getMonth()]} ${d.getFullYear()}`) + `</body></html>`;

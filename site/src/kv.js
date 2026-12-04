@@ -7,8 +7,9 @@ import { esc } from "./media.js";
 import { LOGO } from "./agence.js";
 import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille } from "./robots.js";
 import { moderer } from "./communaute.js";
-import { coinData } from "./coin.js";
+import { coinData, cineData } from "./coin.js";
 import { robotCommerces } from "./commerces.js";
+import { robotAssosVille } from "./assos.js";
 import { robotBodacc } from "./media.js";
 
 export const OT_VENDOME = { nom: "Office de tourisme de Vendôme", liste: "https://www.vendome-tourisme.fr/a-voir-a-faire/agenda/" };
@@ -95,8 +96,10 @@ export async function robotsKV(env) {
     try { if (!(await cLire(env, "sante:" + v.slug))) await robotSante(env, v); } catch (e) {}
     try { await robotAssos(env, v); } catch (e) {}
     try { await coinData(env); } catch (e) {}
+    try { await cineData(env); } catch (e) {}
   }
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
+  try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
   // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
   try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 2); } catch (e) { r.articles = String(e).slice(0, 80); }
   return r;

@@ -15,6 +15,7 @@ import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js
 import { introDouble } from "./double.js";
 import { pageKV, robotsKV } from "./kv.js";
 import { robotCommerces, pageCommercesEssai, pageAnnuaire } from "./commerces.js";
+import { pageAssos, pageAssosEssai } from "./assos.js";
 import { tete as gzTete, ENTETE as gzEntete, PIED as gzPied } from "./une.js";
 import { accueilConvertit } from "./conv.js";
 import { bandeauGazette } from "./bandeau.js";
@@ -223,6 +224,8 @@ export default {
     if (p === "/vendome/proposer") return new Response(pagePropose(url.searchParams), { headers: { ...H, "cache-control": "no-cache" } });
     if (p.startsWith("/vendome/p/")) { const h = await pageProp(env, p.slice(11).replace(/[^0-9a-f]/g, "")); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=300" } }) : Response.redirect(o + "/vendome", 302); }
     if (p === "/vendome/commerces") { await ensureSchema(env.DB); return new Response(await pageAnnuaire(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
+    if (p === "/vendome/associations") { await ensureSchema(env.DB); return new Response(await pageAssos(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
+    if (p === "/vendome/essai-assos") { await ensureSchema(env.DB); return new Response(await pageAssosEssai(env, !!url.searchParams.get("go")), { headers: H }); }
     if (p === "/vendome/essai-commerces") { await ensureSchema(env.DB); let dbg = ""; if (url.searchParams.get("go")) { try { dbg = JSON.stringify(await robotCommerces(env)); } catch (x) { dbg = "ERR " + x; } } else ctx.waitUntil(robotCommerces(env).catch(() => {})); return new Response((await pageCommercesEssai(env)).replace("</h1>", "</h1><!--" + dbg.replace(/--/g, "") + "-->"), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/vendome") { await ensureSchema(env.DB); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
     if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=600" } }) : Response.redirect(o + "/vendome", 302); }

@@ -43,10 +43,42 @@ export async function coinData(env) {
   return d;
 }
 
+// Films à l'affiche au cinéma de Vendôme (Karl, 04/12/2026) : lus sur le site public du cinéma (robots.txt l'autorise),
+// affiches affichées depuis leur serveur (pas de copie), lien vers la fiche du film pour les séances et la réservation.
+const CINE_URL = "https://cinevendome.fr/FR/43/horaires.html";
+export async function cineData(env) {
+  const c = await cLire(env, "cine2:vendome");
+  if (c) return c;
+  const films = [];
+  try {
+    const r = await fetch(CINE_URL, { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://kokoricool.fr/vendome)" }, signal: AbortSignal.timeout(15000) });
+    const s = await r.text();
+    const vus = new Set();
+    for (const b of s.split('class="mini-aff"').slice(1)) {
+      const h = b.match(/href="(https:\/\/cinevendome\.fr\/FR\/fiche-film-cinema\/[^"]+)"/);
+      const p = b.match(/data-original="(https:\/\/images\.monnaie-services\.com\/[^"]+)"\s+alt="([^"]*)"/);
+      if (!h || !p || vus.has(h[1])) continue;
+      vus.add(h[1]);
+      const g = b.match(/genre-film"><i>([^<]+)/);
+      const t = p[2].replace(/&#0?39;/g, "'").replace(/&amp;/g, "&").trim();
+      films.push({ titre: t, affiche: p[1], lien: h[1], genre: g ? g[1].trim().replace(/\|\s*0?(\d+)h(\d+)/, "· $1 h $2") : "", avp: /avant-mini/.test(b) });
+    }
+    await cEcrire(env, "cine2:vendome", films, films.length ? 6 : 1);
+  } catch (e) { await cEcrire(env, "cine2:vendome", films, 1); }
+  return films;
+}
+
+export function cineHtml(films) {
+  if (!films || !films.length) return "";
+  return `<div class="cin"><div class="cin-h"><span>🎬</span><div><h3>À l'affiche au cinéma de Vendôme</h3><p>${films.length} films cette semaine au Majestic Ciné Vendôme · touchez une affiche pour les séances</p></div><a class="cin-all" href="${CINE_URL}" target="_blank" rel="noopener">Toutes les séances ›</a></div>
+<div class="cin-r">${films.map((f) => `<a class="cin-f" href="${esc(f.lien)}" target="_blank" rel="noopener"><div class="cin-i"><img src="${esc(f.affiche)}" alt="Affiche du film ${esc(f.titre)}" loading="lazy">${f.avp ? `<em>Avant-première</em>` : ""}</div><b>${esc(f.titre)}</b><small>${esc(f.genre)}</small></a>`).join("")}</div>
+<p class="cin-src">Programme et affiches : Majestic Ciné Vendôme (cinevendome.fr)</p></div>`;
+}
+
 const ligne = (o, sous) => `<a href="${esc(o.lien)}" target="_blank" rel="noopener"><b>${esc(o.nom)}</b><span>${esc(sous)}</span></a>`;
 const aKm = (o) => (o.km < 1 ? "à Vendôme" : `à ${o.km} km`);
 
-export function coinHtml(d) {
+export function coinHtml(d, films) {
   const cin = d.cine[0];
   const cartes = [];
   cartes.push(`<div class="cn cn-c"><span class="cn-e">🎬</span><h3>On va au ciné ?</h3>${cin
@@ -61,10 +93,25 @@ export function coinHtml(d) {
   cartes.push(`<div class="cn cn-b"><span class="cn-e">🍖</span><h3>On s'fait un barbec ?</h3>${b.length
     ? `<p>${d.barbec.length} aires de pique-nique${nb ? `, dont ${nb} avec barbecue` : ""}, à 15 km à la ronde :</p><div class="cn-l">${b.map((o) => ligne({ ...o, nom: o.nom || (o.bbq ? "Aire avec barbecue" : "Aire de pique-nique") }, `${aKm(o)}${o.bbq ? " · barbecue" : ""} · voir le plan`)).join("")}</div>`
     : `<p>Les aires de pique-nique du coin arrivent.</p>`}</div>`);
-  return `<section class="coin" id="coin"><h2 class="coin-t">Et si on sortait&nbsp;?</h2><div class="coin-r">${cartes.join("")}</div><p class="coin-src">Lieux et balades : © les contributeurs OpenStreetMap</p></section>`;
+  return `<section class="coin" id="coin"><h2 class="coin-t">Et si on sortait&nbsp;?</h2>${cineHtml(films)}<div class="coin-r">${cartes.join("")}</div><p class="coin-src">Lieux et balades : © les contributeurs OpenStreetMap</p></section>`;
 }
 
-export const COIN_CSS = `.coin{max-width:1180px;margin:26px auto 8px;padding:0 16px}
+export const COIN_CSS = `.cin{background:#0b1a3f;border-radius:18px;padding:18px 18px 12px;margin:0 0 22px;color:#fff;box-shadow:5px 5px 0 #d7141a}
+.cin-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cin-h>span{font-size:34px}
+.cin-h h3{font:900 clamp(20px,2.4vw,26px)/1.1 "Playfair Display",Georgia,serif;margin:0;color:#fff}
+.cin-h p{font:600 13px/1.3 Figtree,sans-serif;color:#b9c3dc;margin:3px 0 0}
+.cin-all{margin-left:auto;white-space:nowrap;background:#d7141a;color:#fff;font:800 13.5px Figtree,sans-serif;padding:9px 15px;border-radius:999px;text-decoration:none}
+.cin-r{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:thin}
+.cin-f{flex:0 0 138px;scroll-snap-align:start;text-decoration:none;color:#fff;display:flex;flex-direction:column}
+.cin-i{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#1d2c55;transition:transform .2s}
+.cin-i img{width:100%;height:100%;object-fit:cover;display:block}
+.cin-i em{position:absolute;left:6px;top:6px;background:#d7141a;font:800 10.5px Figtree,sans-serif;font-style:normal;padding:3px 7px;border-radius:999px}
+.cin-f:hover .cin-i{transform:translateY(-4px) rotate(-1deg)}
+.cin-f b{font:800 12.5px/1.2 Figtree,sans-serif;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cin-f small{font:600 11.5px Figtree,sans-serif;color:#b9c3dc;margin-top:2px}
+.cin-src{font:600 11px Figtree,sans-serif;color:#8d98b8;margin:2px 0 0}
+@media(max-width:640px){.cin-all{display:none}.cin-f{flex-basis:112px}}
+.coin{max-width:1180px;margin:26px auto 8px;padding:0 16px}
 .coin-t{font:900 clamp(24px,3vw,34px)/1.1 "Playfair Display",Georgia,serif;color:#0b1a3f;margin:0 0 14px;text-align:center}
 .coin-r{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .cn{position:relative;background:#fff;border:2px solid #0b1a3f;border-radius:16px;padding:18px 18px 16px;box-shadow:5px 5px 0 #0b1a3f;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
