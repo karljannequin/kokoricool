@@ -231,6 +231,17 @@ export async function robotAssos(env, v, f = fetch) {
   if (!r.ok) return null;
   const out = ((await r.json()).results || []).map((x) => ({ titre: x.titre, objet: x.objet, date: x.dateparution }));
   await cacheEcrire(env, "assos:" + v.slug, out, 30);
+  // Une nouvelle association = une actu (Karl, 04/12/2026), à partir du 04/12/2026, rien d'inventé : seulement la déclaration du JO
+  for (const a of out) {
+    if (!a.titre || !a.date || a.date < "2026-12-04") continue;
+    const nomA = String(a.titre).replace(/\s+/g, " ").trim(), slug = slugify("nouvelle association " + nomA).slice(0, 90);
+    if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) continue;
+    const dF = new Date(a.date + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    const obj = String(a.objet || "").replace(/\s+/g, " ").trim().slice(0, 900);
+    const texte = `Une nouvelle association voit le jour à ${v.nom} : « ${nomA} ». Sa création a été publiée au Journal officiel des associations le ${dF}.\n\n${obj ? `## Son but\n\nTel qu'il est déclaré au Journal officiel : « ${obj} »\n\n` : ""}## Bienvenue !\n\nToute la Gazette souhaite une belle réussite à ses membres et à ses bénévoles. Les associations font vivre le Vendômois, et chaque nouvelle venue est une bonne nouvelle.\n\nVous faites partie de « ${nomA} » ? Envoyez-nous vos actus, vos événements ou votre logo : on en parle gratuitement dans la Gazette.`;
+    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
+      .bind(v.slug, slug, "actu", `Bienvenue à « ${nomA.slice(0, 90)} », nouvelle association à ${v.nom} !`, `Elle vient d'être déclarée au Journal officiel des associations, le ${dF}.`, texte, "Journal officiel des associations", null, "🤝", "publie", "robot:assos").run();
+  }
   return out;
 }
 
