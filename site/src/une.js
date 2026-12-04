@@ -148,7 +148,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 @media (max-width:420px){.vit{grid-template-columns:1fr 1fr;gap:10px}.vt{min-height:130px;padding:12px 8px}.pr{grid-template-columns:1fr 1fr}}`;
 
 export const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ""}
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>${CSS}${BAN_CSS}</style></head><body><div class="pg">`;
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&family=Roboto+Condensed:ital,wght@0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"><style>html,body{overflow-x:clip;max-width:100%}.sl,.ar-l,[class*="-sl"]{overscroll-behavior-x:contain;touch-action:pan-x pan-y}${CSS}${BAN_CSS}</style></head><body><div class="pg">`;
 
 function bandeau(date, meteoH) {
   return `<div class="tb"><span>${esc(date)}</span><span>Vendôme et alentours</span><span><b>Gratuit</b> · offert par Kokoricool</span></div>
