@@ -677,8 +677,27 @@ export async function postsFacebook(env) {
   if (pl.length || nat.length) ajoute("plein", "Dimanche soir", "⛽", "Pour bien commencer la semaine", "Le plein le moins cher", [...pl, ...nat.map((a) => a.titre)],
     `⛽ Le plein le moins cher autour de Vendôme cette semaine :\n${pl.map((x) => "• " + x).join("\n")}${nat.length ? `\n\n🇫🇷 Ce qui change pour vous :\n${nat.map((a) => "• " + net(a.titre)).join("\n")}` : ""}\n\n(Prix officiels relevés par l'État.) Toutes les infos pratiques sont dans La Gazette vendômoise.`, U + "#pratique");
 
+
+  // 9-12. Les infos pratiques (Karl, 04/12/2026) : chiffres OpenStreetMap, jamais inventés
+  const pr = await pratData(env).catch(() => null);
+  if (pr) {
+    const pk = pr.parking || [], gr = pk.filter((o) => o.d.includes("gratuit")), places = pk.reduce((n, o) => n + (o.cap || 0), 0);
+    const bo = pr.borne || [], de = pr.dechet || [], ma = pr.marche || [];
+    ajoute("pratique", "Une fois par semaine", "🧭", "Vendôme pratique", "Toutes les infos utiles au même endroit", [bo.length ? `${bo.length} bornes pour recharger sa voiture` : "", pk.length ? `${pk.length} parkings` : "", ma.length ? `Les marchés et leurs horaires` : "", de.length ? "Les horaires des déchetteries" : "", "Pharmacies, toilettes, défibrillateurs"].filter(Boolean),
+      `🧭 Retrouvez toutes les infos pratiques de Vendôme et alentours au même endroit !\n\n${bo.length ? `🔌 Où recharger sa voiture : ${bo.length} bornes\n` : ""}${pk.length ? `🅿️ Les parkings : ${pk.length} parkings${gr.length ? `, dont ${gr.length} gratuits` : ""}\n` : ""}🧺 Les marchés et leurs jours\n♻️ Les horaires des déchetteries\n💊 Pharmacies, toilettes publiques, défibrillateurs\n\nTout est dans La Gazette vendômoise, gratuitement. Enregistrez la page, elle vous servira !`, U + "#pratique");
+    if (pk.length) ajoute("parking", "Quand tu veux (ton taquin)", "🅿️", "On arrête de dire ça !", "« Il n'y a pas de parking à Vendôme » ?", [`${pk.length} grands parkings${places ? `, plus de ${Math.floor(places / 50) * 50} places` : ""}`, gr.length ? `dont ${gr.length} gratuits` : "", "Profitons-en pour consommer local !"].filter(Boolean),
+      `🅿️ On arrête de dire qu'il n'y a pas de parking à Vendôme !! 😉\n\n${pk.length} grands parkings${places ? `, plus de ${Math.floor(places / 50) * 50} places` : ""}${gr.length ? `, dont ${gr.length} gratuits` : ""}. Et ça, ça devient rare !\n\nAlors on en profite pour aller chez nos commerçants et consommer local. 🛍️\n\nLa liste des parkings (gratuits ou payants, nombre de places) est dans La Gazette vendômoise.`, U + "#pratique");
+    if (de.length) ajoute("dechet", "Vendredi ou dimanche", "♻️", "N'oubliez pas", "Les horaires des déchetteries", de.slice(0, 5).map((o) => `${o.nom}${o.d[0] ? " : " + o.d[0] : ""}`),
+      `♻️ Le grand rangement du week-end ? N'oubliez pas : les horaires des déchetteries de Vendôme et alentours, ça se passe sur la Gazette !\n\n${de.slice(0, 6).map((o) => `• ${o.nom}${o.rue ? " (" + o.rue + ")" : ""}${o.d[0] ? " : " + o.d[0] : ""}`).join("\n")}\n\nToutes les infos pratiques sont dans La Gazette vendômoise.`, U + "#pratique");
+    // Marché du jour : seulement si les horaires disent qu'il y a marché aujourd'hui
+    const CJ = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], ix = (c) => CJ.indexOf(c);
+    const ouvert = (h) => { for (const p of String(h || "").split(";")) { const m = p.trim().match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?,?)+)\s/); if (!m) continue; for (const r of m[1].split(",")) { const [a, b] = r.split("-"); if (b ? (ix(a) <= ix(b) ? dj >= ix(a) && dj <= ix(b) : dj >= ix(a) || dj <= ix(b)) : ix(a) === dj) return true; } } return false; };
+    const mj = ma.filter((o) => ouvert(o.h));
+    if (mj.length) ajoute("marchejour", "Aujourd'hui, jour de marché", "🧺", "N'oubliez pas", "Aujourd'hui, c'est jour de marché !", mj.slice(0, 5).map((o) => `${o.nom}${o.rue ? " · " + o.rue : ""}${o.d[0] ? " · " + o.d[0] : ""}`),
+      `🧺 N'oubliez pas, aujourd'hui c'est jour de marché !\n\n${mj.slice(0, 6).map((o) => `• ${o.nom}${o.rue ? " (" + o.rue + ")" : ""}${o.d[0] ? " : " + o.d[0] : ""}`).join("\n")}\n\nProduits frais, producteurs du coin et bonne humeur : on consomme local ! Tous les marchés sont dans La Gazette vendômoise.`, U + "#pratique");
+  }
   // Le rendez-vous du jour en premier
   const duJ = { 1: "debout", 2: "ouvre", 3: "cine", 4: "histoire", 5: "weekend", 6: "marche", 0: "plein" }[dj];
-  P.sort((a, b) => (b.cle === duJ) - (a.cle === duJ) || (b.cle === "recap") - (a.cle === "recap"));
+  P.sort((a, b) => (b.cle === "marchejour") - (a.cle === "marchejour") || (b.cle === duJ) - (a.cle === duJ) || (b.cle === "recap") - (a.cle === "recap"));
   return { posts: P, duJ, date: jf(A) };
 }
