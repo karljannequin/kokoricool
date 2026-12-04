@@ -1,5 +1,5 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
-import { titresUne, pageUne, articleUne } from "./une.js";
+import { titresUne, pageUne, articleUne, communesAutour, slugC } from "./une.js";
 import { pageCats } from "./cats.js";
 import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp } from "./proposer.js";
 import { pageMaFiche, apiMaFiche } from "./fiche.js";
@@ -18,6 +18,7 @@ import { inapercuCorps } from "./inapercu.js";
 import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js";
 import { introDouble } from "./double.js";
 import { pageKV, robotsKV } from "./kv.js";
+import { robotRattrapage } from "./rattrapage.js";
 import { robotCommerces, couvertures, pageCommercesEssai, pageAnnuaire } from "./commerces.js";
 import { pageAssos, pageAssosEssai } from "./assos.js";
 import { tete as gzTete, ENTETE as gzEntete, PIED as gzPied } from "./une.js";
@@ -234,6 +235,7 @@ export default {
     if (p === "/vendome/commerces") { await ensureSchema(env.DB); return new Response(await pageAnnuaire(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/associations") { await ensureSchema(env.DB); return new Response(await pageAssos(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/essai-assos") { await ensureSchema(env.DB); return new Response(await pageAssosEssai(env, !!url.searchParams.get("go")), { headers: H }); }
+    if (p === "/vendome/essai-rattrapage") { await ensureSchema(env.DB); let r; try { r = await robotRattrapage(env, url.searchParams.get("go") || ""); } catch (x) { r = { err: String(x).slice(0, 200) }; } return Response.json(r, { headers: { "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-mairies") {
       await ensureSchema(env.DB);
       const e = url.searchParams.get("go") ? await robotMairies(env) : ((await cLireM(env, "mairies:etat")) || {});
@@ -250,7 +252,7 @@ export default {
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/e6c710d74702ebf047a91dfeec49f5f8.txt") return new Response("e6c710d74702ebf047a91dfeec49f5f8", { headers: { "content-type": "text/plain; charset=utf-8" } });
-        if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; return new Response(agPlan(o, arts), { headers: { "content-type": "application/xml; charset=utf-8" } }); }
+        if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; let xml = agPlan(o, arts); try { const va = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'vendome' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 500").all()).results; const cs = await communesAutour(env); xml = xml.replace("</urlset>", [`${o}/vendome/autour`, ...cs.map((c) => `${o}/vendome/autour/${slugC(c.nom)}`), ...va.map((a) => `${o}/vendome/${encodeURIComponent(a.slug)}`)].map((u) => `<url><loc>${u}</loc></url>`).join("") + "</urlset>"); } catch (e) {} return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } }); }
         if (p === "/essai-six") return new Response(agGabarit({ titre: "Kokoricool · six (essai)", description: "Version de test.", chemin: "/essai-six", corps: sixCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-phrase") return new Response(agGabarit({ titre: "Kokoricool · la phrase (essai)", description: "Version de test.", chemin: "/essai-phrase", corps: phraseCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-karl2") return new Response(agGabarit({ titre: "Kokoricool · Karl 2 (essai)", description: "Version de test.", chemin: "/essai-karl2", corps: karl2Corps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
