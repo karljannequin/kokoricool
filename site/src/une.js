@@ -291,7 +291,7 @@ ${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
 <section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}<h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
 <div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>
 
-<section class="sec" id="pratique"><h2>Vendôme pratique</h2><div class="pr sl sl-pr">
+<section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}<div class="pr sl sl-pr">
 <a href="tel:15"><b>15</b><span>Samu, urgence médicale</span></a><a href="tel:112"><b>112</b><span>Urgences, depuis tout téléphone</span></a><a href="tel:3237"><b>32 37</b><span>Pharmacie de garde</span></a><a href="tel:116117"><b>116 117</b><span>Médecin de garde, soir et week-end</span></a>
 <a href="tel:18"><b>18</b><span>Pompiers</span></a><a href="tel:17"><b>17</b><span>Police, gendarmerie</span></a><div><b>Bientôt</b><span>Parkings, toilettes, déchetterie, marchés…</span></div><a href="/vendome"><b>⛽</b><span>Le plein le moins cher</span></a></div></section>
 `+`<style>.sl{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 12px;margin:0;list-style:none;scroll-behavior:smooth}.sl::-webkit-scrollbar{display:none}
