@@ -301,6 +301,34 @@ ${coinHtml(await coinData(env))}<style>${COIN_CSS}</style>
 .slw{position:relative}@media(min-width:821px){.sec:has(>.slw:nth-child(2)) h2{padding-right:100px}}.slb{position:absolute;top:-46px;width:38px;height:38px;border-radius:50%;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;font:800 20px Figtree;cursor:pointer;display:flex;align-items:center;justify-content:center}.slb:hover{background:#0b1a3f;color:#fff}.slb.p{right:46px}.slb.n{right:0}
 @media(max-width:820px){.sl>*,.sl>.ar,.sl-ag>*{flex-basis:78%}.sl-vt>*,.sl-pr>*{flex-basis:44%}.slb{display:none}.sl{margin-right:-14px;padding-right:14px}}</style>
 <script>document.querySelectorAll(".sec .sl").forEach(function(l){if(l.children.length<2)return;var w=document.createElement("div");w.className="slw";l.parentNode.insertBefore(w,l);w.appendChild(l);[["p","‹",-1],["n","›",1]].forEach(function(b){var x=document.createElement("button");x.type="button";x.className="slb "+b[0];x.textContent=b[1];x.setAttribute("aria-label",b[2]<0?"Précédent":"Suivant");x.onclick=function(){l.scrollBy({left:b[2]*l.clientWidth*.9})};w.appendChild(x)})});</script>
+<style>
+#lecture{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#d7141a,#ff6b6b);z-index:999;transition:width .1s linear}
+.anim .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.anim .rv.vu{opacity:1;transform:none}
+.sl>*{transition:transform .25s ease,box-shadow .25s ease,border-color .25s}
+.sl>*:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(11,26,63,.12);border-color:#c5cbd8!important}
+.ct img{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.ct:hover img{transform:translateY(-6px) rotate(-6deg) scale(1.08)}
+.ban-i{animation:flotte 5s ease-in-out infinite}
+@keyframes flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.jb-i img{animation:roue 26s linear infinite}@keyframes roue{to{transform:rotate(360deg)}}
+.jb-go{position:relative;overflow:hidden}.jb-go::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:brille 3.2s ease-in-out infinite}
+@keyframes brille{0%,60%{left:-60%}100%{left:130%}}
+.pb-c{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.pb-c:hover{transform:translateY(-4px) rotate(-1deg)}
+.pb-e{display:inline-block;animation:bulle 3s ease-in-out infinite}.pb-c:nth-child(2n) .pb-e{animation-delay:-1.5s}
+@keyframes bulle{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
+#haut{position:fixed;right:16px;bottom:84px;width:44px;height:44px;border-radius:50%;border:0;background:#0b1a3f;color:#fff;font:800 20px Figtree,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;pointer-events:none;transform:translateY(10px);transition:.3s;z-index:60}
+#haut.on{opacity:1;pointer-events:auto;transform:none}#haut:hover{background:#d7141a}
+@media(min-width:821px){#haut{bottom:24px}}
+@media(prefers-reduced-motion:reduce){.anim .rv{opacity:1;transform:none;transition:none}.ban-i,.jb-i img,.jb-go::after,.pb-e{animation:none}}
+</style>
+<div id="lecture"></div><button id="haut" type="button" aria-label="Revenir en haut">↑</button>
+<script>(function(){var d=document.documentElement;if(!("IntersectionObserver" in window))return;d.classList.add("anim");
+var els=document.querySelectorAll(".sec>.ban,.sec>h2,.slw,.pb,.jb,.cats .ct,.um,.uc,.fed2,.coin");
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target,p=t.parentNode,i=Array.prototype.indexOf.call(p.children,t);t.style.transitionDelay=Math.min(i,6)*70+"ms";t.classList.add("vu");if(t.className.indexOf("slw")>=0)t.querySelectorAll(".sl>.rv").forEach(function(c,k){c.style.transitionDelay=Math.min(k,5)*80+"ms";c.classList.add("vu")});io.unobserve(t)}})},{rootMargin:"0px 0px -8% 0px"});
+els.forEach(function(e){if(e.getBoundingClientRect().top<innerHeight*.9)return;e.classList.add("rv");if(e.className.indexOf("slw")>=0)e.querySelectorAll(".sl>*").forEach(function(c){c.classList.add("rv")});io.observe(e)});
+var b=document.getElementById("lecture"),h=document.getElementById("haut");
+addEventListener("scroll",function(){var m=d.scrollHeight-innerHeight;b.style.width=(m>0?scrollY/m*100:0)+"%";h.classList.toggle("on",scrollY>900)},{passive:true});
+h.onclick=function(){scrollTo({top:0,behavior:"smooth"})};})();</script>
 ` + PIED(date) + `</body></html>`;
 }
 
