@@ -499,7 +499,7 @@ function cmpt(){if(mob.matches)return;var w=c[0].offsetWidth+14,i=Math.round(f.s
 <div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div>
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
-<p class="gh-b">Votre ville, du <u>bon côté.</u></p>${RECH}<a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=4" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a></header>
+<p class="gh-b">Votre ville, du <u>bon côté.</u></p>${RECH}<a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=5" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a></header>
 <div class="haut">
 <div class="haut-a">
 
