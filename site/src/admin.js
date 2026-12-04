@@ -416,7 +416,7 @@ export async function pageFacebook(env) {
 textarea{width:100%;box-sizing:border-box;min-height:230px;font:15px/1.45 system-ui;border:1.5px solid #dfe5f0;border-radius:12px;padding:10px}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 button,.bt{border:0;border-radius:999px;padding:10px 16px;font:800 14px Figtree;cursor:pointer;background:#0b1a3f;color:#fff;text-decoration:none}.bt.cl,button.cl{background:#eef1f7;color:#0b1a3f}.ok{background:#1f8a4c!important}
 @media(max-width:760px){.c{grid-template-columns:1fr}}</style></head><body><div class="w"><a class="r" href="/admin">← Tableau de bord</a>
-<h1>📣 Facebook : les posts du jour</h1><p class="n">${date}. Tout vient des vraies données de la Gazette. Pour publier : <b>Copier le texte</b>, <b>Télécharger l'image</b>, puis colle les deux sur la Page « Kokoricool Vendôme ». Le cadre rouge = le rendez-vous d'aujourd'hui. Un post par jour, deux au maximum.</p>
+<h1>📣 Facebook : les posts du jour</h1><p class="n">${date}. Tout vient des vraies données de la Gazette. Pour publier : <b>Copier le texte</b>, <b>Télécharger l'image</b>, puis colle les deux sur la Page « Kokoricool Vendôme ». Le cadre rouge = à publier aujourd'hui. Plusieurs posts par jour : en gros 3 à 4 (matin, midi, fin d'après-midi, soir).</p>
 <div id="L"></div></div>
 <script>const P=${J},DUJ=${JSON.stringify(duJ)};
 const L=document.getElementById("L");
