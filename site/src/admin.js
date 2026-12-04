@@ -1,4 +1,5 @@
 import { RUBRIQUES, esc as escM, slugify, rediger } from "./media.js";
+import { postsFacebook } from "./une.js";
 // Back-office Kokoricool : connexion par lien envoyé par e-mail, tableau de bord par ville.
 // Adresses autorisées : variable Cloudflare ADMIN_EMAILS (séparées par des virgules). Jamais dans le code.
 // Signature des sessions : secret Cloudflare SESSION_SECRET.
@@ -132,6 +133,9 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
       <form method="post" action="/admin/connexion" style="display:grid;gap:10px"><label for="em" class="note">Votre e-mail</label><input id="em" name="email" type="email" required autocomplete="email"><button class="btn rouge">Recevoir mon lien</button></form></div>`));
   }
 
+
+  // ===== Posts Facebook prêts à copier (Karl, 04/12/2026) =====
+  if (p === "/admin/facebook") return pageFacebook(env);
 
   // ===== La Gazette vendômoise : listes pour Karl (commerçants, assos, marcheurs, propositions, archives) =====
   if (p === "/admin/gazette") {
@@ -351,6 +355,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
+  corps += `<p><a class="btn rouge" href="/admin/facebook">📣 Facebook : les posts du jour, prêts à copier</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/gazette">📰 Gazette : commerçants, assos, marcheurs, archives</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🏛️ La mairie a la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a> <a class="btn clair" href="/admin/communaute">🗣️ Le média des gens</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
@@ -397,4 +402,37 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
       <div style="grid-column:1/-1"><button class="btn">Enregistrer</button> <span class="note">Changer le nom crée une nouvelle ville si l'adresse change.</span></div>
     </form></div>`;
   return html(PAGE("Tableau de bord", corps));
+}
+
+// Page des posts Facebook prêts à copier (Karl, 04/12/2026)
+export async function pageFacebook(env) {
+    const { posts, duJ, date } = await postsFacebook(env);
+    const J = JSON.stringify(posts).replace(/</g, "\\u003c");
+    return html(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Facebook · Kokoricool admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800;900&family=Playfair+Display:wght@800;900&family=Roboto+Condensed:wght@700;800&display=swap">
+<style>body{margin:0;background:#f3f5fa;font-family:Figtree,system-ui,sans-serif;color:#0b1a3f}.w{max-width:1100px;margin:0 auto;padding:20px 16px 60px}h1{font:900 26px Figtree;margin:6px 0}.n{color:#5f6b88;font-size:14px}a.r{color:#0b1a3f}
+.c{display:grid;grid-template-columns:300px 1fr;gap:18px;background:#fff;border:1.5px solid #e1e6f0;border-radius:18px;padding:16px;margin:16px 0}.c.auj{border-color:#d7141a;box-shadow:0 0 0 3px #fde3e4}
+.c canvas{width:100%;border-radius:12px;display:block}.k{font:800 12px Figtree;color:#d7141a;text-transform:uppercase;letter-spacing:.5px}.c h2{margin:2px 0 8px;font:900 19px Figtree}
+textarea{width:100%;box-sizing:border-box;min-height:230px;font:15px/1.45 system-ui;border:1.5px solid #dfe5f0;border-radius:12px;padding:10px}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button,.bt{border:0;border-radius:999px;padding:10px 16px;font:800 14px Figtree;cursor:pointer;background:#0b1a3f;color:#fff;text-decoration:none}.bt.cl,button.cl{background:#eef1f7;color:#0b1a3f}.ok{background:#1f8a4c!important}
+@media(max-width:760px){.c{grid-template-columns:1fr}}</style></head><body><div class="w"><a class="r" href="/admin">← Tableau de bord</a>
+<h1>📣 Facebook : les posts du jour</h1><p class="n">${date}. Tout vient des vraies données de la Gazette. Pour publier : <b>Copier le texte</b>, <b>Télécharger l'image</b>, puis colle les deux sur la Page « Kokoricool Vendôme ». Le cadre rouge = le rendez-vous d'aujourd'hui. Un post par jour, deux au maximum.</p>
+<div id="L"></div></div>
+<script>const P=${J},DUJ=${JSON.stringify(duJ)};
+const L=document.getElementById("L");
+function wrap(x,t,max){const w=String(t).split(" "),l=[];let c="";for(const m of w){const e=c?c+" "+m:m;if(x.measureText(e).width>max&&c){l.push(c);c=m}else c=e}if(c)l.push(c);return l}
+function dessine(cv,p){const x=cv.getContext("2d"),W=1080;cv.width=cv.height=W;
+x.fillStyle="#0b1a3f";x.fillRect(0,0,W,W);const g=x.createRadialGradient(900,140,40,900,140,700);g.addColorStop(0,"rgba(215,20,26,.35)");g.addColorStop(1,"rgba(215,20,26,0)");x.fillStyle=g;x.fillRect(0,0,W,W);
+x.fillStyle="#fff";x.textAlign="center";x.font="900 64px 'Playfair Display'";x.fillText("La Gazette vendômoise",W/2,120);x.font="600 30px Figtree";x.fillStyle="#c9d3ea";x.fillText("Le média 100 % positif de votre ville",W/2,168);
+x.fillStyle="#d7141a";x.fillRect(W/2-60,196,120,6);
+x.font="120px serif";x.fillText(p.emoji,W/2,345);
+x.fillStyle="#d7141a";const kk=p.kicker.toUpperCase();x.font="900 38px Figtree";const kw=x.measureText(kk).width+56;x.save();x.translate(W/2,430);x.rotate(-.03);x.fillRect(-kw/2,-36,kw,58);x.fillStyle="#fff";x.fillText(kk,0,6);x.restore();
+x.fillStyle="#fff";x.font="800 58px 'Roboto Condensed'";let y=530;for(const l of wrap(x,p.titre,940).slice(0,2)){x.fillText(l,W/2,y);y+=66}
+x.textAlign="left";x.font="600 34px Figtree";x.fillStyle="#e8ecf6";y+=24;for(const it of p.lignes){if(y>930)break;const ls=wrap(x,it,860).slice(0,2);x.fillStyle="#d7141a";x.fillText("•",100,y);x.fillStyle="#e8ecf6";ls.forEach((l,i)=>{x.fillText(l,140,y);y+=44});y+=10}
+x.textAlign="center";x.fillStyle="#fff";x.font="800 32px Figtree";x.fillText("kokoricool.fr/vendome",W/2,1030);}
+document.fonts.load("900 64px 'Playfair Display'").then(()=>document.fonts.load("800 58px 'Roboto Condensed'")).then(()=>document.fonts.load("600 34px Figtree")).finally(()=>{
+P.forEach((p,i)=>{const d=document.createElement("div");d.className="c"+(p.cle===DUJ?" auj":"");d.innerHTML='<div><canvas></canvas><div class="b"><button class="cl" data-a="img">⬇️ Télécharger l\\'image</button></div></div><div><span class="k">'+p.jour+(p.cle===DUJ?" · aujourd\\'hui":"")+'</span><h2>'+p.emoji+" "+p.kicker+'</h2><textarea></textarea><div class="b"><button data-a="txt">📋 Copier le texte</button><a class="bt cl" target="_blank" href="https://www.facebook.com/">Ouvrir Facebook ↗</a></div></div>';
+d.querySelector("textarea").value=p.texte;L.appendChild(d);const cv=d.querySelector("canvas");dessine(cv,p);
+d.querySelector('[data-a="txt"]').onclick=async function(){const t=d.querySelector("textarea");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}this.textContent="✓ Copié";this.classList.add("ok")};
+d.querySelector('[data-a="img"]').onclick=function(){const a=document.createElement("a");a.download="gazette-"+p.cle+".png";a.href=cv.toDataURL("image/png");a.click()};})});</script></body></html>`);
 }

@@ -607,3 +607,78 @@ async function liensCoin(env) {
   if (!ph.length && !bi.length && !ma.length) return "";
   return `<section class="lu lu2"><h2>Près de chez vous</h2>${bloc("Les pharmacies du coin", "💊", ph)}${bloc("Les médiathèques", "📚", bi)}${bloc("Les mairies des alentours", "🏛️", ma)}<style>.lu2 .lu-h{font:800 16px Figtree,sans-serif;color:#0b1a3f;margin:16px 0 8px}.lu2 a{flex-wrap:wrap}.lu2 a small{flex-basis:100%;font:500 12px Figtree,sans-serif;color:#6a7388;margin:-4px 0 0 30px}</style></section>`;
 }
+
+// ===== Posts Facebook prêts à copier (Karl, 04/12/2026) : un rendez-vous par jour, tiré des vraies données de la Gazette =====
+export async function postsFacebook(env) {
+  const U = "https://kokoricool.fr/vendome";
+  const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first().catch(() => null);
+  const paris = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  const auj = new Date(Date.UTC(paris.getFullYear(), paris.getMonth(), paris.getDate()));
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const JR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const jf = (s) => { const d = new Date(s + "T12:00:00Z"); return `${JR[d.getUTCDay()]} ${d.getUTCDate() === 1 ? "1er" : d.getUTCDate()} ${MS[d.getUTCMonth()]}`; };
+  const A = iso(auj), H = iso(new Date(auj.getTime() - 864e5)), dj = auj.getUTCDay();
+  const sam = new Date(auj.getTime() + (dj === 0 ? -1 : 6 - dj) * 864e5), S = iso(sam), D = iso(new Date(sam.getTime() + 864e5));
+  const met = await meteo(env, v || { slug: "vendome", lat: 47.79, lon: 1.07 }).catch(() => null);
+  const mt = (j) => { const m = met && met[j]; return m ? `${(METEO[m.code] || ["🌡️"])[0]} ${m.min}° / ${m.max}°` : ""; };
+  const q = async (sql, ...b) => { try { return (await env.DB.prepare(sql).bind(...b).all()).results; } catch (e) { return []; } };
+  const lieu = (e) => !e.commune || /vend[oô]me/i.test(e.commune) ? "Vendôme" : e.commune;
+  const tit = (e) => net(e.titre.replace(/\s+à\s+[A-ZÉÈ][^à]*$/u, "")) || e.titre;
+  const evs = (await q("SELECT * FROM evenements WHERE ville = 'vendome' AND date_debut IS NOT NULL AND date_fin >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut, titre", A, D))
+    .filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 6);
+  const duJour = (j) => { const vu = new Set(); return evs.filter((e) => e.date_debut <= j && e.date_fin >= j && !/t[ée]l[ée]proc[ée]dure|permanence/i.test(e.titre)).sort((a, b) => (lieu(b) === "Vendôme") - (lieu(a) === "Vendôme")).filter((e) => { const k = sansA(tit(e)).slice(0, 40); if (vu.has(k)) return false; vu.add(k); return true; }); };
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const tf = (t) => t === t.toUpperCase() ? cap(t.toLowerCase()) : t;
+  const P = [];
+  const ajoute = (cle, jour, emoji, kicker, titre, lignes, texte, lien) => P.push({ cle, jour, emoji, kicker, titre, lignes: lignes.slice(0, 6), texte: texte.trim() + "\n\n" + "👉 " + lien, lien });
+
+  // 1. Le récap d'hier
+  const arts = (await q("SELECT slug, rubrique, titre, chapo, texte FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique NOT IN ('savoir','maires') AND substr(publie_le,1,10) = ? ORDER BY publie_le DESC LIMIT 40", H)).filter(positif).filter(unique()).slice(0, 8);
+  if (arts.length) ajoute("recap", "Chaque matin", "📰", "Le récap d'hier", `Ce qu'il fallait retenir ${jf(H)}`, arts.map((a) => a.titre),
+    `📰 Le récap de l'actu d'hier à Vendôme et alentours (${jf(H)})\n\n${arts.map((a) => "• " + net(a.titre)).join("\n")}\n\nTous les articles sont à lire gratuitement dans La Gazette vendômoise.`, U);
+
+  // 2. Que faire ce week-end ?
+  const s1 = duJour(S), s2 = duJour(D);
+  if (s1.length + s2.length) {
+    const bloc = (j, l) => l.length ? `${jf(j).replace(/^\w/, (c) => c.toUpperCase())}${mt(j) ? " · " + mt(j) : ""}\n${l.slice(0, 6).map((e) => `• ${tit(e)} (${lieu(e)})`).join("\n")}${l.length > 6 ? `\n… et ${l.length - 6} autres sorties` : ""}` : "";
+    ajoute("weekend", "Vendredi 17 h", "🎉", "Ce week-end", "Que faire à Vendôme et alentours ?", [...s1.slice(0, 3), ...s2.slice(0, 3)].map((e) => `${tit(e)} · ${lieu(e)}`),
+      `🎉 Que faire ce week-end à Vendôme et alentours ?\n\n${[bloc(S, s1), bloc(D, s2)].filter(Boolean).join("\n\n")}\n\nTout l'agenda, jour par jour, est dans La Gazette vendômoise. Bon week-end à tous !`, U + "#agenda");
+  }
+
+  // 3. Debout Vendôme ! (le matin)
+  const fete = await feteDuJour(env, auj).catch(() => null), m = met && met[A], lA = duJour(A);
+  ajoute("debout", "Lundi matin (ou chaque matin)", "☀️", "Debout Vendôme !", `Bonjour, nous sommes ${jf(A)}`, [fete ? `Bonne fête aux ${fete.noms.join(", ")} !` : "", mt(A) ? "Météo : " + mt(A) : "", lA.length ? `${lA.length} sorties aujourd'hui` : ""].filter(Boolean),
+    `☀️ Debout Vendôme ! Nous sommes ${jf(A)}.\n\n${fete ? `🎂 Bonne fête aux ${fete.noms.join(", ")} !\n` : ""}${m ? `${mt(A)}${m.lever ? ` · lever du soleil ${m.lever.replace(":", " h ")}, coucher ${m.coucher.replace(":", " h ")}` : ""}\n` : ""}${lA.length ? `\nAujourd'hui près de chez vous :\n${lA.slice(0, 4).map((e) => `• ${tit(e)} (${lieu(e)})`).join("\n")}\n` : ""}\nBelle journée à tous !`, U);
+
+  // 4. Ça ouvre à Vendôme
+  const ouv = (await q("SELECT * FROM entreprises WHERE ville='vendome' AND type IN ('ouverture','reprise') AND date_annonce >= ? ORDER BY date_annonce DESC LIMIT 30", iso(new Date(auj.getTime() - 30 * 864e5)))).filter((e) => !/distance|internet|en ligne|e-commerce/i.test(e.activite || "") && !/domino/i.test(e.nom)).slice(0, 6);
+  if (ouv.length) ajoute("ouvre", "Mardi", "🛍️", "Ça ouvre à Vendôme", "Bienvenue aux nouveaux !", ouv.map((e) => cap(net(e.nom))),
+    `🛍️ Ça ouvre à Vendôme ! Bienvenue aux nouvelles entreprises du mois :\n\n${ouv.map((e) => `• ${cap(net(e.nom))}${e.activite ? " : " + coupe(e.activite, 70).toLowerCase() : ""}`).join("\n")}\n\nVous êtes l'un d'eux ? Votre fiche est offerte dans La Gazette vendômoise. (Source : registre officiel BODACC)`, U + "#commercants");
+
+  // 5. Au ciné cette semaine
+  const films = (await cineData(env).catch(() => [])) || [];
+  if (films.length) ajoute("cine", "Mercredi", "🎬", "Au ciné cette semaine", "À l'affiche au Majestic de Vendôme", films.slice(0, 6).map((f) => tf(f.titre)),
+    `🎬 Cette semaine au cinéma de Vendôme :\n\n${films.slice(0, 10).map((f) => "• " + tf(f.titre)).join("\n")}\n\nLes séances et les affiches sont dans La Gazette vendômoise. Bonne séance !`, U + "#coin");
+
+  // 6. L'histoire de chez nous
+  const h = (await q("SELECT slug, titre, chapo, texte FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='savoir' ORDER BY publie_le DESC LIMIT 1"))[0];
+  if (h) ajoute("histoire", "Jeudi", "🏰", "L'histoire de chez nous", h.titre, [coupe(h.chapo || h.texte, 140)],
+    `🏰 L'histoire de chez nous\n\n${net(h.titre)}\n\n${coupe(h.chapo || h.texte, 320)}\n\nLa suite (gratuite) dans La Gazette vendômoise.`, `${U}/${h.slug}`);
+
+  // 7. On marche ensemble ?
+  const mc = ((await marchesProchaines(env).catch(() => [])) || [])[0];
+  ajoute("marche", "Samedi matin", "🚶", "On marche ensemble ?", mc ? `Rendez-vous ${jf(String(mc.quand).slice(0, 10))}` : "Une balade ce week-end ?", mc ? [net(mc.lieu), mc.parcours ? net(mc.parcours) : ""].filter(Boolean) : ["Plus de 50 parcours balisés autour de Vendôme", "Proposez une marche, d'autres vous rejoignent"],
+    mc ? `🚶 On marche ensemble ? ${mc.prenom ? net(mc.prenom) + " propose" : "Une marche est proposée"} ${jf(String(mc.quand).slice(0, 10))} à ${String(mc.quand).slice(11, 16).replace(":", " h ")}.\n\n📍 Rendez-vous : ${net(mc.lieu)}${mc.parcours ? "\n🥾 Parcours : " + net(mc.parcours) : ""}${mc.niveau ? "\nNiveau : " + net(mc.niveau) : ""}\n\nC'est gratuit et ouvert à tous : un clic sur « Je viens ! » dans La Gazette vendômoise.` : `🚶 On marche ensemble ce week-end ?\n\nPlus de 50 parcours balisés à pied et à vélo autour de Vendôme. Proposez une marche en 1 minute dans La Gazette vendômoise : les marcheurs du coin sont prévenus et vous rejoignent.`, U + "#marcher");
+
+  // 8. Le plein le moins cher + ce qui change
+  const carb = await cLire(env, "carb:vendome").catch(() => null), nat = (await q("SELECT slug, titre FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='national' AND publie_le >= ? ORDER BY publie_le DESC LIMIT 4", iso(new Date(auj.getTime() - 7 * 864e5))));
+  const vl = (s) => String(s || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase());
+  const pl = carb ? [carb.gazole && `Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} € (${vl(carb.gazole.ville)})`, carb.e10 && `SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} € (${vl(carb.e10.ville)})`].filter(Boolean) : [];
+  if (pl.length || nat.length) ajoute("plein", "Dimanche soir", "⛽", "Pour bien commencer la semaine", "Le plein le moins cher", [...pl, ...nat.map((a) => a.titre)],
+    `⛽ Le plein le moins cher autour de Vendôme cette semaine :\n${pl.map((x) => "• " + x).join("\n")}${nat.length ? `\n\n🇫🇷 Ce qui change pour vous :\n${nat.map((a) => "• " + net(a.titre)).join("\n")}` : ""}\n\n(Prix officiels relevés par l'État.) Toutes les infos pratiques sont dans La Gazette vendômoise.`, U + "#pratique");
+
+  // Le rendez-vous du jour en premier
+  const duJ = { 1: "debout", 2: "ouvre", 3: "cine", 4: "histoire", 5: "weekend", 6: "marche", 0: "plein" }[dj];
+  P.sort((a, b) => (b.cle === duJ) - (a.cle === duJ) || (b.cle === "recap") - (a.cle === "recap"));
+  return { posts: P, duJ, date: jf(A) };
+}
