@@ -287,13 +287,15 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
       <div><label class="note" for="pa-a">Activité (courte)</label><input id="pa-a" name="activite" maxlength="40" placeholder="Pizzeria"></div>
       <div><label class="note" for="pa-e">Émoji</label><input id="pa-e" name="emoji" maxlength="4" placeholder="🍕"></div>
       <div><label class="note" for="pa-u">Lien</label><input id="pa-u" name="url" type="url" placeholder="https://…"></div>
+      <div><label class="note" for="pa-i">Image (lien, facultatif)</label><input id="pa-i" name="image" type="url" placeholder="https://… logo ou photo"></div>
       <div><label class="note" for="pa-j">Affiché jusqu'au</label><input id="pa-j" name="jusqu_au" type="date"></div>
       <div style="align-self:end"><button class="btn">Ajouter</button></div></form></div>`;
     return html(PAGE("Partenaires", c));
   }
   if (p === "/admin/partenaires/ajouter" && request.method === "POST") {
     const f = await request.formData(), g = (k, n) => String(f.get(k) || "").trim().slice(0, n), ville = g("ville", 40).replace(/[^a-z0-9-]/g, "");
-    if (g("nom", 60)) await env.DB.prepare("INSERT INTO partenaires (ville, nom, activite, emoji, url, jusqu_au) VALUES (?,?,?,?,?,?)").bind(ville, g("nom", 60), g("activite", 40), g("emoji", 4), g("url", 300), g("jusqu_au", 10) || null).run();
+    try { await env.DB.prepare("ALTER TABLE partenaires ADD COLUMN image TEXT").run(); } catch (e) {}
+    if (g("nom", 60)) await env.DB.prepare("INSERT INTO partenaires (ville, nom, activite, emoji, url, jusqu_au, image) VALUES (?,?,?,?,?,?,?)").bind(ville, g("nom", 60), g("activite", 40), g("emoji", 4), g("url", 300), g("jusqu_au", 10) || null, g("image", 400) || null).run();
     return new Response(null, { status: 303, headers: { location: "/admin/partenaires?ville=" + ville } });
   }
   if (p === "/admin/partenaires/etat" && request.method === "POST") {
