@@ -220,6 +220,7 @@ export default {
       if (request.method === "POST" && p.startsWith("/api/gazette/marche/")) return apiMarche(env, request, p.slice(20), o, alerter);
       { const mm = p.match(/^\/vendome\/marche\/(ok|abo|stop)\/([0-9a-f]{32})$/); if (mm) return new Response(await pageMarcheLien(env, mm[1], mm[2], o, alerter), { headers: { ...H, "cache-control": "no-store" } }); }
       if (p.startsWith("/vendome/ma-fiche/")) return new Response(await pageMaFiche(env, p.slice(18).replace(/[^0-9a-f]/g, ""), url.searchParams.get("m")), { headers: { ...H, "cache-control": "no-store" } });
+      { const ek = p.match(/^\/[a-z0-9-]+\/elu-ok\/([0-9a-f]{32})$/); if (ek) { const { eluValider } = await import("./elus.js"); return eluValider(env, request, ek[1]); } }
       if (p.startsWith("/vendome/valider/")) { const j = p.slice(17).replace(/[^0-9a-f]/g, ""); if (request.method === "POST") return apiValider(env, request, j, o); return new Response(await pageValider(env, j), { headers: { ...H, "cache-control": "no-store" } }); }
       if (request.method === "GET") {
         if (p === "/") { await ensureSchema(env.DB); return new Response(bandeauGazette(accueilConvertit(await agAccueil(env, o, 3)), "/vendome", true, await titresUne(env)), { headers: { ...H, "cache-control": "no-cache" } }); }
@@ -464,7 +465,7 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
       let envoye = false;
       if (request.method === "POST") {
         const r = await recevoirMaire(env, mm[1], await request.formData());
-        if (r?.ok) { envoye = true; ctx.waitUntil(alerter(env, "🎙️ Texte d'un élu à publier · " + r.m.commune, [["Élu", r.m.nom + ", " + r.m.commune], ["Titre", r.titre]])); }
+        if (r?.ok) { envoye = true; ctx.waitUntil(alerter(env, "🎙️ Texte d'un élu à publier · " + r.m.commune, [["Élu", r.m.nom + ", " + r.m.commune], ["Titre", r.titre], ["Publier en un clic", url.origin + "/" + r.m.ville + "/elu-ok/" + r.cle]])); }
       }
       const page = await pageMaire(env, mm[1], envoye);
       return new Response(page || "Lien non valable.", { status: page ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });

@@ -5,6 +5,7 @@ import { meteo, METEO, CLINS, cLire, cEcrire } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille } from "./robots.js";
 import { bonMot } from "./bonsmots.js";
+import { elusH } from "./elus.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
 import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS } from "./commerces.js";
 import { pratData, pratHtml, PRAT_CSS } from "./pratique.js";
@@ -18,7 +19,7 @@ const jr = (s) => { const d = new Date(s + "T12:00:00Z"); return `${JOURS[d.getU
 const net = (t) => String(t || "").replace(/\s+/g, " ").trim();
 const coupe = (t, n) => { t = net(t); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; };
 const dateFr = (s) => { if (!s) return ""; const d = new Date(String(s).replace(" ", "T") + (String(s).length <= 10 ? "T12:00:00Z" : "Z")); return `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
-const RUB = { positif: "Positive attitude", actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", sport: "Sport", vie: "Vie quotidienne", bonsplans: "Bons plans", histoire: "Vous ne le saviez pas", assos: "Assos", parle: "Ça fait parler" };
+const RUB = { maires: "Les élus ont la parole", positif: "Positive attitude", actu: "L'actu", commerces: "Commerçants", sorties: "Sorties", sport: "Sport", vie: "Vie quotidienne", bonsplans: "Bons plans", histoire: "Vous ne le saviez pas", assos: "Assos", parle: "Ça fait parler" };
 const rub = (r) => RUB[r] || "L'actu";
 const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
@@ -365,6 +366,7 @@ ${bonheurs(auj, m, we.length, ouv.filter((e) => (e.date_annonce || "") >= iso(ne
 </div><section class="sec" id="une"><h2>À la une</h2>
 ${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
 </section></div>
+${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis élu(e) dans le Vendômois et je voudrais mon lien pour publier dans la Gazette vendômoise."))}
 <style>/* Téléphone (Karl, 04/12/2026) : les actus d'abord, un seul menu (la barre du bas) */@media(max-width:700px){.haut{display:flex;flex-direction:column}.haut>#une{order:-1}.haut-a .cats{display:none}}</style>
 <nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Agenda</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 

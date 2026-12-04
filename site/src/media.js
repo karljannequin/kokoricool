@@ -344,6 +344,8 @@ export async function pageMaire(env, jeton, envoye) {
     <p class="n">Ce lien est personnel : ne le transmettez pas. Gardez-le dans vos favoris.</p></div>
     ${envoye ? `<div class="c ok">Merci ! Votre texte est bien reçu. Il sera publié après une relecture rapide (sous 24 h).</div>` : ""}
     <div class="c"><h2>Nouveau message aux habitants</h2><form method="post">
+      <label for="ty">C'est…</label><select id="ty" name="type" style="width:100%;border:1.5px solid #dfe5f0;border-radius:14px;padding:12px;font:inherit"><option value="actu">Une actualité de la commune</option><option value="evenement">Un événement (fête, marché, loto, réunion…)</option><option value="pratique">Une info pratique (travaux, route fermée, horaires, coupure…)</option></select>
+      <label for="d">Date de l'événement ou des travaux (facultatif)</label><input id="d" name="date" type="date">
       <label for="t">Titre</label><input id="t" name="titre" maxlength="140" required placeholder="Ex. : Les travaux de la place reprennent lundi">
       <label for="x">Votre texte</label><textarea id="x" name="texte" maxlength="4000" required placeholder="Votre message aux habitants…"></textarea>
       <p class="n">Pas de propos visant une personne nommée. En période électorale, les textes de promotion de votre action ne peuvent pas être publiés (code électoral).</p>
@@ -356,12 +358,16 @@ export async function recevoirMaire(env, jeton, f) {
   if (!m) return null;
   const titre = String(f.get("titre") || "").trim().slice(0, 140), texte = String(f.get("texte") || "").trim().slice(0, 4000);
   if (!titre || !texte) return { m, ok: false };
+  const type = ["actu", "evenement", "pratique"].includes(String(f.get("type"))) ? String(f.get("type")) : "actu", date = /^\d{4}-\d\d-\d\d$/.test(String(f.get("date") || "")) ? String(f.get("date")) : null;
   const recent = await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE origine = ? AND cree_le > datetime('now', '-1 hour')").bind("maire:" + m.id).first();
   if (recent.n >= 3) return { m, ok: false };
   let slug = slugify(titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(m.ville, slug).first()) slug += "-" + Date.now().toString(36);
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .bind(m.ville, slug, "maires", titre, `${m.fonction} de ${m.commune}, ${m.nom} s'adresse aux habitants.`, texte, `${m.nom}, ${m.fonction.toLowerCase()} de ${m.commune}`, "🎙️", "a_valider", "maire:" + m.id).run();
-  return { m, ok: true, titre };
+    .bind(m.ville, slug, "maires", titre, `${m.fonction} de ${m.commune}, ${m.nom} s'adresse aux habitants.`, texte, `${m.nom}, ${m.fonction.toLowerCase()} de ${m.commune}`, type === "evenement" ? "📅" : type === "pratique" ? "🚧" : "🎙️", "a_valider", "maire:" + m.id).run();
+  // Validation en un clic depuis le mail d'alerte de Karl (Gazette, 04/12/2026)
+  const cle = crypto.randomUUID().replace(/-/g, "");
+  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?,?,?)").bind("eluok:" + cle, JSON.stringify({ ville: m.ville, slug, type, date, commune: m.commune, titre }), Date.now() + 30 * 864e5).run();
+  return { m, ok: true, titre, cle };
 }
 
 
