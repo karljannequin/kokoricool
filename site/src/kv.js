@@ -90,6 +90,8 @@ export async function robotsKV(env) {
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first();
   if (!v) return null;
   const r = { agenda: await robotAgendaOT(env, v, OT_VENDOME) };
+  // Autres sources d'agenda (brocantes, marchés de Noël, Territoires vendômois), toutes les 6 heures
+  if (!(await cLire(env, "agplus:vendome"))) { await cEcrire(env, "agplus:vendome", 1, 6); try { r.agendaPlus = await (await import("./agenda2.js")).robotAgendaPlus(env, v); } catch (e) {} }
   if (!(await cLire(env, "kvjour:" + new Date().toISOString().slice(0, 10)))) {
     await cEcrire(env, "kvjour:" + new Date().toISOString().slice(0, 10), 1, 30);
     try { r.bodacc = await robotBodacc(env, v.slug, v.nom_officiel || v.nom); } catch (e) {}
