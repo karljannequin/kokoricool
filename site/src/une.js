@@ -22,7 +22,7 @@ const positif = (a) => !/gr[èe]ve|col[èe]re|accident|bless|d[ée]c[èe]s|mort|
 const MOTS = ["LOIRE", "PLACE", "FLEUR", "VIGNE", "POMME", "POIRE", "CREPE", "TARTE", "PECHE", "ROCHE", "VELOS", "PARCS", "RIVES", "FETES", "MUSEE", "ECOLE", "MAIRE", "PONTS", "BALLE", "CLAIR", "DANSE", "FARCE", "GALET", "HERBE", "LIVRE", "NOCES", "PIANO", "QUAIS", "RADIS", "SABLE", "USINE", "VALSE", "BOULE", "CIDRE", "PAINS", "BARGE", "CANNE", "PRUNE", "TERRE", "VERRE"];
 
 const CSS = `.pb{margin:18px 0 6px}.pb-h{font:800 22px 'Playfair Display',serif;color:#0b1a3f;margin:0 0 10px}
-.pb-r{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(min-width:1100px){.pb-r{grid-template-columns:repeat(6,1fr)}}
+.pb-r{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(min-width:1100px){.pb-r{grid-template-columns:repeat(5,1fr)}}
 .pb-c{display:flex;flex-direction:column;gap:4px;border-radius:16px;padding:14px 14px 13px;color:#0b1a3f;text-decoration:none;transition:transform .2s}
 a.pb-c:hover{transform:translateY(-3px)}
 .pb-e{font-size:26px;line-height:1;margin-bottom:4px;display:inline-block;animation:pbS 4s ease-in-out infinite}
@@ -173,7 +173,6 @@ const BAN_CSS = `.ban{display:flex;align-items:center;gap:22px;background:#01183
 .ban+.slw{margin-top:52px}@media(max-width:820px){.ban+.slw{margin-top:0}}`;
 
 // Les petits bonheurs du jour : que du vrai (météo, calendrier, agenda, registre officiel) + un mot doux
-const DOUX = ["Souriez, vous êtes à Vendôme.", "Un bonjour au boulanger avec le sourire : ça ne coûte rien et ça fait du bien.", "Un compliment par jour éloigne la grisaille.", "Aujourd'hui, prenez cinq minutes pour flâner au bord du Loir.", "Le meilleur filtre photo, c'est la bonne humeur.", "Appelez quelqu'un que vous n'avez pas eu depuis longtemps. Juste comme ça.", "Achetez local : votre commerçant vous dit merci (et nous aussi).", "Une journée sans rire est une journée perdue. Allez, on se rattrape !", "La vie est trop courte pour boire du mauvais café. Votre café du coin le sait.", "Laissez passer quelqu'un devant vous à la caisse. Effet garanti.", "Et si vous disiez merci à un bénévole aujourd'hui ?", "Levez les yeux en ville : Vendôme a de belles façades à vous montrer.", "Un sourire, c'est contagieux. Faites tourner.", "Aujourd'hui, on râle un peu moins et on rit un peu plus.", "Le bonheur est dans le pré… et parfois au marché du coin.", "Prenez soin de vous : vous êtes la seule personne avec qui vous passerez toute votre vie.", "Même les lundis ont leurs bons côtés. Si si, cherchez bien.", "Offrez-vous un petit plaisir : vous le valez bien (et c'est local)."];
 const FETES = [["01-06", "l'Épiphanie", "👑", "La galette, c'est pour bientôt"], ["02-02", "la Chandeleur", "🥞", "Sortez la poêle à crêpes"], ["02-14", "la Saint-Valentin", "❤️", "Pensez à votre chéri(e)"], ["05-01", "le 1er mai", "🌼", "Le muguet arrive"], ["06-21", "la Fête de la musique", "🎶", "Accordez vos guitares"], ["07-14", "le 14 juillet", "🎆", "Feux d'artifice en vue"], ["10-31", "Halloween", "🎃", "Préparez les bonbons"], ["12-25", "Noël", "🎄", "Les lutins s'activent"], ["12-31", "le Réveillon", "🥂", "Mettez les bulles au frais"]];
 function paques(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), j = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, j); }
 function bonheurs(auj, m, nbWe, nbOuv) {
@@ -202,8 +201,6 @@ function bonheurs(auj, m, nbWe, nbOuv) {
   // 5. Les nouvelles entreprises (registre officiel)
   if (nbOuv > 0) c.push(["🏪", `${nbOuv} nouvelle${nbOuv > 1 ? "s" : ""} entreprise${nbOuv > 1 ? "s" : ""} ce mois-ci`, "À Vendôme. Bienvenue à elles !", "rose", "#commercants"]);
   // 6. Le mot doux du jour
-  const n = Math.floor((auj.getTime() - Date.UTC(y, 0, 0)) / 864e5);
-  c.push(["💛", "Le mot doux du jour", DOUX[n % DOUX.length], "creme"]);
   return `<section class="pb" aria-label="Les petits bonheurs du jour"><h2 class="pb-h">Les petits bonheurs du jour</h2><div class="pb-r">${c.map(([e, b, s, k, h]) => `<${h ? `a href="${h}"` : "div"} class="pb-c pb-${k}"><span class="pb-e">${e}</span><b>${esc(b)}</b><span>${esc(s)}</span></${h ? "a" : "div"}>`).join("")}</div></section>`;
 }
 
