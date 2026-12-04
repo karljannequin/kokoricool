@@ -8,6 +8,7 @@ import { cLire, cEcrire } from "./kv.js";
 const INSEE = "41269";
 const UA = { "user-agent": "Kokoricool-Gazette/1.0 (kokoricool.fr)", accept: "application/json" };
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+import { fichesAppliquer } from "./fiche.js";
 const DDL = `CREATE TABLE IF NOT EXISTS commerces (siret TEXT PRIMARY KEY, ville TEXT NOT NULL, nom TEXT, enseigne TEXT, ei INTEGER NOT NULL DEFAULT 0,
   naf TEXT, activite TEXT, rue TEXT, adresse TEXT, lat REAL, lon REAL, creation TEXT, osm_nom TEXT, osm_id TEXT, osm_type TEXT, site TEXT, tel TEXT, horaires TEXT,
   maj TEXT NOT NULL DEFAULT (datetime('now')))`;
@@ -87,9 +88,11 @@ async function etapeOsm(env, e) {
   for (const x of j.elements || []) {
     const t = x.tags || {}, la = x.lat ?? x.center?.lat, lo = x.lon ?? x.center?.lon;
     if (la == null || t.disused || t["disused:shop"] || t.shop === "vacant") continue;
-    osm.push({ id: x.type[0] + x.id, nom: t.name || t.brand || "", type: t.shop || t.amenity || t.craft || t.office || t.tourism, la, lo, site: t.website || t["contact:website"] || "", tel: t.phone || t["contact:phone"] || "", h: t.opening_hours || "", img: t.logo || t.image || "", wd: t["brand:wikidata"] || "", fb: t["contact:facebook"] || "", ig: t["contact:instagram"] || "" });
+    osm.push({ id: x.type[0] + x.id, nom: t.name || t.brand || "", type: t.shop || t.amenity || t.craft || t.office || t.tourism, la, lo, site: t.website || t["contact:website"] || "", tel: t.phone || t["contact:phone"] || "", h: t.opening_hours || "", img: t.logo || t.image || "", wd: t["brand:wikidata"] || "", fb: t["contact:facebook"] || "", ig: t["contact:instagram"] || "", rue: [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ") });
   }
   await cEcrire(env, "comm:osm", osm, 24 * 8);
+  // Les boutiques de la carte absentes du répertoire (Karl, 04/12 : « il y a plus de commerces que ça ») : refaites à chaque passage
+  await env.DB.prepare("DELETE FROM commerces WHERE ville = 'vendome' AND siret LIKE 'osm:%' AND fcv = 0").run();
   const { results: rows } = await env.DB.prepare("SELECT siret, nom, enseigne, lat, lon FROM commerces WHERE ville = 'vendome'").all();
   await env.DB.prepare("UPDATE commerces SET osm_nom = NULL, osm_id = NULL WHERE ville = 'vendome'").run();
   const pris = new Set();
@@ -111,8 +114,16 @@ async function etapeOsm(env, e) {
       st.push(env.DB.prepare("UPDATE commerces SET osm_nom=?, osm_id=?, osm_type=?, site=?, tel=?, horaires=?, img_osm=?, wd=?, fb=COALESCE(fb, NULLIF(?, '')), insta=COALESCE(insta, NULLIF(?, '')) WHERE siret=?").bind(best.nom, best.id, best.type, best.site, best.tel, best.h, best.img, best.wd, best.fb, best.ig, c.siret));
     }
   }
+  const nb = st.length;
+  for (const o of osm) {
+    if (!o.nom || pris.has(o.id) || /^(parking|toilettes|wc|distributeur)$/i.test(o.nom.trim())) continue;
+    st.push(env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, activite, rue, adresse, lat, lon, osm_nom, osm_id, osm_type, site, tel, horaires, img_osm, wd, fb, insta, vis, maj)
+      VALUES (?, 'vendome', '', ?, 0, '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), 0, datetime('now')) ON CONFLICT(siret) DO NOTHING`)
+      .bind("osm:" + o.id, o.nom, o.rue.replace(/^\d+\s*/, ""), o.rue, o.la, o.lo, o.nom, o.id, o.type, o.site, o.tel, o.h, o.img, o.wd, o.fb, o.ig));
+  }
   for (let i = 0; i < st.length; i += 50) await env.DB.batch(st.slice(i, i + 50));
-  e.osm = osm.length; e.osmNommes = osm.filter((o) => o.nom).length; e.croises = st.length;
+  e.osmSeuls = st.length - nb;
+  e.osmNommes = osm.filter((o) => o.nom).length; e.croises = nb;
   e.phase = "fcv";
 }
 
@@ -246,6 +257,7 @@ export async function robotCommerces(env) {
   let e = (await cLire(env, "comm:etat")) || { phase: "sirene", req: 0, page: 1 };
   if (e.phase === "fini" && (!e.fcv || !e.fcv4)) { e.phase = "fcv"; e.fcv4 = 1; delete e.fcvI; }
   if (e.phase === "fini" && !e.vis2) { e.phase = "visuels"; e.vis2 = 1; e.vis = 0; await env.DB.prepare("UPDATE commerces SET logo = NULL, photo = NULL, vis = 0 WHERE ville = 'vendome' AND (logo IS NULL OR logo NOT LIKE '/visuel/%')").run(); }
+  if (e.phase === "fini" && !e.osm2) { e.phase = "osm"; e.osm2 = 1; }
   if (e.phase === "osm") delete e.fcvI;
   if (e.phase === "fini") {
     if (Date.now() - Date.parse(e.fini) < 7 * 864e5) return e;
@@ -299,7 +311,7 @@ const siteOk = (u) => /^https?:\/\//i.test(u || "") ? u : (u ? "https://" + u : 
 const OSMF = [[/^(bakery|butcher|pastry|cheese|confectionery|deli|seafood|chocolate|wine|greengrocer|tea|coffee)$/, "Métiers de bouche"], [/^(restaurant|cafe|bar|pub|fast_food|ice_cream)$/, "Restaurants, cafés"], [/^(hairdresser|beauty|cosmetics|massage|dry_cleaning|laundry)$/, "Coiffure, beauté, pressing"], [/^(pharmacy|optician|hearing_aids|medical_supply)$/, "Pharmacie, optique, santé"], [/^(clothes|shoes|fashion_accessories|bag|jewelry|watches)$/, "Mode, chaussures"], [/^(supermarket|convenience|general|frozen_food)$/, "Alimentation générale"], [/^(florist|gift|perfumery|tobacco|newsagent)$/, "Beauté, fleurs, cadeaux"], [/^(car|car_repair|car_parts|motorcycle|tyres)$/, "Auto, moto"], [/^fuel$/, "Stations-service"], [/^estate_agent$/, "Agences immobilières"], [/^hotel$/, "Hôtels"]];
 const famOsm = (r) => { const x = OSMF.find(([re]) => re.test(r.osm_type || "")); return x ? x[1] : (r.activite || "Autres commerces"); };
 const rueJolie = (s) => String(s || "").replace(/^(B|BIS|TER|C|D)\s+/i, "").toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Du|Des|La|Le|Les|Et|D'|L')\b/g, (m) => m.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
-export async function compteCommerces(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").first()).n || 0; } catch (e) { return 0; } }
+export async function compteCommerces(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR (COALESCE(enseigne, '') <> '' AND lat IS NOT NULL))").first()).n || 0; } catch (e) { return 0; } }
 // Secteurs fins (Karl, 04/12/2026 : « rechercher par secteur : restaurant, banque, chocolaterie, boulanger… »)
 const SECT = [
   ["Boulangeries, pâtisseries", "🥖", /^(bakery|pastry)$/, /boulang|p[âa]tiss|fournil|pain/i, /^(10\.71|47\.24)/],
@@ -340,10 +352,10 @@ export const secteur = (r) => {
 // Commerces publiés (répertoire officiel + carte, ou adhérents de la Fédération), avec leur secteur
 export async function annuaireRows(env, extra) {
   await schema(env);
-  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").all();
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR (COALESCE(enseigne, '') <> '' AND lat IS NOT NULL) OR siret LIKE 'prop:%')").all();
   for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; }
-  const tous = rows.concat(extra || []);
-  tous.sort((a, b) => (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
+  const tous = await fichesAppliquer(env, rows.concat(extra || []));
+  tous.sort((a, b) => (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
   return tous;
 }
 export const secteursDe = (rows) => { const m = {}; for (const r of rows) { m[r.secteur] = m[r.secteur] || [r.emo, 0]; m[r.secteur][1]++; } return Object.entries(m).sort((a, b) => (a[0] === "Autres commerces") - (b[0] === "Autres commerces") || b[1][1] - a[1][1]); };
@@ -355,10 +367,13 @@ export const carteCommerce = (r, i) => {
       : r.photo
         ? `<div class="an-fa an-ph" style="--c:${c};--ph:url('${esc(r.photo).replace(/'/g, "%27")}')"><i class="an-st"></i><b>${esc(r.nomA)}</b></div>`
         : `<div class="an-fa" style="--c:${c}"><i class="an-st"></i><span class="an-e">${r.emo || EMO[f] || "🏪"}</span><b>${esc(r.nomA)}</b></div>`;
+    const promo = r.promo ? `<div class="an-pr">🔥 ${esc(r.promo)}${r.promo_fin ? ` <small>jusqu'au ${esc(r.promo_fin.slice(8, 10) + "/" + r.promo_fin.slice(5, 7))}</small>` : ""}</div>` : "";
+    const cmd = r.commande === "oui" ? (r.commande_lien ? `<a class="an-cmd" href="${esc(r.commande_lien)}" target="_blank" rel="noopener">🛒 Commander en ligne</a>` : `<span class="an-cmd">🛒 Commande en ligne</span>`) : r.commande === "non" ? `<span class="an-cmd an-cmd0">🏪 Sur place uniquement</span>` : "";
+    const phs = (r.photos || []).length > 1 ? `<button class="an-phs" type="button" data-ph="${esc(JSON.stringify(r.photos))}">📷 ${r.photos.length} photos</button>` : "";
     const badges = [r.fcv ? `<span class="an-bd">🤝 Fédération du commerce</span>` : "", r.cle ? `<span class="an-bd">🔑 Clé Vendômoise</span>` : "", r.cheque ? `<span class="an-bd">🎁 Chèques cadeaux</span>` : ""].join("");
     return `<article class="an-c" data-f="${esc(f)}" data-q="${esc((r.nomA + " " + f + " " + (r.rue || "") + " " + r.commune).toLowerCase())}">${vis}
-<div class="an-b"><small>${esc(f)}</small>${badges ? `<div class="an-bds">${badges}</div>` : ""}<p>📍 ${esc(r.rue || "")}${r.rue ? ", " : ""}${esc(r.commune)}</p>${r.tel ? `<p>📞 <a href="tel:${esc(r.tel.replace(/\s/g, ""))}">${esc(r.tel)}</a></p>` : ""}${r.horaires ? `<p>🕒 ${esc(horairesFr(r.horaires))}</p>` : ""}
-<div class="an-l">${r.site ? `<a href="${esc(siteOk(r.site))}" target="_blank" rel="noopener">Site</a>` : ""}${r.fb ? `<a href="${esc(r.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}${r.insta ? `<a href="${esc(r.insta)}" target="_blank" rel="noopener">Instagram</a>` : ""}${it ? `<a href="${it}" target="_blank" rel="noopener">Itinéraire</a>` : ""}<a class="an-m" href="/vendome/proposer?type=revendiquer&nom=${encodeURIComponent(r.nomA)}&adresse=${encodeURIComponent(r.rue || "")}">C'est mon commerce</a></div></div></article>`;
+${promo}<div class="an-b"><small>${esc(f)}</small>${badges ? `<div class="an-bds">${badges}</div>` : ""}<p>📍 ${esc(r.rue || "")}${r.rue ? ", " : ""}${esc(r.commune)}</p>${r.tel ? `<p>📞 <a href="tel:${esc(r.tel.replace(/\s/g, ""))}">${esc(r.tel)}</a></p>` : ""}${r.horaires ? `<p>🕒 ${esc(horairesFr(r.horaires))}</p>` : ""}${cmd || phs ? `<div class="an-x">${cmd}${phs}</div>` : ""}
+<div class="an-l">${r.avis ? `<a class="an-av" href="${esc(r.avis)}" target="_blank" rel="noopener">⭐ Avis Google</a>` : ""}${r.site ? `<a href="${esc(siteOk(r.site))}" target="_blank" rel="noopener">Site</a>` : ""}${r.fb ? `<a href="${esc(r.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}${r.insta ? `<a href="${esc(r.insta)}" target="_blank" rel="noopener">Instagram</a>` : ""}${it ? `<a href="${it}" target="_blank" rel="noopener">Itinéraire</a>` : ""}${r.gere ? `<span class="an-ok">✓ Fiche tenue par le commerçant</span>` : ""}${`<a class="an-m" href="/vendome/proposer?type=revendiquer&nom=${encodeURIComponent(r.nomA)}&adresse=${encodeURIComponent(r.rue || "")}${r.siret ? "&siret=" + encodeURIComponent(r.siret) : ""}">C'est mon commerce</a>`}</div></div></article>`;
   }
 export const ANN_CSS = `.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw,40px) 'Playfair Display',serif;margin:0;color:#0b1a3f}.an-h p{color:#444;margin:6px 0 0}
 .an-r{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}.an-r input{flex:1 1 260px;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}
@@ -369,7 +384,11 @@ export const ANN_CSS = `.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw
 .an-st{position:absolute;top:0;left:0;right:0;height:30px;background:repeating-linear-gradient(90deg,var(--c) 0 22px,#fff 22px 44px);-webkit-mask:radial-gradient(circle 11px at 11px 30px,transparent 10px,#000 11px) 0 0/22px 100%;mask:radial-gradient(circle 11px at 11px 30px,transparent 10px,#000 11px) 0 0/22px 100%}
 .an-e{font-size:30px;margin-bottom:4px}.an-fa b{font:800 17px/1.15 'Roboto Condensed',Figtree,sans-serif;color:#0b1a3f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .an-b{padding:12px 14px 14px}.an-b small{font:800 11.5px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#d7141a}.an-b p{margin:5px 0;font-size:14px;color:#333}.an-b a{color:#0b1a3f}
-.an-l{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.an-l a{border:1.5px solid #0b1a3f;border-radius:99px;padding:5px 11px;font:700 12.5px Figtree,sans-serif;text-decoration:none}.an-l a:hover{background:#0b1a3f;color:#fff}.an-l .an-m{border-color:#d7141a;color:#d7141a}
+.an-l{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.an-l a{border:1.5px solid #0b1a3f;border-radius:99px;padding:5px 11px;font:700 12.5px Figtree,sans-serif;text-decoration:none}.an-l a:hover{background:#0b1a3f;color:#fff}.an-l .an-m{border-color:#d7141a;color:#d7141a}.an-l .an-av{border-color:#e8a400;color:#8a5d00}.an-ok{font:700 12px Figtree,sans-serif;color:#1f7a45;align-self:center}
+.an-pr{background:#d7141a;color:#fff;font:800 13.5px/1.25 Figtree,sans-serif;padding:7px 12px}.an-pr small{font-weight:600;opacity:.85}
+.an-x{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.an-cmd{display:inline-block;background:#e9f7ee;color:#1f6d3e;border-radius:99px;padding:4px 10px;font:700 12.5px Figtree,sans-serif;text-decoration:none}.an-cmd0{background:#f1f2f5;color:#4a5368}
+.an-phs{border:0;background:#0b1a3f;color:#fff;border-radius:99px;padding:4px 10px;font:700 12.5px Figtree,sans-serif;cursor:pointer}
+.an-gal{position:fixed;inset:0;background:rgba(5,12,30,.92);z-index:99;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px}.an-gal img{max-width:min(92vw,1000px);max-height:84vh;border-radius:12px}.an-gal button{position:absolute;border:0;background:#fff;color:#0b1a3f;border-radius:99px;width:44px;height:44px;font:800 22px Figtree;cursor:pointer}.an-gal .x{top:14px;right:14px}.an-gal .p{left:14px}.an-gal .n{right:14px}
 .an-lo{background:#fff}.an-pl{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:36px 8px 4px;min-height:0}.an-pl img{max-width:78%;max-height:64px;object-fit:contain}
 .an-lo b{font-size:14px}.an-e2{display:none}.an-ko .an-pl{display:none}.an-ko .an-e2{display:block}
 .an-ph{background:var(--ph) center/cover}.an-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(11,26,63,.85))}.an-ph b{position:relative;z-index:1;color:#fff}
@@ -387,7 +406,10 @@ export async function pageAnnuaire(env, tete, ENTETE, PIED) {
 <div class="an-f" id="anf"><button class="on" data-f="">Tous (${rows.length})</button>${ordre.map(([f, n, e]) => `<button data-f="${esc(f)}">${e} ${esc(f)} (${n})</button>`).join("")}</div>
 <div class="an-g" id="ang">${rows.map(carte).join("")}</div><p class="an-v" id="anv">Aucun commerce trouvé. Il manque le vôtre ? <a href="/vendome/proposer?type=commerce">Ajoutez-le gratuitement</a>.</p>
 <p class="an-s">Sources : Fédération du Commerce Vendômois (adhérents, logos, Clé Vendômoise et chèques cadeaux : <a href="https://achetezvendomois.fr/" target="_blank" rel="noopener">achetezvendomois.fr</a>), répertoire officiel des entreprises (Sirene) et OpenStreetMap (© les contributeurs OpenStreetMap) ; logos et images de partage issus des sites des commerçants eux-mêmes. Un logo à changer ou à retirer ? Une info à corriger, un commerce qui manque ? <a href="/vendome/proposer?type=commerce">Dites-le-nous</a>.</p>
-<script>(function(){var q=document.getElementById("anq"),f="",cs=[].slice.call(document.querySelectorAll(".an-c")),v=document.getElementById("anv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block"}
+${ANN_JS}<script>(function(){var q=document.getElementById("anq"),f="",cs=[].slice.call(document.querySelectorAll(".an-c")),v=document.getElementById("anv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block"}
 q.oninput=m;document.getElementById("anf").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>
 ` + PIED(`${d.getDate()} ${["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][d.getMonth()]} ${d.getFullYear()}`) + `</body></html>`;
 }
+
+// Galerie des photos d'un commerçant
+export const ANN_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest(".an-phs");if(!b)return;var ph=JSON.parse(b.dataset.ph),i=0,d=document.createElement("div");d.className="an-gal";d.innerHTML='<img alt=""><button class="p" aria-label="Précédente">‹</button><button class="n" aria-label="Suivante">›</button><button class="x" aria-label="Fermer">×</button>';var im=d.querySelector("img");function v(){im.src=ph[(i+ph.length)%ph.length]}v();d.onclick=function(x){if(x.target.classList.contains("p")){i--;v()}else if(x.target.classList.contains("n")){i++;v()}else if(x.target!==im)d.remove()};document.body.appendChild(d)});</script>`;

@@ -1,12 +1,13 @@
 // La Gazette : les gens proposent (commerce, revendication, événement, actu), Karl valide avant publication.
 import { tete, ENTETE, PIED, esc, JOURS, MOIS } from "./une.js";
+import { creerFiche } from "./fiche.js";
 
 const BASE = "/vendome";
 const DDL = `CREATE TABLE IF NOT EXISTS propositions (id INTEGER PRIMARY KEY AUTOINCREMENT, jeton TEXT UNIQUE NOT NULL, ville TEXT NOT NULL DEFAULT 'vendome',
   type TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'attente', nom TEXT, email TEXT, tel TEXT, titre TEXT, categorie TEXT, lieu TEXT, commune TEXT,
   date_debut TEXT, date_fin TEXT, heure TEXT, texte TEXT, horaires TEXT, site TEXT, photo TEXT, slug TEXT,
   cree_le TEXT NOT NULL DEFAULT (datetime('now')), traite_le TEXT)`;
-export async function schemaProp(env) { await env.DB.prepare(DDL).run(); }
+export async function schemaProp(env) { await env.DB.prepare(DDL).run(); try { await env.DB.prepare("ALTER TABLE propositions ADD COLUMN ref TEXT").run(); } catch (e) {} try { await env.DB.prepare("ALTER TABLE propositions ADD COLUMN fiche TEXT").run(); } catch (e) {} }
 
 const TYPES = {
   commerce: { t: "Ajouter mon commerce", e: "🏪", titre: "Nom du commerce", cat: "Activité (boulangerie, coiffeur, garage…)", lieu: "Adresse", texte: "Présentez votre commerce en quelques lignes" },
@@ -50,7 +51,7 @@ export function pagePropose(q) {
 <div class="pf"><h1>${T.e} ${T.t}</h1><p class="sous">C'est gratuit et ça prend deux minutes. On relit tout avant publication.</p>
 <div class="pf-t">${onglets}</div>
 <form id="pf" enctype="multipart/form-data" novalidate>
-<input type="hidden" name="type" value="${type}"><input class="hp" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="hidden" name="type" value="${type}"><input type="hidden" name="ref" value="${pre("siret")}"><input class="hp" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label>${T.titre} *<input name="titre" required maxlength="140" value="${pre("nom")}"></label>
 <div class="g2"><label>${T.cat}${cats ? `<select name="categorie">${cats.map((c) => `<option>${c}</option>`).join("")}</select>` : `<input name="categorie" maxlength="80">`}</label>
 <label>${T.lieu} *<input name="lieu" required maxlength="160" value="${pre("adresse")}"></label></div>
@@ -110,7 +111,7 @@ export async function apiPropose(env, request, o, alerter) {
   const g = (k, n) => net(fd.get(k), n);
   if (g("site_web")) return Response.json({ ok: true }); // robot
   const type = TYPES[g("type")] ? g("type") : null;
-  const d = { titre: g("titre", 140), categorie: g("categorie", 80), lieu: g("lieu", 160), commune: g("commune", 80) || "Vendôme", date_debut: g("date_debut", 10), date_fin: g("date_fin", 10), heure: g("heure", 40), texte: netTexte(fd.get("texte")), horaires: g("horaires", 200), site: g("site", 200), nom: g("nom", 80), tel: g("tel", 20), email: g("email", 120) };
+  const d = { titre: g("titre", 140), categorie: g("categorie", 80), lieu: g("lieu", 160), commune: g("commune", 80) || "Vendôme", date_debut: g("date_debut", 10), date_fin: g("date_fin", 10), heure: g("heure", 40), texte: netTexte(fd.get("texte")), horaires: g("horaires", 200), site: g("site", 200), ref: g("ref", 60), nom: g("nom", 80), tel: g("tel", 20), email: g("email", 120) };
   if (!type || !d.titre || !d.lieu || !d.texte || !d.nom || !d.tel || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return Response.json({ erreur: "Il manque des informations obligatoires." });
   if (d.tel.replace(/\D/g, "").length < 9) return Response.json({ erreur: "Le téléphone ne semble pas valide." });
   if (type === "agenda" && !/^\d{4}-\d{2}-\d{2}$/.test(d.date_debut)) return Response.json({ erreur: "Indiquez la date de l'événement." });
@@ -128,8 +129,8 @@ export async function apiPropose(env, request, o, alerter) {
     photo = `photo/prop-${jeton}.${ext}`;
     await env.IMAGES.put(photo, await f.arrayBuffer(), { httpMetadata: { contentType: ct } });
   }
-  await env.DB.prepare("INSERT INTO propositions (jeton, type, nom, email, tel, titre, categorie, lieu, commune, date_debut, date_fin, heure, texte, horaires, site, photo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .bind(jeton, type, d.nom, d.email, d.tel, d.titre, d.categorie, d.lieu, d.commune, d.date_debut || null, d.date_fin || null, d.heure, d.texte, d.horaires, d.site, photo).run();
+  await env.DB.prepare("INSERT INTO propositions (jeton, type, nom, email, tel, titre, categorie, lieu, commune, date_debut, date_fin, heure, texte, horaires, site, photo, ref) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(jeton, type, d.nom, d.email, d.tel, d.titre, d.categorie, d.lieu, d.commune, d.date_debut || null, d.date_fin || null, d.heure, d.texte, d.horaires, d.site, photo, d.ref || null).run();
   await alerter(env, `Gazette : ${TYPES[type].t} à valider`, [["Type", TYPES[type].t], ["Titre", d.titre], ["Catégorie", d.categorie], ["Lieu", `${d.lieu}, ${d.commune}`], ["Date", [d.date_debut, d.date_fin, d.heure].filter(Boolean).join(" · ")], ["Texte", d.texte.slice(0, 600)], ["Photo", photo ? "oui" : "non"], ["De", `${d.nom} · ${d.tel} · ${d.email}`], ["Valider ou refuser", `${o}${BASE}/valider/${jeton}`]]);
   return Response.json({ ok: true });
 }
@@ -145,7 +146,7 @@ export async function pageValider(env, jeton) {
   const r = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ?").bind(jeton).first();
   const date = dateLongue();
   const corps = !r ? `<h1>Lien inconnu</h1>` : r.statut !== "attente"
-    ? `<h1>Déjà traitée</h1><p class="sous">Cette proposition a été ${r.statut === "publie" ? "publiée" : "refusée"} le ${esc(r.traite_le)}.</p>${fiche(r)}${r.statut === "publie" ? `<p><a href="${BASE}/p/${esc(r.jeton)}" style="text-decoration:underline">Voir la publication</a></p>` : ""}`
+    ? `<h1>Déjà traitée</h1><p class="sous">Cette proposition a été ${r.statut === "publie" ? "publiée" : "refusée"} le ${esc(r.traite_le)}.</p>${fiche(r)}${r.statut === "publie" ? `<p><a href="${BASE}/p/${esc(r.jeton)}" style="text-decoration:underline">Voir la publication</a></p>` : ""}${r.fiche ? `<div class="pv"><b>Lien privé du commerçant</b> (pour gérer sa fiche) :<br><input readonly value="https://kokoricool.fr${BASE}/ma-fiche/${esc(r.fiche)}" onclick="this.select()" style="width:100%;margin:8px 0;padding:8px;border:1.5px solid #cfd5e2;border-radius:10px"><form method="post" class="pb"><button class="ok" name="action" value="envoyer" onclick="return confirm('Envoyer ce lien par e-mail à ${esc(r.email)} ?')">📧 Envoyer ce lien au commerçant</button></form>${/Lien de la fiche envoyé/.test(r.texte || "") ? `<p class="note">Déjà envoyé (voir la fin du texte).</p>` : ""}</div>` : ""}`
     : `<h1>À valider</h1><p class="sous">Rien n'est publié tant que tu n'as pas cliqué sur « Publier ».</p>${fiche(r)}
 <form method="post" class="pb"><button class="ok" name="action" value="publier">✓ Publier</button><button class="no" name="action" value="refuser" onclick="return confirm('Refuser cette proposition ?')">Refuser</button></form>`;
   return tete("Validation · La Gazette vendômoise") + `<meta name="robots" content="noindex">` + ENTETE + `<style>${CSS}</style><div class="pf">${corps}</div>` + PIED(date) + `</body></html>`;
@@ -156,6 +157,17 @@ export async function apiValider(env, request, jeton, o) {
   const fd = await request.formData().catch(() => null);
   const action = fd && fd.get("action");
   const r = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ? AND statut = 'attente'").bind(jeton).first();
+  if (action === "envoyer") {
+    const p = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ? AND fiche IS NOT NULL").bind(jeton).first();
+    if (p && env.BREVO_API_KEY && p.email) {
+      const u = `${o}${BASE}/ma-fiche/${p.fiche}`;
+      await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: p.email }], subject: `Votre fiche ${p.titre} dans la Gazette vendômoise`,
+          htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px;line-height:1.5"><p>Bonjour ${esc(p.nom)},</p><p>Votre commerce <b>${esc(p.titre)}</b> est bien dans la Gazette vendômoise, le média 100 % positif offert par Kokoricool.</p><p>Voici votre lien privé pour gérer votre fiche (photos, promo du moment, avis Google, Instagram, commande en ligne…). Gardez-le pour vous :</p><p><a href="${u}" style="background:#0b1a3f;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:bold">Gérer ma fiche</a></p><p style="font-size:13px;color:#666">${u}</p><p>À bientôt dans la Gazette !</p></div>` }) }).catch(() => {});
+      await env.DB.prepare("UPDATE propositions SET texte = texte || ? WHERE id = ?").bind(`\n\n[Lien de la fiche envoyé le ${new Date().toISOString().slice(0, 16)}]`, p.id).run();
+    }
+    return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
+  }
   if (r && action === "refuser") await env.DB.prepare("UPDATE propositions SET statut='refuse', traite_le=datetime('now') WHERE id=?").bind(r.id).run();
   if (r && action === "publier") {
     let slug = null;
@@ -168,7 +180,23 @@ export async function apiValider(env, request, jeton, o) {
       await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, statut, origine, publie_le) VALUES (?,?,?,?,?,?, 'publie', 'lecteur', datetime('now'))")
         .bind(r.ville, slug, "actu", r.titre, null, r.texte).run();
     }
-    await env.DB.prepare("UPDATE propositions SET statut='publie', traite_le=datetime('now'), slug=? WHERE id=?").bind(slug, r.id).run();
+    let fj = null;
+    if (r.type === "revendiquer" || r.type === "commerce") {
+      let siret = r.ref;
+      if (!siret && r.type === "revendiquer") {
+        const n = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+        const { results } = await env.DB.prepare("SELECT siret, osm_nom, fcv_nom, enseigne, nom FROM commerces WHERE ville = 'vendome'").all();
+        const x = results.find((c) => [c.osm_nom, c.fcv_nom, c.enseigne, c.nom].some((v) => v && n(v) === n(r.titre)));
+        siret = x && x.siret;
+      }
+      if (!siret) {
+        siret = "prop:" + r.jeton;
+        await env.DB.prepare("INSERT OR IGNORE INTO commerces (siret, ville, nom, enseigne, ei, naf, activite, rue, adresse, commune, site, horaires, maj) VALUES (?, 'vendome', '', ?, 0, '', ?, ?, ?, ?, ?, ?, datetime('now'))")
+          .bind(siret, r.titre, r.categorie || "", r.lieu, r.lieu, r.commune || "Vendôme", r.site || null, r.horaires || null).run();
+      }
+      fj = await creerFiche(env, siret, { nom: r.nom, email: r.email, tel: r.tel, photo: r.photo, site: r.site, horaires: r.horaires });
+    }
+    await env.DB.prepare("UPDATE propositions SET statut='publie', traite_le=datetime('now'), slug=?, fiche=? WHERE id=?").bind(slug, fj, r.id).run();
   }
   return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
 }

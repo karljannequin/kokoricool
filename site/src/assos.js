@@ -129,6 +129,8 @@ export async function assosListe(env, n = 0) {
 export async function assosCompte(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM assos WHERE ville = 'vendome' AND (derniere >= date('now','-10 years') OR site IS NOT NULL)").first()).n || 0; } catch (e) { return 0; } }
 
 // Une carte d'asso (gazette et annuaire)
+export const familleAsso = (a) => dom(a);
+export const famillesAssos = (rows) => { const m = {}; for (const a of rows) { const [f, e] = dom(a); m[f] = m[f] || [e, 0]; m[f][1]++; } return Object.entries(m).sort((a, b) => (a[0] === "Autres") - (b[0] === "Autres") || b[1][1] - a[1][1]); };
 export function carteAsso(a, i = 0) {
   const [f, emo] = dom(a), c = COUL[i % COUL.length];
   const vis = a.logo
