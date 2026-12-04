@@ -54,7 +54,9 @@ export async function robotVeille(env, v, f = fetch, forceTranche = null) {
     "gendarmerie", "pompiers", "accident", "tribunal", "commerce", "ouverture magasin", "restaurant", "boulangerie", "entreprise", "emploi", "agriculture", "concert",
     "spectacle", "exposition", "festival", "cinéma", "théâtre", "fête", "brocante vide-grenier", "marché", "conseil municipal", "maire", "élus", "travaux", "route",
     "association", "bénévoles", "solidarité", "patrimoine", "château", "base aérienne", "météo", "environnement", "nature", "animaux", "seniors", "culture",
-    "musique", "médiathèque", "piscine", "budget", "logement", "transport bus train", "Noël", "hommage", "anniversaire", "record"];
+    "musique", "médiathèque", "piscine", "budget", "logement", "transport bus train", "Noël", "hommage", "anniversaire", "record",
+    // Le positif (Gazette, Karl 04/12/2026)
+    "lauréat", "prix", "médaille", "champion", "victoire", "trophée", "concours", "label", "inauguration", "nouveau", "réouverture", "félicitations", "exploit", "don", "solidaire", "apprenti", "artisan", "jeune talent", "centenaire", "rénovation", "projet", "subvention", "étoile", "classement", "reportage", "Loir-et-Cher", "Vendômois", "Perche"];
   const alentours = String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean);
   const requetes = [...THEMES.map((t) => (nomV + " " + t).trim()), '"Grand ' + nomV + '"', ...alentours];
   const tranche = 10, n = Math.ceil(requetes.length / tranche), k = forceTranche !== null ? forceTranche % n : Math.floor(Date.now() / 36e5) % n;
