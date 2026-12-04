@@ -7,10 +7,10 @@ const km = (la, lo) => { const r = Math.PI / 180, x = (lo - LON) * r * Math.cos(
 const carte = (la, lo) => `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}`;
 
 export async function coinData(env) {
-  const c = await cLire(env, "coin6:vendome");
+  const c = await cLire(env, "coin7:vendome");
   if (c) return c;
   const bb = "47.66,0.86,47.93,1.27";
-  const q = `[out:json][timeout:25];(nwr["amenity"="cinema"](${bb});nwr["tourism"="picnic_site"](${bb});nwr["leisure"="picnic_site"](${bb});nwr["amenity"="bbq"](${bb});relation["route"="hiking"](${bb}););out center tags;`;
+  const q = `[out:json][timeout:25];(nwr["amenity"="cinema"](${bb});nwr["tourism"="picnic_site"](${bb});nwr["leisure"="picnic_site"](${bb});nwr["amenity"="bbq"](${bb});relation["route"~"^(hiking|foot|walking|bicycle|mtb)$"](${bb}););out center tags;`;
   let d = { cine: [], marche: [], barbec: [] };
   const err = [];
   try {
@@ -29,17 +29,18 @@ export async function coinData(env) {
       if (la == null) continue;
       const o = { nom: t.name || "", km: km(la, lo), lien: carte(la, lo) };
       if (t.amenity === "cinema") { o.site = t.website || t["contact:website"] || ""; if (o.nom) d.cine.push(o); }
-      else if (t.route === "hiking") {
-        if (!o.nom || vus.has(o.nom)) continue; vus.add(o.nom);
-        o.lien = `https://www.openstreetmap.org/relation/${e.id}`; o.dist = t.distance || ""; o.gr = /^GR/i.test(t.ref || o.nom);
+      else if (t.route) {
+        o.nom = o.nom || t.ref || ""; o.mode = t.route === "bicycle" ? "velo" : t.route === "mtb" ? "vtt" : "pied";
+        if (!o.nom || vus.has(o.mode + o.nom)) continue; vus.add(o.mode + o.nom);
+        o.lien = `https://${o.mode === "velo" ? "cycling" : o.mode === "vtt" ? "mtb" : "hiking"}.waymarkedtrails.org/#route?id=${e.id}`; o.dist = String(t.distance || "").replace(/[^\d.,]/g, "").replace(".", ","); o.gr = /^GR/i.test(t.ref || o.nom);
         d.marche.push(o);
       } else { o.bbq = t.amenity === "bbq" || t.bbq === "yes" || t.fireplace === "yes"; d.barbec.push(o); }
     }
     d.cine.sort((a, b) => a.km - b.km);
     d.marche.sort((a, b) => a.gr - b.gr || a.km - b.km);
     d.barbec.sort((a, b) => b.bbq - a.bbq || !!b.nom - !!a.nom || a.km - b.km);
-    await cEcrire(env, "coin6:vendome", d, 24 * 7);
-  } catch (e) { await cEcrire(env, "coin6:vendome", d, 1);  }
+    await cEcrire(env, "coin7:vendome", d, 24 * 7);
+  } catch (e) { await cEcrire(env, "coin7:vendome", d, 1);  }
   return d;
 }
 
@@ -82,11 +83,13 @@ export function coinHtml(d, films) {
   const cin = d.cine[0];
   const cartes = [];
   // Karl, 04/12/2026 : « On va au ciné ? » et « On s'fait un barbec ? » retirés (le programme du ciné est au-dessus)
-  const m = d.marche.slice(0, 6);
-  cartes.push(`<div class="cn cn-m"><span class="cn-e">🚶</span><h3>On va marcher ?</h3>${m.length
-    ? `<p>${d.marche.length} balades et randos balisées autour de Vendôme :</p><div class="cn-l">${m.map((o) => ligne(o, o.dist ? `${o.dist} km · voir le tracé` : "voir le tracé")).join("")}</div>`
+  // À pied, à vélo, en VTT (Karl, 04/12/2026 : « proposer ces parcours ») : tracés balisés OpenStreetMap, carte et GPX sur Waymarked Trails
+  const M = [["pied", "🚶 À pied"], ["velo", "🚲 À vélo"], ["vtt", "🚵 En VTT"]].map(([k, l]) => [k, l, d.marche.filter((o) => o.mode === k || (!o.mode && k === "pied"))]).filter((x) => x[2].length);
+  const lg = (o) => ligne(o, `${o.dist ? o.dist + " km · " : ""}${aKm(o)} · carte et tracé GPX`);
+  cartes.push(`<div class="cn cn-m"><span class="cn-e">🚶</span><h3>On va marcher ou pédaler ?</h3>${M.length
+    ? `<p>${d.marche.length} parcours balisés autour de Vendôme, avec la carte et le tracé à télécharger :</p><div class="cn-t">${M.map(([k, l, L], i) => `<button type="button" data-m="${k}"${i ? "" : ' class="on"'}>${l} <em>${L.length}</em></button>`).join("")}</div>${M.map(([k, , L], i) => `<div class="cn-l" data-m="${k}"${i ? ' hidden' : ""}>${L.slice(0, 9).map(lg).join("")}${L.length > 9 ? `<details><summary>Voir les ${L.length - 9} autres</summary><div class="cn-l2">${L.slice(9).map(lg).join("")}</div></details>` : ""}</div>`).join("")}<script>document.querySelectorAll(".cn-t").forEach(function(t){t.onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(t.children,function(x){x.classList.toggle("on",x===b)});t.parentNode.querySelectorAll(".cn-l[data-m]").forEach(function(l){l.hidden=l.dataset.m!==b.dataset.m})}})</script>`
     : `<p>Les balades du coin arrivent.</p>`}</div>`);
-  return `<section class="coin" id="coin"><h2 class="coin-t">Et si on sortait&nbsp;?</h2>${cineHtml(films)}<div class="coin-r">${cartes.join("")}</div><p class="coin-src">Balades : © les contributeurs OpenStreetMap</p></section>`;
+  return `<section class="coin" id="coin"><h2 class="coin-t">Et si on sortait&nbsp;?</h2>${cineHtml(films)}<div class="coin-r">${cartes.join("")}</div><p class="coin-src">Parcours : © les contributeurs OpenStreetMap, cartes Waymarked Trails · © les contributeurs OpenStreetMap</p></section>`;
 }
 
 export const COIN_CSS = `.cin{background:#0b1a3f;border-radius:18px;padding:18px 18px 12px;margin:0 0 22px;color:#fff;box-shadow:5px 5px 0 #d7141a}
@@ -106,7 +109,7 @@ export const COIN_CSS = `.cin{background:#0b1a3f;border-radius:18px;padding:18px
 @media(max-width:640px){.cin-all{display:none}.cin-f{flex-basis:112px}}
 .coin{max-width:1180px;margin:26px auto 8px;padding:0 16px}
 .coin-t{font:900 clamp(24px,3vw,34px)/1.1 "Playfair Display",Georgia,serif;color:#0b1a3f;margin:0 0 14px;text-align:center}
-.coin-r{display:grid;grid-template-columns:1fr;gap:16px}.cn-m .cn-l{display:grid;grid-template-columns:repeat(3,1fr);gap:0 22px}@media(max-width:860px){.cn-m .cn-l{grid-template-columns:1fr}}
+.coin-r{display:grid;grid-template-columns:1fr;gap:16px}.cn-m .cn-l,.cn-l2{display:grid;grid-template-columns:repeat(3,1fr);gap:0 22px}.cn-l[hidden]{display:none!important}.cn-m details{grid-column:1/-1}.cn-m summary{cursor:pointer;font:700 14px Figtree;color:#0b1a3f;margin:8px 0}.cn-t{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.cn-t button{border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:7px 14px;font:700 14px Figtree;color:#0b1a3f;cursor:pointer}.cn-t button em{font-style:normal;color:#8a93a8}.cn-t button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}@media(max-width:860px){.cn-m .cn-l,.cn-l2{grid-template-columns:1fr}}
 .cn{position:relative;background:#fff;border:2px solid #0b1a3f;border-radius:16px;padding:18px 18px 16px;box-shadow:5px 5px 0 #0b1a3f;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .cn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #d7141a}
 .cn-e{position:absolute;top:-18px;right:16px;font-size:34px;transform:rotate(8deg);filter:drop-shadow(2px 2px 0 rgba(11,26,63,.15))}

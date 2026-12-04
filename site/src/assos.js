@@ -122,11 +122,11 @@ const urlOk = (u) => (/^https?:\/\//i.test(u || "") ? u : u ? "https://" + u : "
 export async function assosListe(env, n = 0) {
   try {
     await env.DB.prepare(DDL).run();
-    const { results } = await env.DB.prepare(`SELECT * FROM assos WHERE ville = 'vendome' ORDER BY (logo IS NOT NULL) DESC, (site IS NOT NULL) DESC, derniere DESC${n ? " LIMIT " + n : ""}`).all();
+    const { results } = await env.DB.prepare(`SELECT * FROM assos WHERE ville = 'vendome' AND (derniere >= date('now','-10 years') OR site IS NOT NULL) ORDER BY (logo IS NOT NULL) DESC, (site IS NOT NULL) DESC, derniere DESC${n ? " LIMIT " + n : ""}`).all();
     return results;
   } catch (e) { return []; }
 }
-export async function assosCompte(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM assos WHERE ville = 'vendome'").first()).n || 0; } catch (e) { return 0; } }
+export async function assosCompte(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM assos WHERE ville = 'vendome' AND (derniere >= date('now','-10 years') OR site IS NOT NULL)").first()).n || 0; } catch (e) { return 0; } }
 
 // Une carte d'asso (gazette et annuaire)
 export function carteAsso(a, i = 0) {
@@ -162,11 +162,11 @@ export async function pageAssos(env, tete, ENTETE, PIED) {
 .as-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:20px}.as-c.cache{display:none}
 .as-plus{display:block;margin:0 auto 26px;border:1.5px solid #0b1a3f;background:#fff;border-radius:99px;padding:11px 22px;font:800 15px Figtree,sans-serif;color:#0b1a3f;cursor:pointer}
 .an-s{font-size:12.5px;color:#666;margin:0 0 26px}.an-v{display:none;color:#666}</style>
-<div class="an-h"><h1>Les associations de Vendôme</h1><p>${rows.length} associations déclarées à Vendôme : sport, culture, solidarité, loisirs… Elles font vivre la ville, allez les voir (et pourquoi pas, devenez bénévole) !</p></div>
+<div class="an-h"><h1>Les associations de Vendôme</h1><p>${rows.length} associations actives à Vendôme (une déclaration au Journal officiel ces 10 dernières années, ou un site) : sport, culture, solidarité, loisirs… Elles font vivre la ville, allez les voir (et pourquoi pas, devenez bénévole) !</p></div>
 <div class="an-r"><input type="search" id="asq" placeholder="Rechercher : foot, théâtre, danse, chorale, nom…" aria-label="Rechercher une association"></div>
 <div class="an-f" id="asf"><button class="on" data-f="">Toutes (${rows.length})</button>${ordre.map(([f, n]) => `<button data-f="${esc(f)}">${emoF(f)} ${esc(f)} (${n})</button>`).join("")}</div>
 <div class="as-g" id="asg">${rows.map(carteAsso).join("")}</div><button class="as-plus" id="asp" type="button">Voir plus d'associations</button><p class="an-v" id="asv">Aucune association trouvée. Il manque la vôtre ? <a href="/vendome/proposer?type=actu">Parlez-nous d'elle</a>.</p>
-<p class="an-s">Sources : Journal officiel des associations (déclarations publiées pour Vendôme, associations dissoutes retirées), OpenStreetMap (© les contributeurs OpenStreetMap) ; logos et images issus des sites des associations elles-mêmes. Par respect pour les bénévoles, nous n'affichons pas l'adresse du siège. Une info à corriger, un logo à changer ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p>
+<p class="an-s">Sources : Journal officiel des associations (déclarations publiées pour Vendôme ; on garde les associations non dissoutes qui ont fait une déclaration ces 10 dernières années ou qui ont un site, les autres sont sans doute en sommeil), OpenStreetMap (© les contributeurs OpenStreetMap) ; logos et images issus des sites des associations elles-mêmes. Par respect pour les bénévoles, nous n'affichons pas l'adresse du siège. Une info à corriger, un logo à changer ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p>
 <script>(function(){var q=document.getElementById("asq"),f="",cs=[].slice.call(document.querySelectorAll(".as-c")),v=document.getElementById("asv"),p=document.getElementById("asp"),lim=48;function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);if(ok)n++;c.classList.toggle("cache",!ok||n>lim)});v.style.display=n?"none":"block";p.style.display=n>lim?"block":"none"}
 q.oninput=function(){lim=48;m()};p.onclick=function(){lim+=48;m()};document.getElementById("asf").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;lim=48;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()};m()})();</script>
 ` + PIED(`${d.getDate()} ${["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][d.getMonth()]} ${d.getFullYear()}`) + `</body></html>`;
@@ -175,5 +175,6 @@ q.oninput=function(){lim=48;m()};p.onclick=function(){lim+=48;m()};document.getE
 export async function pageAssosEssai(env, go) {
   let e = go ? await robotAssosVille(env) : await cLire(env, "assos:etat");
   const n = await assosCompte(env);
-  return `<!doctype html><meta charset="utf-8"><title>Assos · contrôle</title><meta name="robots" content="noindex"><body style="font:15px system-ui;padding:16px"><h1>Associations de Vendôme : contrôle</h1><p>${n} associations en base.</p><pre>${esc(JSON.stringify(e, null, 1))}</pre><!--${JSON.stringify(e)}--></body>`;
+  let dist = []; try { dist = (await env.DB.prepare("SELECT substr(derniere,1,4) an, count(*) n FROM assos WHERE ville='vendome' GROUP BY an ORDER BY an").all()).results; } catch (x) {}
+  return `<!doctype html><meta charset="utf-8"><title>Assos · contrôle</title><meta name="robots" content="noindex"><body style="font:15px system-ui;padding:16px"><h1>Associations de Vendôme : contrôle</h1><p>${n} associations en base.</p><!--DIST ${JSON.stringify(dist)}--><pre>${esc(JSON.stringify(e, null, 1))}</pre><!--${JSON.stringify(e)}--></body>`;
 }

@@ -300,30 +300,67 @@ const OSMF = [[/^(bakery|butcher|pastry|cheese|confectionery|deli|seafood|chocol
 const famOsm = (r) => { const x = OSMF.find(([re]) => re.test(r.osm_type || "")); return x ? x[1] : (r.activite || "Autres commerces"); };
 const rueJolie = (s) => String(s || "").replace(/^(B|BIS|TER|C|D)\s+/i, "").toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Du|Des|La|Le|Les|Et|D'|L')\b/g, (m) => m.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
 export async function compteCommerces(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").first()).n || 0; } catch (e) { return 0; } }
-export async function pageAnnuaire(env, tete, ENTETE, PIED) {
+// Secteurs fins (Karl, 04/12/2026 : « rechercher par secteur : restaurant, banque, chocolaterie, boulanger… »)
+const SECT = [
+  ["Boulangeries, pâtisseries", "🥖", /^(bakery|pastry)$/, /boulang|p[âa]tiss|fournil|pain/i, /^(10\.71|47\.24)/],
+  ["Chocolatiers, confiseries", "🍫", /^(chocolate|confectionery)$/, /chocola|confis|macaron/i, /^10\.82/],
+  ["Restaurants", "🍽️", /^(restaurant|fast_food)$/, /restaurant|pizz|kebab|sushi|burger|cr[êe]per|brasserie|bistro|grill|traiteur/i, /^56\.10/],
+  ["Cafés, bars", "☕", /^(cafe|bar|pub)$/, /caf[ée]|bar|pub|tabac/i, /^56\.30/],
+  ["Glaciers", "🍦", /^ice_cream$/, /glac/i, null],
+  ["Boucheries, charcuteries", "🥩", /^butcher$/, /boucher|charcut|volaill/i, /^47\.22/],
+  ["Fromagers, cavistes, épiceries fines", "🧀", /^(cheese|wine|deli|tea|coffee|spices|alcohol)$/, /fromag|cave|vins?\b|caviste|[ée]picerie fine|th[ée]s?\b/i, /^47\.(25|29)/],
+  ["Primeurs, poissonneries", "🥕", /^(greengrocer|seafood)$/, /primeur|fruits|poisson/i, /^47\.2[13]/],
+  ["Supermarchés, épiceries", "🛒", /^(supermarket|convenience|general|frozen_food)$/, /super|carrefour|leclerc|intermarch|lidl|aldi|casino|[ée]picerie|u express|spar|franprix/i, /^47\.1/],
+  ["Banques, assurances", "🏦", /^(bank|insurance)$/, /banque|cr[ée]dit|caisse d'[ée]pargne|bnp|soci[ée]t[ée] g[ée]n[ée]rale|lcl|la poste|assuran|mutuelle|maif|macif|axa|groupama/i, /^(64|65|66)/],
+  ["Pharmacies", "💊", /^(pharmacy|chemist|medical_supply)$/, /pharmac/i, /^47\.73/],
+  ["Opticiens, audition", "👓", /^(optician|hearing_aids)$/, /optic|optique|audition|acousti/i, /^47\.78A/],
+  ["Coiffeurs, barbiers", "💇", /^(hairdresser|barber)$/, /coiff|barb/i, /^96\.02A/],
+  ["Beauté, bien-être", "💅", /^(beauty|cosmetics|massage|perfumery|tattoo|nails)$/, /beaut[ée]|esth[ée]ti|ongl|spa\b|massage|parfum/i, /^96\.0[24]/],
+  ["Mode, chaussures", "👗", /^(clothes|shoes|fashion_accessories|bag|boutique)$/, /mode|v[êe]tement|chauss|pr[êe]t-[àa]-porter/i, /^47\.7[12]/],
+  ["Bijouteries", "💍", /^(jewelry|watches)$/, /bijou|horlog|joaill/i, /^47\.77/],
+  ["Fleuristes", "💐", /^(florist|garden_centre)$/, /fleur/i, /^47\.76/],
+  ["Tabac, presse, librairies", "📚", /^(tobacco|newsagent|books|stationery|e-cigarette)$/, /tabac|presse|librair|papeter/i, /^47\.6[12]/],
+  ["Maison, déco, bricolage", "🏡", /^(furniture|interior_decoration|doityourself|hardware|houseware|kitchen|bed|curtain|paint|carpet|lighting|antiques|second_hand|charity)$/, /meuble|d[ée]co|brico|quincaill|cuisine|literie|brocant/i, /^47\.5/],
+  ["High-tech, téléphonie", "📱", /^(electronics|mobile_phone|computer|hifi|appliance)$/, /t[ée]l[ée]phon|informatique|[ée]lectrom|orange|sfr|bouygues|free/i, /^47\.4/],
+  ["Sport, loisirs, jouets", "⚽", /^(sports|outdoor|bicycle|toys|games|music|musical_instrument|art|craft|photo|video_games|pet|fishing)$/, /sport|v[ée]lo|cycle|jouet|jeux|musique|animal|photo/i, /^(47\.6[45]|74\.20|93\.13)/],
+  ["Garages, auto, moto", "🚗", /^(car|car_repair|car_parts|motorcycle|tyres)$/, /garage|auto|moto|pneu|carross/i, /^45\./],
+  ["Stations-service", "⛽", /^fuel$/, null, /^47\.30/],
+  ["Agences immobilières", "🔑", /^estate_agent$/, /immobili/i, /^68\.31/],
+  ["Hôtels", "🛏️", /^hotel$/, /h[ôo]tel/i, /^55\.10/],
+  ["Pressing, cordonnerie, services", "🧺", /^(dry_cleaning|laundry|shoemaker|shoe_repair|copyshop|travel_agency|funeral_directors|locksmith|tailor)$/, /pressing|cordonn|cl[ée]s|retouche|voyage|pompes fun/i, /^(95\.2|96\.01|79\.11)/],
+];
+export const secteur = (r) => {
+  const t = r.osm_type || "", n = r.nomA || "", naf = r.naf || "";
+  // Le nom d'abord quand il est sans ambiguïté (« 12/10 Opticien » rangé en pharmacie par sa fiche…)
+  for (const x of SECT) if (/^(Opticiens|Chocolatiers|Banques|Boulangeries|Fleuristes|Bijouteries|Coiffeurs|Agences)/.test(x[0]) && x[3] && x[3].test(n)) return x;
+  for (const k of [2, 3, 4]) for (const x of SECT) { if (k === 2 && x[2] && x[2].test(t)) return x; if (k === 4 && x[4] && x[4].test(naf)) return x; }
+  for (const x of SECT) if (x[3] && x[3].test(n + " " + (r.fcv_cat || ""))) return x;
+  return ["Autres commerces", "🏪"];
+};
+// Commerces publiés (répertoire officiel + carte, ou adhérents de la Fédération), avec leur secteur
+export async function annuaireRows(env, extra) {
   await schema(env);
   const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").all();
-  for (const r of rows) { r.activite = r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r)); r.rue = rueJolie(r.rue); r.nomA = r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; }
-  // Les commerces avec logo et adhérents de la Fédération d'abord, puis l'ordre alphabétique
-  rows.sort((a, b) => (!!b.logo - !!a.logo) || (b.fcv - a.fcv) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
-  const fams = {}; for (const r of rows) fams[r.activite] = (fams[r.activite] || 0) + 1;
-  const ordre = Object.entries(fams).sort((a, b) => b[1] - a[1]);
-  const carte = (r, i) => {
-    const f = r.activite || "Autres commerces", c = COUL[i % COUL.length];
+  for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; }
+  const tous = rows.concat(extra || []);
+  tous.sort((a, b) => (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
+  return tous;
+}
+export const secteursDe = (rows) => { const m = {}; for (const r of rows) { m[r.secteur] = m[r.secteur] || [r.emo, 0]; m[r.secteur][1]++; } return Object.entries(m).sort((a, b) => (a[0] === "Autres commerces") - (b[0] === "Autres commerces") || b[1][1] - a[1][1]); };
+export const carteCommerce = (r, i) => {
+    const f = r.secteur || r.activite || "Autres commerces", c = COUL[i % COUL.length];
     const it = r.lat && r.lon ? `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=19/${r.lat}/${r.lon}` : "";
     const vis = r.logo
-      ? `<div class="an-fa an-lo" style="--c:${c}${r.photo ? `;--ph:url('${esc(r.photo).replace(/'/g, "%27")}')` : ""}"><i class="an-st"></i><span class="an-pl"><img src="${esc(r.logo)}" alt="Logo ${esc(r.nomA)}" loading="lazy" onerror="this.closest('.an-fa').classList.add('an-ko')"></span><b>${esc(r.nomA)}</b><span class="an-e an-e2">${EMO[f] || "🏪"}</span></div>`
+      ? `<div class="an-fa an-lo" style="--c:${c}${r.photo ? `;--ph:url('${esc(r.photo).replace(/'/g, "%27")}')` : ""}"><i class="an-st"></i><span class="an-pl"><img src="${esc(r.logo)}" alt="Logo ${esc(r.nomA)}" loading="lazy" onerror="this.closest('.an-fa').classList.add('an-ko')"></span><b>${esc(r.nomA)}</b><span class="an-e an-e2">${r.emo || EMO[f] || "🏪"}</span></div>`
       : r.photo
         ? `<div class="an-fa an-ph" style="--c:${c};--ph:url('${esc(r.photo).replace(/'/g, "%27")}')"><i class="an-st"></i><b>${esc(r.nomA)}</b></div>`
-        : `<div class="an-fa" style="--c:${c}"><i class="an-st"></i><span class="an-e">${EMO[f] || "🏪"}</span><b>${esc(r.nomA)}</b></div>`;
+        : `<div class="an-fa" style="--c:${c}"><i class="an-st"></i><span class="an-e">${r.emo || EMO[f] || "🏪"}</span><b>${esc(r.nomA)}</b></div>`;
     const badges = [r.fcv ? `<span class="an-bd">🤝 Fédération du commerce</span>` : "", r.cle ? `<span class="an-bd">🔑 Clé Vendômoise</span>` : "", r.cheque ? `<span class="an-bd">🎁 Chèques cadeaux</span>` : ""].join("");
     return `<article class="an-c" data-f="${esc(f)}" data-q="${esc((r.nomA + " " + f + " " + (r.rue || "") + " " + r.commune).toLowerCase())}">${vis}
 <div class="an-b"><small>${esc(f)}</small>${badges ? `<div class="an-bds">${badges}</div>` : ""}<p>📍 ${esc(r.rue || "")}${r.rue ? ", " : ""}${esc(r.commune)}</p>${r.tel ? `<p>📞 <a href="tel:${esc(r.tel.replace(/\s/g, ""))}">${esc(r.tel)}</a></p>` : ""}${r.horaires ? `<p>🕒 ${esc(horairesFr(r.horaires))}</p>` : ""}
 <div class="an-l">${r.site ? `<a href="${esc(siteOk(r.site))}" target="_blank" rel="noopener">Site</a>` : ""}${r.fb ? `<a href="${esc(r.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}${r.insta ? `<a href="${esc(r.insta)}" target="_blank" rel="noopener">Instagram</a>` : ""}${it ? `<a href="${it}" target="_blank" rel="noopener">Itinéraire</a>` : ""}<a class="an-m" href="/vendome/proposer?type=revendiquer&nom=${encodeURIComponent(r.nomA)}&adresse=${encodeURIComponent(r.rue || "")}">C'est mon commerce</a></div></div></article>`;
-  };
-  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
-  return tete(`Les ${rows.length} commerçants de Vendôme · La Gazette vendômoise`, `L'annuaire des commerces de Vendôme : restaurants, boulangeries, boutiques, coiffeurs… adresse, téléphone, horaires et site.`) + ENTETE + `
-<style>.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw,40px) 'Playfair Display',serif;margin:0;color:#0b1a3f}.an-h p{color:#444;margin:6px 0 0}
+  }
+export const ANN_CSS = `.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw,40px) 'Playfair Display',serif;margin:0;color:#0b1a3f}.an-h p{color:#444;margin:6px 0 0}
 .an-r{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}.an-r input{flex:1 1 260px;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}
 .an-f{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:12px}.an-f button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.an-f button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}
 .an-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:26px}
@@ -337,10 +374,17 @@ export async function pageAnnuaire(env, tete, ENTETE, PIED) {
 .an-lo b{font-size:14px}.an-e2{display:none}.an-ko .an-pl{display:none}.an-ko .an-e2{display:block}
 .an-ph{background:var(--ph) center/cover}.an-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(11,26,63,.85))}.an-ph b{position:relative;z-index:1;color:#fff}
 .an-bds{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.an-bd{background:#fff4d6;color:#7a4b00;border-radius:99px;padding:3px 8px;font:700 11.5px Figtree,sans-serif}
-.an-s{font-size:12.5px;color:#666;margin:0 0 26px}.an-v{display:none;color:#666}</style>
+.an-s{font-size:12.5px;color:#666;margin:0 0 26px}.an-v{display:none;color:#666}`;
+export async function pageAnnuaire(env, tete, ENTETE, PIED) {
+  const rows = await annuaireRows(env);
+  const ordre = secteursDe(rows).map(([f, [e, n]]) => [f, n, e]);
+  const carte = carteCommerce;
+  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  return tete(`Les ${rows.length} commerçants de Vendôme · La Gazette vendômoise`, `L'annuaire des commerces de Vendôme : restaurants, boulangeries, boutiques, coiffeurs… adresse, téléphone, horaires et site.`) + ENTETE + `
+<style>${ANN_CSS}</style>
 <div class="an-h"><h1>Les commerçants de Vendôme</h1><p>${rows.length} commerces de Vendôme et alentours, avec leur adresse et, quand on les a, leur téléphone, leurs horaires et leur site. Allez les voir, ils font vivre la ville !</p></div>
 <div class="an-r"><input type="search" id="anq" placeholder="Rechercher : boulangerie, coiffeur, nom…" aria-label="Rechercher un commerce"></div>
-<div class="an-f" id="anf"><button class="on" data-f="">Tous (${rows.length})</button>${ordre.map(([f, n]) => `<button data-f="${esc(f)}">${EMO[f] || "🏪"} ${esc(f)} (${n})</button>`).join("")}</div>
+<div class="an-f" id="anf"><button class="on" data-f="">Tous (${rows.length})</button>${ordre.map(([f, n, e]) => `<button data-f="${esc(f)}">${e} ${esc(f)} (${n})</button>`).join("")}</div>
 <div class="an-g" id="ang">${rows.map(carte).join("")}</div><p class="an-v" id="anv">Aucun commerce trouvé. Il manque le vôtre ? <a href="/vendome/proposer?type=commerce">Ajoutez-le gratuitement</a>.</p>
 <p class="an-s">Sources : Fédération du Commerce Vendômois (adhérents, logos, Clé Vendômoise et chèques cadeaux : <a href="https://achetezvendomois.fr/" target="_blank" rel="noopener">achetezvendomois.fr</a>), répertoire officiel des entreprises (Sirene) et OpenStreetMap (© les contributeurs OpenStreetMap) ; logos et images de partage issus des sites des commerçants eux-mêmes. Un logo à changer ou à retirer ? Une info à corriger, un commerce qui manque ? <a href="/vendome/proposer?type=commerce">Dites-le-nous</a>.</p>
 <script>(function(){var q=document.getElementById("anq"),f="",cs=[].slice.call(document.querySelectorAll(".an-c")),v=document.getElementById("anv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block"}

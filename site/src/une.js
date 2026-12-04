@@ -5,6 +5,7 @@ import { meteo, METEO, CLINS, cLire } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille } from "./robots.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
+import { annuaireRows, secteursDe, carteCommerce, ANN_CSS } from "./commerces.js";
 import { pratData, pratHtml, PRAT_CSS } from "./pratique.js";
 import { assosListe, assosCompte, carteAsso, ASSO_CSS } from "./assos.js";
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -276,7 +277,11 @@ export async function pageUne(env) {
   const CATS = [["actus", "Actus", "#une"], ["pratique", "Pratique", "#pratique"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"]];
   const vl0 = (x) => (x || "").toLowerCase().replace(/(^|[\s-])\S/g, (y) => y.toUpperCase());
   const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom} · ${carb[k].prix.toFixed(3).replace(".", ",")} €</b><small>${esc(vl0(carb[k].adresse))}, ${esc(vl0(carb[k].ville))}</small></div>`).join("") : "";
-  const pratH = pratHtml(await pratData(env), carbH);
+  const prat = await pratData(env);
+  const pratH = pratHtml(prat, carbH);
+  // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
+  let comR = []; try { comR = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" }))); } catch (e) {}
+  const secs = secteursDe(comR);
   const ic = { une: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>', sorties: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l13-4 1 3a2 2 0 0 0 2 3l1 3-13 4-1-3a2 2 0 0 0-2-3z"/></svg>', com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M5 11v9h14v-9"/></svg>', pra: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>' };
   // À la une (Karl, 04/12/2026 : « les actus à la une, ça doit être du scroll ») : les 8 dernières actus en slider
   const imgDe = (a) => /carburant|plein|essence|pharmac|santé|médecin/i.test(a.titre) ? "pratique" : IMG[a.rubrique] || "actus";
@@ -303,8 +308,12 @@ ${artsH || !une ? `<section class="sec" id="actus">${banniere("actus", "Les dern
 
 <section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pratH}</section>
 <section class="sec" id="commercants">${banniere("commerces2", "Les commerçants", "Chez qui il fait bon se rendre !", "")}
-<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}${[1, 2, 3, 4].map(() => `<a class="vt" href="/contact"><small>Vitrine disponible</small><b>Votre commerce ici</b><span>Votre vitrine dans la gazette, vue par les Vendômois chaque jour.</span></a>`).join("")}</div>
-<a class="anb" href="${BASE}/commerces"><span>📒</span><b>L'annuaire des commerçants de Vendôme</b><em>${nbCom} commerces · adresse, téléphone, horaires ›</em></a>
+${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}</div>` : ""}
+<div class="cmf"><input type="search" id="cmq" placeholder="🔎 Un commerce, une rue…" aria-label="Rechercher un commerce"><div class="cmp" id="cmp"><button class="on" data-f="">Tous (${comR.length})</button>${secs.map(([f, [e, n]]) => `<button data-f="${esc(f)}">${e} ${esc(f)} <em>${n}</em></button>`).join("")}</div></div>
+<div class="sl sl-cm" id="cmg">${comR.map(carteCommerce).join("")}</div><p class="vide" id="cmv" style="display:none">Aucun commerce trouvé. Il manque le vôtre ? <a href="${BASE}/proposer?type=commerce">Ajoutez-le gratuitement</a>.</p>
+<style>${ANN_CSS}.cmf{margin:14px 0 6px}.cmf input{width:100%;box-sizing:border-box;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}.cmp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 6px}.cmp::-webkit-scrollbar{display:none}.cmp button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.cmp button em{font-style:normal;color:#8a93a8;font-weight:600;margin-left:2px}.cmp button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}.cmp button.on em{color:#cfd6e6}
+.sl.sl-cm>.an-c{flex-basis:calc((100% - 48px)/4);padding:0!important}.cmf+.slw .slb{top:120px;box-shadow:0 4px 14px rgba(11,26,63,.18);z-index:3}.cmf+.slw .slb.p{left:-14px;right:auto}.cmf+.slw .slb.n{right:-14px}@media(max-width:820px){.sl.sl-cm>.an-c{flex-basis:78%}}</style>
+<script>(function(){var q=document.getElementById("cmq"),f="",g=document.getElementById("cmg"),cs=[].slice.call(g.children),v=document.getElementById("cmv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block";g.scrollLeft=0}q.oninput=m;document.getElementById("cmp").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>
 <h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p><p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p>
 <a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=1" alt="La Fédération du Commerce Vendômois vous informe : animations, braderies et actualités des commerçants" loading="lazy"></a></section>
 
