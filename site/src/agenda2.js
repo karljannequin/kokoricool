@@ -29,6 +29,70 @@ function events(h) {
   return out;
 }
 
+const MOIS = { janvier: 1, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12 };
+const zoneDe = (v) => { const noms = ["vendome", ...String(v.alentours || "").split(",").map((x) => norm(x)).filter((x) => x.length > 2)]; return (c) => { const n = norm(c); return noms.some((z) => n === z || n.startsWith(z + " ") || n.includes(" " + z)); }; };
+
+// fest.fr (microdonnées Event ; robots.txt : 20 s entre deux pages, on respecte)
+export async function fest(lire) {
+  const out = [];
+  for (const [i, u] of ["https://www.fest.fr/agenda/loir-et-cher/vendome?distance=20", "https://www.fest.fr/agenda/loir-et-cher/vendome?distance=20&start=20"].entries()) {
+    if (i) await new Promise((r) => setTimeout(r, 21000));
+    for (const sec of (await lire(u)).split('<section class="item"').slice(1)) {
+      const url = (sec.match(/itemprop="url" href="([^"]+)"/) || [])[1], titre = (sec.match(/itemprop="name">([^<]+)</) || [])[1];
+      const commune = (sec.match(/itemprop="addressLocality">([^<]+)</) || [])[1], deb = (sec.match(/itemprop="startDate" content="([^"]+)"/) || [])[1];
+      const fin = (sec.match(/itemprop="endDate" content="([^"]+)"/) || [])[1];
+      if (url && titre && deb) out.push({ titre: deco(titre), debut: deb, fin: fin || deb, commune: deco(commune), url, source: "fest.fr" });
+    }
+  }
+  return out;
+}
+
+// L'Hectare, scène conventionnée (programme de la saison, y compris les spectacles en tournée dans les villages)
+export async function hectare(lire) {
+  const h = await lire("https://www.lhectare.fr/spectacles"), out = [];
+  for (const m of h.matchAll(/<article class="saison-(\d{4})-(\d{4})[^"]*"[\s\S]*?<a href="(\/spectacles\/[^"]+)"[\s\S]*?<h2>([^<]+)<\/h2>\s*<span class="spectacle-sous-titre">([\s\S]*?)<\/span>/g)) {
+    const [, a1, a2, lien, titre, st] = m;
+    const p = [...st.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((x) => deco(x[1].replace(/<[^>]+>/g, "")));
+    const dt = norm(p[0] || ""), lieu = p[1] || "";
+    const dm = [...dt.matchAll(/(\d{1,2})(?:er)? ?(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)?/g)].filter((x) => x[1]);
+    const moisFin = (dt.match(/(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?!.*(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre))/) || [])[1];
+    if (!dm.length || !moisFin) continue;
+    const iso = (j, mo) => { const n = MOIS[mo]; return `${n >= 8 ? a1 : a2}-${String(n).padStart(2, "0")}-${String(j).padStart(2, "0")}`; };
+    const d = iso(dm[0][1], dm[0][2] || moisFin), f = iso(dm[dm.length - 1][1], moisFin);
+    out.push({ titre: "L'Hectare : " + deco(titre), debut: d, fin: f, commune: lieu.split(/[,/]/)[0].trim() || "Vendôme", lieu, url: "https://www.lhectare.fr" + lien, source: "L'Hectare" });
+  }
+  return out;
+}
+
+// Les sorties annoncées dans l'actu locale (veille) : l'IA ne garde que celles dont la date et la commune sont écrites noir sur blanc
+async function depuisActus(env, v) {
+  const faits = (await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'agveille:ids'").first().catch(() => null));
+  const vus = new Set(faits ? JSON.parse(faits.valeur) : []);
+  const items = (await env.DB.prepare("SELECT id, titre, resume, lien, media, date FROM veille WHERE ville = ? AND local = 1 AND cree_le > datetime('now','-14 days') ORDER BY id DESC LIMIT 300").bind(v.slug).all()).results
+    .filter((x) => !vus.has(x.id) && /march[ée] de no[eë]l|concert|loto|t[ée]l[ée]thon|spectacle|salon|exposition|expo |bourse|brocante|vide-grenier|randonn|soir[ée]e|f[êe]te|festival|th[ée][âa]tre|conf[ée]rence|atelier|repas|thé dansant|bal |course|tournoi|portes ouvertes|inauguration|march[ée]|animation|cin[ée]-|veill[ée]e/i.test(x.titre + " " + (x.resume || ""))).slice(0, 12);
+  const { iaDisponible } = await import("./media.js");
+  const out = [], auj = new Date().toISOString().slice(0, 10);
+  for (const it of items) {
+    vus.add(it.id);
+    if (!env.AI || !(await iaDisponible(env, 8))) break;
+    const pub = String(it.date || "").slice(0, 10) || auj;
+    let rep;
+    try {
+      const r = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [
+        { role: "system", content: `Tu extrais les événements publics à venir annoncés dans une brève de presse locale. Article publié le ${pub}. Réponds UNIQUEMENT en JSON : {"events":[{"titre":"nom court de l'événement","date":"AAAA-MM-JJ","fin":"AAAA-MM-JJ ou vide","heure":"14h ou vide","commune":"commune"}]}. Seulement si la date (jour précis) ET la commune sont écrites dans le texte ; n'invente rien ; un événement déjà passé ou sans date précise = ne pas le mettre. Si rien : {"events":[]}.` },
+        { role: "user", content: `Titre : ${it.titre}\nTexte : ${String(it.resume || "").slice(0, 1500)}` }], max_tokens: 400 });
+      const t = typeof r.response === "object" ? JSON.stringify(r.response) : String(r.response || "");
+      rep = JSON.parse((t.match(/\{[\s\S]*\}/) || ["{}"])[0]);
+    } catch (e) { continue; }
+    for (const e of (rep.events || []).slice(0, 4)) {
+      if (!/^\d{4}-\d\d-\d\d$/.test(e.date || "") || e.date < auj || !e.titre) continue;
+      out.push({ titre: deco(e.titre), debut: e.date + (e.heure ? "" : ""), fin: /^\d{4}-\d\d-\d\d$/.test(e.fin || "") ? e.fin : e.date, commune: deco(e.commune), heureTxt: e.heure ? "à " + e.heure : null, url: it.lien, source: it.media || "Presse locale" });
+    }
+  }
+  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('agveille:ids', ?, ?)").bind(JSON.stringify([...vus].slice(-2000)), Date.now() + 365 * 864e5).run();
+  return out;
+}
+
 export async function robotAgendaPlus(env, v) {
   const LAT = 47.7929, LON = 1.0656, RAYON = 20;
   const trouves = [];
@@ -43,13 +107,17 @@ export async function robotAgendaPlus(env, v) {
       trouves.push({ titre: deco((e.title || {}).fr), debut: t.begin || "", fin: (e.lastTiming || t).end || t.begin || "", commune: deco(l.city), lat: +l.latitude, lon: +l.longitude, url: `https://openagenda.com/territoires-vendomois/events/${e.slug}`, source: "Territoires vendômois (OpenAgenda)" });
     }
   } catch (e) {}
+  try { trouves.push(...(await hectare(lire))); } catch (e) {}
+  try { trouves.push(...(await fest(lire))); } catch (e) {}
+  try { trouves.push(...(await depuisActus(env, v))); } catch (e) {}
+  const dansZone = zoneDe(v);
   // Déjà connus (office de tourisme ou autre source) : même titre + même jour + même commune
   const deja = new Set((await env.DB.prepare("SELECT titre, date_debut, commune FROM evenements WHERE ville = ? AND date_fin >= date('now')").bind(v.slug).all()).results.map((x) => norm(x.titre) + "|" + x.date_debut + "|" + norm(x.commune)));
   const auj = new Date().toISOString().slice(0, 10);
   let n = 0;
   for (const e of trouves) {
     if (!e.titre || !e.url || !e.debut || e.annule) continue;
-    if (!isFinite(e.lat) || !isFinite(e.lon) || km(LAT, LON, e.lat, e.lon) > RAYON) continue;
+    if (isFinite(e.lat) && isFinite(e.lon) && e.lat) { if (km(LAT, LON, e.lat, e.lon) > RAYON) continue; } else if (!dansZone(e.commune)) continue; // sans coordonnées : la commune doit être à 20 km
     const d = e.debut.slice(0, 10), f = (e.fin || e.debut).slice(0, 10) < d ? d : (e.fin || e.debut).slice(0, 10);
     if (f < auj) continue;
     const cle = norm(e.titre) + "|" + d + "|" + norm(e.commune);
@@ -58,7 +126,7 @@ export async function robotAgendaPlus(env, v) {
     if ([...deja].some((k) => { const [t, dd, c] = k.split("|"); return dd === d && c === norm(e.commune) && (t.includes(norm(e.titre)) || norm(e.titre).includes(t)); })) continue;
     deja.add(cle);
     const r = await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail) VALUES (?,?,?,?,?,?,?,?,1)")
-      .bind(e.url, v.slug, e.titre.slice(0, 200), d, f, e.commune || null, heure(e.debut), e.source).run();
+      .bind(e.source === "L'Hectare" || e.heureTxt ? e.url + "#" + d : e.url, v.slug, e.titre.slice(0, 200), d, f, e.commune || null, e.heureTxt || e.lieu || heure(e.debut), e.source).run();
     if (r.meta && r.meta.changes) n++;
   }
   return { trouves: trouves.length, ajoutes: n };
