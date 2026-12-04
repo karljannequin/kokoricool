@@ -372,7 +372,7 @@ export async function recevoirMaire(env, jeton, f) {
   if (recent.n >= 5) return { m, ok: false, etat: "trop" };
   let slug = slugify(titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(m.ville, slug).first()) slug += "-" + Date.now().toString(36);
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))")
-    .bind(m.ville, slug, "maires", titre, `La mairie de ${m.commune} s'adresse aux habitants.`, texte, `Mairie de ${m.commune} · ${m.nom}, ${m.fonction.toLowerCase()}`, type === "evenement" ? "📅" : type === "pratique" ? "🚧" : "📣", "publie", orig).run();
+    .bind(m.ville, slug, "maires", titre, `La mairie de ${m.commune} s'adresse aux habitants.`, texte, (m.fonction === "Mairie" ? `Mairie de ${m.commune}` : `Mairie de ${m.commune} · ${m.nom}, ${m.fonction.toLowerCase()}`), type === "evenement" ? "📅" : type === "pratique" ? "🚧" : "📣", "publie", orig).run();
   if (type === "evenement" && date)
     try { await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail) VALUES (?,?,?,?,?,?,?,?,1)").bind(`/${m.ville}/${slug}`, m.ville, titre.slice(0, 200), date, date, m.commune, "Annoncé par la mairie", "Mairie de " + m.commune).run(); } catch (e) {}
   // Retrait en un clic depuis le mail d'alerte de Karl

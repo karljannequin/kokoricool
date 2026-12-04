@@ -375,6 +375,14 @@ export async function pageUne(env) {
   const uneS = une
     ? `<div class="sl sl-un">${(bhC[0] && bhC[0][0] === "⛽" ? carteBh(bhC.shift(), 0) : "") + arts.map((a, i) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`) + (i % 2 === 1 && i < arts.length - 1 ? intercale((i - 1) / 2) : "")).join("")}</div>`
     : carteUne(uneL, uneImg, uneK, uneT, uneP, BASE);
+  // ⚡ En bref (Karl, 04/12/2026 : « les gens verraient tout en speed ») : une ligne par actu des dernières 48 h
+  const EMB = { actu: "📰", positif: "😊", sorties: "🎉", commerces: "🏪", sport: "⚽", pratique: "🚧", maires: "🏛️", assos: "🤝", emploi: "💼", bonsplans: "💰" };
+  const h48 = Date.now() - 48 * 36e5;
+  let bref = arts.filter((a) => new Date(String(a.publie_le || "").replace(" ", "T") + "Z").getTime() > h48);
+  if (bref.length < 6) bref = arts.slice(0, 10);
+  const ligneB = (a) => `<li><a href="${BASE}/${esc(a.slug)}"><span class="br-e">${EMB[a.rubrique] || "📰"}</span><span class="br-t"><b>${esc(a.titre)}</b><small>${esc(coupe(a.chapo || a.texte, 120))}</small></span></a></li>`;
+  const brefH = bref.length ? `<div class="br"><h3>⚡ En bref <small>l'essentiel en 30 secondes</small></h3><ul>${bref.slice(0, 6).map(ligneB).join("")}</ul>${bref.length > 6 ? `<details><summary>+ ${bref.length - 6} autres infos en bref</summary><ul>${bref.slice(6, 30).map(ligneB).join("")}</ul></details>` : ""}</div>
+<style>.br{background:#f6f8fc;border-radius:16px;padding:14px 16px 8px;margin:0 0 16px}.br h3{margin:0 0 8px;font:900 20px Figtree,sans-serif;color:#0b1a3f}.br h3 small{font:600 13px Figtree,sans-serif;color:#64748b;margin-left:6px}.br ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.br li a{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e3e8f1;text-decoration:none;color:#0b1a3f}.br li a:hover b{color:#d7141a}.br-e{font-size:18px;line-height:1.2}.br-t{min-width:0;display:flex;flex-direction:column}.br-t b{font:800 15.5px/1.25 'Roboto Condensed',sans-serif}.br-t small{color:#5b6475;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br summary{cursor:pointer;font:800 14px Figtree,sans-serif;color:#d7141a;padding:10px 0;list-style:none}.br details[open] summary{display:none}@media(max-width:820px){.br ul{grid-template-columns:1fr}.br{padding:12px 12px 6px}}</style>` : "";
   const copains = await copainsH(env, BASE);
   return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
@@ -398,7 +406,7 @@ ${promoH}<style>.prm{display:flex;align-items:center;gap:12px;background:#0b1a3f
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=1" alt="" loading="lazy">${l}</a>`).join("")}</nav>
 
 </div><section class="sec" id="une"><h2>À la une</h2>
-${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
+${brefH}${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
 </section></div>
 ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise."))}
 <style>/* Téléphone (Karl, 04/12/2026) : les actus d'abord, un seul menu (la barre du bas) */@media(max-width:700px){.haut{display:flex;flex-direction:column}.haut>#une{order:-1}.haut-a .cats{display:none}}</style>
@@ -505,7 +513,7 @@ ${evs.length ? `<section class="sec"><h2>Les sorties à ${esc(cs.nom)}</h2>${evs
 }
 const CM_CSS = `<style>.cm-h{font:900 clamp(26px,5vw,38px)/1.1 'Playfair Display',serif;color:#0b1a3f;margin:14px 0 8px}.cm-f{font-size:13px;color:#666}.cm-f a{color:#0b1a3f}.cm-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:12px}.cm-l a{display:flex;flex-direction:column;padding:10px 14px;border:1.5px solid #dde1ea;border-radius:12px;color:#0b1a3f;text-decoration:none;font:800 15px Figtree,sans-serif}.cm-l a:hover{border-color:#d7141a}.cm-l small{font:600 12px Figtree,sans-serif;color:#888}</style>`;
 // Karl, 04/12/2026 : plus de « Et vous, qu'en pensez-vous ? Dites-le en commentaire. » à la fin des articles (sauf vrais débats)
-const sansQuestion = (t) => String(t || "").replace(/\s*(\*\*)?\s*Et vous[^\n]{0,160}(commentaire|en pensez|avis)[^\n]{0,80}\s*$/i, "").replace(/\s*Dites-le en commentaire[^\n]*\s*$/i, "");
+const sansQuestion = (t) => String(t || "").replace(/\s*(Vous en pensez quoi|Qu'en pensez-vous|Et vous)\s*\?\s*$/i, "").replace(/\s*(\*\*)?\s*Et vous[^\n]{0,160}(commentaire|en pensez|avis)[^\n]{0,80}\s*$/i, "").replace(/\s*Dites-le en commentaire[^\n]*\s*$/i, "");
 export async function articleUne(env, slug) {
   if (slug === "autour") return pageCommune(env, null);
   if (slug.startsWith("autour/")) { const c = (await communesAutour(env)).find((x) => slugC(x.nom) === slug.slice(7)); return c ? pageCommune(env, c) : null; }
