@@ -254,6 +254,7 @@ async function etapeVisuels(env, e) {
 // Une étape par passage (limites de Cloudflare) ; liste refaite chaque semaine
 export async function robotCommerces(env) {
   await schema(env);
+  await couvertures(env, 3).catch(() => {});
   let e = (await cLire(env, "comm:etat")) || { phase: "sirene", req: 0, page: 1 };
   if (e.phase === "fini" && (!e.fcv || !e.fcv4)) { e.phase = "fcv"; e.fcv4 = 1; delete e.fcvI; }
   if (e.phase === "fini" && !e.vis2) { e.phase = "visuels"; e.vis2 = 1; e.vis = 0; await env.DB.prepare("UPDATE commerces SET logo = NULL, photo = NULL, vis = 0 WHERE ville = 'vendome' AND (logo IS NULL OR logo NOT LIKE '/visuel/%')").run(); }
@@ -341,8 +342,13 @@ const SECT = [
   ["Hôtels", "🛏️", /^hotel$/, /h[ôo]tel/i, /^55\.10/],
   ["Pressing, cordonnerie, services", "🧺", /^(dry_cleaning|laundry|shoemaker|shoe_repair|copyshop|travel_agency|funeral_directors|locksmith|tailor)$/, /pressing|cordonn|cl[ée]s|retouche|voyage|pompes fun/i, /^(95\.2|96\.01|79\.11)/],
 ];
+// Cas vérifiés à la main (PNA = apiculture et lutte contre les nuisibles, pas un restaurant)
+const FORCE = [[/\bpna\b|adn ?41|nuisib|d[ée]ratis|apicult/i, "Pressing, cordonnerie, services"]];
+// Domino's interdit sur tous les sites de Karl (concurrent de Speedy Pizz), Karl 04/12/2026
+export const INTERDIT = /domino/i;
 export const secteur = (r) => {
   const t = r.osm_type || "", n = r.nomA || "", naf = r.naf || "";
+  for (const [re, nom] of FORCE) if (re.test(n)) return SECT.find((x) => x[0] === nom);
   // Le nom d'abord quand il est sans ambiguïté (« 12/10 Opticien » rangé en pharmacie par sa fiche…)
   for (const x of SECT) if (/^(Opticiens|Chocolatiers|Banques|Boulangeries|Fleuristes|Bijouteries|Coiffeurs|Agences)/.test(x[0]) && x[3] && x[3].test(n)) return x;
   for (const k of [2, 3, 4]) for (const x of SECT) { if (k === 2 && x[2] && x[2].test(t)) return x; if (k === 4 && x[4] && x[4].test(naf)) return x; }
@@ -354,7 +360,7 @@ export async function annuaireRows(env, extra) {
   await schema(env);
   const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR (COALESCE(enseigne, '') <> '' AND lat IS NOT NULL) OR siret LIKE 'prop:%')").all();
   for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; }
-  const tous = await fichesAppliquer(env, rows.concat(extra || []));
+  const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   tous.sort((a, b) => (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
   return tous;
 }
@@ -362,11 +368,10 @@ export const secteursDe = (rows) => { const m = {}; for (const r of rows) { m[r.
 export const carteCommerce = (r, i) => {
     const f = r.secteur || r.activite || "Autres commerces", c = COUL[i % COUL.length];
     const it = r.lat && r.lon ? `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=19/${r.lat}/${r.lon}` : "";
-    const vis = r.logo
-      ? `<div class="an-fa an-lo" style="--c:${c}${r.photo ? `;--ph:url('${esc(r.photo).replace(/'/g, "%27")}')` : ""}"><i class="an-st"></i><span class="an-pl"><img src="${esc(r.logo)}" alt="Logo ${esc(r.nomA)}" loading="lazy" onerror="this.closest('.an-fa').classList.add('an-ko')"></span><b>${esc(r.nomA)}</b><span class="an-e an-e2">${r.emo || EMO[f] || "🏪"}</span></div>`
-      : r.photo
-        ? `<div class="an-fa an-ph" style="--c:${c};--ph:url('${esc(r.photo).replace(/'/g, "%27")}')"><i class="an-st"></i><b>${esc(r.nomA)}</b></div>`
-        : `<div class="an-fa" style="--c:${c}"><i class="an-st"></i><span class="an-e">${r.emo || EMO[f] || "🏪"}</span><b>${esc(r.nomA)}</b></div>`;
+    // Couverture paysage universelle (Karl, 04/12/2026 : « les logos c'est affreux, une couverture paysage rectangle ») :
+    // photos du commerçant d'abord, sinon la photo du secteur (IA gratuite, sans texte ni logo), sinon un dégradé.
+    const fond = r.gere && r.photo ? `url('${esc(r.photo).replace(/'/g, "%27")}') center/cover,` : `url('/visuel/photo/sect-${slugSect(f)}.jpg?v=${COUV_V}') center/cover,`;
+    const vis = `<div class="an-fa an-cv" style="background:${fond}linear-gradient(135deg,#0b1a3f,${c})"><span class="an-sc">${r.emo || EMO[f] || "🏪"} ${esc(f)}</span><b>${esc(r.nomA)}</b></div>`;
     const promo = r.promo ? `<div class="an-pr">🔥 ${esc(r.promo)}${r.promo_fin ? ` <small>jusqu'au ${esc(r.promo_fin.slice(8, 10) + "/" + r.promo_fin.slice(5, 7))}</small>` : ""}</div>` : "";
     const cmd = r.commande === "oui" ? (r.commande_lien ? `<a class="an-cmd" href="${esc(r.commande_lien)}" target="_blank" rel="noopener">🛒 Commander en ligne</a>` : `<span class="an-cmd">🛒 Commande en ligne</span>`) : r.commande === "non" ? `<span class="an-cmd an-cmd0">🏪 Sur place uniquement</span>` : "";
     const phs = (r.photos || []).length > 1 ? `<button class="an-phs" type="button" data-ph="${esc(JSON.stringify(r.photos))}">📷 ${r.photos.length} photos</button>` : "";
@@ -375,7 +380,8 @@ export const carteCommerce = (r, i) => {
 ${promo}<div class="an-b"><small>${esc(f)}</small>${badges ? `<div class="an-bds">${badges}</div>` : ""}<p>📍 ${esc(r.rue || "")}${r.rue ? ", " : ""}${esc(r.commune)}</p>${r.tel ? `<p>📞 <a href="tel:${esc(r.tel.replace(/\s/g, ""))}">${esc(r.tel)}</a></p>` : ""}${r.horaires ? `<p>🕒 ${esc(horairesFr(r.horaires))}</p>` : ""}${cmd || phs ? `<div class="an-x">${cmd}${phs}</div>` : ""}
 <div class="an-l">${r.avis ? `<a class="an-av" href="${esc(r.avis)}" target="_blank" rel="noopener">⭐ Avis Google</a>` : ""}${r.site ? `<a href="${esc(siteOk(r.site))}" target="_blank" rel="noopener">Site</a>` : ""}${r.fb ? `<a href="${esc(r.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}${r.insta ? `<a href="${esc(r.insta)}" target="_blank" rel="noopener">Instagram</a>` : ""}${it ? `<a href="${it}" target="_blank" rel="noopener">Itinéraire</a>` : ""}${r.gere ? `<span class="an-ok">✓ Fiche tenue par le commerçant</span>` : ""}${`<a class="an-m" href="/vendome/proposer?type=revendiquer&nom=${encodeURIComponent(r.nomA)}&adresse=${encodeURIComponent(r.rue || "")}${r.siret ? "&siret=" + encodeURIComponent(r.siret) : ""}">C'est mon commerce</a>`}</div></div></article>`;
   }
-export const ANN_CSS = `.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw,40px) 'Playfair Display',serif;margin:0;color:#0b1a3f}.an-h p{color:#444;margin:6px 0 0}
+export const ANN_CSS = `.an-fa.an-cv{width:100%;box-sizing:border-box;display:flex;height:auto;aspect-ratio:16/9;justify-content:flex-end;align-items:flex-start;text-align:left;padding:12px 14px}.an-fa.an-cv::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,26,63,0) 35%,rgba(11,26,63,.88))}.an-fa.an-cv b{position:relative;z-index:1;color:#fff;font-size:19px;text-shadow:0 1px 6px rgba(0,0,0,.4)}.an-sc{position:absolute;z-index:1;top:10px;left:10px;background:rgba(255,255,255,.94);color:#0b1a3f;border-radius:99px;padding:4px 10px;font:700 12px Figtree,sans-serif}
+.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw,40px) 'Playfair Display',serif;margin:0;color:#0b1a3f}.an-h p{color:#444;margin:6px 0 0}
 .an-r{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}.an-r input{flex:1 1 260px;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}
 .an-f{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:12px}.an-f button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.an-f button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}
 .an-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:26px}
@@ -413,3 +419,50 @@ q.oninput=m;document.getElementById("anf").onclick=function(e){var b=e.target.cl
 
 // Galerie des photos d'un commerçant
 export const ANN_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest(".an-phs");if(!b)return;var ph=JSON.parse(b.dataset.ph),i=0,d=document.createElement("div");d.className="an-gal";d.innerHTML='<img alt=""><button class="p" aria-label="Précédente">‹</button><button class="n" aria-label="Suivante">›</button><button class="x" aria-label="Fermer">×</button>';var im=d.querySelector("img");function v(){im.src=ph[(i+ph.length)%ph.length]}v();d.onclick=function(x){if(x.target.classList.contains("p")){i--;v()}else if(x.target.classList.contains("n")){i++;v()}else if(x.target!==im)d.remove()};document.body.appendChild(d)});</script>`;
+
+// ----- Couvertures des secteurs : une photo par secteur, générée une seule fois par l'IA gratuite de Cloudflare (flux-1-schnell, quota offert)
+export const COUV_V = 1;
+export const slugSect = (f) => String(f || "autres").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const COUV = {
+  "Boulangeries, pâtisseries": "rustic French bakery counter with fresh baguettes, croissants and pastries",
+  "Chocolatiers, confiseries": "elegant display of handmade chocolates and colorful macarons",
+  "Restaurants": "beautifully set restaurant table with a delicious French dish, wine glass, warm cozy dining room",
+  "Cafés, bars": "French café terrace with coffee cups and croissants on a small round table",
+  "Glaciers": "colorful Italian ice cream tubs in a gelato display",
+  "Boucheries, charcuteries": "French butcher shop display with quality meat, charcuterie and sausages",
+  "Fromagers, cavistes, épiceries fines": "French cheese platter with wine bottles and fine grocery products on wooden shelves",
+  "Primeurs, poissonneries": "fresh fruits and vegetables crates at a market stall",
+  "Supermarchés, épiceries": "bright grocery store aisle with fresh produce and shopping basket",
+  "Banques, assurances": "modern bright office desk with documents, pen and calculator",
+  "Pharmacies": "clean modern pharmacy shelves with medicine boxes, green cross atmosphere",
+  "Opticiens, audition": "stylish eyeglasses displayed on shelves in a bright optician shop",
+  "Coiffeurs, barbiers": "modern hair salon interior with chairs, mirrors, scissors and combs",
+  "Beauté, bien-être": "relaxing spa beauty setting with towels, candles, cosmetics and flowers",
+  "Mode, chaussures": "boutique clothing rack with stylish clothes and shoes",
+  "Bijouteries": "elegant jewelry display with rings and necklaces on velvet",
+  "Fleuristes": "colorful flower shop with bouquets and buckets of fresh flowers",
+  "Tabac, presse, librairies": "cozy bookshop with shelves full of books and magazines",
+  "Maison, déco, bricolage": "warm home decoration shop with lamps, cushions and furniture",
+  "High-tech, téléphonie": "smartphones and laptops on a clean white tech store table",
+  "Sport, loisirs, jouets": "sports equipment, bicycle and colorful balls in a sports shop",
+  "Garages, auto, moto": "clean professional car repair garage with tools and a car on a lift",
+  "Stations-service": "modern fuel pump nozzle at a clean gas station",
+  "Agences immobilières": "house keys on a table in front of a pretty French stone house",
+  "Hôtels": "cozy hotel room with a neatly made bed and soft light",
+  "Pressing, cordonnerie, services": "craftsman workbench with tools, neat professional workshop",
+  "Autres commerces": "charming French small town shop window with goods on display",
+};
+export async function couvertures(env, max) {
+  const faites = (await cLire(env, "couv:faites" + COUV_V)) || [];
+  const out = {};
+  for (const [f, sujet] of Object.entries(COUV)) {
+    const k = slugSect(f);
+    if (faites.includes(k) || Object.keys(out).length >= max) continue;
+    try {
+      const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: `Professional realistic photograph, magazine quality, warm natural light, wide landscape composition. ${sujet}. No text, no letters, no logos, no brand names, no signs, no people faces.`, steps: 6 });
+      if (r && r.image) { await env.IMAGES.put("photo/sect-" + k + ".jpg", Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0)), { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=86400" } }); faites.push(k); out[k] = "ok"; }
+    } catch (e) { out[k] = String(e).slice(0, 80); break; }
+  }
+  await cEcrire(env, "couv:faites" + COUV_V, faites, 24 * 365);
+  return { faites: faites.length, total: Object.keys(COUV).length, out };
+}

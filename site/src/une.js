@@ -1,7 +1,7 @@
 // « La gazette vendômoise » (Karl, 03/12/2026) : une vraie lecture de journal, surtout du texte (pas d'images générées),
 // des vitrines de commerçants à vendre, la mairie mise en avant, un jeu gratuit chaque jour, et un site parfait sur téléphone.
 import { LOGO } from "./agence.js";
-import { meteo, METEO, CLINS, cLire } from "./kv.js";
+import { meteo, METEO, CLINS, cLire, cEcrire } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille } from "./robots.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
@@ -23,7 +23,7 @@ const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
 const positif0 = (a) => !/gr[èe]ve|col[èe]re|accident|bless|d[ée]c[èe]s|mort|rappel|incendie|vol |cambriol|agress|tribunal|condamn|liquidation|fermeture|licenci|plainte|enqu[êe]te|drame|danger|risque|alerte|pol[ée]mique/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
 const HOMO = exclureVille({ slug: "vendome" });
-const positif = (a) => positif0(a) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
+const positif = (a) => positif0(a) && !/domino/i.test((a.titre || "") + " " + (a.chapo || "")) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
 
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde
 const MOTS = ["LOIRE", "PLACE", "FLEUR", "VIGNE", "POMME", "POIRE", "CREPE", "TARTE", "PECHE", "ROCHE", "VELOS", "PARCS", "RIVES", "FETES", "MUSEE", "ECOLE", "MAIRE", "PONTS", "BALLE", "CLAIR", "DANSE", "FARCE", "GALET", "HERBE", "LIVRE", "NOCES", "PIANO", "QUAIS", "RADIS", "SABLE", "USINE", "VALSE", "BOULE", "CIDRE", "PAINS", "BARGE", "CANNE", "PRUNE", "TERRE", "VERRE"];
@@ -148,7 +148,7 @@ function bandeau(date, meteoH) {
 <div class="ms-t"><a href="${BASE}"><b>La gazette</b><span>vendômoise</span></a><div class="ms-o">le média 100 % positif, offert par <a href="/">${LOGO}</a></div></div>
 <div class="ms-d">${meteoH || "Vendôme et alentours"}</div></div>`;
 }
-const NAV = `<nav class="nav"><a href="${BASE}#actus">Actus positives</a><a href="${BASE}#agenda">L'agenda des sorties</a><a href="${BASE}/jeu" class="j">🎯 Le jeu du jour</a><a href="${BASE}#commercants">Commerçants</a><a href="${BASE}#assos">Assos</a><a href="${BASE}#pratique">Vendôme pratique</a></nav>`;
+const NAV = `<nav class="nav"><a href="${BASE}#une">Actus positives</a><a href="${BASE}#agenda">L'agenda des sorties</a><a href="${BASE}/jeu" class="j">🎯 Le jeu du jour</a><a href="${BASE}#commercants">Commerçants</a><a href="${BASE}#assos">Assos</a><a href="${BASE}#pratique">Vendôme pratique</a></nav>`;
 export const ENTETE = `<header class="gh"><a class="gh-t" href="${BASE}">La Gazette vendômoise</a><div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div><div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div></header><nav class="nav sub"><a href="${BASE}">← Retour à la gazette</a></nav>`;
 export const PIED = (date) => `<div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Un média offert par <a href="/">Kokoricool, la boîte de kom atypique</a> · <a href="/contact">Votre vitrine dans la gazette</a></span></div></div>`;
 
@@ -190,6 +190,29 @@ function paques(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d =
 // La motivation et le conseil forme du jour (Karl, 04/12/2026) : nos propres phrases, une par jour, la même pour tous
 const MOTIV = ["Aujourd'hui, on sourit au premier voisin croisé. Ça ne coûte rien et ça change une journée.", "Un petit pas dehors vaut mieux qu'un grand projet sur le canapé.", "Dites merci à votre boulanger ce matin : il s'est levé tôt pour vous.", "La meilleure partie de la journée, c'est celle qu'on n'a pas encore vécue.", "Faites un compliment sincère aujourd'hui. Vous verrez, ça revient.", "Pas besoin d'aller loin pour s'émerveiller : levez les yeux, Vendôme est belle.", "Une journée sans rire est une journée perdue. On rattrape ça ?", "Appelez quelqu'un que vous n'avez pas appelé depuis longtemps. Juste pour dire bonjour.", "Le bonheur se cache souvent dans les petites choses : un café chaud, un rayon de soleil, un bonjour.", "Ce qui compte, ce n'est pas d'aller vite, c'est d'avancer. Chacun à son rythme.", "Soyez la bonne nouvelle de quelqu'un aujourd'hui.", "Un sourire, c'est le plus court chemin entre deux personnes.", "Aujourd'hui, on achète local : votre commerçant vous dira merci, la ville aussi.", "La bienveillance, c'est contagieux. Soyez patient zéro.", "Prenez cinq minutes pour vous. Rien que pour vous. Vous les méritez.", "On ne choisit pas la météo, mais on choisit sa bonne humeur.", "Tendez la main à un voisin, proposez votre aide : c'est ça, une ville qui vit.", "Hier est fait, demain est à venir : aujourd'hui, profitez de l'instant.", "Un bénévole, c'est quelqu'un qui donne du temps. Et si c'était vous ?", "Allez voir une expo, un concert, un match : la ville bouge, bougez avec elle !"];
 const FORME = ["Un grand verre d'eau au réveil : votre corps vous dira merci.", "Trois minutes d'étirements avant le café : on se réveille en douceur.", "Ouvrez grand les fenêtres cinq minutes : un bol d'air frais pour bien démarrer.", "Un petit-déjeuner avec un fruit de saison : vitamines garanties.", "Dix minutes de marche ce matin, et la journée commence du bon pied.", "Respirez profondément trois fois avant de regarder votre téléphone.", "Prenez l'escalier plutôt que l'ascenseur : c'est déjà du sport !", "Un coup d'œil à la météo, une tenue adaptée, et en route pour une petite balade.", "Écoutez une chanson qui vous met de bonne humeur en vous préparant.", "Marcher à plusieurs, c'est plus motivant : proposez une marche dans la Gazette !"];
+// Fête du jour (Karl, 04/12/2026 : « hop hop, aujourd'hui c'est la Saint…, pensez à lui fêter ! », puis « on va marcher ? »)
+// Source : Nominis (calendrier des prénoms de l'Église catholique en France), lu une fois par jour.
+async function feteDuJour(env, auj) {
+  const k = "fete:" + auj.toISOString().slice(0, 10);
+  const c = await cLire(env, k).catch(() => null); if (c) return c;
+  try {
+    const r = await fetch(`https://nominis.cef.fr/json/nominis.php?jour=${auj.getUTCDate()}&mois=${auj.getUTCMonth() + 1}`, { signal: AbortSignal.timeout(6000) });
+    const m = (await r.json())?.response?.prenoms?.majeurs || {};
+    const noms = Object.keys(m).slice(0, 3); if (!noms.length) return null;
+    const f = { noms, fem: /f[ée]minin/.test(m[noms[0]].sexe || "") };
+    await cEcrire(env, k, f, 30); return f;
+  } catch (e) { return null; }
+}
+const feteHtml = (f, cle) => !f ? "" : `<div id="fete" class="ft" role="dialog" aria-label="La fête du jour" hidden><div class="ft-b"><button class="ft-x" type="button" aria-label="Fermer">×</button>
+<p class="ft-h">Hop hop ! 🎉</p><p class="ft-t">Aujourd'hui, c'est la <b>${f.fem ? "Sainte" : "Saint"} ${esc(f.noms[0])}</b>${f.noms.length > 1 ? `<small> (et aussi ${esc(f.noms.slice(1).join(", "))})</small>` : ""}.<br>Pensez à lui souhaiter sa fête !</p>
+<a class="ft-m" href="#marcher">🚶 Et sinon… on va marcher aujourd'hui ? ›</a><small class="ft-s">Fête du jour : Nominis</small></div></div>
+<style>.ft{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(11,26,63,.35);animation:ftf .3s}.ft[hidden]{display:none}.ft-b{position:relative;background:#fff;border-radius:22px;padding:22px 22px 16px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(11,26,63,.3);animation:ftu .45s cubic-bezier(.2,1.4,.4,1)}@media(min-width:700px){.ft{align-items:center}}
+.ft-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:28px;cursor:pointer;color:#0b1a3f}.ft-h{font:900 30px Figtree,sans-serif;color:#d7141a;margin:0 0 6px}.ft-t{font:17px/1.4 Figtree,sans-serif;color:#0b1a3f;margin:0 0 14px}.ft-t small{color:#666}
+.ft-m{display:block;text-align:center;background:#0b1a3f;color:#fff;border-radius:99px;padding:12px 16px;font:700 15px Figtree,sans-serif;text-decoration:none}.ft-s{display:block;text-align:center;color:#999;font-size:11px;margin-top:10px}
+@keyframes ftf{from{opacity:0}}@keyframes ftu{from{transform:translateY(40px);opacity:0}}</style>
+<script>(function(){var e=document.getElementById("fete"),k="fete-${cle}";try{if(localStorage.getItem(k))return}catch(x){}
+setTimeout(function(){e.hidden=false},1800);function f(){e.hidden=true;try{localStorage.setItem(k,1)}catch(x){}}
+e.querySelector(".ft-x").onclick=f;e.querySelector(".ft-m").onclick=f;e.onclick=function(v){if(v.target===e)f()}})();</script>`;
 function bonheurs(auj, m, nbWe, nbOuv, carb) {
   const A = auj.toISOString().slice(0, 10), y = auj.getUTCFullYear(), dj = auj.getUTCDay(), c = [];
   const jA = Math.floor(auj.getTime() / 864e5);
@@ -230,6 +253,7 @@ export async function pageUne(env) {
   const auj = new Date(Date.UTC(p.getFullYear(), p.getMonth(), p.getDate()));
   const dj = auj.getUTCDay();
   const carb = await cLire(env, "carb:vendome").catch(() => null);
+  const fete = await feteDuJour(env, auj);
   const [assosV, nbAssos] = await Promise.all([assosListe(env), assosCompte(env)]);
   let nbCom = 0; try { nbCom = (await env.DB.prepare("SELECT COUNT(*) n FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1)").first()).n || 0; } catch (e) {}
   const sam = new Date(auj.getTime() + ((6 - dj + 7) % 7 - (dj === 0 ? 7 : 0)) * 864e5);
@@ -237,7 +261,7 @@ export async function pageUne(env) {
   let evs = [], ouv = [], arts = [], assos = [];
   try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_debut IS NOT NULL AND date_fin >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut, titre").bind(A, dans14).all()).results; } catch (e) {}
   try { ouv = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville='vendome' AND type IN ('ouverture','reprise') ORDER BY date_annonce DESC LIMIT 30").all()).results.filter((e) => !/distance|internet|en ligne|e-commerce/i.test(e.activite || "")).slice(0, 6); } catch (e) {}
-  try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 40").all()).results.filter(positif).slice(0, 13); } catch (e) {}
+  try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 120").all()).results.filter(positif).slice(0, 40); } catch (e) {}
   try { assos = (await cLire(env, "assos:vendome")) || []; } catch (e) {}
   let coms = []; try { coms = (await env.DB.prepare("SELECT jeton, titre, categorie, lieu, photo FROM propositions WHERE ville='vendome' AND statut='publie' AND type IN ('commerce','revendiquer') AND fiche IS NULL ORDER BY traite_le DESC LIMIT 20").all()).results || []; } catch (e) {}
   const court = evs.filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 6);
@@ -279,9 +303,9 @@ export async function pageUne(env) {
   const uneImg = une ? (/carburant|plein|essence|pharmac|santé|médecin/i.test(une.titre) ? "pratique" : IMG[une.rubrique] || "actus") : "sorties";
   const uneT = une ? `<a href="${BASE}/${esc(une.slug)}">${esc(une.titre)}</a>` : phare ? `<a href="${esc(phare.url)}" target="_blank" rel="noopener">${esc(titre(phare))}</a>` : "Bienvenue dans la gazette vendômoise";
   const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
-  const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#actus";
+  const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#une";
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "Actus positives" : rub(une.rubrique)) : "L'agenda des sorties";
-  const CATS = [["actus", "Actus", "#une"], ["pratique", "Pratique", "#pratique"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"]];
+  const CATS = [["actus", "Actus", "#une"], ["agenda", "Agenda", "#agenda"], ["commerces", "Commerces", "#commercants"], ["pratique", "Pratique", "#pratique"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"]];
   const vl0 = (x) => (x || "").toLowerCase().replace(/(^|[\s-])\S/g, (y) => y.toUpperCase());
   const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom} · ${carb[k].prix.toFixed(3).replace(".", ",")} €</b><small>${esc(vl0(carb[k].adresse))}, ${esc(vl0(carb[k].ville))}</small></div>`).join("") : "";
   const prat = await pratData(env);
@@ -301,7 +325,7 @@ export async function pageUne(env) {
   const carteUne = (L, img, k, t, p, u) => `<article class="uc"><a class="uc-i o" href="${L}"><img src="/visuel/photo/gz-${img}.webp" alt=""></a><div><span class="uc-k">${esc(k)}</span><h3>${t}</h3><p>${esc(p)}</p><div class="uc-b"><a class="ub" href="${L}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${u}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>`;
   const kDe = (a) => a.rubrique === "actu" || !RUB[a.rubrique] ? "Actus positives" : rub(a.rubrique);
   const uneS = une
-    ? `<div class="sl sl-un">${arts.slice(0, 8).map((a) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`)).join("")}</div>`
+    ? `<div class="sl sl-un">${arts.map((a) => carteUne(`${BASE}/${esc(a.slug)}`, imgDe(a), kDe(a), `<a href="${BASE}/${esc(a.slug)}">${esc(a.titre)}</a>`, coupe(a.chapo || a.texte, 220), `${BASE}/${esc(a.slug)}`)).join("")}</div>`
     : carteUne(uneL, uneImg, uneK, uneT, uneP, BASE);
   return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
@@ -318,9 +342,16 @@ ${uneS}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Propose
 </section>
 <nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Sorties</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
 
-${artsH || !une ? `<section class="sec" id="actus">${banniere("actus", "Les dernières actus positives", "Les bonnes nouvelles de Vendôme et alentours", "Ça bouge près<br>de chez vous !")}${artsH ? `<div class="sl">${artsH}</div>` : `<p class="vide">Les premiers articles arrivent : notre rédaction automatique épluche l'actu de Vendôme toutes les heures.</p>`}<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p></section>` : ""}
+<section class="sec" id="agenda">${banniere("agenda", "L'agenda", "Les sorties et rendez-vous à ne pas manquer !", "")}${lignes ? `${lignes}<p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}<p class="prop"><a href="${BASE}/proposer?type=agenda">➕ Ajouter un événement à l'agenda (gratuit)</a></p><style>.ag2-ps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 2px 10px;scroll-snap-type:x proximity}.ag2-ps::-webkit-scrollbar{display:none}
+.ag2-p{flex:0 0 auto;scroll-snap-align:start;border:1.5px solid #dde1ea;background:#fff;border-radius:14px;padding:9px 14px;cursor:pointer;text-align:left;font-family:Figtree,sans-serif;color:#0b1a3f;transition:transform .2s,background .2s}.ag2-p:hover{transform:translateY(-2px)}
+.ag2-p span{display:block;font:800 15px Figtree,sans-serif;white-space:nowrap}.ag2-p em{display:block;font-style:normal;font-size:12px;color:#d7141a;font-weight:700}.ag2-p.vide em{color:#999}
+.ag2-p.on{background:#0b1a3f;border-color:#0b1a3f;color:#fff}.ag2-p.on em{color:#ffb3b5}
+.ag2-l h3{font:900 22px 'Playfair Display',serif;margin:10px 0 6px;color:#0b1a3f}.ag2-d{margin-top:16px}.ag2-d summary{cursor:pointer;font:800 15px Figtree,sans-serif;color:#0b1a3f;padding:10px 14px;border:1.5px solid #dde1ea;border-radius:99px;display:inline-block}.ag2-d[open] summary{margin-bottom:6px}.ag2-l h4{font:800 14px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#666;margin:22px 0 4px}
+.ag2-e{display:grid;grid-template-columns:120px 1fr 20px;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid #e6e8ee;text-decoration:none;color:#0b1a3f;border-radius:10px;transition:background .2s}.ag2-e:hover{background:#f6f7fa}
+.ag2-c{grid-row:span 2;font:700 13px Figtree,sans-serif;color:#666}.ag2-e b{font:800 18px/1.2 'Roboto Condensed',sans-serif}.ag2-e small{grid-column:2;color:#666;font-size:13px}.ag2-e i{grid-row:1/span 2;grid-column:3;font-style:normal;font-weight:800;color:#d7141a}.ag2-e:hover b{color:#d7141a}
+@media(max-width:700px){.ag2-e{grid-template-columns:1fr 18px}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
+<script>document.addEventListener("click",function(e){var b=e.target.closest(".ag2-p");if(!b)return;var r=b.closest(".ag2");r.querySelectorAll(".ag2-p").forEach(function(x){x.classList.toggle("on",x===b)});r.querySelectorAll(".ag2-l").forEach(function(l){l.hidden=l.dataset.j!==b.dataset.j})});</script></section>
 
-<section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pratH}</section>
 <section class="sec" id="commercants">${banniere("commerces2", "Les commerçants", "Chez qui il fait bon se rendre !", "")}
 ${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}</div>` : ""}
 <div class="cmf"><input type="search" id="cmq" placeholder="🔎 Un commerce, une rue…" aria-label="Rechercher un commerce"><div class="cmp" id="cmp"><button class="on" data-f="">Tous (${comR.length})</button>${secs.map(([f, [e, n]]) => `<button data-f="${esc(f)}">${e} ${esc(f)} <em>${n}</em></button>`).join("")}</div></div>
@@ -331,15 +362,7 @@ ${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href=
 <h3 class="ki sl-h">Ça ouvre à Vendôme</h3><ul class="ls sl">${ouvH}</ul><p class="src">D'après les annonces légales officielles (BODACC).</p><p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p>
 <a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=1" alt="La Fédération du Commerce Vendômois vous informe : animations, braderies et actualités des commerçants" loading="lazy"></a></section>
 
-<section class="sec" id="agenda">${banniere("agenda", "L'agenda", "Les sorties et rendez-vous à ne pas manquer !", "")}${lignes ? `${lignes}<p class="src">D'après l'agenda de l'office de tourisme. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour la gazette vendômoise :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}<p class="prop"><a href="${BASE}/proposer?type=agenda">➕ Ajouter un événement à l'agenda (gratuit)</a></p><style>.ag2-ps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 2px 10px;scroll-snap-type:x proximity}.ag2-ps::-webkit-scrollbar{display:none}
-.ag2-p{flex:0 0 auto;scroll-snap-align:start;border:1.5px solid #dde1ea;background:#fff;border-radius:14px;padding:9px 14px;cursor:pointer;text-align:left;font-family:Figtree,sans-serif;color:#0b1a3f;transition:transform .2s,background .2s}.ag2-p:hover{transform:translateY(-2px)}
-.ag2-p span{display:block;font:800 15px Figtree,sans-serif;white-space:nowrap}.ag2-p em{display:block;font-style:normal;font-size:12px;color:#d7141a;font-weight:700}.ag2-p.vide em{color:#999}
-.ag2-p.on{background:#0b1a3f;border-color:#0b1a3f;color:#fff}.ag2-p.on em{color:#ffb3b5}
-.ag2-l h3{font:900 22px 'Playfair Display',serif;margin:10px 0 6px;color:#0b1a3f}.ag2-d{margin-top:16px}.ag2-d summary{cursor:pointer;font:800 15px Figtree,sans-serif;color:#0b1a3f;padding:10px 14px;border:1.5px solid #dde1ea;border-radius:99px;display:inline-block}.ag2-d[open] summary{margin-bottom:6px}.ag2-l h4{font:800 14px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#666;margin:22px 0 4px}
-.ag2-e{display:grid;grid-template-columns:120px 1fr 20px;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid #e6e8ee;text-decoration:none;color:#0b1a3f;border-radius:10px;transition:background .2s}.ag2-e:hover{background:#f6f7fa}
-.ag2-c{grid-row:span 2;font:700 13px Figtree,sans-serif;color:#666}.ag2-e b{font:800 18px/1.2 'Roboto Condensed',sans-serif}.ag2-e small{grid-column:2;color:#666;font-size:13px}.ag2-e i{grid-row:1/span 2;grid-column:3;font-style:normal;font-weight:800;color:#d7141a}.ag2-e:hover b{color:#d7141a}
-@media(max-width:700px){.ag2-e{grid-template-columns:1fr 18px}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
-<script>document.addEventListener("click",function(e){var b=e.target.closest(".ag2-p");if(!b)return;var r=b.closest(".ag2");r.querySelectorAll(".ag2-p").forEach(function(x){x.classList.toggle("on",x===b)});r.querySelectorAll(".ag2-l").forEach(function(l){l.hidden=l.dataset.j!==b.dataset.j})});</script></section>
+<section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pratH}</section>
 ${coinHtml(coinD, await cineData(env))}<style>${COIN_CSS}</style>${marcheHtml(await marchesProchaines(env), coinD.marche)}<style>${MARCHE_CSS}</style>
 <section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}${assosV.length ? `<div class="cmf"><input type="search" id="asq" placeholder="🔎 Foot, théâtre, chorale, un nom…" aria-label="Rechercher une association"><div class="cmp" id="asp"><button class="on" data-f="">Toutes (${assosV.length})</button>${famillesAssos(assosV).map(([f, [e, n]]) => `<button data-f="${esc(f)}">${e} ${esc(f)} <em>${n}</em></button>`).join("")}</div></div><div class="sl sl-as" id="asg">${assosV.map(carteAsso).join("")}</div><p class="vide" id="asv" style="display:none">Aucune association trouvée. Il manque la vôtre ? <a href="${BASE}/proposer?type=actu">Parlez-nous d'elle</a>.</p><style>${ASSO_CSS}.cmf+.slw .slb{top:110px;z-index:3}.cmf+.slw .slb.p{left:-14px;right:auto}.cmf+.slw .slb.n{right:-14px}</style><script>(function(){var q=document.getElementById("asq"),f="",g=document.getElementById("asg"),cs=[].slice.call(g.children),v=document.getElementById("asv");function m(){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);c.style.display=ok?"":"none";if(ok)n++});v.style.display=n?"none":"block";g.scrollLeft=0}q.oninput=m;document.getElementById("asp").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>` : ""}<h3 class="ki sl-h">Nouvelles associations</h3><ul class="ls sl">${assosH}</ul><p class="src">D'après le Journal officiel des associations.</p>
 <div class="bx" style="margin-top:14px"><h3>🤝 Votre asso dans la gazette</h3><p>Un événement, une recherche de bénévoles, une belle réussite ? Envoyez-nous votre affiche, on en parle gratuitement.</p><a class="bt l" href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, je suis d'une association de Vendôme :")}">Envoyer par WhatsApp</a></div></section>
@@ -380,7 +403,7 @@ els.forEach(function(e){if(e.getBoundingClientRect().top<innerHeight*.9)return;e
 var b=document.getElementById("lecture"),h=document.getElementById("haut");
 addEventListener("scroll",function(){var m=d.scrollHeight-innerHeight;b.style.width=(m>0?scrollY/m*100:0)+"%";h.classList.toggle("on",scrollY>900)},{passive:true});
 h.onclick=function(){scrollTo({top:0,behavior:"smooth"})};})();</script>
-` + PIED(date) + `</body></html>`;
+` + feteHtml(fete, auj.toISOString().slice(0, 10)) + PIED(date) + `</body></html>`;
 }
 
 export async function articleUne(env, slug) {
