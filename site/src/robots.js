@@ -31,6 +31,12 @@ export function lireFil(xml) {
     const date = nettoie(g("pubDate") || g("published") || g("updated") || g("dc:date"));
     items.push({ titre: nettoie(g("title")), lien, date: date ? new Date(date) : null, texte: nettoie(g("content:encoded") || g("description") || g("summary") || g("content")).slice(0, 3000) });
   }
+  // Plan d'articles « Google Actualités » (Sweet FM, Évasion FM… : leur fil RSS est vide)
+  if (!blocs.length) for (const b of xml.match(/<url>[\s\S]*?<\/url>/g) || []) {
+    const t = (b.match(/<news:title>([\s\S]*?)<\/news:title>/) || [])[1]; if (!t) continue;
+    const d = (b.match(/<news:publication_date>([^<]+)/) || [])[1];
+    items.push({ titre: nettoie(t.replace(/<!\[CDATA\[|\]\]>/g, "")), lien: nettoie((b.match(/<loc>([^<]+)/) || [])[1] || ""), date: d ? new Date(d) : null, texte: "" });
+  }
   return items.filter((i) => i.titre && i.lien);
 }
 
@@ -86,6 +92,12 @@ export async function robotVeille(env, v, f = fetch, forceTranche = null) {
         let media = s.nom === "Google Actualités" ? (it.titre.match(/ - ([^-]+)$/) || [])[1] || s.nom : s.nom;
         if (estBing) { try { media = NOMS_MEDIAS[new URL(it.lien).hostname.replace(/^www\./, "")] || new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {} }
         it.titre = s.nom === "Google Actualités" ? it.titre.replace(/ - [^-]+$/, "") : it.titre;
+        // Plan d'articles sans résumé : on lit seulement la description publique de la page (nouveaux liens, 12 max par passage)
+        if (!it.texte && /sitemap/.test(s.url) && (s._lus = (s._lus || 0) + 1) <= 12) {
+          const deja = await env.DB.prepare("SELECT 1 FROM veille WHERE ville = ? AND lien = ?").bind(v.slug, it.lien).first();
+          if (deja) continue;
+          try { const h = await (await f(it.lien, { headers: UA })).text(); it.texte = nettoie((h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || ""); } catch (e) {}
+        }
         const sansAccent = (it.titre + " " + it.texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         let hote = ""; try { hote = new URL(it.lien).hostname.replace(/^www\./, ""); } catch (e) {}
         // Pas d'annonces (immobilier, emploi) ni de presse people
@@ -134,17 +146,20 @@ async function cacheEcrire(env, cle, v, heures) {
   await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?,?,?)").bind(cle, JSON.stringify(v), Date.now() + heures * 3600e3).run();
 }
 
-// Carburants : la station la moins chère dans un rayon de 15 km (prix officiels, mis à jour en continu)
+// Carburants : les 3 stations les moins chères à 25 km, prix frais (prix officiels, mis à jour en continu)
 export async function robotCarburant(env, v, f = fetch) {
   if (!v.lat) return null;
-  const ou = encodeURIComponent(`within_distance(geom, geom'POINT(${v.lon} ${v.lat})', 15km)`);
-  const r = await f(`https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?where=${ou}&limit=60`);
+  const ou = encodeURIComponent(`within_distance(geom, geom'POINT(${v.lon} ${v.lat})', 25km)`);
+  const r = await f(`https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?where=${ou}&limit=100`);
   if (!r.ok) return null;
   const st = (await r.json()).results || [];
   const out = {};
   for (const [k, nom] of [["gazole", "Gazole"], ["e10", "SP95-E10"], ["sp98", "SP98"]]) {
-    const ok = st.filter((s) => s[k + "_prix"]).sort((a, b) => a[k + "_prix"] - b[k + "_prix"]);
-    if (ok.length) out[k] = { nom, prix: ok[0][k + "_prix"], adresse: ok[0].adresse, ville: ok[0].ville, maj: ok[0][k + "_maj"], n: ok.length };
+    // Seulement les prix mis à jour ces 4 derniers jours (un vieux prix n'est plus vrai), les 3 moins chers à 25 km
+    const frais = (x) => x[k + "_maj"] && Date.now() - new Date(x[k + "_maj"]).getTime() < 4 * 864e5;
+    const ok = st.filter((s) => s[k + "_prix"] && frais(s)).sort((a, b) => a[k + "_prix"] - b[k + "_prix"]);
+    const top = ok.slice(0, 3).map((x) => ({ prix: x[k + "_prix"], adresse: x.adresse, ville: x.ville, maj: x[k + "_maj"] }));
+    if (ok.length) out[k] = { nom, ...top[0], top, n: ok.length };
   }
   await cacheEcrire(env, "carb:" + v.slug, out, 30);
   return out;
@@ -234,7 +249,7 @@ export async function blocPratique(env, v) {
   const maj = (t) => { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
   const court = (t, n) => { t = String(t || ""); return t.length > n ? t.slice(0, n - 1).replace(/\s\S*$/, "") + "…" : t; };
   const cartes = [];
-  if (carb && Object.keys(carb).length) cartes.push(`<div class="prat"><h3>⛽ Le plein le moins cher</h3>${Object.values(carb).map((c) => `<p><b>${esc(c.nom)} : ${euro(c.prix)}</b><br><span>${esc(c.adresse)}, ${esc(c.ville)}</span></p>`).join("")}<small>Prix officiels, ${Object.values(carb)[0].n} stations à 15 km</small></div>`);
+  if (carb && Object.keys(carb).length) cartes.push(`<div class="prat"><h3>⛽ Le plein le moins cher</h3>${Object.values(carb).map((c) => `<p><b>${esc(c.nom)} : ${euro(c.prix)}</b><br><span>${esc(c.adresse)}, ${esc(c.ville)}</span></p>`).join("")}<small>Prix officiels, ${Object.values(carb)[0].n} stations à 25 km</small></div>`);
   if (rappels && rappels.length) cartes.push(`<div class="prat"><h3>⚠️ Rappels de produits</h3>${rappels.slice(0, 3).map((r) => `<p><a href="${esc(r.lien)}" target="_blank" rel="noopener"><b>${esc(maj(r.produit))}</b></a><br><span>${esc(maj(r.marque || ""))} · ${esc(court(r.motif, 90))}</span></p>`).join("")}<small>Source : RappelConso (officiel)</small></div>`);
   if (immo) cartes.push(`<div class="prat"><h3>🏠 Combien ça vaut à ${esc(v.nom)} ?</h3>${immo.maison ? `<p><b>Maison : ${mille(immo.maison)} €/m²</b><br><span>prix médian, ${immo.nbMaison} ventes</span></p>` : ""}${immo.appart ? `<p><b>Appartement : ${mille(immo.appart)} €/m²</b><br><span>prix médian, ${immo.nbAppart} ventes</span></p>` : ""}<small>Ventes réelles ${immo.annee} (DVF, État)</small></div>`);
   const dateC = (d) => { try { return new Date(d + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (e) { return d; } };
@@ -719,7 +734,7 @@ export async function robotDonnees(env, v, moderer) {
   // 3) Le plein le moins cher
   const carb = await cacheLire(env, "carb:" + v.slug);
   if (carb && Object.keys(carb).length) sujets.push({ cle: "carburant", rubrique: "bonsplans", motcles: ["station-service", "pompe à essence"], source: "Prix des carburants (data.economie.gouv.fr)", url: "https://www.prix-carburants.gouv.fr/",
-    faits: `Prix des carburants les moins chers dans un rayon de 15 km autour de ${nomV}, relevés officiels de cette semaine :\n` + Object.values(carb).map((c) => `- ${c.nom} : ${Number(c.prix).toFixed(3)} € le litre, ${c.adresse}, ${c.ville} (sur ${c.n} stations comparées)`).join("\n") + `\nAngle : le bon plan de la semaine pour faire le plein sans pleurer à la pompe.` });
+    faits: `Prix des carburants les moins chers dans un rayon de 25 km autour de ${nomV}, relevés officiels de cette semaine :\n` + Object.values(carb).map((c) => `- ${c.nom} : ${Number(c.prix).toFixed(3)} € le litre, ${c.adresse}, ${c.ville} (sur ${c.n} stations comparées)`).join("\n") + `\nAngle : le bon plan de la semaine pour faire le plein sans pleurer à la pompe.` });
   // 5) Rappels de produits de la semaine
   const rappels = await cacheLire(env, "rappels");
   if (rappels && rappels.length) sujets.push({ cle: "rappels", rubrique: "pratique", motcles: ["supermarché", "courses"], source: "RappelConso (site officiel des rappels de produits)", url: "https://rappel.conso.gouv.fr/",

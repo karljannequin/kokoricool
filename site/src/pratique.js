@@ -10,7 +10,7 @@ const JOURS = { Mo: "lun.", Tu: "mar.", We: "mer.", Th: "jeu.", Fr: "ven.", Sa: 
 const heures = (h) => String(h || "").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (m) => JOURS[m]).replace(/;\s*/g, " · ").replace(/,/g, ", ").replace(/:00\b/g, "h").replace(/(\d{2}):(\d{2})/g, "$1h$2").slice(0, 120);
 
 export async function pratData(env) {
-  const c = await cLire(env, "prat5:vendome");
+  const c = await cLire(env, "prat8:vendome");
   if (c) return c;
   const v = "47.765,1.02,47.82,1.11", l = "47.66,0.86,47.93,1.27";
   const q = `[out:json][timeout:25];(nwr["amenity"="parking"](${v});nwr["amenity"="toilets"](${v});nwr["amenity"="recycling"]["recycling_type"="centre"](${l});nwr["amenity"="marketplace"](${l});nwr["emergency"="defibrillator"](${v});nwr["amenity"="charging_station"](${v});nwr["amenity"="pharmacy"](${v});nwr["amenity"="bank"](${v});nwr["amenity"="library"](${l}););out center tags;`;
@@ -64,10 +64,33 @@ export async function pratData(env) {
         if (!o.nom) continue; if (t.opening_hours) o.d.push(heures(t.opening_hours)); d.pharma.push(o);
       }
     }
+    // Adresses (Karl, 04/12/2026 : « on s'en fout de la distance, on met les adresses ») : une seule demande groupée à la Base Adresse Nationale
+    const majC = (t) => t.replace(/(^|[\s'-])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()).replace(/-(Sur|Sous|Le|La|Les|En|De|Du|Des|Aux|Lès|Et)(?=-)/g, (m) => m.toLowerCase());
+    const tous = Object.values(d).flat();
+    try {
+      const fd = new FormData();
+      fd.append("data", new Blob(["i,lat,lon\n" + tous.map((o, i) => `${i},${o.la},${o.lo}`).join("\n")], { type: "text/csv" }), "a.csv");
+      fd.append("lat", "lat"); fd.append("lon", "lon");
+      const r = await fetch("https://data.geopf.fr/geocodage/reverse/csv", { method: "POST", body: fd, signal: AbortSignal.timeout(20000) });
+      const lignes = (await r.text()).trim().split(/\r?\n/), cols = lignes.shift().split(",");
+      const lit = (l) => { const o = []; let c = "", q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === "," && !q) { o.push(c); c = ""; } else c += ch; } o.push(c); return o; };
+      for (const l of lignes) {
+        const x = lit(l), g = (k) => x[cols.indexOf(k)] || "", o = tous[+g("i")]; if (!o) continue;
+        o.commune = g("result_city");
+        const voie = g("result_street") || g("result_name");
+        if (!o.rue || !/\d|rue|av|place|bd|chemin|route|all/i.test(o.rue)) o.rue = voie;
+        if (o.commune && !o.rue.includes(o.commune)) o.rue = [o.rue, o.commune].filter(Boolean).join(", ");
+      }
+    } catch (e) {}
+    // Déchetteries et marchés sans nom : on dit dans quelle commune ils sont (Karl, 04/12/2026 : « il faut les citer »)
+    for (const o of [...d.dechet, ...d.marche]) {
+      if (/^(Déchetterie|Marché)$/.test(o.nom) && o.commune) o.nom = `${o.nom} de ${o.commune}`;
+      o.nom = o.nom.replace(/(\s(?:de|d’|d')\s?)(.+)$/i, (m, a, b) => a + majC(b));
+    }
     for (const k in d) d[k] = d[k].filter((o, i, L) => !L.slice(0, i).some((x) => x.nom === o.nom && Math.abs(x.m - o.m) < 200 && !/^(Toilettes publiques|Défibrillateur|Borne de recharge|Parking|Marché)$/.test(o.nom)));
     for (const k in d) d[k].sort((a, b) => k === "parking" ? (!!b.nom.length - !!a.nom.length) || a.m - b.m : a.m - b.m);
-    await cEcrire(env, "prat5:vendome", d, 24 * 7);
-  } catch (e) { await cEcrire(env, "prat5:vendome", d, 1); }
+    await cEcrire(env, "prat8:vendome", d, 24 * 7);
+  } catch (e) { await cEcrire(env, "prat8:vendome", d, 1); }
   return d;
 }
 
@@ -76,7 +99,7 @@ const CATS = [
   ["marche", "🧺", "Les marchés", "marchés"], ["dechet", "♻️", "Déchetteries", "déchetteries"], ["defib", "❤️", "Défibrillateurs", "défibrillateurs"], ["borne", "🔌", "Recharger sa voiture", "bornes"], ["biblio", "📚", "Médiathèques", "médiathèques"],
 ];
 const telFr = (t) => { const n = t.replace(/[^+\d]/g, "").replace(/^\+33/, "0"); return n.length === 10 ? n.replace(/(\d\d)(?=\d)/g, "$1 ") : t; };
-const ligne = (o) => `<a class="pq-l" href="${esc(o.lien)}" target="_blank" rel="noopener"><b>${esc(o.nom)}</b><small>${esc([o.rue, aD(o.m), ...o.d].filter(Boolean).join(" · "))}</small><i>›</i></a>${o.tel ? `<a class="pq-t" href="tel:${esc(o.tel.replace(/[^+\d]/g, ""))}">📞 ${esc(telFr(o.tel))}</a>` : ""}`;
+const ligne = (o) => `<a class="pq-l" href="${esc(o.lien)}" target="_blank" rel="noopener"><b>${esc(o.nom)}</b><small>${esc([o.rue, ...o.d].filter(Boolean).join(" · "))}</small><i>›</i></a>${o.tel ? `<a class="pq-t" href="tel:${esc(o.tel.replace(/[^+\d]/g, ""))}">📞 ${esc(telFr(o.tel))}</a>` : ""}`;
 
 export function pratHtml(d, carb) {
   const cartes = CATS.filter(([k]) => d[k]?.length).map(([k, e, t, n]) => {
@@ -84,7 +107,7 @@ export function pratHtml(d, carb) {
     return `<div class="pq-c"><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3>${L.slice(0, 4).map(ligne).join("")}${L.length > 4 ? `<details><summary>Voir les ${L.length - 4} autres</summary>${L.slice(4, 40).map(ligne).join("")}</details>` : ""}</div>`;
   }).join("");
   return `<div class="pq-u"><a href="tel:15"><b>15</b>Samu</a><a href="tel:112"><b>112</b>Urgences</a><a href="tel:18"><b>18</b>Pompiers</a><a href="tel:17"><b>17</b>Police</a><a href="tel:3237"><b>32 37</b>Pharmacie de garde</a><a href="tel:116117"><b>116 117</b>Médecin de garde</a></div>
-<div class="pq">${cartes}${carb ? `<div class="pq-c"><h3><span>⛽</span>Le plein le moins cher<em>15 km</em></h3>${carb}</div>` : ""}</div>
+<div class="pq">${cartes}${carb ? `<div class="pq-c"><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3>${carb}</div>` : ""}</div>
 <p class="coin-src">Lieux : © les contributeurs OpenStreetMap. Une info manque ou a changé ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p>`;
 }
 
