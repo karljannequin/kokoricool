@@ -6,7 +6,7 @@
 import { robotMairies } from "./mairies.js";
 import { esc } from "./media.js";
 import { LOGO } from "./agence.js";
-import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille, robotPatrimoineZone, robotHistoire } from "./robots.js";
+import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille, robotPatrimoineZone, robotHistoire, robotDecouverte } from "./robots.js";
 import { moderer } from "./communaute.js";
 import { coinData, cineData } from "./coin.js";
 import { robotCommerces, robotOuvertures } from "./commerces.js";
@@ -109,6 +109,7 @@ export async function robotsKV(env) {
   try { const { robotPositif } = await import("./positif.js"); r.positif = await robotPositif(env, v); } catch (e) { r.positif = String(e).slice(0, 80); }
   try { const { robotNational } = await import("./national.js"); r.national = await robotNational(env, v); } catch (e) { r.national = String(e).slice(0, 80); }
   try { const { robotArticlesSorties } = await import("./sorties.js"); r.sorties = await robotArticlesSorties(env, v); } catch (e) { r.sorties = String(e).slice(0, 80); }
+  try { r.decouverte = await robotDecouverte(env, v); } catch (e) { r.decouverte = String(e).slice(0, 80); }
   try { r.histoire = await robotHistoire(env, v); } catch (e) { r.histoire = String(e).slice(0, 80); }
   try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
   try { r.mairies = (await robotMairies(env)).phase; } catch (e) {}

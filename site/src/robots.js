@@ -979,3 +979,50 @@ export async function robotAgenda(env, v, parPassage = 5) {
   }
   return { nouveaux, fiches, articles };
 }
+
+// ===== « Et si aujourd'hui on allait découvrir… » (Karl, 05/12/2026) : un lieu du coin par jour, avec sa vraie photo =====
+// Photo = image principale de la page Wikipédia du lieu, seulement si elle est sur Wikimedia Commons (licence libre), auteur et licence cités.
+async function photoWiki(url, f = fetch) {
+  try {
+    const titre = decodeURIComponent(url.split("/wiki/")[1] || ""); if (!titre) return null;
+    const r = await f(`https://fr.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail|name&pithumbsize=1200&redirects=1&format=json&titles=${encodeURIComponent(titre)}`, { headers: UA_WM });
+    const p = Object.values((await r.json()).query.pages)[0];
+    if (!p || !p.pageimage || !p.thumbnail) return null;
+    const c = await f(`https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=extmetadata&format=json&titles=${encodeURIComponent("File:" + p.pageimage)}`, { headers: UA_WM });
+    const q = Object.values((await c.json()).query.pages)[0];
+    const m = q && q.imageinfo && q.imageinfo[0].extmetadata; if (!m) return null; // pas sur Commons = pas libre
+    const lic = (m.LicenseShortName?.value || "").trim(); if (!/CC|domaine public|public domain|PD|GFDL/i.test(lic)) return null;
+    const auteur = String(m.Artist?.value || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Wikimedia Commons";
+    if (p.thumbnail.width < 600) return null;
+    return { src: p.thumbnail.source.split("?")[0], credit: `Photo : ${auteur} · ${lic} · Wikimedia Commons` };
+  } catch (e) { return null; }
+}
+
+const FEM = /^(chapelle|église|eglise|abbaye|maison|croix|tour|motte|grange|ferme|fontaine|porte|halle|commanderie|forêt|foret|vallée|grotte|cave|mairie|statue|stèle|stele|borne|gare|place|rue)\b/i;
+export function avecArticle(nom) {
+  const n = String(nom).trim(); if (!/^[a-zàâéèêëîïôöûüç]/.test(n)) return n; // nom propre : tel quel
+  if (/^[aeiouyhàâéèêîïôû]/i.test(n)) return "l'" + n;
+  return (FEM.test(n) ? "la " : "le ") + n;
+}
+export async function robotDecouverte(env, v, f = fetch, force = false) {
+  for (const c of ["photo TEXT", "photo_credit TEXT"]) try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN " + c).run(); } catch (e) {}
+  const jour = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })).toLocaleDateString("fr-CA");
+  if (!force && await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND origine = 'robot:decouverte' AND date(publie_le) = ?").bind(v.slug, jour).first()) return 0;
+  const cands = (await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL AND wiki IS NOT NULL AND merimee NOT LIKE 'village:%' ORDER BY RANDOM() LIMIT 10").bind(v.slug).all()).results;
+  let m = null, ph = null;
+  for (const x of cands) { ph = await photoWiki(x.wiki, f); if (ph) { m = x; break; } }
+  if (!m) return 0;
+  const lieu = m.commune || v.nom;
+  const intro = await introWiki(m.wiki, f);
+  const titre = `Et si aujourd'hui on allait découvrir ${avecArticle(m.nom)}${lieu && !m.nom.includes(lieu) ? ` (à ${lieu})` : ""} ?`;
+  const brut = `Rubrique : La découverte du jour. Invite les habitants de ${v.nom} et alentours à aller découvrir ce lieu aujourd'hui, comme une petite balade. Écris 250 à 400 mots, avec intertitres : ce qu'on va y voir, son histoire en quelques mots, pourquoi ça vaut le détour. Ton chaleureux, enthousiaste et bienveillant, aucune question provocatrice. N'invente AUCUN horaire, tarif, accès ni chiffre : uniquement les faits ci-dessous. Si c'est une propriété privée ou un monument qui ne se visite pas forcément, dis qu'on l'admire de l'extérieur, depuis l'espace public. Termine par « ## En pratique » : la commune (${lieu}) et « Renseignez-vous auprès de la mairie ou de l'office de tourisme avant de partir ».
+Lieu : « ${m.nom} » (${m.statut || "lieu à découvrir"}) à ${lieu}${lieu !== v.nom ? `, près de ${v.nom}` : ""}.
+Éléments d'encyclopédie (à réécrire avec tes mots, ne jamais recopier) : ${intro || "aucun"}`;
+  const ia = await rediger(env, brut);
+  if (!ia || !ia.texte) return 0;
+  let slug = slugify(titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, photo, photo_credit, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
+    .bind(v.slug, slug, "savoir", titre.slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte).replace(/\\n/g, "\n").slice(0, 6000), "Wikipédia (réécrit par la Gazette)", m.wiki, "🧭", "publie", "robot:decouverte", ph.src, ph.credit).run();
+  await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(jour, v.slug, m.merimee).run();
+  return 1;
+}

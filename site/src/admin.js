@@ -503,7 +503,7 @@ if(D.lever){soleil(mx+30,1046,false);fit("Lever du soleil : "+z(D.lever),"italic
 else{x.font="italic 800 31px "+PF;x.fillText(D.nj+(D.nj===1?"er":"ᵉ")+" jour de l’année",mx+10,1080)}
 ligne(1150,L,Rr);
 /* Fin */
-x.textAlign="center";x.fillStyle=N;fit("Il fait bon vivre dans le Vendômois","900 #px "+PF,PW-90,58);x.fillText("Il fait bon vivre dans le Vendômois",cx,1218);
+x.textAlign="center";x.fillStyle=N;if(D.mot){x.font="italic 700 30px "+PF;const mots=D.mot.split(" "),ls=[""];for(const w of mots){const t=(ls[ls.length-1]+" "+w).trim();if(x.measureText(t).width>PW-110&&ls[ls.length-1])ls.push(w);else ls[ls.length-1]=t}const L2=ls.slice(0,2);if(ls.length>2)L2[1]+="…";L2.forEach((t,i)=>x.fillText(t,cx,L2.length===1?1206:1186+i*36))}else{fit("Il fait bon vivre dans le Vendômois","900 #px "+PF,PW-90,58);x.fillText("Il fait bon vivre dans le Vendômois",cx,1218)}
 x.fillStyle=R;x.font="italic 800 48px "+PF;const bj="Belle journée à tous !",wb=x.measureText(bj).width;x.fillText(bj,cx,1276);rouge(L+40,1262,cx-wb/2-30-L-40);rouge(cx+wb/2+30,1262,Rr-40-(cx+wb/2+30));
 x.fillStyle=N;x.font="800 26px Figtree";const u="kokoricool.fr/vendome",wu=x.measureText(u).width;x.fillText(u,cx,1316);ligne(1306,L+40,cx-wu/2-20);ligne(1306,cx+wu/2+20,Rr-40);x.restore()}
 document.fonts.load("italic 800 64px 'Playfair Display'").then(()=>document.fonts.load("italic 400 30px 'Playfair Display'")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("900 50px Figtree")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("800 58px 'Roboto Condensed'")).then(()=>document.fonts.load("600 34px Figtree")).finally(()=>{
