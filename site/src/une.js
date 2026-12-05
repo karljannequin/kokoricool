@@ -93,7 +93,7 @@ import { elusH } from "./elus.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
 import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS } from "./commerces.js";
 import { pratData, pratHtml, PRAT_CSS, marchesOT } from "./pratique.js";
-import { photosCommunes, photoPour } from "./photos.js";
+import { photosCommunes, photoPour, wm } from "./photos.js";
 import { marchesProchaines, marcheHtml, MARCHE_CSS } from "./marche.js";
 import { assosListe, assosCompte, carteAsso, famillesAssos, ASSO_CSS } from "./assos.js";
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -812,12 +812,14 @@ export async function postsFacebook(env) {
       `🍽️ Il est l'heure de se mettre à table !\n\nEt si ce soir, on profitait d'un restau vendômois ? Sur place, à emporter ou en livraison, il y en a pour toutes les envies à Vendôme et alentours.\n\nDécouvrez la liste dans La Gazette vendômoise, et bon appétit ! 😋`, U + "#commercants");
     ajoute("soiree", "De temps en temps vers 18 h", "🌙", "Ce soir à Vendôme", "Ce soir, on profite de notre belle ville !", ["Un bon restau", "Un verre entre amis", "Une séance au cinéma", "Une balade au bord du Loir"],
       `🌙 Ce soir, on profite de notre belle ville !\n\nUn bon restau, un verre entre amis, une séance au ciné… Vendôme et ses alentours ont tout ce qu'il faut pour passer une belle soirée.\n\nToutes les adresses et le programme du ciné sont dans La Gazette vendômoise. Belle soirée à tous ! ✨`, U + "#commercants"); }
-  const actF = (await q("SELECT id, slug, rubrique, titre, chapo, texte, source_nom FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique NOT IN ('savoir','maires') AND publie_le >= ? ORDER BY publie_le DESC LIMIT 40", iso(new Date(auj.getTime() - 864e5)))).filter(positif).filter((a) => !RETIRES.has(a.slug)).filter((a) => a.rubrique === "positif" || a.rubrique === "national" || aZone(v)(a)).filter(unique()).slice(0, 20);
+  const actF = (await q("SELECT id, slug, rubrique, titre, chapo, texte, source_nom, photo, photo_credit FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique NOT IN ('savoir','maires') AND publie_le >= ? ORDER BY publie_le DESC LIMIT 40", iso(new Date(auj.getTime() - 864e5)))).filter(positif).filter((a) => !RETIRES.has(a.slug)).filter((a) => a.rubrique === "positif" || a.rubrique === "national" || aZone(v)(a)).filter(unique()).slice(0, 20);
   for (const a of actF) ajoute("a-" + a.id, "Au fil de la journée", a.rubrique === "national" ? "🇫🇷" : "📰", a.rubrique === "national" ? "Ce qui change pour vous" : "L'actu", a.titre, [coupe(sansQuestion(a.chapo || a.texte), 320)],
     `📰 ${net(a.titre)}\n\n${coupe(sansQuestion(a.chapo || a.texte), 360)}${a.source_nom ? `\n\n(Info d'origine : ${net(a.source_nom)})` : ""}\n\nL'article complet, gratuit, dans La Gazette vendômoise.`, `${U}/${a.slug}`);
-  const hisF = await q("SELECT id, slug, titre, chapo, texte FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='savoir' ORDER BY publie_le DESC LIMIT 12");
+  const hisF = await q("SELECT id, slug, titre, chapo, texte, photo, photo_credit FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='savoir' ORDER BY publie_le DESC LIMIT 12");
   for (const a of hisF) ajoute("h-" + a.id, "2 fois par jour", "🏰", "Le patrimoine local", a.titre, [coupe(a.chapo || a.texte, 320)],
     `🏰 Le patrimoine local\n\n${net(a.titre)}\n\n${coupe(a.chapo || a.texte, 360)}\n\nLa suite (gratuite) dans La Gazette vendômoise.`, `${U}/${a.slug}`);
+  // Vraie photo du sujet (patrimoine, rue du Change, faubourg…) posée dans le visuel Gazette (Karl, 05/12/2026)
+  for (const a of [...actF, ...hisF]) if (a.photo) { const x = P.find((q) => q.cle === (hisF.includes(a) ? "h-" : "a-") + a.id); if (x) { x.photo = wm(a.photo); x.credit = String(a.photo_credit || "").slice(0, 90); } }
   // Les posts positifs en couleur, chacun avec son gros symbole (Karl, 05/12/2026)
   const sty = (cle, st) => { const x = P.find((q) => q.cle === cle); if (x) x.style = st; };
   sty("assos", "coeur"); sty("pratique", "info"); sty("dechet", "info"); sty("marchejour", "info"); sty("sorties", "agenda"); sty("weekend", "agenda"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); sty("atable", "ici"); sty("dimanche", "agenda"); sty("soiree", "agenda"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }

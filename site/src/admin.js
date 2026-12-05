@@ -441,11 +441,13 @@ ligne(Y0+246,L,Rr);ligne(Y0+252,L,Rr);
 /* Rubrique */
 let y=Y0+318;x.textAlign="center";x.fillStyle=R;const kk=sE(p.kicker).toUpperCase();fit(kk,"800 #px "+PF,PW-260,34);const wkk=x.measureText(kk).width;x.fillText(kk,cx,y);rouge(L,y-11,cx-wkk/2-26-L);rouge(cx+wkk/2+26,y-11,Rr-(cx+wkk/2+26));
 /* Titre */
-const ti=sE(p.titre),mxL=ti.length>80?8:3;let fs=78,tl;do{x.font="900 "+fs+"px "+PF;tl=wr(ti,PW-110);fs-=2}while((tl.length>mxL||tl.length*fs*1.12>520)&&fs>36);fs+=2;if(tl.length>mxL){tl=tl.slice(0,mxL);tl[mxL-1]+="…"}
+const ti=sE(p.titre),mxL=p.photo?3:ti.length>80?8:3;let fs=78,tl;do{x.font="900 "+fs+"px "+PF;tl=wr(ti,PW-110);fs-=2}while((tl.length>mxL||tl.length*fs*1.12>(p.photo?300:520))&&fs>36);fs+=2;if(tl.length>mxL){tl=tl.slice(0,mxL);tl[mxL-1]+="…"}
 y+=26;x.fillStyle=N;for(const t of tl){y+=fs*1.12;x.fillText(t,cx,y)}
 y+=34;ligne(y,L+160,Rr-160);y+=22;
+/* Vraie photo du sujet (Karl, 05/12/2026) */
+if(p.photo){const ph=new Image();ph.onload=()=>{x.save();x.translate(cx,Y0+PH/2);x.rotate(-.006);x.translate(-cx,-(Y0+PH/2));const bx=L+10,bw=Rr-L-20,by=y+6,bh=1080-by,r=Math.max(bw/ph.width,bh/ph.height),sw=bw/r,sh=bh/r;x.shadowColor="rgba(60,40,10,.3)";x.shadowBlur=14;x.shadowOffsetY=5;x.fillStyle="#fff";x.fillRect(bx-10,by-10,bw+20,bh+20);x.shadowColor="transparent";x.drawImage(ph,(ph.width-sw)/2,(ph.height-sh)/2,sw,sh,bx,by,bw,bh);if(p.credit){x.font="600 19px Figtree";const t=/^Photo/i.test(p.credit)?p.credit:"Photo : "+p.credit,tw=x.measureText(t).width;x.fillStyle="rgba(11,26,63,.72)";x.fillRect(bx+bw-tw-24,by+bh-34,tw+24,34);x.fillStyle="#fff";x.textAlign="left";x.fillText(t,bx+bw-tw-12,by+bh-11)}x.restore();window.__img=1};ph.onerror=()=>{window.__img=1};window.__img=0;ph.src=p.photo}
 /* Contenu */
-const it0=(p.lignes||[]).map(sE).filter(Boolean),srcL=it0.find(l=>/^Source/.test(l)),it=it0.filter(l=>!/^Source/.test(l)),bas=srcL?1050:1090;x.textAlign="left";
+const it0=p.photo?[]:(p.lignes||[]).map(sE).filter(Boolean),srcL=it0.find(l=>/^Source/.test(l)),it=it0.filter(l=>!/^Source/.test(l)),bas=srcL?1050:1090;x.textAlign="left";
 if(it.length===1){let f=46,ls;do{x.font="italic 400 "+f+"px "+PF;ls=wr(it[0],PW-130);f-=2}while(ls.length*f*1.45>bas-y-40&&f>30);f+=2;const lh=f*1.45,mx=Math.max(1,Math.floor((bas-y-30)/lh));if(ls.length>mx){ls=ls.slice(0,mx);ls[mx-1]+="…"}x.fillStyle="#2a3350";x.textAlign="center";y+=Math.max(0,(bas-y-ls.length*lh)/2-20);for(const t of ls){y+=lh;x.fillText(t,cx,y)}}
 else{let fz=36;const haut=(f)=>{x.font="600 "+f+"px Figtree";let h=0;for(const t of it.slice(0,6))h+=Math.min(2,wr(t,PW-170).length)*f*1.3+18;return h};while(haut(fz)>bas-y-20&&fz>24)fz-=2;x.font="600 "+fz+"px Figtree";
 for(const t of it.slice(0,6)){const ls=wr(t,PW-170).slice(0,2);if(y+ls.length*fz*1.3>bas)break;y+=fz*1.25;x.fillStyle=R;x.save();x.translate(L+28,y-fz*.32);x.rotate(.785);x.fillRect(-6,-6,12,12);x.restore();x.fillStyle=N;ls.forEach((l,k)=>{if(k)y+=fz*1.3;x.fillText(l,L+60,y)});y+=18}}
@@ -590,5 +592,5 @@ document.fonts.load("italic 800 64px 'Playfair Display'").then(()=>document.font
 P.forEach((p,i)=>{const d=document.createElement("div");d.className="c"+(p.cle===DUJ||p.cle==="marchejour"||p.cle==="reveil"?" auj":"");d.innerHTML='<div><canvas></canvas><div class="b"><button class="cl" data-a="img">⬇️ Télécharger l\\'image</button></div></div><div><span class="k">'+p.jour+(p.cle===DUJ?" · aujourd\\'hui":"")+'</span><h2>'+p.emoji+" "+p.kicker+'</h2><textarea></textarea><div class="b"><button data-a="txt">📋 Copier le texte</button><a class="bt cl" target="_blank" href="https://www.facebook.com/">Ouvrir Facebook ↗</a></div></div>';
 d.querySelector("textarea").value=p.texte;L.appendChild(d);const cv=d.querySelector("canvas");(p.data?dessineReveil:dessine)(cv,p);
 d.querySelector('[data-a="txt"]').onclick=async function(){const t=d.querySelector("textarea");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}this.textContent="✓ Copié";this.classList.add("ok")};
-d.querySelector('[data-a="img"]').onclick=function(){const a=document.createElement("a");a.download="gazette-"+p.cle+".png";a.href=cv.toDataURL("image/png");a.click()};});document.title="PRET"});</script></body></html>`);
+d.querySelector('[data-a="img"]').onclick=function(){const a=document.createElement("a");a.download="gazette-"+p.cle+".png";a.href=cv.toDataURL("image/png");a.click()};});const fin=()=>{if(window.__img===0)return setTimeout(fin,150);document.title="PRET"};setTimeout(fin,50)});</script></body></html>`);
 }

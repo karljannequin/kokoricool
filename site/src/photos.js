@@ -59,7 +59,7 @@ export async function photosCommunes(env) { return (await cLire(env, CLE)) || {}
 
 // La photo d'un article : la sienne s'il en a une, sinon celle de la commune citée (la plus précise d'abord), sinon Vendôme
 // Les images passent par notre serveur et sont gardées dans R2 (Wikimedia limite les appels directs)
-export const wm = (u) => /^https:\/\/upload\.wikimedia\.org\//.test(u || "") ? "/vendome/wm?u=" + encodeURIComponent(u) : u;
+export const wm = (u0) => { const u = String(u0 || "").replace(/^https:\/\/thumb\.wikimedia\.org\/(wikipedia\/commons\/[^?#]+).*$/, "https://upload.wikimedia.org/$1"); return /^https:\/\/upload\.wikimedia\.org\//.test(u) ? "/vendome/wm?u=" + encodeURIComponent(u) : u0; };
 export async function servirWm(env, url) {
   const u = url.searchParams.get("u") || ""; if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(u)) return new Response("non", { status: 400 });
   const k = "wm/" + [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(u)))].map((b) => b.toString(16).padStart(2, "0")).join("") + ".jpg";
