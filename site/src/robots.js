@@ -52,7 +52,7 @@ async function dejaVu(env, cle) {
 // Homonymes à écarter : réglage « exclure » de la ville dans la base ; à défaut, liste connue (la place Vendôme de Paris = Ritz, joailliers, ministère de la Justice)
 const HOMONYMES = { vendome: "(?:rue|avenue|boulevard|cours|passage|place|quai) vend[oô]me|\\blyon\\b|\\b6900\\d\\b|\\b750\\d\\d\\b|choose vend[oô]me|\\britz\\b|joaill|chancellerie|garde des sceaux|minist[eè]re de la justice|ministre de la justice|darmanin|haute couture|paris 1er|1er arrondissement" };
 // La Gazette est 100 % positive (Karl) : on n'écrit pas sur les grèves, accidents, drames, procès… (ni la justice nationale)
-export const NEGATIF = /accident|bless|d[ée]c[èe]s|\bmort|tu[ée]s?\b|rappel conso|rappel de produit|incendie|\bvols?\b|cambriol|agress|garde à vue|interpell|violence|viol\b|meurtre|suicide|faits divers|drame/i; // drames et faits divers seulement : le reste (grève, politique, pollution, justice…) se traite avec objectivité
+export const NEGATIF = /accident|bless|d[ée]c[èe]s|\bmort|tu[ée]s?\b|rappel conso|rappel de produit|incendie|\bvols?\b|cambriol|agress|garde à vue|interpell|violence|viol\b|meurtre|suicide|faits divers|drame|gr[èe]ve|licenci|plan social|suppressions? de postes|emplois? menac|liquidation|redressement judiciaire|fermeture d[ée]finitive|tribunal|proc[èe]s|condamn|mis en examen|enqu[êe]te|gendarm|polic|pol[ée]mique|p[ée]tition|col[èe]re|ne d[ée]col[èe]re|inqui[ée]t|menac|pollution|d[ée]ficit|incivilit|d[ée]grad|sem[ée] le doute|calvaire|disparu|noy|chut|collision|sinistre/i; // Karl, 05/12/2026 : « focus sur le positif » : la Gazette ne traite plus ces sujets
 export function exclureVille(v) { const x = (v && (v.exclure || HOMONYMES[v.slug])) || ""; return x ? new RegExp(x, "i") : null; }
 export async function robotVeille(env, v, f = fetch, forceTranche = null) {
   // Le Petit Vendômois : EN PAUSE (04/12/2026) — reprise systématique de leurs articles = risque de parasitisme ; en attente de leur accord
@@ -653,6 +653,7 @@ export async function robotArticlesVeille(env, v, moderer, max = 4, dater = fals
     }
     if (!st.meta || !st.meta.changes) continue; // déjà pris par un article qui croise plusieurs sources
     if (exclureVille(v) && exclureVille(v).test(it.titre + " " + (it.resume || ""))) continue; // homonyme (ex. place Vendôme à Paris)
+    if (NEGATIF.test(it.titre + " " + (it.resume || ""))) continue; // 100 % positif : écarté avant l'IA (Karl, 05/12/2026)
     if (/avis d'obs|décès|nécrolog|résultats? (des |du )?(élection|municipales|législatives|1er tour|second tour)|en direct|live/i.test(it.titre) || /\/resultats\/|\/elections\/resultats/i.test(it.lien) || !it.date) continue;
     // Le même sujet vu par d'autres médias : on croise toutes les sources pour un article plus complet
     const mt = [...motsT(it.titre)].filter((x) => !nomsVille.has(x));
@@ -674,6 +675,7 @@ export async function robotArticlesVeille(env, v, moderer, max = 4, dater = fals
 ${textes.join("\n\n").slice(0, 11000)}`;
     const ia = await rediger(env, brut, { long: true });
     if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 150) { console.log("veille : article trop court, ignoré"); continue; }
+    if (NEGATIF.test(ia.titre + " " + (ia.chapo || ""))) { console.log("veille : pas positif, ignoré"); continue; }
     if (v.slug === "vendome" && ((exclureVille(v) && exclureVille(v).test(ia.titre + " " + (ia.chapo || "") + " " + String(ia.texte).slice(0, 1500))))) { console.log("veille : pas positif ou homonyme, ignoré"); continue; }
     // Gazette : l'article doit se passer à 15 km (Vendôme, le Vendômois ou une commune des alentours), sinon on l'écarte (Beauval, Tours…)
     if (v.slug === "vendome" && !testeZone(v)(ia.titre + " " + (ia.chapo || "") + " " + String(ia.texte).slice(0, 2500))) { console.log("veille : hors zone, ignoré"); continue; }

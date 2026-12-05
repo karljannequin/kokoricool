@@ -3,7 +3,7 @@
 import { LOGO } from "./agence.js";
 import { meteo, METEO, CLINS, cLire, cEcrire, testeZone } from "./kv.js";
 import { corpsArticle } from "./media.js";
-import { exclureVille } from "./robots.js";
+import { exclureVille, NEGATIF } from "./robots.js";
 import { bonMot } from "./bonsmots.js";
 // Nos copains commerçants (Karl, 04/12/2026 : à la place du jeu en attendant ; bannières côte à côte au contour qui clignote)
 // Données : table partenaires (/admin/partenaires). Toujours marqué « Partenaires » (contenu promotionnel identifiable).
@@ -108,7 +108,7 @@ const rub = (r) => RUB[r] || "L'actu";
 const BASE = "/vendome";
 // La gazette ne garde que le positif : pas de grève, d'accident, de rappel de produits… ni de ventes à distance
 // Karl, 04/12/2026 : on publie toute l'actu (plus de tri positif) ; seulement pas d'avis de décès ni de ventes à distance
-const positif0 = (a) => !/avis d.obs[èe]ques|n[ée]crolog/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
+const positif0 = (a) => !(a.rubrique !== "national" && a.rubrique !== "positif" && NEGATIF.test(a.titre + " " + (a.chapo || ""))) && !/avis d.obs[èe]ques|n[ée]crolog/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
 const HOMO = exclureVille({ slug: "vendome" });
 // Seulement ce qui se passe à 15 km (Vendôme, le Vendômois ou une commune des alentours citée), et chaque sujet une seule fois
 const sansA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
