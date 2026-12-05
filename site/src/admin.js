@@ -408,7 +408,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
 export async function pageFacebook(env, seul = "") {
     let { posts, duJ, date } = await postsFacebook(env);
     // Visuel seul (fabrication automatique de l'image pour la publication Facebook, Karl 05/12/2026)
-    if (seul) posts = posts.filter((p) => p.cle === seul);
+    if (seul) posts = seul.endsWith("-") ? posts.filter((p) => p.cle.startsWith(seul)).slice(0, 1) : posts.filter((p) => p.cle === seul);
     const J = JSON.stringify(posts).replace(/</g, "\\u003c");
     return html(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Facebook · Kokoricool admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800;900&family=Playfair+Display:ital,wght@0,800;0,900;1,400;1,800&family=Roboto+Condensed:wght@700;800&display=swap">
@@ -423,15 +423,36 @@ button,.bt{border:0;border-radius:999px;padding:10px 16px;font:800 14px Figtree;
 <script>const P=${J},DUJ=${JSON.stringify(duJ)},HP=${JSON.stringify(LOGO_DETAILS.hautparleur.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/</g, "\\u003c")};
 const L=document.getElementById("L");
 function wrap(x,t,max){const w=String(t).split(" "),l=[];let c="";for(const m of w){const e=c?c+" "+m:m;if(x.measureText(e).width>max&&c){l.push(c);c=m}else c=e}if(c)l.push(c);return l}
-function dessine(cv,p){const x=cv.getContext("2d"),W=1080;cv.width=cv.height=W;
-x.fillStyle="#0b1a3f";x.fillRect(0,0,W,W);const g=x.createRadialGradient(900,140,40,900,140,700);g.addColorStop(0,"rgba(215,20,26,.35)");g.addColorStop(1,"rgba(215,20,26,0)");x.fillStyle=g;x.fillRect(0,0,W,W);
-x.fillStyle="#fff";x.textAlign="center";x.font="900 64px 'Playfair Display'";x.fillText("La Gazette vendômoise",W/2,120);x.font="600 30px Figtree";x.fillStyle="#c9d3ea";x.fillText("Votre ville, du bon côté.",W/2,168);
-x.fillStyle="#d7141a";x.fillRect(W/2-60,196,120,6);
-x.font="120px serif";x.fillText(p.emoji,W/2,345);
-x.fillStyle="#d7141a";const kk=p.kicker.toUpperCase();x.font="900 38px Figtree";const kw=x.measureText(kk).width+56;x.save();x.translate(W/2,430);x.rotate(-.03);x.fillRect(-kw/2,-36,kw,58);x.fillStyle="#fff";x.fillText(kk,0,6);x.restore();
-x.fillStyle="#fff";x.font="800 58px 'Roboto Condensed'";let y=530;for(const l of wrap(x,p.titre,940).slice(0,2)){x.fillText(l,W/2,y);y+=66}
-x.textAlign="left";x.font="600 34px Figtree";x.fillStyle="#e8ecf6";y+=24;for(const it of p.lignes){if(y>930)break;const ls=wrap(x,it,860).slice(0,2);x.fillStyle="#d7141a";x.fillText("•",100,y);x.fillStyle="#e8ecf6";ls.forEach((l,i)=>{x.fillText(l,140,y);y+=44});y+=10}
-x.textAlign="center";x.fillStyle="#fff";x.font="800 32px Figtree";x.fillText("kokoricool.fr/vendome",W/2,1030);}
+function dessine(cv,p){const W=1080,H=1350,N="#0b1a3f",R="#c8141a",PF="'Playfair Display'";cv.style.fontVariantNumeric="lining-nums";cv.width=W;cv.height=H;const x=cv.getContext("2d");
+const sE=(t)=>String(t||"").replace(/[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{FE0F}\\u{200D}]/gu,"").replace(/\\s+/g," ").trim();
+x.fillStyle="#f1ebdf";x.fillRect(0,0,W,H);
+const feuille=(px,py,pw,ph,rot)=>{x.save();x.translate(px+pw/2,py+ph/2);x.rotate(rot);x.shadowColor="rgba(60,40,10,.28)";x.shadowBlur=26;x.shadowOffsetY=10;x.fillStyle="#efe6d3";x.fillRect(-pw/2-6,-ph/2+6,pw,ph);x.fillStyle="#f7f0e1";x.fillRect(-pw/2,-ph/2,pw,ph);x.shadowColor="transparent";for(let k=0;k<5000;k++){x.fillStyle="rgba(110,85,40,"+(Math.random()*.05)+")";x.fillRect(-pw/2+Math.random()*pw,-ph/2+Math.random()*ph,1.5,1.5)}x.restore()};
+const X0=70,Y0=60,PW=940,PH=1240,cx=X0+PW/2,L=X0+48,Rr=X0+PW-48;feuille(X0-18,Y0+16,PW,PH,-.02);feuille(X0-8,Y0+7,PW,PH,-.008);x.save();x.translate(cx,Y0+PH/2);x.rotate(-.006);x.translate(-cx,-(Y0+PH/2));feuille(X0,Y0,PW,PH,0);
+const ligne=(y,a,b)=>{x.fillStyle="#3a4258";x.fillRect(a,y,b-a,1.6)},rouge=(a,y,w)=>{if(w>0){x.fillStyle=R;x.fillRect(a,y,w,3)}};
+const fit=(t,st,max,fs)=>{x.font=st.replace("#",fs);while(x.measureText(t).width>max&&fs>12){fs-=1;x.font=st.replace("#",fs)}return fs};
+const wr=(t,max)=>{const w=String(t).split(" "),l=[];let c="";for(const m of w){const e=c?c+" "+m:m;if(x.measureText(e).width>max&&c){l.push(c);c=m}else c=e}if(c)l.push(c);return l};
+/* En-tête */
+x.textAlign="center";x.fillStyle=N;fit("La Gazette vendômoise","900 #px "+PF,PW-96,84);x.fillText("La Gazette vendômoise",cx,Y0+108);
+x.font="italic 400 36px "+PF;const s1="100 % positif · 100 % gratuit",w1=x.measureText(s1).width;x.fillText(s1,cx,Y0+160);rouge(L,Y0+150,cx-w1/2-24-L);rouge(cx+w1/2+24,Y0+150,Rr-(cx+w1/2+24));
+x.font="italic 400 28px "+PF;const o="Offert par la boîte de kom",wo=x.measureText(o).width;x.font="900 42px Figtree";const wk=x.measureText("Kokor").width,wi=x.measureText("ı").width,wc=x.measureText("cool").width,gx=cx-(wo+20+wk+wi+wc)/2;
+x.textAlign="left";x.fillStyle=N;x.font="italic 400 28px "+PF;x.fillText(o,gx,Y0+214);let lx=gx+wo+20;x.font="900 42px Figtree";x.fillStyle="#0b2a8a";x.fillText("Kokor",lx,Y0+216);lx+=wk;x.fillStyle=R;x.fillText("ı",lx,Y0+216);const ix=lx+wi/2;lx+=wi;x.fillText("cool",lx,Y0+216);
+const hp=new Image();hp.onload=()=>{x.save();x.translate(cx,Y0+PH/2);x.rotate(-.006);x.translate(-cx,-(Y0+PH/2));x.drawImage(hp,ix-12,Y0+164,31,28);x.restore()};hp.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(HP);
+ligne(Y0+246,L,Rr);ligne(Y0+252,L,Rr);
+/* Rubrique */
+let y=Y0+318;x.textAlign="center";x.fillStyle=R;const kk=sE(p.kicker).toUpperCase();fit(kk,"800 #px "+PF,PW-260,34);const wkk=x.measureText(kk).width;x.fillText(kk,cx,y);rouge(L,y-11,cx-wkk/2-26-L);rouge(cx+wkk/2+26,y-11,Rr-(cx+wkk/2+26));
+/* Titre */
+const ti=sE(p.titre);let fs=78,tl;do{x.font="900 "+fs+"px "+PF;tl=wr(ti,PW-110);fs-=2}while(tl.length>3&&fs>40);fs+=2;if(tl.length>3){tl=tl.slice(0,3);tl[2]+="…"}
+y+=26;x.fillStyle=N;for(const t of tl){y+=fs*1.12;x.fillText(t,cx,y)}
+y+=34;ligne(y,L+160,Rr-160);y+=22;
+/* Contenu */
+const it=(p.lignes||[]).map(sE).filter(Boolean),bas=1090;x.textAlign="left";
+if(it.length===1){let f=46,ls;do{x.font="italic 400 "+f+"px "+PF;ls=wr(it[0],PW-130);f-=2}while(ls.length*f*1.45>bas-y-40&&f>30);f+=2;const lh=f*1.45,mx=Math.max(1,Math.floor((bas-y-30)/lh));if(ls.length>mx){ls=ls.slice(0,mx);ls[mx-1]+="…"}x.fillStyle="#2a3350";x.textAlign="center";y+=Math.max(0,(bas-y-ls.length*lh)/2-20);for(const t of ls){y+=lh;x.fillText(t,cx,y)}}
+else{let fz=36;const haut=(f)=>{x.font="600 "+f+"px Figtree";let h=0;for(const t of it.slice(0,6))h+=Math.min(2,wr(t,PW-170).length)*f*1.3+18;return h};while(haut(fz)>bas-y-20&&fz>24)fz-=2;x.font="600 "+fz+"px Figtree";
+for(const t of it.slice(0,6)){const ls=wr(t,PW-170).slice(0,2);if(y+ls.length*fz*1.3>bas)break;y+=fz*1.25;x.fillStyle=R;x.save();x.translate(L+28,y-fz*.32);x.rotate(.785);x.fillRect(-6,-6,12,12);x.restore();x.fillStyle=N;ls.forEach((l,k)=>{if(k)y+=fz*1.3;x.fillText(l,L+60,y)});y+=18}}
+/* Pied */
+x.textAlign="center";ligne(1110,L,Rr);x.fillStyle=N;fit("Il fait bon vivre dans le Vendômois","900 #px "+PF,PW-110,54);x.fillText("Il fait bon vivre dans le Vendômois",cx,1180);
+x.fillStyle=R;x.font="italic 800 44px "+PF;const bj="Tout est dans la Gazette !",wb=x.measureText(bj).width;x.fillText(bj,cx,1240);rouge(L+30,1226,cx-wb/2-28-L-30);rouge(cx+wb/2+28,1226,Rr-30-(cx+wb/2+28));
+x.fillStyle=N;x.font="800 26px Figtree";const u="kokoricool.fr/vendome",wu=x.measureText(u).width;x.fillText(u,cx,1286);ligne(1277,L+30,cx-wu/2-20);ligne(1277,cx+wu/2+20,Rr-30);x.restore()}
 function ellip(x,t,max){t=String(t);if(x.measureText(t).width<=max)return t;while(t.length>3&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t.trim()+"…"}
 function tick(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,1);x.strokeStyle="#d7141a";x.lineWidth=4;x.lineCap="round";x.beginPath();x.moveTo(-8,-12);x.lineTo(0,-4);x.moveTo(-12,4);x.lineTo(0,4);x.moveTo(-8,20);x.lineTo(0,12);x.stroke();x.restore()}
 function kick(x,t,cx,y){x.font="800 22px Figtree";x.fillStyle="#0b1a3f";x.textAlign="center";const s=t.toUpperCase().split("").join(String.fromCharCode(8202,8202));x.fillText(s,cx,y);const w=x.measureText(s).width;tick(x,cx-w/2-22,y-8,1);tick(x,cx+w/2+22,y-8,-1)}
