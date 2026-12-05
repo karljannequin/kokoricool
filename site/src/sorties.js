@@ -14,19 +14,19 @@ const court = (e) => (new Date(e.date_fin || e.date_debut) - new Date(e.date_deb
 const repetitif = (e) => /march[ée] hebdo|cours de |atelier hebdo|permanence|tous les (lundis|mardis|mercredis|jeudis|vendredis|samedis|dimanches)/i.test(e.titre);
 
 async function inserer(env, slug, titre, chapo, texte, origine, source, url) {
-  if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = 'vendome' AND slug = ?").bind(slug).first()) return 0;
+  if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = 'vendome' AND slug = ?").bind(slug).first()) { await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville = 'vendome' AND slug = ?").bind(titre.slice(0, 140), chapo.slice(0, 400), texte.slice(0, 9000), slug).run(); return 0; } // remis à jour à chaque passage (nouvelles sorties, nouveaux liens)
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, publie_le) VALUES ('vendome',?,?,?,?,?,?,?, 'publie', ?, datetime('now'))")
     .bind(slug, "sorties", titre.slice(0, 140), chapo.slice(0, 400), texte.slice(0, 9000), source, url || null, origine).run();
   return 1;
 }
 
-const ligne = (e) => `- ${net(e.titre)}${e.commune ? " · " + e.commune : ""}${e.horaires ? " · " + net(e.horaires).slice(0, 80) : ""}${e.prix ? " · " + net(e.prix).slice(0, 40) : ""}`;
+const ligne = (e) => `- [${net(e.titre).replace(/[\[\]()]/g, " ")}](${e.slug ? "/vendome/" + e.slug : e.url})${e.commune ? " · " + e.commune : ""}${e.horaires ? " · " + net(e.horaires).slice(0, 80) : ""}${e.prix ? " · " + net(e.prix).slice(0, 40) : ""}`;
 
 export async function robotArticlesSorties(env, v) {
   const r = { jour: 0, weekend: 0, sorties: 0 };
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const A = iso(new Date(Date.UTC(p.getFullYear(), p.getMonth(), p.getDate())));
-  const evsDe = async (d1, d2) => (await env.DB.prepare("SELECT * FROM evenements WHERE ville = 'vendome' AND date_debut IS NOT NULL AND date_debut <= ? AND COALESCE(date_fin, date_debut) >= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut, titre LIMIT 400").bind(d2, d1).all()).results.filter(court).filter((e) => !repetitif(e));
+  const evsDe = async (d1, d2) => (await env.DB.prepare("SELECT e.*, (SELECT slug FROM articles a WHERE a.id = e.article_id) slug FROM evenements e WHERE e.ville = 'vendome' AND e.date_debut IS NOT NULL AND e.date_debut <= ? AND COALESCE(e.date_fin, e.date_debut) >= ? AND (e.categorie IS NULL OR e.categorie != 'annule') ORDER BY e.date_debut, e.titre LIMIT 400").bind(d2, d1).all()).results.filter(court).filter((e) => !repetitif(e));
   const uniq = (l) => { const vus = new Set(); return l.filter((e) => { const k = slugify(e.titre) + (e.commune || ""); if (vus.has(k)) return false; vus.add(k); return true; }); };
 
   // 1) Que faire aujourd'hui ? (dès 6 h, une fois par jour)
@@ -51,11 +51,11 @@ export async function robotArticlesSorties(env, v) {
   }
   // 3) Un article par sortie des 3 prochains jours (12 par jour au maximum, dans le quota IA gratuit)
   const cle = "sortart:" + A; let faits = (await cLire(env, cle)) || 0;
-  if (faits < 12 && (await iaDisponible(env, 0))) {
+  if (faits < 24 && (await iaDisponible(env, 0))) {
     const fin = iso(new Date(Date.parse(A) + 3 * 864e5));
     const prets = uniq((await env.DB.prepare("SELECT * FROM evenements WHERE ville = 'vendome' AND article_id IS NULL AND date_debut IS NOT NULL AND date_debut >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut LIMIT 60").bind(A, fin).all()).results.filter(court).filter((e) => !repetitif(e)));
-    for (const e of prets.slice(0, 3)) {
-      if (faits >= 12) break;
+    for (const e of prets.slice(0, 4)) {
+      if (faits >= 24) break;
       await env.DB.prepare("UPDATE evenements SET article_id = 0 WHERE url = ?").bind(e.url).run(); // pris (0 = pas d'article si l'IA échoue)
       const quand = e.date_debut === (e.date_fin || e.date_debut) ? "le " + jourFr(e.date_debut) : `du ${jourFr(e.date_debut)} au ${jourFr(e.date_fin)}`;
       const brut = `Sortie à annoncer dans la Gazette vendômoise. Écris une courte annonce (80 à 180 mots) qui donne envie d'y aller, avec tes propres mots (ne recopie aucune phrase de la description), uniquement à partir de ces faits. Titre affirmatif avec le nom de la sortie et la commune. Termine par une partie « ## En pratique » (une ligne par info, commençant par « - ») : quand, où, horaires, tarif s'ils sont donnés. Pas de question finale.\nNom : ${net(e.titre)}\nQuand : ${quand}\nCommune : ${e.commune || "Vendôme"}\nAdresse : ${net(e.adresse)}\nHoraires : ${net(e.horaires)}\nTarif : ${net(e.prix)}\nDescription (faits à reformuler) : ${net(e.description).slice(0, 1500)}`;
