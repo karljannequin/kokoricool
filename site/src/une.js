@@ -110,7 +110,7 @@ const BASE = "/vendome";
 // Karl, 04/12/2026 : on publie toute l'actu (plus de tri positif) ; seulement pas d'avis de décès ni de ventes à distance
 const positif0 = (a) => !/avis d.obs[èe]ques|n[ée]crolog/i.test(a.titre + " " + (a.chapo || "")) && !/distance|en ligne|non r[èe]glement/i.test((a.chapo || "") + (a.texte || "").slice(0, 300));
 const HOMO = exclureVille({ slug: "vendome" });
-// Seulement ce qui se passe à 20 km (Vendôme, le Vendômois ou une commune des alentours citée), et chaque sujet une seule fois
+// Seulement ce qui se passe à 15 km (Vendôme, le Vendômois ou une commune des alentours citée), et chaque sujet une seule fois
 const sansA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const aZone = (v) => { const noms = ["vendome", "vendomois", ...String(v?.alentours || "").split(",").map((x) => sansA(x.trim())).filter((x) => x.length > 2)]; const re = new RegExp("\\b(" + noms.map((x) => x.replace(/[^a-z0-9]+/g, ".?")).join("|") + ")\\b"); return (a) => re.test(sansA(a.titre + " " + (a.chapo || "") + " " + String(a.texte || "").slice(0, 2500))); };
 const unique = () => { const vus = []; return (a) => { const m = new Set(sansA(a.titre).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["vendome", "pour", "dans", "avec", "cest", "quoi", "sont"].includes(x))); if (vus.some((v) => [...m].filter((x) => v.has(x)).length >= Math.min(3, Math.max(2, m.size - 1)))) return false; vus.push(m); return true; }; };
@@ -602,8 +602,8 @@ async function pageCommune(env, cs) {
   const date = `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`;
   const tous = await communesAutour(env);
   if (!cs) {
-    return tete("Les communes autour de Vendôme · La Gazette vendômoise", `L'actu positive, l'agenda et les infos pratiques des ${tous.length} communes à moins de 20 km de Vendôme.`) + ENTETE + `
-<section class="sec"><h1 class="cm-h">Autour de Vendôme : ${tous.length} communes</h1><p>Toutes les communes à moins de 20 km de Vendôme. Touchez la vôtre pour voir ses actus et ses sorties.</p><div class="cm-l">${tous.map((c) => `<a href="${BASE}/autour/${slugC(c.nom)}">${esc(c.nom)}<small>${c.km} km</small></a>`).join("")}</div></section>${CM_CSS}` + PIED(date) + `</body></html>`;
+    return tete("Les communes autour de Vendôme · La Gazette vendômoise", `L'actu positive, l'agenda et les infos pratiques des ${tous.length} communes à moins de 15 km de Vendôme.`) + ENTETE + `
+<section class="sec"><h1 class="cm-h">Autour de Vendôme : ${tous.length} communes</h1><p>Toutes les communes à moins de 15 km de Vendôme. Touchez la vôtre pour voir ses actus et ses sorties.</p><div class="cm-l">${tous.map((c) => `<a href="${BASE}/autour/${slugC(c.nom)}">${esc(c.nom)}<small>${c.km} km</small></a>`).join("")}</div></section>${CM_CSS}` + PIED(date) + `</body></html>`;
   }
   const motif = esc(cs.nom).replace(/[^\p{L}0-9]+/gu, "%");
   const arts = (await env.DB.prepare("SELECT slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' AND (titre LIKE ? OR chapo LIKE ? OR texte LIKE ?) ORDER BY publie_le DESC LIMIT 60").bind("%" + motif + "%", "%" + motif + "%", "%" + motif + "%").all()).results.filter(positif).slice(0, 24);

@@ -7,7 +7,7 @@ import { cLire, cEcrire } from "./kv.js";
 import { robotVeille, robotArticlesVeille } from "./robots.js";
 import { moderer } from "./communaute.js";
 
-const CENTRE = [47.793, 1.066], RAYON = 20;
+const CENTRE = [47.793, 1.066], RAYON = 15;
 const km = (a, b, c, d) => { const p = Math.PI / 180, x = Math.sin((c - a) * p / 2) ** 2 + Math.cos(a * p) * Math.cos(c * p) * Math.sin((d - b) * p / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 
 export async function communes20(rayon = RAYON) {
@@ -29,8 +29,8 @@ export async function robotRattrapage(env, quoi) {
     const cs = await communes20();
     if (!cs.length) return { err: "geo.api indisponible" };
     e = { cs: cs.map((c) => ({ nom: c.nom, insee: c.insee, km: c.km, pop: c.pop, lat: c.lat, lon: c.lon })), k: 0 };
-    const deja = String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean);
-    const noms = [...new Set([...deja, ...cs.filter((c) => c.nom !== "Vendôme").map((c) => c.nom)])];
+    // Karl, 05/12/2026 : « Vendôme + 15 km plutôt que 20 » : la liste est remplacée, pas complétée
+    const noms = [...new Set(cs.filter((c) => c.nom !== "Vendôme").map((c) => c.nom))];
     await env.DB.prepare("UPDATE villes SET alentours = ? WHERE slug = 'vendome'").bind(noms.join(", ")).run();
     await cEcrire(env, "ratt:etat", e, 24 * 60);
     await cEcrire(env, "communes20", e.cs, 24 * 365);
