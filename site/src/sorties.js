@@ -65,7 +65,7 @@ export async function robotArticlesSorties(env, v) {
   }
   // 3) Un article par sortie des 3 prochains jours (12 par jour au maximum, dans le quota IA gratuit)
   const cle = "sortart:" + A; let faits = (await cLire(env, cle)) || 0;
-  if (faits < 24 && (await iaDisponible(env, 0))) {
+  if (faits < 8 && (await iaDisponible(env, 0))) {
     const fin = iso(new Date(Date.parse(A) + 3 * 864e5));
     const prets = uniq((await env.DB.prepare("SELECT * FROM evenements WHERE ville = 'vendome' AND article_id IS NULL AND date_debut IS NOT NULL AND date_debut >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut LIMIT 60").bind(A, fin).all()).results.filter(court).filter((e) => !repetitif(e)));
     for (const e of prets.slice(0, 4)) {

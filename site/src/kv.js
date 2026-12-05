@@ -104,6 +104,8 @@ export async function robotsKV(env) {
     try { await (await import("./pratique.js")).marchesOT(env); } catch (e) {}
   }
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
+  // L'actu en premier dans le quota IA gratuit (Karl, 05/12/2026 : « à la une il n'y a rien, fouille partout »)
+  try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 5); } catch (e) { r.articles = String(e).slice(0, 80); }
   // L'histoire de chez nous : monuments des communes à 20 km (une fois par semaine), puis une histoire par jour
   try { if (!(await cLire(env, "patzone2:vendome"))) { const { communes20 } = await import("./rattrapage.js"); r.patrimoine = await robotPatrimoineZone(env, v, await communes20()); try { const { robotPatrimoinePlus } = await import("./robots.js"); r.patrimoinePlus = await robotPatrimoinePlus(env, v, await communes20(30)); } catch (e) {} await cEcrire(env, "patzone2:vendome", { n: r.patrimoine }, 24 * 7); } } catch (e) { r.patrimoine = String(e).slice(0, 80); }
   try { const { robotPositif } = await import("./positif.js"); r.positif = await robotPositif(env, v); } catch (e) { r.positif = String(e).slice(0, 80); }
@@ -116,7 +118,6 @@ export async function robotsKV(env) {
   try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
   try { r.mairies = (await robotMairies(env)).phase; } catch (e) {}
   // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
-  try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 3); } catch (e) { r.articles = String(e).slice(0, 80); }
   return r;
 }
 

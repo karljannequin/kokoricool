@@ -106,7 +106,7 @@ const ligne = (o) => `<details class="pq-l pq-d"><summary><b>${esc(o.nom)}</b><s
 export function pratHtml(d, carb) {
   const cartes = CATS.filter(([k]) => d[k]?.length).map(([k, e, t, n]) => {
     const L = d[k];
-    return `<div class="pq-c"><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3>${L.slice(0, 4).map(ligne).join("")}${L.length > 4 ? `<details><summary>Voir les ${L.length - 4} autres</summary>${L.slice(4, 40).map(ligne).join("")}</details>` : ""}</div>`;
+    return `<div class="pq-c"${k === "parking" ? ' id="garer"' : ""}><h3><span>${e}</span>${t}${k === "parking" ? "" : `<em>${L.length} ${n}</em>`}</h3>${L.slice(0, 4).map(ligne).join("")}${L.length > 4 ? `<details><summary>Voir les ${L.length - 4} autres</summary>${L.slice(4, 40).map(ligne).join("")}</details>` : ""}</div>`;
   }).join("");
   return `
 <div class="pq">${cartes}${carb ? `<div class="pq-c"><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3>${carb}</div>` : ""}</div>
@@ -173,7 +173,7 @@ export async function articleParkings(env) {
   const places = libres.reduce((n, o) => n + (parseInt((o.d.find((x) => /places$/.test(x)) || "0"), 10) || 0), 0);
   const slug = "parkings-gratuits-a-vendome-merci-vendome";
   const titre = `Se garer gratuitement à Vendôme, c'est encore possible : merci Vendôme !`;
-  const chapo = `Se garer sans payer devient rare dans bien des villes. À Vendôme, plusieurs parkings sont gratuits, à deux pas du centre. Voici ceux que nous avons recensés, avec leurs adresses.`;
+  const chapo = `À Vendôme, plusieurs parkings sont gratuits, à deux pas du centre. Voici ceux que nous avons recensés, avec leurs adresses.`;
   const texte = `Dans beaucoup de villes, le stationnement payant gagne du terrain. À Vendôme, on a encore la chance de pouvoir se garer gratuitement à deux pas des commerces, du marché et des balades. C'est précieux, et ça mérite d'être dit : merci Vendôme !\n\n## Les parkings gratuits\n${libres.slice(0, 40).map((o) => `- ${o.nom || "Parking"}${o.rue ? " · " + o.rue : ""}${o.d.find((x) => /places$/.test(x)) ? " · " + o.d.find((x) => /places$/.test(x)) : ""}`).join("\n")}\n\n## En pratique\n- Cette liste vient de la carte collaborative OpenStreetMap : les règles sur place (zone bleue, durée limitée, jours de marché) priment toujours.\n- Toutes les infos pratiques (parkings, toilettes, marchés, déchetteries) sont dans la rubrique Vendôme pratique de la Gazette.\n\nGarez-vous malin, et profitez-en pour faire un tour chez nos commerçants !`;
   if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville='vendome' AND slug = ?").bind(slug).first()) { await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville='vendome' AND slug = ?").bind(titre, chapo, texte, slug).run(); return 0; }
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES ('vendome',?, 'pratique', ?,?,?, 'OpenStreetMap (contributeurs)', NULL, '🅿️', 'publie', 'robot:parkings', datetime('now'))").bind(slug, titre, chapo, texte).run();
