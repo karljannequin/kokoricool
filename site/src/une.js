@@ -805,7 +805,7 @@ export async function postsFacebook(env) {
     `🏰 Le patrimoine local\n\n${net(a.titre)}\n\n${coupe(a.chapo || a.texte, 360)}\n\nLa suite (gratuite) dans La Gazette vendômoise.`, `${U}/${a.slug}`);
   // Les posts positifs en couleur, chacun avec son gros symbole (Karl, 05/12/2026)
   const sty = (cle, st) => { const x = P.find((q) => q.cle === cle); if (x) x.style = st; };
-  sty("assos", "coeur"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }
+  sty("assos", "coeur"); sty("pratique", "info"); sty("dechet", "info"); sty("marchejour", "info"); sty("sorties", "agenda"); sty("weekend", "agenda"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }
   const jN = Math.floor(auj.getTime() / 864e5);
   const sav = BONS_MOTS.filter((b) => b[1] === "Le saviez-vous ?"), cons = BONS_MOTS.filter((b) => /conseil|défi/i.test(b[1]));
   const bS = sav[jN % sav.length], bC = cons[jN % cons.length];
