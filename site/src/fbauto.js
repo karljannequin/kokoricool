@@ -44,15 +44,26 @@ export async function aPublier(env, url) {
   const test = url.searchParams.get("test") === "1", n = parisNow(), jour = isoP(n);
   const h = url.searchParams.has("h") ? +url.searchParams.get("h") : n.getHours();
   const jn = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5);
+  // Rattrapage (Karl, 05/12/2026 : « fais comme s'il était 8 h ») : ?rattrapage=1 arme la file ; au passage suivant de Make,
+  // on publie d'un coup tout le plan de 7 h à l'heure actuelle (le réveil est republié même s'il est déjà marqué)
+  const kR = `fb:ratt:${jour}`;
+  if (url.searchParams.get("rattrapage") === "1") { await cEcrire(env, kR, { h }, 12); return { posts: [], arme: true }; }
+  let ratt = false;
   let cles = url.searchParams.get("cle") ? [url.searchParams.get("cle")] : planHeure(h, n.getDay(), jn);
+  if (!test && !url.searchParams.get("cle") && await cLire(env, kR)) {
+    ratt = true; await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind(kR).run().catch(() => {});
+    await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind(`fbpub:${jour}:reveil`).run().catch(() => {});
+    cles = []; for (let hh = 7; hh <= Math.max(7, h); hh++) cles.push(...planHeure(hh, n.getDay(), jn));
+  }
   if (!cles.length) return { posts: [] };
   const { posts } = await postsFacebook(env);
   // Une actu / une histoire = la plus récente pas encore publiée sur Facebook (chaque article une seule fois)
   const deja = async (c) => !!(await cLire(env, "fbart:" + c));
-  const prochain = async (pre) => { for (const p of posts.filter((x) => x.cle.startsWith(pre))) if (!(await deja(p.cle))) return p.cle; return ""; };
+  const pris = new Set();
+  const prochain = async (pre) => { for (const p of posts.filter((x) => x.cle.startsWith(pre))) if (!pris.has(p.cle) && !(await deja(p.cle))) { pris.add(p.cle); return p.cle; } return ""; };
   const res = [];
   for (const c of cles) res.push(c === "actu" ? await prochain("a-") : c === "histoire" ? await prochain("h-") : c.includes("|") ? (c.split("|").find((k) => posts.some((x) => x.cle === k)) || "") : c);
-  cles = res.filter(Boolean);
+  cles = [...new Set(res.filter(Boolean))];
   const out = [];
   for (const cle of cles) {
     const p = posts.find((x) => x.cle === cle); if (!p) continue;
