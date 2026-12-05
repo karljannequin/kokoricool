@@ -425,7 +425,7 @@ const L=document.getElementById("L");
 function wrap(x,t,max){const w=String(t).split(" "),l=[];let c="";for(const m of w){const e=c?c+" "+m:m;if(x.measureText(e).width>max&&c){l.push(c);c=m}else c=e}if(c)l.push(c);return l}
 function dessine(cv,p){const x=cv.getContext("2d"),W=1080;cv.width=cv.height=W;
 x.fillStyle="#0b1a3f";x.fillRect(0,0,W,W);const g=x.createRadialGradient(900,140,40,900,140,700);g.addColorStop(0,"rgba(215,20,26,.35)");g.addColorStop(1,"rgba(215,20,26,0)");x.fillStyle=g;x.fillRect(0,0,W,W);
-x.fillStyle="#fff";x.textAlign="center";x.font="900 64px 'Playfair Display'";x.fillText("La Gazette vendômoise",W/2,120);x.font="600 30px Figtree";x.fillStyle="#c9d3ea";x.fillText("Le média 100 % positif de votre ville",W/2,168);
+x.fillStyle="#fff";x.textAlign="center";x.font="900 64px 'Playfair Display'";x.fillText("La Gazette vendômoise",W/2,120);x.font="600 30px Figtree";x.fillStyle="#c9d3ea";x.fillText("Votre ville, du bon côté.",W/2,168);
 x.fillStyle="#d7141a";x.fillRect(W/2-60,196,120,6);
 x.font="120px serif";x.fillText(p.emoji,W/2,345);
 x.fillStyle="#d7141a";const kk=p.kicker.toUpperCase();x.font="900 38px Figtree";const kw=x.measureText(kk).width+56;x.save();x.translate(W/2,430);x.rotate(-.03);x.fillRect(-kw/2,-36,kw,58);x.fillStyle="#fff";x.fillText(kk,0,6);x.restore();

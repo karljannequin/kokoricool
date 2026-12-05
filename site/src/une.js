@@ -238,11 +238,11 @@ export const tete = (titre, desc) => `<!doctype html><html lang="fr"><head><meta
 function bandeau(date, meteoH) {
   return `<div class="tb"><span>${esc(date)}</span><span>Vendôme et alentours</span><span><b>Gratuit</b> · offert par Kokoricool</span></div>
 <div class="ms"><div class="ms-g"><span class="nv">NOUVEAU</span><p>Le journal qui ne dit que du bien de Vendôme</p></div>
-<div class="ms-t"><a href="${BASE}"><b>La gazette</b><span>vendômoise</span></a><div class="ms-o">le média 100 % positif, offert par <a href="/">${LOGO}</a></div></div>
+<div class="ms-t"><a href="${BASE}"><b>La gazette</b><span>vendômoise</span></a><div class="ms-o">votre ville du bon côté, offert par <a href="/">${LOGO}</a></div></div>
 <div class="ms-d">${meteoH || "Vendôme et alentours"}</div></div>`;
 }
 const NAV = `<nav class="nav"><a href="${BASE}#une">Actus positives</a><a href="${BASE}#agenda">L'agenda des sorties</a><a href="${BASE}/jeu" class="j">🎯 Le jeu du jour</a><a href="${BASE}#commercants">Commerçants</a><a href="${BASE}#assos">Assos</a><a href="${BASE}#pratique">Vendôme pratique</a></nav>`;
-export const ENTETE = `<header class="gh"><a class="gh-t" href="${BASE}">La Gazette vendômoise</a><div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div><div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div></header><nav class="nav sub"><a href="${BASE}">← Retour à la gazette</a></nav>`;
+export const ENTETE = `<header class="gh"><a class="gh-t" href="${BASE}">La Gazette vendômoise</a><div class="gh-s"><i></i><em>Votre ville, du bon côté · 100 % positif</em><i></i></div><div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div></header><nav class="nav sub"><a href="${BASE}">← Retour à la gazette</a></nav>`;
 // Liens utiles (Karl, 04/12/2026 : « en bas : office de tourisme, mairie, hôpital, la fédé… ») — adresses vérifiées
 const LIENS = [["🏛️", "Mairie de Vendôme", "https://www.vendome.eu/"], ["🗺️", "Territoires vendômois (agglo)", "https://www.territoiresvendomois.fr/"], ["🏰", "Office de tourisme", "https://www.vendome-tourisme.fr/"], ["🏥", "Centre hospitalier Vendôme-Montoire", "https://www.ch-vendome.fr/"], ["💊", "Pharmacie de garde (32 37)", "https://www.3237.fr/"], ["🤝", "Fédération du Commerce Vendômois", "https://achetezvendomois.fr/"], ["🎬", "Cinéma Majestic", "https://www.cinevendome.fr/"], ["🎭", "L'Hectare, scène conventionnée", "https://www.lhectare.fr/"], ["🇫🇷", "Préfecture de Loir-et-Cher", "https://www.loir-et-cher.gouv.fr/"], ["📰", "La Nouvelle République (Loir-et-Cher)", "https://www.lanouvellerepublique.fr/loir-et-cher"], ["📰", "Le Petit Vendômois", "https://lepetitvendomois.fr/"]];
 const LIENS_H = (extra = "") => `<section class="lu"><h2>Les liens utiles du Vendômois</h2><div class="lu-a">${LIENS.map(([e, n, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${e}</span>${n}</a>`).join("")}<a href="/vendome#assos"><span>⚽</span>Les associations de Vendôme</a><a href="/vendome/autour"><span>📍</span>Toutes les communes autour de Vendôme</a></div>${extra}</section>
@@ -494,10 +494,10 @@ function cmpt(){if(mob.matches)return;var w=c[0].offsetWidth+14,i=Math.round(f.s
 (mob.addEventListener?mob.addEventListener("change",pose):0);pose();cmpt()})();</script>` : "";
   const copains = await copainsH(env, BASE);
   // « Les maires ont la parole » retiré tant qu'on n'a pas le trafic (Karl, 04/12/2026) : mairesH reste prêt.
-  return tete("La Gazette vendômoise · le média 100 % positif de votre ville") + `
+  return tete("La Gazette vendômoise · Votre ville, du bon côté") + `
 <header class="gh"><details class="gh-m"><summary aria-label="Menu"><b></b></summary><div><a href="${BASE}/jeu">Jeu du jour</a>${CATS.map(([, l, h]) => `<a href="${h}">${l}</a>`).join("")}<a href="/">Kokoricool, la boîte de kom</a></div></details>
 <a class="gh-t" href="${BASE}">La Gazette vendômoise</a>
-<div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div>
+<div class="gh-s"><i></i><em>100 % positif · 100 % gratuit</em><i></i></div>
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p><p class="gh-man">Et si on oubliait l'actu stressante pour profiter tout simplement de l'instant présent ? Vendôme et ses alentours regorgent de choses à faire et à découvrir : on vous dit tout, chaque jour.</p><style>.gh-man{max-width:640px;margin:4px auto 12px;text-align:center;font:italic 500 15px/1.4 "Playfair Display",Georgia,serif;color:#33405c}.gh-b{margin:8px 0 2px!important;font-size:clamp(20px,2.6vw,28px)!important}
 /* Haut condensé (Karl, 05/12/2026) : « offert par », la ville et la recherche en petit sur les côtés */
 .gh-c{position:absolute;left:0;top:6px;text-align:left;display:flex;flex-direction:column;gap:3px;font:600 12px Figtree,sans-serif;color:#64748b;z-index:44}.gh-c a{display:inline-flex;align-items:center;gap:5px;color:#64748b}.gh-c .lk{font-size:15px;padding-top:3px}
@@ -612,7 +612,7 @@ async function pageCommune(env, cs) {
   const arts = (await env.DB.prepare("SELECT slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' AND (titre LIKE ? OR chapo LIKE ? OR texte LIKE ?) ORDER BY publie_le DESC LIMIT 60").bind("%" + motif + "%", "%" + motif + "%", "%" + motif + "%").all()).results.filter(positif).slice(0, 24);
   let evs = []; try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_fin >= date('now') AND commune LIKE ? ORDER BY date_debut LIMIT 20").bind(motif).all()).results; } catch (e) {}
   const voisins = tous.filter((c) => c.nom !== cs.nom).map((c) => ({ ...c, d: Math.hypot((c.lat - cs.lat) * 111, (c.lon - cs.lon) * 74) })).sort((a, b) => a.d - b.d).slice(0, 8);
-  const desc = `Actualités, sorties et infos pratiques à ${cs.nom} (${cs.km} km de Vendôme)${cs.pop ? `, ${cs.pop.toLocaleString("fr-FR")} habitants` : ""} : la Gazette vendômoise, le média 100 % positif et gratuit.`;
+  const desc = `Actualités, sorties et infos pratiques à ${cs.nom} (${cs.km} km de Vendôme)${cs.pop ? `, ${cs.pop.toLocaleString("fr-FR")} habitants` : ""} : la Gazette vendômoise, votre ville du bon côté, gratuitement.`;
   return tete(`${cs.nom} : actualités et sorties · La Gazette vendômoise`, desc) + ENTETE + `
 <section class="sec"><p class="cm-f"><a href="${BASE}">La Gazette</a> › <a href="${BASE}/autour">Autour de Vendôme</a> › ${esc(cs.nom)}</p>
 <h1 class="cm-h">${esc(cs.nom)} : l'actu positive et les sorties</h1><p>${esc(cs.nom)} est à ${cs.km} km de Vendôme${cs.pop ? ` et compte ${cs.pop.toLocaleString("fr-FR")} habitants (Insee)` : ""}. Ici, tout ce que la Gazette vendômoise a publié sur la commune : bonnes nouvelles, fêtes, associations, travaux et rendez-vous.</p></section>
