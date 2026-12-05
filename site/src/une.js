@@ -92,7 +92,7 @@ const JEU_LIEN = "";
 import { elusH } from "./elus.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
 import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS } from "./commerces.js";
-import { pratData, pratHtml, PRAT_CSS } from "./pratique.js";
+import { pratData, pratHtml, PRAT_CSS, marchesOT } from "./pratique.js";
 import { marchesProchaines, marcheHtml, MARCHE_CSS } from "./marche.js";
 import { assosListe, assosCompte, carteAsso, famillesAssos, ASSO_CSS } from "./assos.js";
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -194,7 +194,7 @@ body{background:#fff}.pg{max-width:1080px;margin:0 auto;box-shadow:none;padding:
 .gh-t{display:block;font:900 clamp(34px,6.4vw,64px)/1.02 "Playfair Display",Georgia,serif;color:#0b1a3f;letter-spacing:-.01em}
 .gh-s{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}.gh-s i{flex:0 1 150px;height:2px;background:var(--rouge)}.gh-s em{font:italic 600 clamp(17px,2.2vw,23px) "Playfair Display",Georgia,serif;color:#0b1a3f;white-space:nowrap}
 .gh-o{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:4px;font:italic 600 16px "Playfair Display",Georgia,serif;color:#33405c}.gh-o .lk{font-size:26px;padding-top:7px}
-.gh-v{display:inline-block;margin-top:12px;position:relative}.gh-v summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;border:1.5px solid #cfd5e2;border-radius:12px;padding:9px 16px;font:700 17px Figtree;color:#0b1a3f}.gh-v summary::-webkit-details-marker{display:none}
+.gh-v{display:inline-block;margin-top:12px;position:relative}.gh-v summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;border:1.5px solid #cfd5e2;border-radius:12px;padding:9px 16px;font:700 17px Figtree;color:#0b1a3f}.gh-v summary::-webkit-details-marker{display:none}.gh-v summary{cursor:default;pointer-events:none}
 .gh-v summary svg{width:18px;height:18px}.gh-v[open] summary{border-color:#0b1a3f}
 .gh-v>div{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);background:#fff;border:1.5px solid #cfd5e2;border-radius:12px;box-shadow:0 12px 30px rgba(11,26,63,.15);padding:6px;min-width:240px;z-index:40;text-align:left}
 .gh-v>div a,.gh-v>div span{display:block;padding:9px 12px;border-radius:8px;font:700 15px Figtree}.gh-v>div a{color:#0b1a3f;background:#f2f4f9}.gh-v>div span{color:#8a93a8;font-weight:600}
@@ -407,6 +407,7 @@ export async function pageUne(env) {
   const vl0 = (x) => (x || "").toLowerCase().replace(/(^|[\s-])\S/g, (y) => y.toUpperCase());
   const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom}</b><small>${(carb[k].top || [carb[k]]).map((x, i) => `${i ? "" : "🥇 "}<strong>${x.prix.toFixed(3).replace(".", ",")} €</strong> · ${x.station ? `<b>${esc(x.station)}</b>, ` : ""}${esc(vl0(x.adresse))}, ${esc(vl0(x.ville))}`).join("<br>")}</small></div>`).join("") : "";
   const prat = await pratData(env);
+  try { const mo = await marchesOT(env); if (mo.length) prat.marche = mo; } catch (e) {}
   const pratH = pratHtml(prat, carbH);
   // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
   let comR = []; try { comR = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" }))); } catch (e) {}
@@ -498,7 +499,7 @@ function cmpt(){if(mob.matches)return;var w=c[0].offsetWidth+14,i=Math.round(f.s
 <a class="gh-t" href="${BASE}">La Gazette vendômoise</a>
 <div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div>
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
-<details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
+<details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours</summary></details>
 <p class="gh-b">Votre ville, du <u>bon côté.</u></p><p class="gh-man">Et si on oubliait l'actu stressante pour profiter tout simplement de l'instant présent ? Vendôme et ses alentours regorgent de choses à faire et à découvrir : on vous dit tout, chaque jour.</p><style>.gh-man{max-width:680px;margin:6px auto 14px;text-align:center;font:italic 500 17px/1.45 "Playfair Display",Georgia,serif;color:#33405c}@media(max-width:820px){.gh-man{font-size:15px;margin:4px 6px 12px}}</style>${RECH}<a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=5" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a></header>
 <div class="haut">
 <div class="haut-a">

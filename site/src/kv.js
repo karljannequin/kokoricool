@@ -101,6 +101,7 @@ export async function robotsKV(env) {
     try { await robotAssos(env, v); } catch (e) {}
     try { await coinData(env); } catch (e) {}
     try { await cineData(env); } catch (e) {}
+    try { await (await import("./pratique.js")).marchesOT(env); } catch (e) {}
   }
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
   // L'histoire de chez nous : monuments des communes à 20 km (une fois par semaine), puis une histoire par jour
