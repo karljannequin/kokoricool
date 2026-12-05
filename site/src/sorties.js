@@ -26,16 +26,19 @@ export async function robotArticlesSorties(env, v) {
   const r = { jour: 0, weekend: 0, sorties: 0 };
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const A = iso(new Date(Date.UTC(p.getFullYear(), p.getMonth(), p.getDate())));
-  const evsDe = async (d1, d2) => (await env.DB.prepare("SELECT e.*, (SELECT slug FROM articles a WHERE a.id = e.article_id) slug FROM evenements e WHERE e.ville = 'vendome' AND e.date_debut IS NOT NULL AND e.date_debut <= ? AND COALESCE(e.date_fin, e.date_debut) >= ? AND (e.categorie IS NULL OR e.categorie != 'annule') ORDER BY e.date_debut, e.titre LIMIT 400").bind(d2, d1).all()).results.filter(court).filter((e) => !repetitif(e));
+  // Mêmes sorties que l'agenda de la page (Karl / avis du 05/12/2026 : les chiffres doivent être cohérents)
+  const tousDe = async (d1, d2) => (await env.DB.prepare("SELECT e.*, (SELECT slug FROM articles a WHERE a.id = e.article_id) slug FROM evenements e WHERE e.ville = 'vendome' AND e.detail = 1 AND e.date_debut IS NOT NULL AND e.date_debut <= ? AND e.date_fin >= ? AND (e.categorie IS NULL OR e.categorie != 'annule') ORDER BY e.date_debut, e.titre LIMIT 600").bind(d2, d1).all()).results;
+  const evsDe = async (d1, d2) => (await tousDe(d1, d2)).filter(court);
+  const longsDe = async (d) => (await tousDe(d, d)).filter((e) => !court(e) && (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 60);
   const uniq = (l) => { const vus = new Set(); return l.filter((e) => { const k = slugify(e.titre) + (e.commune || ""); if (vus.has(k)) return false; vus.add(k); return true; }); };
 
   // 1) Que faire aujourd'hui ? (dès 6 h, une fois par jour)
   if (p.getHours() >= 6) {
-    const l = uniq(await evsDe(A, A));
+    const l = await evsDe(A, A), lg = await longsDe(A), n = l.length + lg.length;
     if (l.length >= 2) {
-      const t = `Que faire aujourd'hui à Vendôme et alentours ? ${l.length} sorties ce ${jourFr(A)}`;
-      const texte = `Bonne nouvelle : ce ${jourFr(A)}, le Vendômois a de quoi vous occuper ! Voici toutes les sorties du jour à Vendôme et dans les communes alentour.\n\n## Au programme aujourd'hui\n${l.slice(0, 40).map(ligne).join("\n")}\n\n## En pratique\n- Les horaires et tarifs viennent des organisateurs et de l'office de tourisme : vérifiez-les avant de partir.\n- Toutes les autres dates sont dans l'agenda de la Gazette.\n\nBelle journée à tous !`;
-      r.jour = await inserer(env, "que-faire-a-vendome-" + A, t, `${l.length} sorties à Vendôme et alentours ce ${jourFr(A)} : concerts, expos, marchés, spectacles… Toute la liste est ici.`, texte, "robot:sorties-jour", "Agenda de la Gazette (office de tourisme et organisateurs)");
+      const t = `Que faire aujourd'hui à Vendôme et alentours ? ${n} sorties ce ${jourFr(A)}`;
+      const texte = `Bonne nouvelle : ce ${jourFr(A)}, le Vendômois a de quoi vous occuper ! Voici toutes les sorties du jour à Vendôme et dans les communes alentour.\n\n## Au programme aujourd'hui\n${l.slice(0, 60).map(ligne).join("\n")}\n\n${lg.length ? `## Expos et animations en cours\n${lg.slice(0, 40).map(ligne).join("\n")}\n\n` : ""}## En pratique\n- Les horaires et tarifs viennent des organisateurs et de l'office de tourisme : vérifiez-les avant de partir.\n- Toutes les autres dates sont dans l'agenda de la Gazette.\n\nBelle journée à tous !`;
+      r.jour = await inserer(env, "que-faire-a-vendome-" + A, t, `${n} sorties à Vendôme et alentours ce ${jourFr(A)} : concerts, expos, marchés, spectacles… Toute la liste est ici.`, texte, "robot:sorties-jour", "Agenda de la Gazette (office de tourisme et organisateurs)");
     }
   }
   // 2) Votre week-end (vendredi dès 12 h)

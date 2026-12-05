@@ -344,7 +344,7 @@ const SECT = [
   ["Pressing, cordonnerie, services", "🧺", /^(dry_cleaning|laundry|shoemaker|shoe_repair|copyshop|travel_agency|funeral_directors|locksmith|tailor)$/, /pressing|cordonn|cl[ée]s|retouche|voyage|pompes fun/i, /^(95\.2|96\.01|79\.11)/],
 ];
 // Cas vérifiés à la main (PNA = apiculture et lutte contre les nuisibles, pas un restaurant)
-const FORCE = [[/\bpna\b|adn ?41|nuisib|d[ée]ratis|apicult/i, "Pressing, cordonnerie, services"], [/fitness|musculation|\bgym\b|crossfit|salle de sport/i, "Sport, loisirs, jouets"]];
+const FORCE = [[/\borpi\b|century ?21|lafor[eê]t|guy hoquet|st[ée]phane plaza|square habitat|nestenn|\bera immo|immobili|\bimmo\b/i, "Agences immobilières"], [/\bpna\b|adn ?41|nuisib|d[ée]ratis|apicult/i, "Pressing, cordonnerie, services"], [/fitness|musculation|\bgym\b|crossfit|salle de sport/i, "Sport, loisirs, jouets"]];
 // Domino's interdit sur tous les sites de Karl (concurrent de Speedy Pizz), Karl 04/12/2026
 export const INTERDIT = /domino/i;
 export const secteur = (r) => {

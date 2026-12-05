@@ -2,6 +2,14 @@
 // Règle : uniquement des faits vérifiés, chacun avec sa source officielle. Jamais de chiffre inventé.
 // Pour en ajouter : une ligne [emoji, type, texte, nom de la source, lien de la source].
 export const BONS_MOTS = [
+  // Conseils du quotidien (Karl, 05/12/2026 : « des trucs vrais »), chacun avec sa source officielle
+  ["🪟", "Le conseil du jour", "Au réveil, on ouvre les fenêtres ! Aérer son logement au moins 10 minutes par jour, même en hiver, renouvelle l'air intérieur.", "ADEME (Agence de la transition écologique)", "https://agirpourlatransition.ademe.fr/particuliers/maison/qualite-lair-interieur"],
+  ["🌡️", "Le conseil du jour", "19 °C dans les pièces à vivre et un peu moins dans les chambres : c'est la température conseillée pour être bien chez soi sans gaspiller.", "ADEME (Agence de la transition écologique)", "https://agirpourlatransition.ademe.fr/particuliers/maison/economies-denergie/bien-chauffer-logement"],
+  ["🔌", "Le conseil du jour", "Les appareils laissés en veille consomment de l'électricité pour rien : une multiprise à interrupteur, et on éteint tout d'un geste.", "ADEME (Agence de la transition écologique)", "https://agirpourlatransition.ademe.fr/particuliers/maison/economies-denergie"],
+  ["🧼", "Le conseil du jour", "Se laver les mains au savon pendant 30 secondes, plusieurs fois par jour : le geste simple qui protège le mieux des virus de l'hiver.", "Santé publique France", "https://www.santepubliquefrance.fr/"],
+  ["☀️", "Le conseil du jour", "Prendre la lumière du jour le matin aide notre horloge interne à se régler : on dort mieux le soir. Une petite marche après le petit-déjeuner ?", "Inserm", "https://www.inserm.fr/dossier/sommeil/"],
+  ["🚶", "Le conseil du jour", "Pas besoin de tout faire d'un coup : 10 minutes de marche, trois fois dans la journée, ça compte aussi pour bouger plus.", "Manger Bouger (Santé publique France)", "https://www.mangerbouger.fr/bouger-plus"],
+  ["🥶", "Le conseil du jour", "Quand il fait froid, on pense aux voisins âgés ou isolés : un coup de fil ou une visite, ça fait toujours du bien.", "Ministère de la Santé (grand froid)", "https://sante.gouv.fr/"],
   ["🚶", "Le saviez-vous ?", "30 minutes d'activité physique par jour, comme une bonne marche, c'est ce que conseillent les autorités de santé pour les adultes.", "Manger Bouger (Santé publique France)", "https://www.mangerbouger.fr/bouger-plus"],
   ["💪", "Le saviez-vous ?", "L'Organisation mondiale de la santé recommande aux adultes 150 à 300 minutes d'activité modérée par semaine. Une balade au bord du Loir, ça compte !", "Organisation mondiale de la santé", "https://www.who.int/fr/news-room/fact-sheets/detail/physical-activity"],
   ["🧒", "Le saviez-vous ?", "Pour les enfants et les ados, c'est au moins 60 minutes d'activité physique par jour. Vélo, foot, cache-cache : tout est bon.", "Organisation mondiale de la santé", "https://www.who.int/fr/news-room/fact-sheets/detail/physical-activity"],

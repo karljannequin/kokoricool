@@ -123,16 +123,16 @@ export const PRAT_CSS = `.pq-u{display:grid;grid-template-columns:repeat(6,1fr);
 // Les marchés avec leur jour, leurs horaires et leur adresse (Karl, 05/12/2026 : « c'est pas marqué quel jour ni l'adresse ») :
 // fiches de l'office de tourisme (marchés à l'année de l'agenda), relues une fois par semaine.
 export async function marchesOT(env) {
-  const c = await cLire(env, "marches5:vendome"); if (c) return c;
+  const c = await cLire(env, "marches7:vendome"); if (c) return c;
   const rows = (await env.DB.prepare("SELECT url, titre, commune, adresse FROM evenements WHERE ville = 'vendome' AND titre LIKE 'March%' AND url LIKE 'https://www.vendome-tourisme.fr/%' AND date_fin >= date('now') AND julianday(date_fin) - julianday(date_debut) > 60 ORDER BY titre").all()).results;
-  const J = { "09.02.01": "lundi", "09.02.02": "mardi", "09.02.03": "mercredi", "09.02.04": "jeudi", "09.02.05": "vendredi", "09.02.06": "samedi", "09.02.07": "dimanche" };
+  const J = { "09.02.01": "dimanche", "09.02.02": "lundi", "09.02.03": "mardi", "09.02.04": "mercredi", "09.02.05": "jeudi", "09.02.06": "vendredi", "09.02.07": "samedi" }; // vérifié sur la page (Karl, 05/12/2026 : jours faux) : 09.02.06 = « Vendredi »
   const hh = (t) => { const [h, m] = String(t).split(":"); return `${+h} h${m && m !== "00" ? " " + m : ""}`; };
   const out = [];
   for (const r of rows.slice(0, 30)) {
     let jours = [], hor = "";
     try {
       const h = await (await fetch(r.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; KokoricoolBot/1.0; +https://kokoricool.fr)" }, signal: AbortSignal.timeout(15000) })).text();
-      jours = [...new Set([...h.matchAll(/"_multipleDay":\{"code":"(09\.02\.0\d)"/g)].map((m) => J[m[1]]).filter(Boolean))];
+      jours = [...new Set([...h.matchAll(/"_multipleDay":\{"code":"09\.02\.0\d","label":"([A-Za-zéÉ]+)"/g)].map((m) => ({ monday: "lundi", tuesday: "mardi", wednesday: "mercredi", thursday: "jeudi", friday: "vendredi", saturday: "samedi", sunday: "dimanche" })[m[1].toLowerCase()] || m[1].toLowerCase()))]; // le jour écrit en toutes lettres par l'office de tourisme
       if (!jours.length) jours = [...new Set([...h.matchAll(/"day":"(09\.02\.0\d)","schedules"/g)].map((m) => J[m[1]]).filter(Boolean))];
       const s = h.match(/"schedules":\[\{"startTime":"(\d\d:\d\d):\d\d","endTime":"(\d\d:\d\d):\d\d"/);
       if (s) hor = `de ${hh(s[1])} à ${hh(s[2])}`;
@@ -148,7 +148,7 @@ export async function marchesOT(env) {
   for (const o of out) { try { const g = await (await fetch("https://data.geopf.fr/geocodage/search?limit=1&q=" + encodeURIComponent(o.rue), { signal: AbortSignal.timeout(8000) })).json(); const c = g.features?.[0]?.geometry?.coordinates; if (c) { o.lo = c[0]; o.la = c[1]; } } catch (e) {} }
   for (const o of out) o.rue = o.rue.replace(/, ([^,]+), \1$/, ", $1");
   out.sort((a, b) => a.m - b.m || a.nom.localeCompare(b.nom));
-  await cEcrire(env, "marches5:vendome", out, out.some((o) => o.d.length) ? 24 * 7 : 2);
+  await cEcrire(env, "marches7:vendome", out, out.some((o) => o.d.length) ? 24 * 7 : 2);
   return out;
 }
 
@@ -162,4 +162,20 @@ export async function photosRue(liste) {
     } catch (e) {}
   };
   for (let i = 0; i < liste.length; i += 8) await Promise.all(liste.slice(i, i + 8).map(un));
+}
+
+// « Profitez de nos parkings gratuits, merci Vendôme ! » (Karl, 05/12/2026 : « ça devient rare, c'est important de le souligner »)
+// Article écrit sans IA, uniquement à partir des parkings marqués gratuits sur OpenStreetMap (nom, adresse, places). Mis à jour chaque semaine.
+export async function articleParkings(env) {
+  const d = await pratData(env); const L = (d.parking || []).filter((o) => o.d.includes("gratuit") && /vend[oô]me/i.test(o.rue || "Vendôme") && !/,/.test((o.rue || "").replace(/, Vend[oô]me$/i, "")));
+  const libres = (d.parking || []).filter((o) => o.d.includes("gratuit"));
+  if (libres.length < 3) return 0;
+  const places = libres.reduce((n, o) => n + (parseInt((o.d.find((x) => /places$/.test(x)) || "0"), 10) || 0), 0);
+  const slug = "parkings-gratuits-a-vendome-merci-vendome";
+  const titre = `Se garer gratuitement à Vendôme, c'est encore possible : merci Vendôme !`;
+  const chapo = `Se garer sans payer devient rare dans bien des villes. À Vendôme, plusieurs parkings sont gratuits, à deux pas du centre. Voici ceux que nous avons recensés, avec leurs adresses.`;
+  const texte = `Dans beaucoup de villes, le stationnement payant gagne du terrain. À Vendôme, on a encore la chance de pouvoir se garer gratuitement à deux pas des commerces, du marché et des balades. C'est précieux, et ça mérite d'être dit : merci Vendôme !\n\n## Les parkings gratuits\n${libres.slice(0, 40).map((o) => `- ${o.nom || "Parking"}${o.rue ? " · " + o.rue : ""}${o.d.find((x) => /places$/.test(x)) ? " · " + o.d.find((x) => /places$/.test(x)) : ""}`).join("\n")}\n\n## En pratique\n- Cette liste vient de la carte collaborative OpenStreetMap : les règles sur place (zone bleue, durée limitée, jours de marché) priment toujours.\n- Toutes les infos pratiques (parkings, toilettes, marchés, déchetteries) sont dans la rubrique Vendôme pratique de la Gazette.\n\nGarez-vous malin, et profitez-en pour faire un tour chez nos commerçants !`;
+  if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville='vendome' AND slug = ?").bind(slug).first()) { await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville='vendome' AND slug = ?").bind(titre, chapo, texte, slug).run(); return 0; }
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES ('vendome',?, 'pratique', ?,?,?, 'OpenStreetMap (contributeurs)', NULL, '🅿️', 'publie', 'robot:parkings', datetime('now'))").bind(slug, titre, chapo, texte).run();
+  return 1;
 }
