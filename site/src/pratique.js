@@ -108,7 +108,7 @@ export function pratHtml(d, carb) {
     const L = d[k];
     return `<div class="pq-c"><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3>${L.slice(0, 4).map(ligne).join("")}${L.length > 4 ? `<details><summary>Voir les ${L.length - 4} autres</summary>${L.slice(4, 40).map(ligne).join("")}</details>` : ""}</div>`;
   }).join("");
-  return `<div class="pq-u"><a href="tel:15"><b>15</b>Samu</a><a href="tel:112"><b>112</b>Urgences</a><a href="tel:18"><b>18</b>Pompiers</a><a href="tel:17"><b>17</b>Police</a><a href="tel:3237"><b>32 37</b>Pharmacie de garde</a><a href="tel:116117"><b>116 117</b>Médecin de garde</a></div>
+  return `
 <div class="pq">${cartes}${carb ? `<div class="pq-c"><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3>${carb}</div>` : ""}</div>
 <p class="coin-src">Lieux : © les contributeurs OpenStreetMap. Une info manque ou a changé ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p>`;
 }
