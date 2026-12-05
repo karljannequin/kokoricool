@@ -376,6 +376,9 @@ export async function robotHistoire(env, v, f = fetch, force = false) {
     m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL ORDER BY (wiki IS NULL), RANDOM() LIMIT 1").bind(v.slug).first();
   }
   if (!m) return 0;
+  // Chaque histoire a sa vraie photo du lieu (Karl, 05/12/2026) : sans photo libre, on passe au lieu suivant (avant l'IA : aucun jeton dépensé)
+  const phH = m.wiki ? await photoWiki(m.wiki, f) : null;
+  if (!phH) { await env.DB.prepare("UPDATE patrimoine SET utilise = 'sans-photo' WHERE ville = ? AND merimee = ?").bind(v.slug, m.merimee).run(); return 0; }
   const ans = m.date_protection ? new Date().getUTCFullYear() - Number(m.date_protection.slice(0, 4)) : null;
   const dateFr = m.date_protection ? new Date(m.date_protection + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
   const intro = await introWiki(m.wiki, f);
@@ -387,7 +390,6 @@ ${String(m.merimee).startsWith("village:") ? `Sujet : l'histoire du village de $
   const ia = await rediger(env, brut);
   if (!ia || chiffresInventes(ia, brut).length) return 0; // un chiffre absent des sources = article refusé
   let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
-  const phH = m.wiki ? await photoWiki(m.wiki, f) : null; // la vraie photo du lieu raconté (Karl, 05/12/2026), seulement si libre
   for (const c of ["photo TEXT", "photo_credit TEXT"]) try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN " + c).run(); } catch (e) {}
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte, photo, photo_credit, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
     .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), /^(wd|village):/.test(m.merimee) ? "Wikipédia (réécrit par la Gazette)" : "Base Mérimée (ministère de la Culture)", /^(wd|village):/.test(m.merimee) ? m.wiki : `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, phH ? phH.src : null, phH ? phH.credit : null).run();
