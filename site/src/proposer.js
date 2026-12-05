@@ -13,6 +13,8 @@ const TYPES = {
   commerce: { t: "Ajouter mon commerce", e: "🏪", titre: "Nom du commerce", cat: "Activité (boulangerie, coiffeur, garage…)", lieu: "Adresse", texte: "Présentez votre commerce en quelques lignes" },
   revendiquer: { t: "C'est mon commerce", e: "✋", titre: "Nom du commerce", cat: "Activité", lieu: "Adresse", texte: "Présentez votre commerce (et dites-nous votre rôle : gérant, associé…)" },
   agenda: { t: "Ajouter un événement à l'agenda", e: "📅", titre: "Nom de l'événement", cat: "Type d'événement", lieu: "Lieu (salle, adresse…)", texte: "Décrivez l'événement (programme, prix, réservation…)" },
+  asso: { t: "Ajouter ou revendiquer mon asso", e: "🤝", titre: "Nom de l'association", cat: "Activité (foot, théâtre, chorale, solidarité…)", lieu: "Ville ou lieu d'activité", texte: "Présentez votre asso en quelques lignes (activités, horaires, comment nous rejoindre) et dites-nous votre rôle (président, bénévole…)" },
+  parking: { t: "Signaler un parking utile", e: "🅿️", titre: "Nom du parking (ou rue)", cat: "Gratuit, payant, zone bleue…", lieu: "Adresse", texte: "Infos utiles (horaires, accès, pour qui…)" },
   actu: { t: "Proposer une actu", e: "📰", titre: "Titre de votre actu", cat: "C'est plutôt…", lieu: "Où ça se passe ?", texte: "Racontez-nous (les faits, qui, quand, où)" },
 };
 const CATS_EV = ["Concert", "Spectacle / théâtre", "Expo", "Marché / brocante", "Fête / animation", "Sport", "Conférence / atelier", "Loto / soirée", "Autre"];
@@ -57,7 +59,7 @@ export function pagePropose(q) {
 <label>${T.lieu} *<input name="lieu" required maxlength="160" value="${pre("adresse")}"></label></div>
 <label>Commune<input name="commune" maxlength="80" value="Vendôme"></label>
 ${type === "agenda" ? `<div class="g2"><label>Date de début *<input type="date" name="date_debut" required></label><label>Date de fin <small>(si plusieurs jours)</small><input type="date" name="date_fin"></label></div><label>Heure<input name="heure" maxlength="40" placeholder="ex. 20 h 30"></label>` : ""}
-${type === "commerce" || type === "revendiquer" ? `<div class="g2"><label>Horaires<input name="horaires" maxlength="200" placeholder="ex. du mardi au samedi, 9 h - 19 h"></label><label>Site ou page Facebook<input name="site" maxlength="200" placeholder="https://…"></label></div>` : ""}
+${type === "commerce" || type === "revendiquer" || type === "asso" ? `<div class="g2"><label>Horaires<input name="horaires" maxlength="200" placeholder="ex. du mardi au samedi, 9 h - 19 h"></label><label>Site ou page Facebook<input name="site" maxlength="200" placeholder="https://…"></label></div>` : ""}
 <label>${T.texte} *<textarea name="texte" id="tx" required maxlength="4000"></textarea></label>
 <button type="button" class="ia" id="ia">✨ Corriger mes fautes</button>
 <div class="cor" id="cor"><b>Notre proposition de correction :</b><p id="corp"></p><button type="button" class="ok" id="cok">Utiliser cette version</button><button type="button" class="no" id="cno">Garder mon texte</button></div>
@@ -196,11 +198,25 @@ export async function apiValider(env, request, jeton, o) {
       }
       fj = await creerFiche(env, siret, { nom: r.nom, email: r.email, tel: r.tel, photo: r.photo, site: r.site, horaires: r.horaires });
     }
+    // Une asso (Karl, 05/12/2026 : « + ajouter ou revendiquer votre asso ») : on complète la fiche existante (même nom) ou on l'ajoute
+    if (r.type === "asso") {
+      const n = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+      const { results } = await env.DB.prepare("SELECT rna, titre FROM assos WHERE ville = 'vendome'").all().catch(() => ({ results: [] }));
+      const x = results.find((a) => n(a.titre) === n(r.titre));
+      const logo = r.photo ? `/visuel/${r.photo}` : null;
+      if (x) await env.DB.prepare("UPDATE assos SET objet = ?, site = COALESCE(?, site), logo = COALESCE(?, logo), vis = 1, maj = datetime('now') WHERE rna = ?").bind(r.texte, r.site || null, logo, x.rna).run();
+      else await env.DB.prepare("INSERT OR REPLACE INTO assos (rna, ville, titre, objet, domaine, site, derniere, logo, vis) VALUES (?, 'vendome', ?, ?, ?, ?, date('now'), ?, 1)").bind("prop:" + r.jeton, r.titre, r.texte, r.categorie || "", r.site || null, logo).run();
+    }
+    // Un parking signalé par un lecteur : ajouté à la carte « Se garer » de Vendôme pratique
+    if (r.type === "parking") {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS lieux_lecteurs (jeton TEXT PRIMARY KEY, ville TEXT NOT NULL, type TEXT NOT NULL, nom TEXT, adresse TEXT, info TEXT, maj TEXT NOT NULL DEFAULT (datetime('now')))").run();
+      await env.DB.prepare("INSERT OR REPLACE INTO lieux_lecteurs (jeton, ville, type, nom, adresse, info) VALUES (?, ?, 'parking', ?, ?, ?)").bind(r.jeton, r.ville, r.titre, [r.lieu, r.commune].filter(Boolean).join(", "), [r.categorie, r.texte].filter(Boolean).join(" · ").slice(0, 400)).run();
+    }
     await env.DB.prepare("UPDATE propositions SET statut='publie', traite_le=datetime('now'), slug=?, fiche=? WHERE id=?").bind(slug, fj, r.id).run();
     // « Bonne nouvelle, c'est en ligne ! » (Karl, 05/12/2026) : envoyé automatiquement à la personne quand Karl publie
     if (env.BREVO_API_KEY && r.email) {
-      const lien = r.type === "actu" ? `${o}${BASE}/${slug}` : r.type === "agenda" ? `${o}${BASE}/p/${r.jeton}` : `${o}${BASE}#commercants`;
-      const quoi = r.type === "actu" ? "Votre actu" : r.type === "agenda" ? "Votre sortie" : "Votre commerce";
+      const lien = r.type === "actu" ? `${o}${BASE}/${slug}` : r.type === "agenda" ? `${o}${BASE}/p/${r.jeton}` : r.type === "asso" ? `${o}${BASE}#assos` : r.type === "parking" ? `${o}${BASE}#garer` : `${o}${BASE}#commercants`;
+      const quoi = r.type === "actu" ? "Votre actu" : r.type === "agenda" ? "Votre sortie" : r.type === "asso" ? "Votre association" : r.type === "parking" ? "Le parking" : "Votre commerce";
       const bouton = (u, t) => `<p><a href="${u}" style="background:#0b1a3f;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:bold;display:inline-block">${t}</a></p>`;
       const html = `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px;line-height:1.5;max-width:560px"><p>Bonjour ${esc(r.nom || "")},</p><p><b>Bonne nouvelle : c'est en ligne !</b> ${quoi} « ${esc(r.titre)} » est maintenant dans la Gazette vendômoise. Merci de faire vivre Vendôme et ses alentours !</p>${bouton(lien, "Voir dans la Gazette")}${fj ? `<p>Voici aussi votre lien privé pour gérer votre fiche (photos, promo du moment, horaires, avis Google…). Gardez-le pour vous :</p>${bouton(`${o}${BASE}/ma-fiche/${fj}`, "Gérer ma fiche")}` : ""}<p>N'hésitez pas à partager, et à nous envoyer vos prochaines nouvelles.</p><p style="font-size:12px;color:#888;margin-top:24px">La Gazette vendômoise, votre ville du bon côté, offerte par Kokoricool.</p></div>`;
       try { await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: r.email }], subject: `Bonne nouvelle : ${r.titre} est en ligne !`, htmlContent: html }) }); } catch (e) {}
