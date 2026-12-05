@@ -239,6 +239,7 @@ export default {
     if (p === "/vendome/essai-liste") { const r = await env.DB.prepare("SELECT v.titre, v.media, v.date, v.statut, (SELECT slug FROM articles a WHERE a.ville = 'vendome' AND a.source_url = v.lien LIMIT 1) art FROM veille v WHERE v.ville = 'vendome' AND v.local = 1 AND v.cree_le > datetime('now','-2 days') ORDER BY v.date DESC").all(); return Response.json(r.results); }
     if (p.startsWith("/vendome/fb-visuel/")) { const { pageFacebook } = await import("./admin.js"); const r = await pageFacebook(env, p.split("/").pop()); r.headers.set("x-robots-tag", "noindex"); return r; }
     if (p.startsWith("/vendome/fb-image/")) { const o = await env.IMAGES.get("fb/" + p.split("/").pop()); return o ? new Response(o.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" } }) : new Response("introuvable", { status: 404 }); }
+    if (p === "/vendome/fb-direct") { if (!env.FB_CLE || url.searchParams.get("k") !== env.FB_CLE) return new Response("non", { status: 403 }); const { publierDirect } = await import("./fbauto.js"); return Response.json(await publierDirect(env, url), { headers: { "cache-control": "no-cache" } }); }
     if (p === "/vendome/fb-a-publier") { if (!env.FB_CLE || url.searchParams.get("k") !== env.FB_CLE) return new Response("non", { status: 403 }); const { aPublier } = await import("./fbauto.js"); return Response.json(await aPublier(env, url), { headers: { "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-etat") { const ia = await env.DB.prepare("SELECT cle, valeur FROM cache WHERE cle LIKE 'ia:%' ORDER BY cle DESC LIMIT 3").all(); let fb = null; const ve = await env.DB.prepare("SELECT statut, media, local, COUNT(*) n, MAX(cree_le) d FROM veille WHERE ville = 'vendome' AND cree_le > datetime('now','-1 days') GROUP BY statut, media, local").all(); return Response.json({ ia: ia.results, fb, veille: ve.results, ai: !!env.AI }); }
     if (p === "/vendome/essai-ouvertures") { await ensureSchema(env.DB); const { robotOuvertures } = await import("./commerces.js"); return Response.json(url.searchParams.get("go") ? await robotOuvertures(env, url.searchParams.get("depuis") || "2026-12-01") : { ok: "ajouter ?go=1" }); }
@@ -611,6 +612,7 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
     await ensureSchema(env.DB);
     try { const r = await robotBlog(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('blog','agence',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("blog : " + e); }
     // Essai « Kokoricool Vendôme » (01/12/2026) : agenda de l'office de tourisme, commerces, carburant
+    try { const { publierDirect } = await import("./fbauto.js"); const f = await publierDirect(env); if (!f.off) console.log("fb : " + JSON.stringify(f)); } catch (e) { console.log("fb : " + e); }
     try { const r = await robotsKV(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('kv','vendome',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("kv : " + e); }
     return;
   },

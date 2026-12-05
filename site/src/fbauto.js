@@ -50,3 +50,21 @@ export async function aPublier(env, url) {
   }
   return { posts: out };
 }
+
+// Publication directe par notre propre appli Meta (Karl, 05/12/2026 : sans toucher à la connexion Make de Speedy).
+// Secret Cloudflare FB_PAGE_TOKEN = jeton de la Page (ne expire pas s'il vient d'un jeton longue durée) ; FB_PAGE_ID facultatif.
+export async function publierDirect(env, url = new URL("https://kokoricool.fr/vendome/fb-a-publier")) {
+  if (!env.FB_PAGE_TOKEN) return { off: true };
+  const page = env.FB_PAGE_ID || "61597039148668";
+  const { posts, err } = await aPublier(env, url);
+  if (err) return { err };
+  const out = [];
+  for (const p of posts) {
+    const f = new URLSearchParams({ url: p.image, caption: p.message, access_token: env.FB_PAGE_TOKEN });
+    const r = await fetch(`https://graph.facebook.com/v21.0/${page}/photos`, { method: "POST", body: f });
+    const j = await r.json().catch(() => ({}));
+    out.push({ cle: p.cle, ok: r.ok, id: j.post_id || j.id, err: j.error?.message });
+    if (!r.ok) { const n = parisNow(); await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind(`fbpub:${isoP(n)}:${p.cle}`).run().catch(() => {}); }
+  }
+  return { posts: out };
+}
