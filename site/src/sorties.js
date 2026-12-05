@@ -2,7 +2,7 @@
 // 1) « Que faire aujourd'hui à Vendôme et alentours ? » chaque matin (sans IA) ;
 // 2) « Votre week-end à Vendôme » le vendredi (sans IA, avec la météo) ;
 // 3) un article par sortie des 3 prochains jours (IA gratuite, faits de la fiche reformulés, jamais recopiés).
-import { slugify, rediger, iaDisponible } from "./media.js";
+import { slugify, rediger, iaDisponible, chiffresInventes } from "./media.js";
 import { cLire, cEcrire, meteo, METEO } from "./kv.js";
 
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -63,7 +63,7 @@ export async function robotArticlesSorties(env, v) {
       const quand = e.date_debut === (e.date_fin || e.date_debut) ? "le " + jourFr(e.date_debut) : `du ${jourFr(e.date_debut)} au ${jourFr(e.date_fin)}`;
       const brut = `Sortie à annoncer dans la Gazette vendômoise. Écris une courte annonce (80 à 180 mots) qui donne envie d'y aller, avec tes propres mots (ne recopie aucune phrase de la description), uniquement à partir de ces faits. Titre affirmatif avec le nom de la sortie et la commune. Termine par une partie « ## En pratique » (une ligne par info, commençant par « - ») : quand, où, horaires, tarif s'ils sont donnés. Pas de question finale.\nNom : ${net(e.titre)}\nQuand : ${quand}\nCommune : ${e.commune || "Vendôme"}\nAdresse : ${net(e.adresse)}\nHoraires : ${net(e.horaires)}\nTarif : ${net(e.prix)}\nDescription (faits à reformuler) : ${net(e.description).slice(0, 1500)}`;
       const ia = await rediger(env, brut);
-      if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 120) continue;
+      if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 120 || chiffresInventes(ia, brut).length) continue; // 100 % factuel
       let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = 'vendome' AND slug = ?").bind(slug).first()) slug += "-" + Date.now().toString(36);
       const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, publie_le) VALUES ('vendome',?, 'sorties', ?,?,?,?,?, 'publie', 'robot:sortie', datetime('now'))")
         .bind(slug, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 6000), e.source || "Office de tourisme de Vendôme", e.url).run();

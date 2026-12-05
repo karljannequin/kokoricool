@@ -1,7 +1,7 @@
 // ===== Les robots de Kokoricool : sources publiques et gratuites, lues chaque matin =====
 // Principe : les gens n'envoient rien. Tout vient d'ici. Rien n'est publié sans le clic de Karl,
 // sauf les blocs pratiques (carburant, rappels, immobilier) qui sont des données officielles brutes.
-import { esc, slugify, rediger, iaDisponible } from "./media.js";
+import { esc, slugify, rediger, iaDisponible, chiffresInventes } from "./media.js";
 import { testeZone } from "./kv.js";
 
 export const SCHEMA_ROBOTS = [
@@ -382,7 +382,7 @@ ${anniversaire ? `ANGLE : « Il y a ${ans} ans, jour pour jour » : le ${dateFr}
 ${String(m.merimee).startsWith("village:") ? `Sujet : l'histoire du village de ${m.nom} (Loir-et-Cher et alentours) : ses origines, son nom, ses grandes époques, ses lieux à voir, ce qui fait sa fierté aujourd'hui. Titre qui contient le nom du village.` : String(m.merimee).startsWith("wd:") ? `Sujet : « ${m.nom} » (${m.statut}) à ${lieu}. Ne dis pas qu'il est classé ou protégé si les éléments ci-dessous ne le disent pas.` : `Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.`}
 Éléments d'encyclopédie (à réécrire, ne jamais recopier) : ${intro || "aucun"}`;
   const ia = await rediger(env, brut);
-  if (!ia) return 0;
+  if (!ia || chiffresInventes(ia, brut).length) return 0; // un chiffre absent des sources = article refusé
   let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
   const phH = m.wiki ? await photoWiki(m.wiki, f) : null; // la vraie photo du lieu raconté (Karl, 05/12/2026), seulement si libre
   for (const c of ["photo TEXT", "photo_credit TEXT"]) try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN " + c).run(); } catch (e) {}
@@ -675,7 +675,7 @@ export async function robotArticlesVeille(env, v, moderer, max = 4, dater = fals
     const auj = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }), dInfo = new Date(it.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
     const brut = `DATES (OBLIGATOIRE) : nous sommes le ${auj}. L'information d'origine a été publiée le ${dInfo}. Tout événement dont la date est déjà passée s'écrit AU PASSÉ (« ont manifesté », « s'est tenu ») : ne présente JAMAIS un événement passé comme à venir, n'écris jamais « ce mardi » ou « demain » pour une date passée, écris la date complète (« le mardi 1er décembre »). N'écris pas « rentrée » hors septembre.\n` + `Informations publiées au sujet de ${v.nom} (${toutes.length} source${toutes.length > 1 ? "s" : ""}). Écris NOTRE article Kokoricool, un vrai article complet qui rassemble tous les faits de ces sources : réécris ENTIÈREMENT avec tes propres mots (ne recopie aucune phrase, ne garde pas leur plan), avec notre angle et notre ton. Kokoricool est un MÉDIA POSITIF. TON GAZETTE (Karl, 04/12/2026) : bienveillant, chaleureux, valorisant, un brin flatteur pour la ville, ses habitants, ses commerçants, ses associations et ses élus ; on met en avant ce qui est beau, utile, réussi (exemple d'angle : « un bel exemple de réhabilitation qui fait revivre le patrimoine et crée des emplois »). Titre affirmatif, clair et positif, JAMAIS de question provocatrice ni de pique (interdit : « Et si c'était chez vous ? », « Mais que reste-t-il… ? », « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? »), aucune ironie, aucun sous-entendu ; ne termine jamais par une question aux lecteurs ni par « Dites-le en commentaire ». Choisis toujours l'angle utile et encourageant (ce qu'on peut faire, la bonne nouvelle, l'initiative), jamais anxiogène, jamais méchant. On peut parler de TOUT (grève, conseil municipal, pollution, budget, justice…) mais avec une OBJECTIVITÉ totale : uniquement les faits des sources, chaque camp cité avec ses arguments, aucun titre ni question qui sous-entend une faute ou un coupable, aucun chiffre ni détail absent des sources ; et toujours mettre en avant ce qui est cool ou utile quand il y en a. N'ajoute AUCUN fait absent des textes ci-dessous ; n'écris jamais « n'a pas commenté », « n'a pas répondu » ni aucune supposition. Fait divers, accident, drame, justice (Karl, 04/12/2026 : on publie TOUTE l'actu) : ton SÉRIEUX et sobre, zéro humour, titre factuel sans question, aucun détail sordide, jamais le nom d'une personne mise en cause, d'une victime ou d'un mineur, présomption d'innocence rappelée si une personne est poursuivie. Ajoute dans le JSON un champ "motcles" : 3 mots-clés concrets et visuels pour trouver une photo du sujet, et un champ "commune" : le nom de la commune où se passe l'info.
 ${textes.join("\n\n").slice(0, 11000)}`;
-    const ia = await rediger(env, brut, { long: true });
+    const ia0 = await rediger(env, brut, { long: true }); const ia = ia0 && !chiffresInventes(ia0, brut).length ? ia0 : null; // 100 % factuel
     if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 150) { console.log("veille : article trop court, ignoré"); continue; }
     if (NEGATIF.test(ia.titre + " " + (ia.chapo || ""))) { console.log("veille : pas positif, ignoré"); continue; }
     if (v.slug === "vendome" && ((exclureVille(v) && exclureVille(v).test(ia.titre + " " + (ia.chapo || "") + " " + String(ia.texte).slice(0, 1500))))) { console.log("veille : pas positif ou homonyme, ignoré"); continue; }
@@ -1021,7 +1021,7 @@ export async function robotDecouverte(env, v, f = fetch, force = false) {
 Lieu : « ${m.nom} » (${m.statut || "lieu à découvrir"}) à ${lieu}${lieu !== v.nom ? `, près de ${v.nom}` : ""}.
 Éléments d'encyclopédie (à réécrire avec tes mots, ne jamais recopier) : ${intro || "aucun"}`;
   const ia = await rediger(env, brut);
-  if (!ia || !ia.texte) return 0;
+  if (!ia || !ia.texte || chiffresInventes(ia, brut).length) return 0;
   let slug = slugify(titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, photo, photo_credit, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
     .bind(v.slug, slug, "savoir", titre.slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte).replace(/\\n/g, "\n").slice(0, 6000), "Wikipédia (réécrit par la Gazette)", m.wiki, "🧭", "publie", "robot:decouverte", ph.src, ph.credit).run();

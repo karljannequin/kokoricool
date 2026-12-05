@@ -8,6 +8,9 @@ import { cLire, cEcrire } from "./kv.js";
 const UA = { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://kokoricool.fr/vendome)", accept: "text/html,application/json,text/calendar,*/*;q=0.8" };
 const deco = (s) => String(s || "").replace(/&#0?39;|&rsquo;|&#8217;/g, "’").replace(/&#8211;/g, "–").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const slug = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const MOISF = ["janvier", "f[ée]vrier", "mars", "avril", "mai", "juin", "juillet", "ao[uû]t", "septembre", "octobre", "novembre", "d[ée]cembre"];
+// La date d'une sortie trouvée par l'IA doit être écrite dans la source : le jour + le mois (« 12 décembre » ou « 12/12 »), sinon on la jette
+export const dateEcrite = (d, src) => { const j = +d.slice(8, 10), m = +d.slice(5, 7); const t = String(src || "").toLowerCase(); return new RegExp(`\\b0?${j}(?:er)?\\s*(?:${MOISF[m - 1]})`, "i").test(t) || new RegExp(`\\b0?${j}[/.-]0?${m}\\b`).test(t); };
 const RE_AG = /agenda|[ée]v[ée]nement|evenement|manifestation|animations?|sortir|f[eê]tes|calendrier|events?\b/i;
 
 async function lire(u, ms = 12000) {
@@ -78,7 +81,7 @@ async function extraireIA(env, texte, commune, url) {
       { role: "user", content: texte.slice(0, 7000) }], max_tokens: 900 });
     const t = typeof r.response === "object" ? JSON.stringify(r.response) : String(r.response || "");
     const j = JSON.parse((t.match(/\{[\s\S]*\}/) || ["{}"])[0]);
-    return (j.events || []).filter((e) => /^\d{4}-\d\d-\d\d$/.test(e.date || "") && e.date >= auj && e.titre).slice(0, 30)
+    return (j.events || []).filter((e) => /^\d{4}-\d\d-\d\d$/.test(e.date || "") && e.date >= auj && e.titre && dateEcrite(e.date, texte)).slice(0, 30)
       .map((e) => ({ titre: deco(e.titre), debut: e.date, fin: /^\d{4}-\d\d-\d\d$/.test(e.fin || "") && e.fin >= e.date ? e.fin : e.date, commune: deco(e.commune) || commune, lieu: [e.heure ? "à " + e.heure : "", deco(e.lieu)].filter(Boolean).join(" · "), url: url + "#" + slug(e.titre) + "-" + e.date }));
   } catch (e) { return null; }
 }

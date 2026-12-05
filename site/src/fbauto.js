@@ -10,8 +10,14 @@ const parisNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "
 const isoP = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // Quel post à quelle heure (heure de Paris), selon le jour (0 = dimanche)
-export function planHeure(h, dj) {
-  const p = { 7: ["reveil"], 9: ["marchejour"], 12: [{ 1: "pratique", 2: "ouvre", 3: "parking", 5: "dechet", 6: "marche" }[dj]], 17: [{ 3: "cine", 5: "weekend" }[dj]], 19: [{ 4: "histoire", 0: "plein" }[dj]] }[h];
+// Plan de la journée (Karl, 05/12/2026) : le réveil le matin, une actu par heure toute la journée, 2 histoires,
+// les sorties du jour, un rappel pratique, et tous les 3 jours (en alternance) les assos ou « consommez local ».
+// "actu" et "histoire" = la plus récente pas encore publiée (choisie dans aPublier).
+export function planHeure(h, dj, jn = 0) {
+  const pr = { 3: "parking", 5: "dechet" }[dj] || "pratique";
+  const tous3 = jn % 3 === 0 ? "assos" : jn % 3 === 1 ? "commerces" : "";
+  const p = { 7: ["reveil"], 8: ["actu"], 9: ["marchejour", "actu"], 10: ["histoire"], 11: ["sorties"], 12: [pr], 13: ["actu"], 14: [tous3 || "actu", { 2: "ouvre" }[dj]],
+    15: ["actu"], 16: ["histoire"], 17: [{ 3: "cine", 5: "weekend" }[dj] || "actu"], 18: ["actu"], 19: [{ 0: "plein" }[dj] || "actu"], 20: ["actu"] }[h];
   return (p || []).filter(Boolean);
 }
 
@@ -36,16 +42,23 @@ export async function imageFb(env, cle, jour, refaire = false) {
 export async function aPublier(env, url) {
   const test = url.searchParams.get("test") === "1", n = parisNow(), jour = isoP(n);
   const h = url.searchParams.has("h") ? +url.searchParams.get("h") : n.getHours();
-  const cles = url.searchParams.get("cle") ? [url.searchParams.get("cle")] : planHeure(h, n.getDay());
+  const jn = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5);
+  let cles = url.searchParams.get("cle") ? [url.searchParams.get("cle")] : planHeure(h, n.getDay(), jn);
   if (!cles.length) return { posts: [] };
   const { posts } = await postsFacebook(env);
+  // Une actu / une histoire = la plus récente pas encore publiée sur Facebook (chaque article une seule fois)
+  const deja = async (c) => !!(await cLire(env, "fbart:" + c));
+  const prochain = async (pre) => { for (const p of posts.filter((x) => x.cle.startsWith(pre))) if (!(await deja(p.cle))) return p.cle; return ""; };
+  const res = [];
+  for (const c of cles) res.push(c === "actu" ? await prochain("a-") : c === "histoire" ? await prochain("h-") : c);
+  cles = res.filter(Boolean);
   const out = [];
   for (const cle of cles) {
     const p = posts.find((x) => x.cle === cle); if (!p) continue;
     const marque = `fbpub:${jour}:${cle}`;
     if (!test && await cLire(env, marque)) continue;
     try { await imageFb(env, cle, jour, test); } catch (e) { if (test) return { err: String(e).slice(0, 300) }; continue; }
-    if (!test) await cEcrire(env, marque, { h }, 48);
+    if (!test) { await cEcrire(env, marque, { h }, 48); if (/^[ah]-/.test(cle)) await cEcrire(env, "fbart:" + cle, { jour }, 24 * 60); }
     out.push({ cle, message: p.texte, image: `https://kokoricool.fr/vendome/fb-image/${jour}-${cle}.png` });
   }
   return { posts: out };

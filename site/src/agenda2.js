@@ -86,6 +86,7 @@ async function depuisActus(env, v) {
     } catch (e) { continue; }
     for (const e of (rep.events || []).slice(0, 4)) {
       if (!/^\d{4}-\d\d-\d\d$/.test(e.date || "") || e.date < auj || !e.titre) continue;
+      { const { dateEcrite } = await import("./agendamairies.js"); if (!dateEcrite(e.date, it.titre + " " + (it.resume || ""))) continue; } // 100 % factuel
       out.push({ titre: deco(e.titre), debut: e.date + (e.heure ? "" : ""), fin: /^\d{4}-\d\d-\d\d$/.test(e.fin || "") ? e.fin : e.date, commune: deco(e.commune), heureTxt: e.heure ? "à " + e.heure : null, url: it.lien, source: it.media || "Presse locale" });
     }
   }

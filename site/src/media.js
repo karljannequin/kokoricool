@@ -210,6 +210,14 @@ export async function iaDisponible(env, cout = 1) {
   const r = await env.DB.prepare("INSERT INTO cache (cle, valeur, expire) VALUES (?, ?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = CAST(valeur AS INTEGER) + ? RETURNING valeur").bind(cle, String(cout), Date.now() + 3 * 864e5, cout).first();
   return Number(r && r.valeur) <= BUDGET_IA_JOUR;
 }
+// 100 % factuel (Karl, 05/12/2026) : un texte de l'IA est refusé s'il contient un nombre (date, heure, prix, année, chiffre)
+// absent de la source qu'on lui a donnée. Retourne la liste des nombres inventés (vide = OK).
+export function chiffresInventes(ia, source) {
+  const nums = (t) => (String(t || "").replace(/(\d)[\s\u202f\u00a0.](?=\d{3}\b)/g, "$1").match(/\d+(?:[.,]\d+)?/g) || []).map((n) => n.replace(",", ".").replace(/^0+(?=\d)/, ""));
+  const src = new Set(nums(source)); for (const n of [...src]) { if (n.includes(".")) n.split(".").forEach((x) => src.add(x.replace(/^0+(?=\d)/, ""))); }
+  const txt = ia ? `${ia.titre || ""} ${ia.chapo || ""} ${ia.texte || ""}` : "";
+  return [...new Set(nums(txt).filter((n) => n !== "1" && !src.has(n) && !src.has(n.split(".")[0])))];
+}
 export async function rediger(env, brut, opts = {}) {
   if (!env.AI) return null;
   if (!(await iaDisponible(env, opts.long ? 90 : 45))) { console.log("IA : budget du jour atteint"); return null; }
