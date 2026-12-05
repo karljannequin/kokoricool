@@ -1039,7 +1039,7 @@ export async function robotNature(env, v, f = fetch) {
   const deja = (await env.DB.prepare("SELECT nom, commune FROM patrimoine WHERE ville = ?").bind(v.slug).all()).results.map((x) => sansAcc2((x.nom || "") + " " + (x.commune || "")));
   // le Loir : un point tous les quelques centaines de mètres pour connaître toutes les communes qu'il traverse
   const pts = [];
-  for (const e of el) if ((e.tags || {}).waterway === "river" && e.geometry) e.geometry.forEach((g, i) => { if (i % 25 === 0) pts.push({ type: "way", id: e.id, tags: e.tags, center: { lat: g.lat, lon: g.lon } }); });
+  for (const e of el) if ((e.tags || {}).waterway === "river" && e.geometry) e.geometry.forEach((g, i) => { if (i % 8 === 0) pts.push({ type: "way", id: e.id, tags: e.tags, center: { lat: g.lat, lon: g.lon } }); });
   el = el.filter((e) => (e.tags || {}).waterway !== "river").concat(pts);
   for (const e of el) {
     const t = e.tags || {}, c = e.center || e; if (!c.lat) continue;
