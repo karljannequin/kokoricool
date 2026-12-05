@@ -16,7 +16,7 @@ async function mairesH(env, base) {
   try { const v = await env.DB.prepare("SELECT alentours FROM villes WHERE slug = 'vendome'").first(); comm = String(v?.alentours || "").split(",").map((x) => x.trim()).filter(Boolean); } catch (e) {}
   const wa = "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis maire (ou à la mairie) d'une commune du Vendômois et je voudrais notre lien pour publier dans la Gazette vendômoise.");
   const der = {};
-  try { for (const a of (await env.DB.prepare("SELECT slug, origine FROM articles WHERE ville = 'vendome' AND rubrique = 'maires' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 200").all()).results) if (!der[a.origine]) der[a.origine] = a.slug; } catch (e) {}
+  try { for (const a of (await env.DB.prepare("SELECT slug, origine FROM articles WHERE ville = 'vendome' AND rubrique = 'maires' AND COALESCE(origine,'') NOT LIKE 'robot%' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 200").all()).results) if (!der[a.origine]) der[a.origine] = a.slug; } catch (e) {}
   const ini = (n) => String(n).split(/[\s-]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
   const port = m.map((x) => { const mairie = x.fonction === "Mairie"; const h = der["maire:" + x.id] ? `${base}/${esc(der["maire:" + x.id])}` : "";
     return `<${h ? `a href="${h}"` : "div"} class="mp"><span class="mp-r">${x.photo ? `<img src="/visuel/${esc(x.photo)}" alt="${esc(x.nom)}" loading="lazy">` : mairie ? MAIRIE_SVG : `<b>${esc(ini(x.nom))}</b>`}</span><strong>${esc(mairie ? "Mairie" : x.nom)}</strong><small>${esc(x.commune)}</small></${h ? "a" : "div"}>`; }).join("");
@@ -115,7 +115,7 @@ const sansA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g
 const aZone = (v) => { const ok = testeZone(v); return (a) => ok(a.titre + " " + (a.chapo || "") + " " + String(a.texte || "").slice(0, 2500)); };
 const unique = () => { const vus = []; return (a) => { const m = new Set(sansA(a.titre).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["vendome", "pour", "dans", "avec", "cest", "quoi", "sont"].includes(x))); if (vus.some((v) => [...m].filter((x) => v.has(x)).length >= Math.min(3, Math.max(2, m.size - 1)))) return false; vus.push(m); return true; }; };
 // Articles retirés à la main (faits non vérifiés)
-const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition", "le-pouvoir-d-achat-en-france-une-histoire-de-transferts", "loir-et-cher-ca-bouge-contre-la-vie-chere", "un-collectif-lance-une-petition-pour-annuler-les-banquets-du-canon-fra"]);
+const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition", "le-pouvoir-d-achat-en-france-une-histoire-de-transferts", "loir-et-cher-ca-bouge-contre-la-vie-chere", "un-collectif-lance-une-petition-pour-annuler-les-banquets-du-canon-fra", "gilles-pineau-un-maire-devoue-a-meslay-le-grenet-devient-maire-honorai", "poitiers-une-campagne-pour-des-bus-plus-agreables"]);
 const positif = (a) => !RETIRES.has(a.slug) && positif0(a) && !/domino/i.test((a.titre || "") + " " + (a.chapo || "")) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
 
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde
@@ -447,7 +447,7 @@ export async function pageUne(env) {
 /* Agenda à la même taille que les actus (Karl, 04/12/2026) */
 .ag2-e{padding:8px 6px!important;column-gap:10px!important}.ag2-e b{font:800 15.5px/1.25 'Roboto Condensed',sans-serif!important}.ag2-e small,.ag2-c{font-size:13px!important}</style>` : "";
   // Les boosts du jour (Karl, 04/12/2026 : « des visuels en vertical pas larges ») : à la place des gros carrés d'actus (doublon du bref)
-  let derMairie = null; try { derMairie = await env.DB.prepare("SELECT slug, titre FROM articles WHERE ville='vendome' AND rubrique='maires' AND statut='publie' ORDER BY publie_le DESC LIMIT 1").first(); } catch (e) {}
+  let derMairie = null; try { derMairie = await env.DB.prepare("SELECT slug, titre FROM articles WHERE ville='vendome' AND rubrique='maires' AND COALESCE(origine,'') NOT LIKE 'robot%' AND statut='publie' ORDER BY publie_le DESC LIMIT 1").first(); } catch (e) {}
   const evTous = evs.filter((e) => e.date_debut <= A && e.date_fin >= A && (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 60), evAuj = evTous.filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 6);
   const ST_C = ["#fff1d6", "#e3f1ff", "#ffe4e6", "#e6f6ea", "#efe7ff", "#fdf0e3", "#e0f7f6", "#fbe9f6"];
   const story = (e, k, t, x, h, i) => `<${h ? `a href="${h}"` : "div"} class="st" style="background:${ST_C[i % ST_C.length]}"><span class="st-e">${e}</span><span class="st-k">${esc(k)}</span><b class="st-t">${esc(t)}</b>${x ? `<span class="st-x">${esc(x)}</span>` : ""}</${h ? "a" : "div"}>`;
@@ -499,7 +499,7 @@ function cmpt(){if(mob.matches)return;var w=c[0].offsetWidth+14,i=Math.round(f.s
 <div class="gh-s"><i></i><em>Le média 100 % positif de votre ville</em><i></i></div>
 <div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div>
 <details class="gh-v"><summary><svg viewBox="0 0 24 24" fill="#d7141a"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Vendôme et alentours<svg viewBox="0 0 24 24" fill="none" stroke="#0b1a3f" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></summary><div><a href="${BASE}">✓ Vendôme et alentours</a><span>D'autres villes arrivent bientôt</span></div></details>
-<p class="gh-b">Votre ville, du <u>bon côté.</u></p>${RECH}<a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=5" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a></header>
+<p class="gh-b">Votre ville, du <u>bon côté.</u></p><p class="gh-man">Et si on oubliait l'actu stressante pour profiter tout simplement de l'instant présent ? Vendôme et ses alentours regorgent de choses à faire et à découvrir : on vous dit tout, chaque jour.</p><style>.gh-man{max-width:680px;margin:6px auto 14px;text-align:center;font:italic 500 17px/1.45 "Playfair Display",Georgia,serif;color:#33405c}@media(max-width:820px){.gh-man{font-size:15px;margin:4px 6px 12px}}</style>${RECH}<a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=5" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a></header>
 <div class="haut">
 <div class="haut-a">
 

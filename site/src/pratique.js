@@ -5,12 +5,12 @@ const LAT = 47.7929, LON = 1.0656;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const dist = (la, lo) => { const r = Math.PI / 180, x = (lo - LON) * r * Math.cos(((la + LAT) / 2) * r), y = (la - LAT) * r; return Math.round(Math.sqrt(x * x + y * y) * 6371000); };
 const aD = (m) => m < 950 ? `à ${Math.max(100, Math.round(m / 100) * 100)} m du centre` : `à ${(m / 1000).toFixed(m < 9500 ? 1 : 0).replace(".", ",")} km`;
-const iti = (la, lo) => `https://www.openstreetmap.org/directions?to=${la}%2C${lo}#map=17/${la}/${lo}`;
+const iti = (la, lo) => `https://www.google.com/maps/search/?api=1&query=${la}%2C${lo}`; // Google Maps direct (Karl, 05/12/2026 : « pas OpenStreetMap »)
 const JOURS = { Mo: "lun.", Tu: "mar.", We: "mer.", Th: "jeu.", Fr: "ven.", Sa: "sam.", Su: "dim.", PH: "fériés", off: "fermé" };
 const heures = (h) => String(h || "").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (m) => JOURS[m]).replace(/;\s*/g, " · ").replace(/,/g, ", ").replace(/:00\b/g, "h").replace(/(\d{2}):(\d{2})/g, "$1h$2").slice(0, 120);
 
 export async function pratData(env) {
-  const c = await cLire(env, "prat8:vendome");
+  const c = await cLire(env, "prat9:vendome");
   if (c) return c;
   const v = "47.765,1.02,47.82,1.11", l = "47.66,0.86,47.93,1.27";
   const q = `[out:json][timeout:25];(nwr["amenity"="parking"](${v});nwr["amenity"="toilets"](${v});nwr["amenity"="recycling"]["recycling_type"="centre"](${l});nwr["amenity"="marketplace"](${l});nwr["emergency"="defibrillator"](${v});nwr["amenity"="charging_station"](${v});nwr["amenity"="pharmacy"](${v});nwr["amenity"="bank"](${v});nwr["amenity"="library"](${l}););out center tags;`;
@@ -89,8 +89,8 @@ export async function pratData(env) {
     }
     for (const k in d) d[k] = d[k].filter((o, i, L) => !L.slice(0, i).some((x) => x.nom === o.nom && Math.abs(x.m - o.m) < 200 && !/^(Toilettes publiques|Défibrillateur|Borne de recharge|Parking|Marché)$/.test(o.nom)));
     for (const k in d) d[k].sort((a, b) => k === "parking" ? (!!b.nom.length - !!a.nom.length) || a.m - b.m : a.m - b.m);
-    await cEcrire(env, "prat8:vendome", d, 24 * 7);
-  } catch (e) { await cEcrire(env, "prat8:vendome", d, 1); }
+    await cEcrire(env, "prat9:vendome", d, 24 * 7);
+  } catch (e) { await cEcrire(env, "prat9:vendome", d, 1); }
   return d;
 }
 

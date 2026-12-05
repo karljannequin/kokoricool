@@ -4,10 +4,10 @@ import { cLire, cEcrire } from "./kv.js";
 const LAT = 47.7929, LON = 1.0656, R = 15000;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const km = (la, lo) => { const r = Math.PI / 180, x = (lo - LON) * r * Math.cos(((la + LAT) / 2) * r), y = (la - LAT) * r; return Math.round(Math.sqrt(x * x + y * y) * 6371); };
-const carte = (la, lo) => `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}`;
+const carte = (la, lo) => `https://www.google.com/maps/search/?api=1&query=${la}%2C${lo}`;
 
 export async function coinData(env) {
-  const c = await cLire(env, "coin7:vendome");
+  const c = await cLire(env, "coin8:vendome");
   if (c) return c;
   const bb = "47.66,0.86,47.93,1.27";
   const q = `[out:json][timeout:25];(nwr["amenity"="cinema"](${bb});nwr["tourism"="picnic_site"](${bb});nwr["leisure"="picnic_site"](${bb});nwr["amenity"="bbq"](${bb});relation["route"~"^(hiking|foot|walking|bicycle|mtb)$"](${bb}););out center tags;`;
@@ -39,8 +39,8 @@ export async function coinData(env) {
     d.cine.sort((a, b) => a.km - b.km);
     d.marche.sort((a, b) => a.gr - b.gr || a.km - b.km);
     d.barbec.sort((a, b) => b.bbq - a.bbq || !!b.nom - !!a.nom || a.km - b.km);
-    await cEcrire(env, "coin7:vendome", d, 24 * 7);
-  } catch (e) { await cEcrire(env, "coin7:vendome", d, 1);  }
+    await cEcrire(env, "coin8:vendome", d, 24 * 7);
+  } catch (e) { await cEcrire(env, "coin8:vendome", d, 1);  }
   return d;
 }
 

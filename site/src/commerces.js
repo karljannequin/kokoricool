@@ -368,7 +368,7 @@ export async function annuaireRows(env, extra) {
 export const secteursDe = (rows) => { const m = {}; for (const r of rows) { m[r.secteur] = m[r.secteur] || [r.emo, 0]; m[r.secteur][1]++; } return Object.entries(m).sort((a, b) => (a[0] === "Autres commerces") - (b[0] === "Autres commerces") || b[1][1] - a[1][1]); };
 export const carteCommerce = (r, i) => {
     const f = r.secteur || r.activite || "Autres commerces", c = COUL[i % COUL.length];
-    const it = r.lat && r.lon ? `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=19/${r.lat}/${r.lon}` : "";
+    const it = r.lat && r.lon ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.nomA || r.nom || "", r.rue || r.adresse || "", r.commune || "Vendôme"].filter(Boolean).join(" "))}` : "";
     // Couverture paysage universelle (Karl, 04/12/2026 : « les logos c'est affreux, une couverture paysage rectangle ») :
     // photos du commerçant d'abord, sinon la photo du secteur (IA gratuite, sans texte ni logo), sinon un dégradé.
     const fond = r.gere && r.photo ? `url('${esc(r.photo).replace(/'/g, "%27")}') center/cover,` : `url('/visuel/photo/sect-${slugSect(f)}.jpg?v=${COUV_V}') center/cover,`;

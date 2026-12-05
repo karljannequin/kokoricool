@@ -325,7 +325,7 @@ SCHEMA_MEDIA.push(`CREATE TABLE IF NOT EXISTS maires (
   cree_le TEXT NOT NULL DEFAULT (datetime('now')))`);
 
 export async function blocMaires(env, ville, nomVille) {
-  const r = (await env.DB.prepare("SELECT slug, titre, chapo, source_nom, publie_le FROM articles WHERE ville = ? AND rubrique = 'maires' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").bind(ville).all()).results;
+  const r = (await env.DB.prepare("SELECT slug, titre, chapo, source_nom, publie_le FROM articles WHERE ville = ? AND rubrique = 'maires' AND COALESCE(origine,'') NOT LIKE 'robot%' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 3").bind(ville).all()).results;
   const cartes = r.length ? r.map((a) => `<a class="carte" href="/${ville}/${a.slug}"><div class="visuel bleu">🎙️</div><h3>${esc(a.titre)}</h3><p>${esc(a.source_nom || "")} · ${depuis(a.publie_le)}</p></a>`).join("")
     : `<div class="carte" style="grid-column:1/-1;padding:18px"><h3>🎙️ La parole est aux élus de ${esc(nomVille)} et des environs</h3><p>Maire, adjoints, opposition, conseillers départementaux, député : chaque élu du secteur a ici le même espace pour parler directement aux habitants de ses projets et de ses propositions. Ici, tout le monde a la parole, avec le sourire et dans le respect.</p></div>`;
   return `<section class="bloc" id="maires"><div class="bloc-tete"><h2>🎙️ Chez Kokoricool, les élus ont la parole</h2></div><div class="grille">${cartes}</div></section>`;

@@ -262,8 +262,9 @@ export function testeZone(v) {
   const noms = ["Vendôme", "Vendômois", v?.nom_officiel || v?.nom || "", ...String(v?.alentours || "").split(",")].map((x) => x.trim()).filter((x) => x.length > 2);
   const plain = [], acc = [];
   for (const n of noms) (sA(n) === n.toLowerCase() || sA(n).length > 6 ? plain : acc).push(n);
-  const motif = (l, f) => l.length ? new RegExp("(?<![\\p{L}\\d])(" + l.map(f).join("|") + ")(?![\\p{L}\\d])", "iu") : null;
+  const motifCS = (l, f) => l.length ? new RegExp("(?<![\\p{L}\\d-])(" + l.map(f).join("|") + ")(?![\\p{L}\\d-])", "u") : null; // communes courtes à accent : majuscule exigée (« Lancé » ≠ « a lancé »)
+  const motif = (l, f) => l.length ? new RegExp("(?<![\\p{L}\\d-])(" + l.map(f).join("|") + ")(?![\\p{L}\\d-])", "iu") : null; // « Meslay » ne doit pas valider « Meslay-le-Grenet » (Karl, 05/12/2026)
   const reP = motif([...new Set(plain.map(sA))], (x) => x.replace(/[^a-z0-9]+/g, ".?"));
-  const reA = motif([...new Set(acc)], (x) => x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[\s'’-]+/g, ".?"));
-  return (t) => (reP && reP.test(sA(t))) || (reA && reA.test(String(t || "").toLowerCase()));
+  const reA = motifCS([...new Set(acc)], (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[\s'’-]+/g, ".?"));
+  return (t) => (reP && reP.test(sA(t))) || (reA && reA.test(String(t || "")));
 }

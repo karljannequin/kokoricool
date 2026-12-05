@@ -685,7 +685,7 @@ ${textes.join("\n\n").slice(0, 11000)}`;
     let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
     const medias = [...new Set(toutes.map((s) => s.media.trim()))].join(", ");
     const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, COALESCE(?, datetime('now')))")
-      .bind(v.slug, slug, ia.rubrique || "actu", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 9000), medias, it.lien, "publie", "robot:veille", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, it.date ? String(it.date).replace("T", " ").slice(0, 19) : null).run();
+      .bind(v.slug, slug, ["maires", "parler", "tribunal", "faitsdivers"].includes(ia.rubrique) ? "actu" : ia.rubrique || "actu", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 9000), medias, it.lien, "publie", "robot:veille", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, it.date ? String(it.date).replace("T", " ").slice(0, 19) : null).run();
     const id = ins.meta.last_row_id;
     const motcles = (Array.isArray(ia.motcles) ? ia.motcles : String(ia.motcles || "").split(/[,;]/)).map((x) => String(x).trim()).filter(Boolean);
     if (motcles.length) await env.DB.prepare("UPDATE articles SET motcles = ? WHERE id = ?").bind(motcles.join(", "), id).run();

@@ -41,7 +41,7 @@ ${st === "a_valider" ? `<form method="post" class="c"><p class="n">Vous êtes di
 // La rubrique sur la Gazette : « La mairie a la parole », aux couleurs de la République (bleu, blanc, rouge)
 export async function elusH(env, base, lien) {
   let arts = [];
-  try { arts = (await env.DB.prepare("SELECT slug, titre, chapo, texte, source_nom, emoji, publie_le FROM articles WHERE ville = 'vendome' AND rubrique = 'maires' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 12").all()).results; } catch (e) {}
+  try { arts = (await env.DB.prepare("SELECT slug, titre, chapo, texte, source_nom, emoji, publie_le FROM articles WHERE ville = 'vendome' AND rubrique = 'maires' AND COALESCE(origine,'') NOT LIKE 'robot%' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 12").all()).results; } catch (e) {}
   if (!arts.length) return "";
   const cartes = arts.map((a) => `<a class="el-c" href="${base}/${esc(a.slug)}"><span class="el-s"><span class="el-e">${esc(a.emoji || "📣")}</span>${esc(String(a.source_nom || "").split(" · ")[0])}</span><b>${esc(a.titre)}</b><p>${esc(coupe(a.texte, 170))}</p><i>Lire ›</i></a>`).join("");
   return `<section class="sec" id="elus"><h2 class="el-h"><span class="el-f" aria-hidden="true"><i></i><i></i><i></i></span>La mairie a la parole <small>● En direct de votre mairie</small></h2><div class="el-l">${cartes}</div><p class="prop"><a href="${lien}" target="_blank" rel="noopener">🏛️ Vous êtes une mairie du Vendômois ? Demandez votre lien</a></p></section>

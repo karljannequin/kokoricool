@@ -117,6 +117,9 @@ export async function robotAgendaPlus(env, v) {
   for (const u of ["https://brocabrac.fr/41/vendome/", "https://brocabrac.fr/41/vendome/?p=2", "https://brocabrac.fr/41/vendome/?p=3"])
     for (const e of events(await lire(u))) trouves.push({ ...e, source: "brocabrac.fr" });
   for (const e of events(await lire("https://vide-greniers.org/evenements/Loir-et-Cher"))) trouves.push({ ...e, source: "vide-greniers.org" });
+  // Le Réseau des agendas (Karl, 05/12/2026 : « être la vitrine de l'agenda ») : mêmes pages, un site par thème (50 km autour de Vendôme, filtré ensuite sur nos communes)
+  for (const d of ["noel.org", "vide-greniers.org", "vide-maisons.org", "vide-dressing.org", "vente-solidaire.org", "marche-populaire.com", "bourse-aux-jouets.org", "bourse-aux-vetements.org", "bourse-puericulture.org"])
+    for (const e of events(await lire(`https://${d}/evenements/Vendome-41`))) trouves.push({ ...e, source: d });
   try {
     const j = JSON.parse(await lire("https://openagenda.com/agendas/10820794/events.v2.json?size=300&relative[]=current&relative[]=upcoming"));
     for (const e of j.events || []) {
