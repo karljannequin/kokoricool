@@ -373,26 +373,29 @@ export async function robotHistoire(env, v, f = fetch, force = false) {
   if (!m) {
     // Karl, 04/12/2026 : « plein d'articles sur l'histoire de chez nous » : une histoire toutes les 2 heures environ (stock élargi à 30 km le 04/12)
     if (!force && await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND origine = 'robot:histoire' AND cree_le > datetime('now', '-110 minutes')").bind(v.slug).first()) return 0;
-    m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL ORDER BY (wiki IS NULL), RANDOM() LIMIT 1").bind(v.slug).first();
+    m = await env.DB.prepare("SELECT * FROM patrimoine WHERE ville = ? AND utilise IS NULL ORDER BY RANDOM() LIMIT 1").bind(v.slug).first();
   }
   if (!m) return 0;
   // Chaque histoire a sa vraie photo du lieu (Karl, 05/12/2026) : sans photo libre, on passe au lieu suivant (avant l'IA : aucun jeton dépensé)
-  const phH = m.wiki ? await photoWiki(m.wiki, f) : null;
+  const phH = (m.wiki ? await photoWiki(m.wiki, f) : null) || await photoCommons(m.nom, m.commune || v.nom, f);
+  const osm = String(m.merimee).startsWith("osm:");
+  const extraitC = osm ? await extraitCommune(m.nom, m.commune || v.nom, f) : "";
+  if (osm && !m.wiki && !extraitC) { await env.DB.prepare("UPDATE patrimoine SET utilise = 'sans-source' WHERE ville = ? AND merimee = ?").bind(v.slug, m.merimee).run(); return 0; } // rien de vérifiable à raconter
   if (!phH) { await env.DB.prepare("UPDATE patrimoine SET utilise = 'sans-photo' WHERE ville = ? AND merimee = ?").bind(v.slug, m.merimee).run(); return 0; }
   const ans = m.date_protection ? new Date().getUTCFullYear() - Number(m.date_protection.slice(0, 4)) : null;
   const dateFr = m.date_protection ? new Date(m.date_protection + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
-  const intro = await introWiki(m.wiki, f);
+  const intro = ((await introWiki(m.wiki, f)) + (extraitC ? "\nPage Wikipédia de la commune, passages qui en parlent : " + extraitC : "")).trim();
   const lieu = m.commune || v.nom;
   const brut = `Rubrique : L'histoire de chez nous (histoire et patrimoine de ${lieu}${m.commune && m.commune !== v.nom ? `, près de ${v.nom}` : ""}). Écris un vrai article d'histoire de 300 à 500 mots, avec intertitres, qui raconte le lieu, son époque et ce qu'on peut y voir aujourd'hui. TON GAZETTE (Karl, 04/12/2026) : bienveillant, chaleureux, valorisant, un brin flatteur pour la ville, ses habitants, ses commerçants, ses associations et ses élus ; on met en avant ce qui est beau, utile, réussi (exemple d'angle : « un bel exemple de réhabilitation qui fait revivre le patrimoine et crée des emplois »). Titre affirmatif, clair et positif, JAMAIS de question provocatrice ni de pique (interdit : « Et si c'était chez vous ? », « Mais que reste-t-il… ? », « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? »), aucune ironie, aucun sous-entendu ; ne termine jamais par une question aux lecteurs ni par « Dites-le en commentaire ». VOIX (Karl, 05/12/2026) : proche, simple et avec une pointe de malice bienveillante, comme un voisin qui raconte une bonne nouvelle au comptoir ; des détails PRÉCIS tirés des sources (un nom de rue, une date, un geste, un chiffre réel) plutôt que des adjectifs. Mots BANNIS (trop « rédaction automatique ») : trésor caché, trésor, incontournable, féerique, magique, pépite, joyau, écrin, perle, havre, à ne pas manquer, à couper le souffle, véritable, haut en couleur, sublime, sans précédent. Titres naturels, comme on parle, pas de formule toute faite. Le titre et le texte citent le nom de la commune (${lieu}). N'ajoute AUCUN fait, date ou chiffre absent des éléments ci-dessous.
 ${anniversaire ? `ANGLE : « Il y a ${ans} ans, jour pour jour » : le ${dateFr}, ce monument a été protégé.` : "ANGLE : faire découvrir ce lieu aux habitants qui passent devant sans le voir."}
-${String(m.merimee).startsWith("village:") ? `Sujet : l'histoire du village de ${m.nom} (Loir-et-Cher et alentours) : ses origines, son nom, ses grandes époques, ses lieux à voir, ce qui fait sa fierté aujourd'hui. Titre qui contient le nom du village.` : String(m.merimee).startsWith("wd:") ? `Sujet : « ${m.nom} » (${m.statut}) à ${lieu}. Ne dis pas qu'il est classé ou protégé si les éléments ci-dessous ne le disent pas.` : `Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.`}
+${String(m.merimee).startsWith("village:") ? `Sujet : l'histoire du village de ${m.nom} (Loir-et-Cher et alentours) : ses origines, son nom, ses grandes époques, ses lieux à voir, ce qui fait sa fierté aujourd'hui. Titre qui contient le nom du village.` : osm ? `Sujet : un coin de nature à découvrir, « ${m.nom} » (${String(m.statut || "").replace(/^nature : /, "")}) à ${lieu}. Angle balade : pourquoi y aller, ce qu'on y trouve d'après les éléments ci-dessous. N'invente AUCUN horaire, accès, parking, équipement, faune ou flore absent des éléments.` : String(m.merimee).startsWith("wd:") ? `Sujet : « ${m.nom} » (${m.statut}) à ${lieu}. Ne dis pas qu'il est classé ou protégé si les éléments ci-dessous ne le disent pas.` : `Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.`}
 Éléments d'encyclopédie (à réécrire, ne jamais recopier) : ${intro || "aucun"}`;
   const ia = await rediger(env, brut);
   if (!ia || chiffresInventes(ia, brut).length) return 0; // un chiffre absent des sources = article refusé
   let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
   for (const c of ["photo TEXT", "photo_credit TEXT"]) try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN " + c).run(); } catch (e) {}
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte, photo, photo_credit, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
-    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), /^(wd|village):/.test(m.merimee) ? "Wikipédia (réécrit par la Gazette)" : "Base Mérimée (ministère de la Culture)", /^(wd|village):/.test(m.merimee) ? m.wiki : `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, phH ? phH.src : null, phH ? phH.credit : null).run();
+    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), osm && !m.wiki ? "Wikipédia et OpenStreetMap (réécrit par la Gazette)" : /^(wd|village|osm):/.test(m.merimee) ? "Wikipédia (réécrit par la Gazette)" : "Base Mérimée (ministère de la Culture)", osm ? (m.wiki || "https://fr.wikipedia.org/wiki/" + encodeURIComponent(String(m.commune || v.nom).replace(/ /g, "_"))) : /^(wd|village):/.test(m.merimee) ? m.wiki : `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, phH ? phH.src : null, phH ? phH.credit : null).run();
   await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(new Date().toISOString().slice(0, 10), v.slug, m.merimee).run();
   return 1;
 }
@@ -990,6 +993,64 @@ export async function robotAgenda(env, v, parPassage = 5) {
 
 // ===== « Et si aujourd'hui on allait découvrir… » (Karl, 05/12/2026) : un lieu du coin par jour, avec sa vraie photo =====
 // Photo = image principale de la page Wikipédia du lieu, seulement si elle est sur Wikimedia Commons (licence libre), auteur et licence cités.
+// Photo libre trouvée directement sur Wikimedia Commons, seulement si le titre du fichier nomme clairement le lieu ET la commune (Karl, 05/12/2026)
+const sansAcc2 = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const MOTS_VIDES = new Set("de la le les du des d l et en sur sous a au aux saint sainte st".split(" "));
+export async function photoCommons(nom, commune, f = fetch) {
+  try {
+    const mots = sansAcc2(nom).split(" ").filter((m) => m.length > 2 && !MOTS_VIDES.has(m)); if (!mots.length) return null;
+    const com = sansAcc2(commune);
+    const r = await f(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=${encodeURIComponent(nom + " " + commune)}&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=1200`, { headers: UA_WM });
+    const pages = Object.values(((await r.json()).query || {}).pages || {}).sort((a, b) => a.index - b.index);
+    for (const x of pages) {
+      const i = (x.imageinfo || [])[0]; if (!i || !/^image\/(jpeg|png|webp)$/.test(i.mime || "")) continue;
+      const t = sansAcc2(x.title); if (!mots.every((m) => t.includes(m)) || !t.includes(com)) continue;
+      const mm = i.extmetadata || {}, lic = String(mm.LicenseShortName?.value || "");
+      if (!/^(CC0|CC BY|CC-BY|Public domain|Domaine public|PD)/i.test(lic) || /NC|ND/.test(lic)) continue;
+      const auteur = String(mm.Artist?.value || "").replace(/<[^>]+>/g, "").trim().slice(0, 60) || "auteur inconnu";
+      return { src: i.thumburl || i.url, credit: `Photo : ${auteur} · ${lic} · Wikimedia Commons` };
+    }
+  } catch (e) {}
+  return null;
+}
+// Les phrases de la page Wikipédia de la commune qui parlent du lieu (forêt, étang, bords du Loir…)
+async function extraitCommune(nom, commune, f = fetch) {
+  try {
+    const r = await f(`https://fr.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=${encodeURIComponent(commune)}`, { headers: UA_WM });
+    const p = Object.values((await r.json()).query.pages)[0]; const txt = String(p.extract || ""); if (!txt) return "";
+    const cle = sansAcc2(nom).split(" ").filter((m) => m.length > 3 && !MOTS_VIDES.has(m) && !/^(bois|etang|foret|plan|parc|jardin|bords)$/.test(m));
+    if (!cle.length) return "";
+    const ph = txt.split(/(?<=[.!?])\s+|\n+/).filter((x) => { const t = sansAcc2(x); return cle.every((m) => t.includes(m)); });
+    return ph.slice(0, 8).join(" ").slice(0, 1800);
+  } catch (e) { return ""; }
+}
+// Les coins de nature qui ont un nom sur OpenStreetMap (forêts, bois, étangs, plans d'eau, bords du Loir, points de vue…), Karl 05/12/2026
+export async function robotNature(env, v, f = fetch) {
+  const lat = v.lat || 47.793, lon = v.lon || 1.0656, R = 16000;
+  const q = `[out:json][timeout:90];(nwr(around:${R},${lat},${lon})["name"]["natural"~"^(wood|water|wetland|beach|cliff|peak|spring)$"];nwr(around:${R},${lat},${lon})["name"]["landuse"="forest"];nwr(around:${R},${lat},${lon})["name"]["leisure"~"^(park|nature_reserve|garden|swimming_area)$"];nwr(around:${R},${lat},${lon})["name"]["tourism"="viewpoint"];way(around:${R},${lat},${lon})["waterway"="river"]["name"~"Loir"];);out tags center;`;
+  let el = []; const err = [];
+  for (const srv of ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"]) {
+    try { const r = await f(srv, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "Kokoricool-Gazette/1.0 (kokoricool.fr)", accept: "application/json" }, signal: AbortSignal.timeout(60000) }); const tx = await r.text(); try { el = JSON.parse(tx).elements || []; if (el.length) break; } catch (e) { err.push(srv + " " + r.status + " " + tx.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 120)); } } catch (e) { err.push(srv + " " + String(e).slice(0, 60)); }
+  }
+  if (!el.length) return { n: 0, err };
+  const LAB = { wood: "bois", forest: "forêt", water: "plan d'eau", pond: "étang", lake: "lac", basin: "plan d'eau", reservoir: "plan d'eau", lagoon: "plan d'eau", wetland: "zone humide", beach: "plage", cliff: "falaise", peak: "butte", spring: "source", park: "parc", nature_reserve: "réserve naturelle", garden: "jardin", swimming_area: "baignade", viewpoint: "point de vue", river: "rivière" };
+  const comCache = {}; const commune = async (la, lo) => { const k = la.toFixed(3) + "," + lo.toFixed(3); if (k in comCache) return comCache[k]; let n = null; try { const r = await f(`https://geo.api.gouv.fr/communes?lat=${la}&lon=${lo}&fields=nom&format=json`); n = ((await r.json())[0] || {}).nom || null; } catch (e) {} return (comCache[k] = n); };
+  let n = 0; const vus = new Set();
+  for (const e of el) {
+    const t = e.tags || {}, c = e.center || e; if (!c.lat) continue;
+    const typ = t.waterway === "river" ? "river" : t.water || t.natural || (t.landuse === "forest" ? "forest" : "") || t.leisure || t.tourism;
+    if ((typ === "park" || typ === "garden") && !/^(parc|jardin)/i.test(t.name)) continue; // pas les squares ni les places
+    if (/aire de jeu|terrain|stade|city|skate/i.test(t.name)) continue;
+    const com = await commune(c.lat, c.lon); if (!com) continue;
+    const nom = typ === "river" ? `les bords du Loir à ${com}` : t.name;
+    const cle = typ === "river" ? "osm:loir-" + sansAcc2(com).replace(/ /g, "-") : `osm:${e.type[0]}${e.id}`;
+    if (vus.has(sansAcc2(nom + com))) continue; vus.add(sansAcc2(nom + com));
+    const wiki = /^fr:/.test(t.wikipedia || "") ? "https://fr.wikipedia.org/wiki/" + encodeURIComponent(t.wikipedia.slice(3).replace(/ /g, "_")) : null;
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO patrimoine (merimee, ville, nom, statut, date_protection, wiki, commune) VALUES (?,?,?,?,?,?,?)").bind(cle, v.slug, nom, "nature : " + (LAB[typ] || typ), "", wiki, com).run();
+    n += r.meta?.changes || 0;
+  }
+  return { lus: el.length, n };
+}
 async function photoWiki(url, f = fetch) {
   try {
     const titre = decodeURIComponent(url.split("/wiki/")[1] || ""); if (!titre) return null;
