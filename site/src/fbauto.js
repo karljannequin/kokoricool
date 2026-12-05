@@ -17,7 +17,7 @@ export function planHeure(h, dj, jn = 0) {
   const pr = { 5: "dechet" }[dj] || "pratique";
   const tous3 = ["assos", "commerces", "parking"][jn % 3];
   const soir = jn % 4 === 3 ? (jn % 8 === 3 ? "atable" : "soiree") : jn % 2 ? "conseil" : "soleil|conseil"; // le soir à Vendôme, un jour sur 4 (Karl, 05/12/2026) // soleil seulement quand il y a une bonne nouvelle, sinon le conseil
-  const p = { 7: ["reveil"], 8: ["actu"], 9: ["marchejour", "actu"], 10: ["histoire"], 11: ["sorties"], 12: [pr], 13: ["savoir"], 14: [tous3, { 2: "ouvre" }[dj]],
+  const p = { 7: ["reveil"], 8: ["actu"], 9: ["marchejour", dj === 0 ? "dimanche" : "actu"], 10: ["histoire"], 11: ["sorties"], 12: [pr], 13: ["savoir"], 14: [tous3, { 2: "ouvre" }[dj]],
     15: ["actu"], 16: ["histoire"], 17: [{ 3: "cine", 5: "weekend" }[dj] || "actu"], 18: [soir], 19: [{ 0: "plein" }[dj] || "actu"], 20: ["actu"] }[h];
   return (p || []).filter(Boolean);
 }

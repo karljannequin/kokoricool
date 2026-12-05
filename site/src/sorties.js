@@ -41,6 +41,17 @@ export async function robotArticlesSorties(env, v) {
       r.jour = await inserer(env, "que-faire-a-vendome-" + A, t, `${n} sorties à Vendôme et alentours ce ${jourFr(A)} : concerts, expos, marchés, spectacles… Toute la liste est ici.`, texte, "robot:sorties-jour", "Agenda de la Gazette (office de tourisme et organisateurs)");
     }
   }
+  // 1 bis) Le dimanche : idées pour ne pas s'ennuyer (Karl, 05/12/2026), sorties du jour + idées gratuites + bricolage pas cher
+  if (p.getDay() === 0 && p.getHours() >= 6) {
+    const l = uniq(await evsDe(A, A));
+    let m = null; try { m = await meteo(env, v); } catch (e) {}
+    const mt = m && m[A] ? `${(METEO[m[A].code] || ["", ""])[1] || "Météo"}, de ${m[A].min}° à ${m[A].max}°` : "";
+    const texte = `Dimanche, on fait quoi ? Pas de panique : entre les sorties du Vendômois, les balades et les petites activités à faire à la maison, il y a de quoi remplir la journée sans se ruiner.${mt ? `\n\nCôté ciel à Vendôme aujourd'hui : ${mt.toLowerCase()}.` : ""}\n\n` +
+      (l.length ? `## On sort ! Les rendez-vous du jour\n${l.slice(0, 15).map(ligne).join("\n")}\n\n` : "") +
+      `## On prend l'air, gratuitement\n- Une balade au bord du Loir, à pied ou à vélo.\n- Grimper jusqu'aux ruines du château de Vendôme, sur la colline, pour profiter de la vue sur la ville.\n- Un tour au marché ou dans les rues du centre, un café en terrasse si le soleil est de la partie.\n- Si la météo le permet, un pique-nique en famille.\n\n` +
+      `## On reste au chaud et on crée\nPas besoin de dépenser beaucoup : un peu de carton, de la colle, des feutres et c'est parti. Pour trouver des idées faciles et pas chères, ces sites connus en regorgent :\n- [Tête à modeler : bricolages et activités manuelles](https://www.teteamodeler.com/)\n- [Momes : activités créatives pour les enfants](https://www.momes.net/)\n- [Marmiton : une recette du dimanche à faire ensemble](https://www.marmiton.org/)\n\n## En pratique\n- Les horaires des sorties viennent des organisateurs : vérifiez-les avant de partir.\n- Toutes les autres dates sont dans l'agenda de la Gazette.\n\nBon dimanche à tous !`;
+    r.dimanche = await inserer(env, "dimanche-a-vendome-" + A, "Dimanche à Vendôme : nos idées pour ne pas s'ennuyer", `Sorties du jour, balades gratuites et bricolages pas chers : de quoi passer un bon dimanche à Vendôme et alentours.`, texte, "robot:dimanche", "La Gazette vendômoise (agenda de la Gazette)");
+  }
   // 2) Votre week-end (vendredi dès 12 h)
   if (p.getDay() === 5 && p.getHours() >= 12) {
     const S = iso(new Date(Date.parse(A) + 864e5)), D = iso(new Date(Date.parse(A) + 2 * 864e5));
@@ -49,7 +60,7 @@ export async function robotArticlesSorties(env, v) {
       let m = null; try { m = await meteo(env, v); } catch (e) {}
       const mt = (d) => (m && m[d] ? ` (${(METEO[m[d].code] || ["", ""])[1].toLowerCase() || "météo"}, ${m[d].min}° à ${m[d].max}°)` : "");
       const texte = `Le week-end arrive, et le Vendômois a sorti le grand jeu : ${lS.length + lD.length} rendez-vous pour samedi et dimanche, à Vendôme et tout autour.\n\n## Samedi ${jourFr(S).split(" ").slice(1).join(" ")}${mt(S)}\n${lS.slice(0, 30).map(ligne).join("\n") || "- Pas de sortie annoncée pour l'instant."}\n\n## Dimanche ${jourFr(D).split(" ").slice(1).join(" ")}${mt(D)}\n${lD.slice(0, 30).map(ligne).join("\n") || "- Pas de sortie annoncée pour l'instant."}\n\n## En pratique\n- Horaires et tarifs donnés par les organisateurs : vérifiez-les avant de partir.\n- L'agenda complet de la Gazette est mis à jour toutes les heures.\n\nExcellent week-end à tous !`;
-      r.weekend = await inserer(env, "votre-week-end-a-vendome-" + S, `Votre week-end à Vendôme et alentours : ${lS.length + lD.length} sorties à ne pas manquer`, `Samedi et dimanche, ${lS.length + lD.length} rendez-vous vous attendent dans le Vendômois. Voici le programme complet.`, texte, "robot:sorties-weekend", "Agenda de la Gazette (office de tourisme et organisateurs)");
+      r.weekend = await inserer(env, "votre-week-end-a-vendome-" + S, `Votre week-end à Vendôme et alentours : ${lS.length + lD.length} sorties au programme`, `Samedi et dimanche, ${lS.length + lD.length} rendez-vous vous attendent dans le Vendômois. Voici le programme complet.`, texte, "robot:sorties-weekend", "Agenda de la Gazette (office de tourisme et organisateurs)");
     }
   }
   // 3) Un article par sortie des 3 prochains jours (12 par jour au maximum, dans le quota IA gratuit)

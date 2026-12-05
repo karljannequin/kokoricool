@@ -797,6 +797,8 @@ export async function postsFacebook(env) {
   let comL = []; try { comL = await annuaireRows(env); } catch (e) {}
   if (comL.length) { const jn0 = Math.floor(auj.getTime() / 864e5), ok0 = comL.filter((r) => r.nomA && r.secteur && !/^Autres/.test(r.secteur)), ex = ok0.length ? Array.from({ length: Math.min(5, ok0.length) }, (_, i) => ok0[(jn0 * 7 + i * Math.floor(ok0.length / 5 || 1)) % ok0.length]) : []; ajoute("commerces", "Tous les 3 jours", "🛍️", "Consommez local !", "Découvrez les commerçants de Vendôme", ex.map((r) => net(r.nomA)),
     `🛍️ Consommez local ! Découvrez la liste des commerçants de Vendôme et alentours dans La Gazette vendômoise : adresses, horaires, promos du moment.\n\nChaque achat chez un commerçant du coin, c'est notre ville qui garde son cœur qui bat 💛\n\nVous êtes commerçant ? Votre fiche est offerte.`, U + "#commercants"); }
+  if (dj === 0) ajoute("dimanche", "Le dimanche vers 9 h", "🎨", "Bon dimanche !", "Nos idées pour ne pas s'ennuyer ce dimanche", ["Les sorties du jour près de chez vous", "Des balades gratuites au bord du Loir", "Des bricolages et activités pas chers", "Une recette à faire ensemble"],
+    `☀️ Bon dimanche à tous !\n\nDimanche, on fait quoi ? Sorties du jour dans le Vendômois, balades gratuites, bricolages pas chers pour les petits et les grands, recette à faire ensemble… On vous a tout préparé dans La Gazette vendômoise.`, `${U}/dimanche-a-vendome-${A}`);
   // Le soir à Vendôme, une fois de temps en temps à 18 h (Karl, 05/12/2026)
   { const jn1 = Math.floor(auj.getTime() / 864e5), rest = comL.filter((r) => r.nomA && /^Restaurants/.test(r.secteur || "") && /restau|pizz|kebab|sushi|burger|cr[êe]p|brasserie|bistro|grill|auberge|table|tartine|wok|thai|asia|italien|libanais|indien/i.test(r.nomA));
     const tire = (l, n) => l.length ? Array.from({ length: Math.min(n, l.length) }, (_, i) => l[(jn1 * 5 + i * Math.floor(l.length / n || 1)) % l.length]) : [];
@@ -812,7 +814,7 @@ export async function postsFacebook(env) {
     `🏰 Le patrimoine local\n\n${net(a.titre)}\n\n${coupe(a.chapo || a.texte, 360)}\n\nLa suite (gratuite) dans La Gazette vendômoise.`, `${U}/${a.slug}`);
   // Les posts positifs en couleur, chacun avec son gros symbole (Karl, 05/12/2026)
   const sty = (cle, st) => { const x = P.find((q) => q.cle === cle); if (x) x.style = st; };
-  sty("assos", "coeur"); sty("pratique", "info"); sty("dechet", "info"); sty("marchejour", "info"); sty("sorties", "agenda"); sty("weekend", "agenda"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); sty("atable", "ici"); sty("soiree", "agenda"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }
+  sty("assos", "coeur"); sty("pratique", "info"); sty("dechet", "info"); sty("marchejour", "info"); sty("sorties", "agenda"); sty("weekend", "agenda"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); sty("atable", "ici"); sty("dimanche", "agenda"); sty("soiree", "agenda"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }
   const jN = Math.floor(auj.getTime() / 864e5);
   const sav = BONS_MOTS.filter((b) => /saviez|Fierté|Bon plan|saison/i.test(b[1])), cons = BONS_MOTS.filter((b) => /conseil|défi/i.test(b[1]));
   const bS = sav[jN % sav.length], bC = cons[jN % cons.length];
