@@ -10,7 +10,7 @@ const JOURS = { Mo: "lun.", Tu: "mar.", We: "mer.", Th: "jeu.", Fr: "ven.", Sa: 
 const heures = (h) => String(h || "").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (m) => JOURS[m]).replace(/;\s*/g, " · ").replace(/,/g, ", ").replace(/:00\b/g, "h").replace(/(\d{2}):(\d{2})/g, "$1h$2").slice(0, 120);
 
 export async function pratData(env) {
-  const c = await cLire(env, "prat10:vendome");
+  const c = await cLire(env, "prat11:vendome");
   if (c) return c;
   const v = "47.765,1.02,47.82,1.11", l = "47.66,0.86,47.93,1.27";
   const q = `[out:json][timeout:25];(nwr["amenity"="parking"](${v});nwr["amenity"="toilets"](${v});nwr["amenity"="recycling"]["recycling_type"="centre"](${l});nwr["amenity"="marketplace"](${l});nwr["emergency"="defibrillator"](${v});nwr["amenity"="charging_station"](${v});nwr["amenity"="pharmacy"](${v});nwr["amenity"="bank"](${v});nwr["amenity"="library"](${l}););out center tags;`;
@@ -91,8 +91,8 @@ export async function pratData(env) {
     }
     for (const k in d) d[k] = d[k].filter((o, i, L) => !L.slice(0, i).some((x) => x.nom === o.nom && Math.abs(x.m - o.m) < 200 && !/^(Toilettes publiques|Défibrillateur|Borne de recharge|Parking|Marché)$/.test(o.nom)));
     for (const k in d) d[k].sort((a, b) => k === "parking" ? (!!b.nom.length - !!a.nom.length) || a.m - b.m : a.m - b.m);
-    await cEcrire(env, "prat10:vendome", d, 24 * 7);
-  } catch (e) { await cEcrire(env, "prat10:vendome", d, 1); }
+    await cEcrire(env, "prat11:vendome", d, 24 * 7);
+  } catch (e) { await cEcrire(env, "prat11:vendome", d, 1); }
   return d;
 }
 
@@ -117,14 +117,14 @@ export function pratHtml(d, carb) {
 export const PRAT_CSS = `.pq-u{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 16px}.pq-u a{background:#fff3f3;border-radius:14px;padding:10px 6px;text-align:center;font:600 12.5px/1.25 Figtree;color:#0b1a3f}.pq-u b{display:block;font:900 22px Figtree;color:var(--rouge)}
 .pq{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pq-c{border:1.5px solid #dde1ea;border-radius:16px;padding:14px 16px;background:#fff}
 .pq-c h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 18px Figtree;color:#0b1a3f}.pq-c h3 span{font-size:22px}.pq-c h3 em{margin-left:auto;font:600 12px Figtree;color:#7a8299;font-style:normal;background:#f2f4f8;border-radius:99px;padding:3px 9px;white-space:nowrap}
-.pq-l{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-top:1px solid #eef0f4;color:#0b1a3f}.pq-l b{font:700 15px/1.25 Figtree}.pq-l small{grid-column:1;font:500 12.5px/1.35 Figtree;color:#5f6b88}.pq-l i{grid-row:1/3;grid-column:2;align-self:center;color:var(--rouge);font-style:normal;font-weight:800}.pq-l:hover b{color:var(--rouge)}.pq-d{display:block}.pq-c .pq-d summary{margin:0;font:inherit;color:inherit;display:grid;grid-template-columns:1fr auto;gap:0 8px;cursor:pointer;list-style:none}.pq-d summary::-webkit-details-marker{display:none}.pq-d[open] summary i{transform:rotate(180deg)}.pq-x{padding:6px 0 4px}.pq-x p{margin:4px 0;font:500 14px/1.4 Figtree;color:#33405c}.pq-x a{color:var(--rouge);font-weight:800}.pq-x img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}.pq-cr{display:block;font:500 11px Figtree;color:#94a3b8;margin-top:3px}
+.pq-l{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-top:1px solid #eef0f4;color:#0b1a3f}.pq-l b{font:700 15px/1.25 Figtree}.pq-l small{grid-column:1;font:500 12.5px/1.35 Figtree;color:#5f6b88}.pq-l i{grid-row:1/3;grid-column:2;align-self:center;color:var(--rouge);font-style:normal;font-weight:800}.pq-l:hover b{color:var(--rouge)}.pq-d{display:block}.pq-c .pq-d summary::before,.pq-c .pq-d[open] summary::before{content:none}.pq-c .pq-d summary{margin:0;font:inherit;color:inherit;display:grid;grid-template-columns:1fr auto;gap:0 8px;cursor:pointer;list-style:none}.pq-d summary::-webkit-details-marker{display:none}.pq-d[open] summary i{transform:rotate(180deg)}.pq-x{padding:6px 0 4px}.pq-x p{margin:4px 0;font:500 14px/1.4 Figtree;color:#33405c}.pq-x a{color:var(--rouge);font-weight:800}.pq-x img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}.pq-cr{display:block;font:500 11px Figtree;color:#94a3b8;margin-top:3px}
 .pq-t{display:inline-block;margin:-2px 0 6px;font:700 13px Figtree;color:var(--rouge)}.pq-c details summary{cursor:pointer;margin-top:6px;font:700 13.5px Figtree;color:#0b1a3f;list-style:none}.pq-c details summary::before{content:"＋ "}.pq-c details[open] summary::before{content:"− "}
 @media(max-width:980px){.pq{grid-template-columns:repeat(2,1fr)}.pq-u{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.pq{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-14px;padding:0 14px 8px 0;gap:12px}.pq::-webkit-scrollbar{display:none}.pq-c{flex:0 0 86%;scroll-snap-align:start;box-sizing:border-box}}`;
 
 // Les marchés avec leur jour, leurs horaires et leur adresse (Karl, 05/12/2026 : « c'est pas marqué quel jour ni l'adresse ») :
 // fiches de l'office de tourisme (marchés à l'année de l'agenda), relues une fois par semaine.
 export async function marchesOT(env) {
-  const c = await cLire(env, "marches3:vendome"); if (c) return c;
+  const c = await cLire(env, "marches4:vendome"); if (c) return c;
   const rows = (await env.DB.prepare("SELECT url, titre, commune, adresse FROM evenements WHERE ville = 'vendome' AND titre LIKE 'March%' AND url LIKE 'https://www.vendome-tourisme.fr/%' AND date_fin >= date('now') AND julianday(date_fin) - julianday(date_debut) > 60 ORDER BY titre").all()).results;
   const J = { "09.02.01": "lundi", "09.02.02": "mardi", "09.02.03": "mercredi", "09.02.04": "jeudi", "09.02.05": "vendredi", "09.02.06": "samedi", "09.02.07": "dimanche" };
   const hh = (t) => { const [h, m] = String(t).split(":"); return `${+h} h${m && m !== "00" ? " " + m : ""}`; };
@@ -150,7 +150,7 @@ export async function marchesOT(env) {
   await photosRue(out.filter((o) => o.la));
   for (const o of out) o.rue = o.rue.replace(/, ([^,]+), \1$/, ", $1");
   out.sort((a, b) => a.m - b.m || a.nom.localeCompare(b.nom));
-  await cEcrire(env, "marches3:vendome", out, out.some((o) => o.d.length) ? 24 * 7 : 2);
+  await cEcrire(env, "marches4:vendome", out, out.some((o) => o.d.length) ? 24 * 7 : 2);
   return out;
 }
 
@@ -158,8 +158,8 @@ export async function marchesOT(env) {
 export async function photosRue(liste) {
   const un = async (o) => {
     try {
-      const d = 0.0004, r = await fetch(`https://api.panoramax.xyz/api/search?bbox=${o.lo - d},${o.la - d},${+o.lo + d},${+o.la + d}&limit=1`, { signal: AbortSignal.timeout(8000) });
-      const j = await r.json(); const f = (j.features || [])[0];
+      const d = 0.0004, r = await fetch(`https://api.panoramax.xyz/api/search?bbox=${o.lo - d},${o.la - d},${+o.lo + d},${+o.la + d}&limit=20`, { signal: AbortSignal.timeout(8000) });
+      const j = await r.json(); const f = (j.features || []).find((x) => { const fov = x.properties?.["pers:interior_orientation"]?.field_of_view; return fov && fov < 180; }); // jamais de photo à 360° (déformée)
       const h = f && (f.assets?.sd?.href || f.assets?.thumb?.href); if (h) o.ph = h;
     } catch (e) {}
   };
