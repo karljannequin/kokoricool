@@ -421,7 +421,7 @@ q.oninput=m;document.getElementById("anf").onclick=function(e){var b=e.target.cl
 export const ANN_JS = `<script>document.addEventListener("click",function(e){var b=e.target.closest(".an-phs");if(!b)return;var ph=JSON.parse(b.dataset.ph),i=0,d=document.createElement("div");d.className="an-gal";d.innerHTML='<img alt=""><button class="p" aria-label="Précédente">‹</button><button class="n" aria-label="Suivante">›</button><button class="x" aria-label="Fermer">×</button>';var im=d.querySelector("img");function v(){im.src=ph[(i+ph.length)%ph.length]}v();d.onclick=function(x){if(x.target.classList.contains("p")){i--;v()}else if(x.target.classList.contains("n")){i++;v()}else if(x.target!==im)d.remove()};document.body.appendChild(d)});</script>`;
 
 // ----- Couvertures des secteurs : une photo par secteur, générée une seule fois par l'IA gratuite de Cloudflare (flux-1-schnell, quota offert)
-export const COUV_V = 1;
+export const COUV_V = 2;
 export const slugSect = (f) => String(f || "autres").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const COUV = {
   "Boulangeries, pâtisseries": "rustic French bakery counter with fresh baguettes, croissants and pastries",
