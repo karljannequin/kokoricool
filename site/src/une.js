@@ -4,7 +4,7 @@ import { LOGO } from "./agence.js";
 import { meteo, METEO, CLINS, cLire, cEcrire, testeZone } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille, NEGATIF } from "./robots.js";
-import { bonMot } from "./bonsmots.js";
+import { bonMot, BONS_MOTS } from "./bonsmots.js";
 // Nos copains commerçants (Karl, 04/12/2026 : à la place du jeu en attendant ; bannières côte à côte au contour qui clignote)
 // Données : table partenaires (/admin/partenaires). Toujours marqué « Partenaires » (contenu promotionnel identifiable).
 // « Les maires ont la parole » (Karl, 04/12/2026) : à gauche le titre et les communes, à droite le portrait de chaque maire.
@@ -803,6 +803,18 @@ export async function postsFacebook(env) {
   const hisF = await q("SELECT id, slug, titre, chapo, texte FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='savoir' ORDER BY publie_le DESC LIMIT 12");
   for (const a of hisF) ajoute("h-" + a.id, "2 fois par jour", "🏰", "Le patrimoine local", a.titre, [coupe(a.chapo || a.texte, 320)],
     `🏰 Le patrimoine local\n\n${net(a.titre)}\n\n${coupe(a.chapo || a.texte, 360)}\n\nLa suite (gratuite) dans La Gazette vendômoise.`, `${U}/${a.slug}`);
+  // Les posts positifs en couleur, chacun avec son gros symbole (Karl, 05/12/2026)
+  const sty = (cle, st) => { const x = P.find((q) => q.cle === cle); if (x) x.style = st; };
+  sty("assos", "coeur"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }
+  const jN = Math.floor(auj.getTime() / 864e5);
+  const sav = BONS_MOTS.filter((b) => b[1] === "Le saviez-vous ?"), cons = BONS_MOTS.filter((b) => /conseil|défi/i.test(b[1]));
+  const bS = sav[jN % sav.length], bC = cons[jN % cons.length];
+  if (bS) { ajoute("savoir", "Chaque jour vers 13 h", "❓", "Le saviez-vous ?", bS[2], [`Source : ${bS[3]}`], `❓ Le saviez-vous ?\n\n${bS[2]}\n\n(Source : ${bS[3]})\n\nD'autres petites pépites chaque jour dans La Gazette vendômoise.`, U); P[P.length - 1].style = "question"; }
+  if (bC) { ajoute("conseil", "Chaque jour vers 18 h", "💡", bC[1], bC[2], [`Source : ${bC[3]}`], `💡 ${bC[1]}\n\n${bC[2]}\n\n(Source : ${bC[3]})\n\nPrenez soin de vous, la Gazette vendômoise veille sur votre bonne humeur.`, U); P[P.length - 1].style = "ampoule"; }
+  { const dem = met && met[iso(new Date(auj.getTime() + 864e5))], jS = Math.round((Date.UTC(auj.getUTCFullYear(), 11, 21) - auj.getTime()) / 864e5);
+    let b = ""; if (m && dem && dem.jour != null && m.jour != null && dem.jour > m.jour) { const g = Math.round((dem.jour - m.jour) / 60); b = g >= 1 ? `Demain, ${g} minute${g > 1 ? "s" : ""} de jour en plus !` : "Les jours rallongent, doucement mais sûrement !"; }
+    else if (jS > 0 && jS <= 50) b = `Plus que ${jS} jour${jS > 1 ? "s" : ""} et les jours rallongent !`; else if (jS === 0) b = "C'est le jour le plus court : demain, ça rallonge !";
+    if (b) { ajoute("soleil", "Un jour sur deux vers 18 h", "☀️", "Bonne nouvelle !", b, m && m.lever ? [`Lever ${m.lever.replace(":", " h ")} · coucher ${m.coucher.replace(":", " h ")}`] : [], `☀️ Bonne nouvelle : ${b.charAt(0).toLowerCase() + b.slice(1)}\n\n${m && m.lever ? `Aujourd'hui à Vendôme, le soleil se lève à ${m.lever.replace(":", " h ")} et se couche à ${m.coucher.replace(":", " h ")}.\n\n` : ""}On garde le sourire, les beaux jours reviennent ! 😎`, U); P[P.length - 1].style = "soleil"; } }
   // Le rendez-vous du jour en premier
   const duJ = { 1: "reveil", 2: "ouvre", 3: "cine", 4: "histoire", 5: "weekend", 6: "marche", 0: "plein" }[dj];
   P.sort((a, b) => (b.cle === "reveil") - (a.cle === "reveil") || (b.cle === "marchejour") - (a.cle === "marchejour") || (b.cle === duJ) - (a.cle === duJ) || (b.cle === "recap") - (a.cle === "recap"));

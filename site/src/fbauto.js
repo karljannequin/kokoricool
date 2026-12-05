@@ -14,10 +14,11 @@ const isoP = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "
 // les sorties du jour, un rappel pratique, et tous les 3 jours (en alternance) les assos ou « consommez local ».
 // "actu" et "histoire" = la plus récente pas encore publiée (choisie dans aPublier).
 export function planHeure(h, dj, jn = 0) {
-  const pr = { 3: "parking", 5: "dechet" }[dj] || "pratique";
-  const tous3 = jn % 3 === 0 ? "assos" : jn % 3 === 1 ? "commerces" : "";
-  const p = { 7: ["reveil"], 8: ["actu"], 9: ["marchejour", "actu"], 10: ["histoire"], 11: ["sorties"], 12: [pr], 13: ["actu"], 14: [tous3 || "actu", { 2: "ouvre" }[dj]],
-    15: ["actu"], 16: ["histoire"], 17: [{ 3: "cine", 5: "weekend" }[dj] || "actu"], 18: ["actu"], 19: [{ 0: "plein" }[dj] || "actu"], 20: ["actu"] }[h];
+  const pr = { 5: "dechet" }[dj] || "pratique";
+  const tous3 = ["assos", "commerces", "parking"][jn % 3];
+  const soir = jn % 2 ? "conseil" : "soleil|conseil"; // soleil seulement quand il y a une bonne nouvelle, sinon le conseil
+  const p = { 7: ["reveil"], 8: ["actu"], 9: ["marchejour", "actu"], 10: ["histoire"], 11: ["sorties"], 12: [pr], 13: ["savoir"], 14: [tous3, { 2: "ouvre" }[dj]],
+    15: ["actu"], 16: ["histoire"], 17: [{ 3: "cine", 5: "weekend" }[dj] || "actu"], 18: [soir], 19: [{ 0: "plein" }[dj] || "actu"], 20: ["actu"] }[h];
   return (p || []).filter(Boolean);
 }
 
@@ -50,7 +51,7 @@ export async function aPublier(env, url) {
   const deja = async (c) => !!(await cLire(env, "fbart:" + c));
   const prochain = async (pre) => { for (const p of posts.filter((x) => x.cle.startsWith(pre))) if (!(await deja(p.cle))) return p.cle; return ""; };
   const res = [];
-  for (const c of cles) res.push(c === "actu" ? await prochain("a-") : c === "histoire" ? await prochain("h-") : c);
+  for (const c of cles) res.push(c === "actu" ? await prochain("a-") : c === "histoire" ? await prochain("h-") : c.includes("|") ? (c.split("|").find((k) => posts.some((x) => x.cle === k)) || "") : c);
   cles = res.filter(Boolean);
   const out = [];
   for (const cle of cles) {
