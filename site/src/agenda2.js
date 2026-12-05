@@ -130,7 +130,18 @@ export async function robotAgendaPlus(env, v) {
   try { trouves.push(...(await petitVendomois(lire))); } catch (e) {}
   try { trouves.push(...(await hectare(lire))); } catch (e) {}
   try { trouves.push(...(await fest(lire))); } catch (e) {}
+  // JDS (jds.fr, robots.txt autorise tout) : programme du Minotaure et des spectacles de Vendôme. Leurs heures sont souvent fausses : on garde la date seulement.
+  try {
+    const vus = new Set(JSON.parse((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'jds:vus'").first().catch(() => null))?.valeur || "[]"));
+    const liens = new Set();
+    for (const u of ["https://www.jds.fr/vendome/agenda/", "https://www.jds.fr/vendome/agenda/?&page=2", "https://www.jds.fr/vendome/agenda/?&page=3"])
+      for (const m of (await lire(u)).matchAll(/href="(https:\/\/www\.jds\.fr\/vendome\/(?!actu\/|agenda\/)[^"]+-\d+_A)"/g)) liens.add(m[1]);
+    let n = 0;
+    for (const u of liens) { if (vus.has(u) || n >= 25) continue; n++; vus.add(u); for (const e of events(await lire(u))) trouves.push({ ...e, debut: e.debut.slice(0, 10), fin: (e.fin || e.debut).slice(0, 10), url: e.url || u, source: "JDS (jds.fr)" }); }
+    await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('jds:vus', ?, ?)").bind(JSON.stringify([...vus].slice(-1500)), Date.now() + 365 * 864e5).run();
+  } catch (e) {}
   try { trouves.push(...(await depuisActus(env, v))); } catch (e) {}
+  try { const { robotAgendaMairies } = await import("./agendamairies.js"); trouves.push(...(await robotAgendaMairies(env, v)).out); } catch (e) {} // Karl, 05/12/2026 : les sites des mairies
   const dansZone = zoneDe(v);
   // Déjà connus (office de tourisme ou autre source) : même titre + même jour + même commune
   const deja = new Set((await env.DB.prepare("SELECT titre, date_debut, commune FROM evenements WHERE ville = ? AND date_fin >= date('now')").bind(v.slug).all()).results.map((x) => norm(x.titre) + "|" + x.date_debut + "|" + norm(x.commune)));

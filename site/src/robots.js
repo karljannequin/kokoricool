@@ -384,8 +384,10 @@ ${String(m.merimee).startsWith("village:") ? `Sujet : l'histoire du village de $
   const ia = await rediger(env, brut);
   if (!ia) return 0;
   let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
-  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
-    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), /^(wd|village):/.test(m.merimee) ? "Wikipédia (réécrit par la Gazette)" : "Base Mérimée (ministère de la Culture)", /^(wd|village):/.test(m.merimee) ? m.wiki : `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null).run();
+  const phH = m.wiki ? await photoWiki(m.wiki, f) : null; // la vraie photo du lieu raconté (Karl, 05/12/2026), seulement si libre
+  for (const c of ["photo TEXT", "photo_credit TEXT"]) try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN " + c).run(); } catch (e) {}
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, fb_texte, photo, photo_credit, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
+    .bind(v.slug, slug, "savoir", String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte || "").slice(0, 6000), /^(wd|village):/.test(m.merimee) ? "Wikipédia (réécrit par la Gazette)" : "Base Mérimée (ministère de la Culture)", /^(wd|village):/.test(m.merimee) ? m.wiki : `https://pop.culture.gouv.fr/notice/merimee/${m.merimee}`, "👀", "publie", "robot:histoire", ia.facebook ? String(ia.facebook).slice(0, 1000) : null, phH ? phH.src : null, phH ? phH.credit : null).run();
   await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(new Date().toISOString().slice(0, 10), v.slug, m.merimee).run();
   return 1;
 }
@@ -1025,4 +1027,19 @@ Lieu : « ${m.nom} » (${m.statut || "lieu à découvrir"}) à ${lieu}${lieu !==
     .bind(v.slug, slug, "savoir", titre.slice(0, 140), String(ia.chapo || "").slice(0, 300), String(ia.texte).replace(/\\n/g, "\n").slice(0, 6000), "Wikipédia (réécrit par la Gazette)", m.wiki, "🧭", "publie", "robot:decouverte", ph.src, ph.credit).run();
   await env.DB.prepare("UPDATE patrimoine SET utilise = ? WHERE ville = ? AND merimee = ?").bind(jour, v.slug, m.merimee).run();
   return 1;
+}
+
+// Rattrapage : la photo du lieu pour les histoires déjà publiées (lieu retrouvé par sa page Wikipédia ou son code Mérimée)
+export async function photosHistoires(env, n = 25) {
+  for (const c of ["photo TEXT", "photo_credit TEXT"]) try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN " + c).run(); } catch (e) {}
+  const L = (await env.DB.prepare("SELECT id, source_url FROM articles WHERE ville='vendome' AND origine IN ('robot:histoire','robot:decouverte') AND photo IS NULL AND source_url IS NOT NULL ORDER BY id DESC LIMIT ?").bind(n).all()).results;
+  let ok = 0;
+  for (const a of L) {
+    let wiki = /wikipedia\.org/.test(a.source_url) ? a.source_url : null;
+    if (!wiki) { const code = (a.source_url.match(/merimee\/([A-Z0-9]+)/) || [])[1]; if (code) { const p = await env.DB.prepare("SELECT wiki FROM patrimoine WHERE merimee = ? AND wiki IS NOT NULL LIMIT 1").bind(code).first(); wiki = p && p.wiki; } }
+    const ph = wiki ? await photoWiki(wiki) : null;
+    await env.DB.prepare("UPDATE articles SET photo = ?, photo_credit = ? WHERE id = ?").bind(ph ? ph.src : "", ph ? ph.credit : "", a.id).run(); // "" = cherché, pas de photo libre
+    if (ph) ok++;
+  }
+  return { vus: L.length, photos: ok };
 }

@@ -197,6 +197,15 @@ export async function apiValider(env, request, jeton, o) {
       fj = await creerFiche(env, siret, { nom: r.nom, email: r.email, tel: r.tel, photo: r.photo, site: r.site, horaires: r.horaires });
     }
     await env.DB.prepare("UPDATE propositions SET statut='publie', traite_le=datetime('now'), slug=?, fiche=? WHERE id=?").bind(slug, fj, r.id).run();
+    // « Bonne nouvelle, c'est en ligne ! » (Karl, 05/12/2026) : envoyé automatiquement à la personne quand Karl publie
+    if (env.BREVO_API_KEY && r.email) {
+      const lien = r.type === "actu" ? `${o}${BASE}/${slug}` : r.type === "agenda" ? `${o}${BASE}/p/${r.jeton}` : `${o}${BASE}#commercants`;
+      const quoi = r.type === "actu" ? "Votre actu" : r.type === "agenda" ? "Votre sortie" : "Votre commerce";
+      const bouton = (u, t) => `<p><a href="${u}" style="background:#0b1a3f;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:bold;display:inline-block">${t}</a></p>`;
+      const html = `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px;line-height:1.5;max-width:560px"><p>Bonjour ${esc(r.nom || "")},</p><p><b>Bonne nouvelle : c'est en ligne !</b> ${quoi} « ${esc(r.titre)} » est maintenant dans la Gazette vendômoise. Merci de faire vivre Vendôme et ses alentours !</p>${bouton(lien, "Voir dans la Gazette")}${fj ? `<p>Voici aussi votre lien privé pour gérer votre fiche (photos, promo du moment, horaires, avis Google…). Gardez-le pour vous :</p>${bouton(`${o}${BASE}/ma-fiche/${fj}`, "Gérer ma fiche")}` : ""}<p>N'hésitez pas à partager, et à nous envoyer vos prochaines nouvelles.</p><p style="font-size:12px;color:#888;margin-top:24px">La Gazette vendômoise, votre ville du bon côté, offerte par Kokoricool.</p></div>`;
+      try { await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: r.email }], subject: `Bonne nouvelle : ${r.titre} est en ligne !`, htmlContent: html }) }); } catch (e) {}
+      if (fj) await env.DB.prepare("UPDATE propositions SET texte = texte || ? WHERE id = ?").bind(`\n\n[Mail « c'est en ligne » + lien de la fiche envoyés le ${new Date().toISOString().slice(0, 16)}]`, r.id).run();
+    }
   }
   return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
 }
