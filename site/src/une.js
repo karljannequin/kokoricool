@@ -807,7 +807,7 @@ export async function postsFacebook(env) {
   const sty = (cle, st) => { const x = P.find((q) => q.cle === cle); if (x) x.style = st; };
   sty("assos", "coeur"); sty("pratique", "info"); sty("dechet", "info"); sty("marchejour", "info"); sty("sorties", "agenda"); sty("weekend", "agenda"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }
   const jN = Math.floor(auj.getTime() / 864e5);
-  const sav = BONS_MOTS.filter((b) => b[1] === "Le saviez-vous ?"), cons = BONS_MOTS.filter((b) => /conseil|défi/i.test(b[1]));
+  const sav = BONS_MOTS.filter((b) => /saviez|Fierté|Bon plan|saison/i.test(b[1])), cons = BONS_MOTS.filter((b) => /conseil|défi/i.test(b[1]));
   const bS = sav[jN % sav.length], bC = cons[jN % cons.length];
   if (bS) { ajoute("savoir", "Chaque jour vers 13 h", "❓", "Le saviez-vous ?", bS[2], [`Source : ${bS[3]}`], `❓ Le saviez-vous ?\n\n${bS[2]}\n\n(Source : ${bS[3]})\n\nD'autres petites pépites chaque jour dans La Gazette vendômoise.`, U); P[P.length - 1].style = "question"; }
   if (bC) { ajoute("conseil", "Chaque jour vers 18 h", "💡", bC[1], bC[2], [`Source : ${bC[3]}`], `💡 ${bC[1]}\n\n${bC[2]}\n\n(Source : ${bC[3]})\n\nPrenez soin de vous, la Gazette vendômoise veille sur votre bonne humeur.`, U); P[P.length - 1].style = "ampoule"; }
