@@ -66,3 +66,38 @@ export async function importerRedaction(env, v) {
   } catch (e) {}
   return { publies, refus };
 }
+
+// ===== Alerte à Karl par mail si un problème (Karl, 05/12/2026 : « si problème tu m'alertes par mail ») =====
+// Envoi automatique du site (Brevo) à l'adresse ALERTE_EMAIL réglée dans Cloudflare. Jamais de mail « tout va bien ».
+export async function alerteKarl(env, sujet, lignes) {
+  if (!env.BREVO_API_KEY || !env.ALERTE_EMAIL) return;
+  const e = (s) => String(s).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]);
+  const corps = lignes.map((l) => `<li style="margin:4px 0">${e(l)}</li>`).join("");
+  try {
+    await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: env.ALERTE_EMAIL }], subject: "🚨 " + sujet,
+        htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#d7141a">🚨 ${e(sujet)}</h2><ul>${corps}</ul><p>Claudio, le super assistant du Boss 😎</p><p style="color:#5f6b88;font-size:12px">Message automatique de la Gazette (kokoricool.fr/vendome), envoyé seulement en cas de problème.</p></div>` }) });
+  } catch (x) {}
+}
+
+// Bilan du soir (une fois par jour, après 20 h) : on n'écrit à Karl que si quelque chose cloche
+export async function surveillerGazette(env, v, r) {
+  const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  const jour = `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, "0")}-${String(p.getDate()).padStart(2, "0")}`;
+  const pb = [];
+  if (r && r.redaction && r.redaction.refus) pb.push(`${r.redaction.refus} article(s) de la rédaction refusé(s) par le site (raison dans R2 gazette/refus/).`);
+  if (r && typeof r.redaction === "string") pb.push("La publication des articles de la rédaction a planté : " + r.redaction);
+  if (p.getHours() >= 20 && !(await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind("surv:" + jour).first())) {
+    await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?, '1', ?)").bind("surv:" + jour, Date.now() + 3 * 864e5).run();
+    const n = (await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE ville = ? AND statut = 'publie' AND cree_le > datetime('now','-24 hours')").bind(v.slug).first()).n;
+    const c = (await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE ville = ? AND origine = 'claude:redaction' AND cree_le > datetime('now','-24 hours')").bind(v.slug).first()).n;
+    const rv = await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind(`fbpub:${jour}:reveil`).first();
+    const fb = (await env.DB.prepare("SELECT COUNT(*) n FROM cache WHERE cle LIKE ?").bind(`fbpub:${jour}:%`).first()).n;
+    if (!n) pb.push("Aucun article publié sur la Gazette depuis 24 h.");
+    if (!c) pb.push("La rédaction Claude n'a publié aucune actu depuis 24 h (tâche de 7 h / 12 h / 18 h à vérifier).");
+    if (!rv) pb.push("Le réveil du matin n'est pas parti sur Facebook aujourd'hui (scénario Make 8994186 à vérifier).");
+    if (fb < 5) pb.push(`Seulement ${fb} publication(s) Facebook préparée(s) aujourd'hui (une douzaine attendues).`);
+  }
+  if (pb.length) await alerteKarl(env, "Gazette vendômoise : problème", pb);
+  return pb.length;
+}

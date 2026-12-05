@@ -121,6 +121,7 @@ export async function robotsKV(env) {
   try { r.histoire = await robotHistoire(env, v); } catch (e) { r.histoire = String(e).slice(0, 80); }
   try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
   try { r.mairies = (await robotMairies(env)).phase; } catch (e) {}
+  try { const { surveillerGazette } = await import("./redaction.js"); r.alertes = await surveillerGazette(env, v, r); } catch (e) {}
   // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
   return r;
 }
