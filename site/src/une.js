@@ -1,7 +1,7 @@
 // « La gazette vendômoise » (Karl, 03/12/2026) : une vraie lecture de journal, surtout du texte (pas d'images générées),
 // des vitrines de commerçants à vendre, la mairie mise en avant, un jeu gratuit chaque jour, et un site parfait sur téléphone.
 import { LOGO } from "./agence.js";
-import { meteo, METEO, CLINS, cLire, cEcrire } from "./kv.js";
+import { meteo, METEO, CLINS, cLire, cEcrire, testeZone } from "./kv.js";
 import { corpsArticle } from "./media.js";
 import { exclureVille } from "./robots.js";
 import { bonMot } from "./bonsmots.js";
@@ -112,10 +112,10 @@ const positif0 = (a) => !/avis d.obs[èe]ques|n[ée]crolog/i.test(a.titre + " " 
 const HOMO = exclureVille({ slug: "vendome" });
 // Seulement ce qui se passe à 15 km (Vendôme, le Vendômois ou une commune des alentours citée), et chaque sujet une seule fois
 const sansA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const aZone = (v) => { const noms = ["vendome", "vendomois", ...String(v?.alentours || "").split(",").map((x) => sansA(x.trim())).filter((x) => x.length > 2)]; const re = new RegExp("\\b(" + noms.map((x) => x.replace(/[^a-z0-9]+/g, ".?")).join("|") + ")\\b"); return (a) => re.test(sansA(a.titre + " " + (a.chapo || "") + " " + String(a.texte || "").slice(0, 2500))); };
+const aZone = (v) => { const ok = testeZone(v); return (a) => ok(a.titre + " " + (a.chapo || "") + " " + String(a.texte || "").slice(0, 2500)); };
 const unique = () => { const vus = []; return (a) => { const m = new Set(sansA(a.titre).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["vendome", "pour", "dans", "avec", "cest", "quoi", "sont"].includes(x))); if (vus.some((v) => [...m].filter((x) => v.has(x)).length >= Math.min(3, Math.max(2, m.size - 1)))) return false; vus.push(m); return true; }; };
 // Articles retirés à la main (faits non vérifiés)
-const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition", "le-pouvoir-d-achat-en-france-une-histoire-de-transferts", "loir-et-cher-ca-bouge-contre-la-vie-chere"]);
+const RETIRES = new Set(["pollution-a-vendome-qui-va-payer-l-addition", "le-pouvoir-d-achat-en-france-une-histoire-de-transferts", "loir-et-cher-ca-bouge-contre-la-vie-chere", "un-collectif-lance-une-petition-pour-annuler-les-banquets-du-canon-fra"]);
 const positif = (a) => !RETIRES.has(a.slug) && positif0(a) && !/domino/i.test((a.titre || "") + " " + (a.chapo || "")) && !(HOMO && HOMO.test((a.titre || "") + " " + (a.chapo || "") + " " + (a.texte || "")));
 
 // Mots du jeu (5 lettres, sans accent), un par jour, le même pour tout le monde

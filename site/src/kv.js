@@ -253,3 +253,16 @@ h2{font:900 26px/1.15 "Playfair Display",Georgia,serif;color:#111}
 @media (max-width:800px){.gz-top span:last-child{display:none}.gz-top{font-size:10.5px}}
 </style>` : ""}</head><body>${corps}</body></html>`;
 }
+
+// Est-ce que le texte parle de Vendôme ou d'une commune des alentours ? (Karl, 05/12/2026)
+// Une commune à accent (Lancé, Azé, Rocé…) se cherche AVEC son accent : sinon « lance » (le verbe) passait pour Lancé.
+export function testeZone(v) {
+  const sA = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const noms = ["Vendôme", "Vendômois", v?.nom_officiel || v?.nom || "", ...String(v?.alentours || "").split(",")].map((x) => x.trim()).filter((x) => x.length > 2);
+  const plain = [], acc = [];
+  for (const n of noms) (sA(n) === n.toLowerCase() || sA(n).length > 6 ? plain : acc).push(n);
+  const motif = (l, f) => l.length ? new RegExp("(?<![\\p{L}\\d])(" + l.map(f).join("|") + ")(?![\\p{L}\\d])", "iu") : null;
+  const reP = motif([...new Set(plain.map(sA))], (x) => x.replace(/[^a-z0-9]+/g, ".?"));
+  const reA = motif([...new Set(acc)], (x) => x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[\s'’-]+/g, ".?"));
+  return (t) => (reP && reP.test(sA(t))) || (reA && reA.test(String(t || "").toLowerCase()));
+}
