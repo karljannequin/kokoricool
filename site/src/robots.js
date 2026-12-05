@@ -1027,23 +1027,30 @@ async function extraitCommune(nom, commune, f = fetch) {
 // Les coins de nature qui ont un nom sur OpenStreetMap (forêts, bois, étangs, plans d'eau, bords du Loir, points de vue…), Karl 05/12/2026
 export async function robotNature(env, v, f = fetch) {
   const lat = v.lat || 47.793, lon = v.lon || 1.0656, R = 16000;
-  const q = `[out:json][timeout:90];(nwr(around:${R},${lat},${lon})["name"]["natural"~"^(wood|water|wetland|beach|cliff|peak|spring)$"];nwr(around:${R},${lat},${lon})["name"]["landuse"="forest"];nwr(around:${R},${lat},${lon})["name"]["leisure"~"^(park|nature_reserve|garden|swimming_area)$"];nwr(around:${R},${lat},${lon})["name"]["tourism"="viewpoint"];way(around:${R},${lat},${lon})["waterway"="river"]["name"~"Loir"];);out tags center;`;
+  const q = `[out:json][timeout:90];(nwr(around:${R},${lat},${lon})["name"]["natural"~"^(wood|water|wetland|beach|cliff|peak|spring)$"];nwr(around:${R},${lat},${lon})["name"]["landuse"="forest"];nwr(around:${R},${lat},${lon})["name"]["leisure"~"^(park|nature_reserve|garden|swimming_area)$"];nwr(around:${R},${lat},${lon})["name"]["tourism"="viewpoint"];nwr(around:${R},${lat},${lon})["amenity"="place_of_worship"]["name"~"^(Église|Eglise|Chapelle)"];nwr(around:${R},${lat},${lon})["name"~"Compostelle"]["tourism"="information"];);out tags center;way(around:${R},${lat},${lon})["waterway"="river"]["name"="Le Loir"];out tags geom;`;
   let el = []; const err = [];
   for (const srv of ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"]) {
-    try { const r = await f(srv, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "Kokoricool-Gazette/1.0 (kokoricool.fr)", accept: "application/json" }, signal: AbortSignal.timeout(60000) }); const tx = await r.text(); try { el = JSON.parse(tx).elements || []; if (el.length) break; } catch (e) { err.push(srv + " " + r.status + " " + tx.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 120)); } } catch (e) { err.push(srv + " " + String(e).slice(0, 60)); }
+    try { const r = await f(srv, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "Kokoricool-Gazette/1.0 (kokoricool.fr)", accept: "application/json" }, signal: AbortSignal.timeout(130000) }); const tx = await r.text(); try { el = JSON.parse(tx).elements || []; if (el.length) break; } catch (e) { err.push(srv + " " + r.status + " " + tx.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 120)); } } catch (e) { err.push(srv + " " + String(e).slice(0, 60)); }
   }
   if (!el.length) return { n: 0, err };
-  const LAB = { wood: "bois", forest: "forêt", water: "plan d'eau", pond: "étang", lake: "lac", basin: "plan d'eau", reservoir: "plan d'eau", lagoon: "plan d'eau", wetland: "zone humide", beach: "plage", cliff: "falaise", peak: "butte", spring: "source", park: "parc", nature_reserve: "réserve naturelle", garden: "jardin", swimming_area: "baignade", viewpoint: "point de vue", river: "rivière" };
+  const LAB = { wood: "bois", forest: "forêt", water: "plan d'eau", pond: "étang", lake: "lac", basin: "plan d'eau", reservoir: "plan d'eau", lagoon: "plan d'eau", wetland: "zone humide", beach: "plage", cliff: "falaise", peak: "butte", spring: "source", park: "parc", nature_reserve: "réserve naturelle", garden: "jardin", swimming_area: "baignade", viewpoint: "point de vue", river: "rivière", eglise: "église ou chapelle", compostelle: "chemin de Compostelle" };
   const comCache = {}; const commune = async (la, lo) => { const k = la.toFixed(3) + "," + lo.toFixed(3); if (k in comCache) return comCache[k]; let n = null; try { const r = await f(`https://geo.api.gouv.fr/communes?lat=${la}&lon=${lo}&fields=nom&format=json`); n = ((await r.json())[0] || {}).nom || null; } catch (e) {} return (comCache[k] = n); };
   let n = 0; const vus = new Set();
+  const deja = (await env.DB.prepare("SELECT nom, commune FROM patrimoine WHERE ville = ?").bind(v.slug).all()).results.map((x) => sansAcc2((x.nom || "") + " " + (x.commune || "")));
+  // le Loir : un point tous les quelques centaines de mètres pour connaître toutes les communes qu'il traverse
+  const pts = [];
+  for (const e of el) if ((e.tags || {}).waterway === "river" && e.geometry) e.geometry.forEach((g, i) => { if (i % 25 === 0) pts.push({ type: "way", id: e.id, tags: e.tags, center: { lat: g.lat, lon: g.lon } }); });
+  el = el.filter((e) => (e.tags || {}).waterway !== "river").concat(pts);
   for (const e of el) {
     const t = e.tags || {}, c = e.center || e; if (!c.lat) continue;
-    const typ = t.waterway === "river" ? "river" : t.water || t.natural || (t.landuse === "forest" ? "forest" : "") || t.leisure || t.tourism;
+    const typ = t.waterway === "river" ? "river" : t.amenity === "place_of_worship" ? "eglise" : t.tourism === "information" ? "compostelle" : t.water || t.natural || (t.landuse === "forest" ? "forest" : "") || t.leisure || t.tourism;
     if ((typ === "park" || typ === "garden") && !/^(parc|jardin)/i.test(t.name)) continue; // pas les squares ni les places
     if (/aire de jeu|terrain|stade|city|skate/i.test(t.name)) continue;
     const com = await commune(c.lat, c.lon); if (!com) continue;
-    const nom = typ === "river" ? `les bords du Loir à ${com}` : t.name;
+    if (typ === "river" && Math.hypot(c.lat - lat, (c.lon - lon) * 0.67) > R / 111000) continue;
+    const nom = typ === "river" ? `les bords du Loir à ${com}` : typ === "eglise" || typ === "compostelle" ? `${t.name} (${com})` : t.name;
     const cle = typ === "river" ? "osm:loir-" + sansAcc2(com).replace(/ /g, "-") : `osm:${e.type[0]}${e.id}`;
+    if ((typ === "eglise" || typ === "compostelle") && deja.some((d) => d.includes(sansAcc2(t.name)) && d.includes(sansAcc2(com)))) continue; // déjà dans la base Mérimée
     if (vus.has(sansAcc2(nom + com))) continue; vus.add(sansAcc2(nom + com));
     const wiki = /^fr:/.test(t.wikipedia || "") ? "https://fr.wikipedia.org/wiki/" + encodeURIComponent(t.wikipedia.slice(3).replace(/ /g, "_")) : null;
     const r = await env.DB.prepare("INSERT OR IGNORE INTO patrimoine (merimee, ville, nom, statut, date_protection, wiki, commune) VALUES (?,?,?,?,?,?,?)").bind(cle, v.slug, nom, "nature : " + (LAB[typ] || typ), "", wiki, com).run();
