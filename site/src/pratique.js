@@ -10,7 +10,7 @@ const JOURS = { Mo: "lun.", Tu: "mar.", We: "mer.", Th: "jeu.", Fr: "ven.", Sa: 
 const heures = (h) => String(h || "").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (m) => JOURS[m]).replace(/;\s*/g, " · ").replace(/,/g, ", ").replace(/:00\b/g, "h").replace(/(\d{2}):(\d{2})/g, "$1h$2").slice(0, 120);
 
 export async function pratData(env) {
-  const c = await cLire(env, "prat11:vendome");
+  const c = await cLire(env, "prat12:vendome");
   if (c) return c;
   const v = "47.765,1.02,47.82,1.11", l = "47.66,0.86,47.93,1.27";
   const q = `[out:json][timeout:25];(nwr["amenity"="parking"](${v});nwr["amenity"="toilets"](${v});nwr["amenity"="recycling"]["recycling_type"="centre"](${l});nwr["amenity"="marketplace"](${l});nwr["emergency"="defibrillator"](${v});nwr["amenity"="charging_station"](${v});nwr["amenity"="pharmacy"](${v});nwr["amenity"="bank"](${v});nwr["amenity"="library"](${l}););out center tags;`;
@@ -83,7 +83,6 @@ export async function pratData(env) {
       }
     } catch (e) {}
     // Une photo de la rue (Karl, 05/12/2026 : « voir la photo ») : Panoramax, photos de rue libres (CC BY-SA), la plus proche à 40 m
-    await photosRue(tous.filter((o) => o.la));
     // Déchetteries et marchés sans nom : on dit dans quelle commune ils sont (Karl, 04/12/2026 : « il faut les citer »)
     for (const o of [...d.dechet, ...d.marche]) {
       if (/^(Déchetterie|Marché)$/.test(o.nom) && o.commune) o.nom = `${o.nom} de ${o.commune}`;
@@ -91,8 +90,8 @@ export async function pratData(env) {
     }
     for (const k in d) d[k] = d[k].filter((o, i, L) => !L.slice(0, i).some((x) => x.nom === o.nom && Math.abs(x.m - o.m) < 200 && !/^(Toilettes publiques|Défibrillateur|Borne de recharge|Parking|Marché)$/.test(o.nom)));
     for (const k in d) d[k].sort((a, b) => k === "parking" ? (!!b.nom.length - !!a.nom.length) || a.m - b.m : a.m - b.m);
-    await cEcrire(env, "prat11:vendome", d, 24 * 7);
-  } catch (e) { await cEcrire(env, "prat11:vendome", d, 1); }
+    await cEcrire(env, "prat12:vendome", d, 24 * 7);
+  } catch (e) { await cEcrire(env, "prat12:vendome", d, 1); }
   return d;
 }
 
@@ -102,7 +101,7 @@ const CATS = [
 ];
 const telFr = (t) => { const n = t.replace(/[^+\d]/g, "").replace(/^\+33/, "0"); return n.length === 10 ? n.replace(/(\d\d)(?=\d)/g, "$1 ") : t; };
 // Pas de lien vers une carte (Karl, 05/12/2026 : « détailler mais pas mettre de GPS ») : nom, adresse, jours et horaires écrits
-const ligne = (o) => `<details class="pq-l pq-d"><summary><b>${esc(o.nom)}</b><small>${esc(o.rue || "")}</small><i>▾</i></summary><div class="pq-x">${o.rue ? `<p>📍 ${esc(o.rue)}</p>` : ""}${o.d.map((x) => `<p>${/\d\dh|\d h|lun|mar|mer|jeu|ven|sam|dim|Tous les/i.test(x) ? "🕒" : "ℹ️"} ${esc(x)}</p>`).join("")}${o.tel ? `<p><a href="tel:${esc(o.tel.replace(/[^+\d]/g, ""))}">📞 ${esc(telFr(o.tel))}</a></p>` : ""}${o.ph ? `<img src="${esc(o.ph)}" alt="Photo de la rue : ${esc(o.rue || o.nom)}" loading="lazy"><small class="pq-cr">Photo de la rue : Panoramax, CC BY-SA</small>` : ""}</div></details>`;
+const ligne = (o) => `<details class="pq-l pq-d"><summary><b>${esc(o.nom)}</b><small>${esc(o.rue || "")}</small><i>▾</i></summary><div class="pq-x">${o.rue ? `<p>📍 ${esc(o.rue)}</p>` : ""}${o.d.map((x) => `<p>${/\d\dh|\d h|lun|mar|mer|jeu|ven|sam|dim|Tous les/i.test(x) ? "🕒" : "ℹ️"} ${esc(x)}</p>`).join("")}${o.tel ? `<p><a href="tel:${esc(o.tel.replace(/[^+\d]/g, ""))}">📞 ${esc(telFr(o.tel))}</a></p>` : ""}${o.site ? `<p><a href="${esc(o.site)}" target="_blank" rel="noopener">🌐 Site internet</a></p>` : ""}</div></details>`;
 
 export function pratHtml(d, carb) {
   const cartes = CATS.filter(([k]) => d[k]?.length).map(([k, e, t, n]) => {
@@ -124,7 +123,7 @@ export const PRAT_CSS = `.pq-u{display:grid;grid-template-columns:repeat(6,1fr);
 // Les marchés avec leur jour, leurs horaires et leur adresse (Karl, 05/12/2026 : « c'est pas marqué quel jour ni l'adresse ») :
 // fiches de l'office de tourisme (marchés à l'année de l'agenda), relues une fois par semaine.
 export async function marchesOT(env) {
-  const c = await cLire(env, "marches4:vendome"); if (c) return c;
+  const c = await cLire(env, "marches5:vendome"); if (c) return c;
   const rows = (await env.DB.prepare("SELECT url, titre, commune, adresse FROM evenements WHERE ville = 'vendome' AND titre LIKE 'March%' AND url LIKE 'https://www.vendome-tourisme.fr/%' AND date_fin >= date('now') AND julianday(date_fin) - julianday(date_debut) > 60 ORDER BY titre").all()).results;
   const J = { "09.02.01": "lundi", "09.02.02": "mardi", "09.02.03": "mercredi", "09.02.04": "jeudi", "09.02.05": "vendredi", "09.02.06": "samedi", "09.02.07": "dimanche" };
   const hh = (t) => { const [h, m] = String(t).split(":"); return `${+h} h${m && m !== "00" ? " " + m : ""}`; };
@@ -147,10 +146,9 @@ export async function marchesOT(env) {
   }
   // Position par l'adresse (Base Adresse Nationale), puis photo de la rue
   for (const o of out) { try { const g = await (await fetch("https://data.geopf.fr/geocodage/search?limit=1&q=" + encodeURIComponent(o.rue), { signal: AbortSignal.timeout(8000) })).json(); const c = g.features?.[0]?.geometry?.coordinates; if (c) { o.lo = c[0]; o.la = c[1]; } } catch (e) {} }
-  await photosRue(out.filter((o) => o.la));
   for (const o of out) o.rue = o.rue.replace(/, ([^,]+), \1$/, ", $1");
   out.sort((a, b) => a.m - b.m || a.nom.localeCompare(b.nom));
-  await cEcrire(env, "marches4:vendome", out, out.some((o) => o.d.length) ? 24 * 7 : 2);
+  await cEcrire(env, "marches5:vendome", out, out.some((o) => o.d.length) ? 24 * 7 : 2);
   return out;
 }
 
