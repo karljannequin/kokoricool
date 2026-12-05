@@ -55,7 +55,7 @@ export async function aPublier(env, url) {
 // Secret Cloudflare FB_PAGE_TOKEN = jeton de la Page (ne expire pas s'il vient d'un jeton longue durée) ; FB_PAGE_ID facultatif.
 export async function publierDirect(env, url = new URL("https://kokoricool.fr/vendome/fb-a-publier")) {
   if (!env.FB_PAGE_TOKEN) return { off: true };
-  const page = env.FB_PAGE_ID || "61597039148668";
+  const page = env.FB_PAGE_ID || "1446148831921495";
   const { posts, err } = await aPublier(env, url);
   if (err) return { err };
   const out = [];
