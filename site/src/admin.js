@@ -405,8 +405,10 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
 }
 
 // Page des posts Facebook prêts à copier (Karl, 04/12/2026)
-export async function pageFacebook(env) {
-    const { posts, duJ, date } = await postsFacebook(env);
+export async function pageFacebook(env, seul = "") {
+    let { posts, duJ, date } = await postsFacebook(env);
+    // Visuel seul (fabrication automatique de l'image pour la publication Facebook, Karl 05/12/2026)
+    if (seul) posts = posts.filter((p) => p.cle === seul);
     const J = JSON.stringify(posts).replace(/</g, "\\u003c");
     return html(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Facebook · Kokoricool admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800;900&family=Playfair+Display:ital,wght@0,800;0,900;1,400;1,800&family=Roboto+Condensed:wght@700;800&display=swap">
@@ -415,7 +417,7 @@ export async function pageFacebook(env) {
 .c canvas{width:100%;border-radius:12px;display:block}.k{font:800 12px Figtree;color:#d7141a;text-transform:uppercase;letter-spacing:.5px}.c h2{margin:2px 0 8px;font:900 19px Figtree}
 textarea{width:100%;box-sizing:border-box;min-height:230px;font:15px/1.45 system-ui;border:1.5px solid #dfe5f0;border-radius:12px;padding:10px}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 button,.bt{border:0;border-radius:999px;padding:10px 16px;font:800 14px Figtree;cursor:pointer;background:#0b1a3f;color:#fff;text-decoration:none}.bt.cl,button.cl{background:#eef1f7;color:#0b1a3f}.ok{background:#1f8a4c!important}
-@media(max-width:760px){.c{grid-template-columns:1fr}}</style></head><body><div class="w"><a class="r" href="/admin">← Tableau de bord</a>
+@media(max-width:760px){.c{grid-template-columns:1fr}}${seul ? "body{background:#fff}.w>a,.w>h1,.w>p,.c>div:last-child,.c .b{display:none!important}.w{max-width:none;padding:0}.c{display:block;border:0;padding:0;margin:0}.c canvas{width:auto;border-radius:0}" : ""}</style></head><body><div class="w"><a class="r" href="/admin">← Tableau de bord</a>
 <h1>📣 Facebook : les posts du jour</h1><p class="n">${date}. Tout vient des vraies données de la Gazette. Pour publier : <b>Copier le texte</b>, <b>Télécharger l'image</b>, puis colle les deux sur la Page « Kokoricool Vendôme ». Le cadre rouge = à publier aujourd'hui. Plusieurs posts par jour : en gros 3 à 4 (matin, midi, fin d'après-midi, soir).</p>
 <div id="L"></div></div>
 <script>const P=${J},DUJ=${JSON.stringify(duJ)},HP=${JSON.stringify(LOGO_DETAILS.hautparleur.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/</g, "\\u003c")};
@@ -508,5 +510,5 @@ document.fonts.load("italic 800 64px 'Playfair Display'").then(()=>document.font
 P.forEach((p,i)=>{const d=document.createElement("div");d.className="c"+(p.cle===DUJ||p.cle==="marchejour"||p.cle==="reveil"?" auj":"");d.innerHTML='<div><canvas></canvas><div class="b"><button class="cl" data-a="img">⬇️ Télécharger l\\'image</button></div></div><div><span class="k">'+p.jour+(p.cle===DUJ?" · aujourd\\'hui":"")+'</span><h2>'+p.emoji+" "+p.kicker+'</h2><textarea></textarea><div class="b"><button data-a="txt">📋 Copier le texte</button><a class="bt cl" target="_blank" href="https://www.facebook.com/">Ouvrir Facebook ↗</a></div></div>';
 d.querySelector("textarea").value=p.texte;L.appendChild(d);const cv=d.querySelector("canvas");(p.data?dessineReveil:dessine)(cv,p);
 d.querySelector('[data-a="txt"]').onclick=async function(){const t=d.querySelector("textarea");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}this.textContent="✓ Copié";this.classList.add("ok")};
-d.querySelector('[data-a="img"]').onclick=function(){const a=document.createElement("a");a.download="gazette-"+p.cle+".png";a.href=cv.toDataURL("image/png");a.click()};})});</script></body></html>`);
+d.querySelector('[data-a="img"]').onclick=function(){const a=document.createElement("a");a.download="gazette-"+p.cle+".png";a.href=cv.toDataURL("image/png");a.click()};});document.title="PRET"});</script></body></html>`);
 }

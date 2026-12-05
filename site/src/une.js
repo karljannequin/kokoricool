@@ -699,7 +699,7 @@ export async function postsFacebook(env) {
   const ajoute = (cle, jour, emoji, kicker, titre, lignes, texte, lien) => P.push({ cle, jour, emoji, kicker, titre, lignes: lignes.slice(0, 6), texte: texte.trim() + "\n\n" + "👉 " + lien, lien });
 
   // 1. Le récap d'hier
-  const arts = (await q("SELECT slug, rubrique, titre, chapo, texte FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique NOT IN ('savoir','maires') AND substr(publie_le,1,10) = ? ORDER BY publie_le DESC LIMIT 40", H)).filter(positif).filter(unique()).slice(0, 8);
+  const arts = (await q("SELECT slug, rubrique, titre, chapo, texte FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique NOT IN ('savoir','maires') AND substr(publie_le,1,10) = ? ORDER BY publie_le DESC LIMIT 40", H)).filter(positif).filter((a) => a.rubrique === "positif" || a.rubrique === "national" || aZone(v)(a)).filter(unique()).slice(0, 8);
   if (arts.length) ajoute("recap", "Chaque matin", "📰", "Le récap d'hier", `Ce qu'il fallait retenir ${jf(H)}`, arts.map((a) => a.titre),
     `📰 Le récap de l'actu d'hier à Vendôme et alentours (${jf(H)})\n\n${arts.map((a) => "• " + net(a.titre)).join("\n")}\n\nTous les articles sont à lire gratuitement dans La Gazette vendômoise.`, U);
 

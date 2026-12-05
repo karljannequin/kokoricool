@@ -2,6 +2,7 @@
 name = "kokoricool-site"
 main = "src/worker.js"
 compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
 rules = [
   { type = "Text", globs = ["**/*.html"], fallthrough = false },
   { type = "Data", globs = ["**/*.webp"], fallthrough = false },
@@ -14,6 +15,10 @@ crons = ["17 5-21 * * *"]
 
 [ai]
 binding = "AI"
+
+# Navigateur de Cloudflare (offre gratuite) : fabrique les images des posts Facebook
+[browser]
+binding = "BROWSER"
 
 # Images des articles (illustrations), offre gratuite R2
 [[r2_buckets]]
