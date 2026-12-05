@@ -54,7 +54,7 @@ const HOMONYMES = { vendome: "(?:rue|avenue|boulevard|cours|passage|place|quai) 
 // La Gazette est 100 % positive (Karl) : on n'écrit pas sur les grèves, accidents, drames, procès… (ni la justice nationale)
 // Formules toutes faites (Karl, 05/12/2026 : « ça fait rédaction automatique »)
 export const CLICHES = /\b(incontournables?|f[ée]eriques?|tr[ée]sors? cach[ée]s?|magiques?|p[ée]pites?|joyaux|joyau|[ée]crin|tr[ée]sors?)\b/gi;
-const CLICHE_DOUX = { incontournable: "à voir", incontournables: "à voir", "féerique": "de fête", "féeriques": "de fête", feerique: "de fête", magique: "chouette", magiques: "chouettes", "pépite": "belle adresse", "pépites": "belles adresses", joyau: "bijou", joyaux: "bijoux", "écrin": "cadre", "trésor caché": "lieu méconnu", "trésors cachés": "lieux méconnus", "trésor": "bijou", "trésors": "bijoux" };
+export const CLICHE_DOUX = { incontournable: "à voir", incontournables: "à voir", "féerique": "de fête", "féeriques": "de fête", feerique: "de fête", magique: "chouette", magiques: "chouettes", "pépite": "belle adresse", "pépites": "belles adresses", joyau: "bijou", joyaux: "bijoux", "écrin": "cadre", "trésor caché": "lieu méconnu", "trésors cachés": "lieux méconnus", "trésor": "bijou", "trésors": "bijoux" };
 export const NEGATIF = /accident|bless|d[ée]c[èe]s|\bmort|tu[ée]s?\b|rappel conso|rappel de produit|incendie|\bvols?\b|cambriol|agress|garde à vue|interpell|violence|viol\b|meurtre|suicide|faits divers|drame|gr[èe]ve|licenci|plan social|suppressions? de postes|emplois? menac|liquidation|redressement judiciaire|fermeture d[ée]finitive|tribunal|proc[èe]s|condamn|mis en examen|enqu[êe]te|gendarm|polic|pol[ée]mique|p[ée]tition|col[èe]re|ne d[ée]col[èe]re|inqui[ée]t|menac|pollution|d[ée]ficit|incivilit|d[ée]grad|sem[ée] le doute|calvaire|disparu|noy|chut|collision|sinistre|\blfi\b|insoumis|m[ée]lenchon|\brn\b|rassemblement national|bardella|le pen\b|marine le pen|\budr\b|ciotti|zemmour|reconqu[êe]te|extr[êe]me[- ](?:droite|gauche)|l[ée]gislatives|alliance (?:[ée]lectorale|politique)|partis? politique|domino|obs[èe]ques|n[ée]crolog|inhum|fun[ée]railles/i; // Karl, 05/12/2026 : « focus sur le positif » : la Gazette ne traite plus ces sujets
 export function exclureVille(v) { const x = (v && (v.exclure || HOMONYMES[v.slug])) || ""; return x ? new RegExp(x, "i") : null; }
 export async function robotVeille(env, v, f = fetch, forceTranche = null) {
@@ -640,9 +640,9 @@ async function photoSujet(env, v, motcles, articleId) {
   return false;
 }
 
-export async function robotArticlesVeille(env, v, moderer, max = 4, dater = false) {
+export async function robotArticlesVeille(env, v, moderer, max = 4, dater = false, attente = 0) {
   if (!(await iaDisponible(env, 0))) return 0; // quota IA du jour épuisé : on garde les infos pour le prochain passage (rien de perdu)
-  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media <> 'Le Petit Vendômois' ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, max * 6).all()).results;
+  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media <> 'Le Petit Vendômois' AND cree_le < datetime('now', ?) ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, `-${attente} hours`, max * 6).all()).results;
   const recents = (await env.DB.prepare("SELECT titre FROM articles WHERE ville = ? AND cree_le > datetime('now','-10 days')").bind(v.slug).all()).results.map((a) => a.titre);
   const VIDES = new Set("pour dans avec sans plus elle elles sont cette leur leurs nous vous mais apres avant entre chez tous toute toutes comme quoi quel quelle deux trois sera etre fait faire conseil conseils municipal municipale municipaux communautaire mairie ville commune communes jeunes seance reunion".split(" "));
   const motsT = (t) => new Set(sansAcc(t).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !VIDES.has(x)));

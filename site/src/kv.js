@@ -105,7 +105,11 @@ export async function robotsKV(env) {
   }
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
   // L'actu en premier dans le quota IA gratuit (Karl, 05/12/2026 : « à la une il n'y a rien, fouille partout »)
-  try { await robotVeille(env, v); r.articles = await robotArticlesVeille(env, v, moderer, 5); } catch (e) { r.articles = String(e).slice(0, 80); }
+  try { await robotVeille(env, v); } catch (e) {}
+  // La rédaction Claude (3 fois par jour) : on publie ce qu'elle a déposé, puis on lui prépare les infos en attente
+  try { const { importerRedaction, exporterVeille } = await import("./redaction.js"); r.redaction = await importerRedaction(env, v); r.aRediger = await exporterVeille(env, v); } catch (e) { r.redaction = String(e).slice(0, 80); }
+  // Relais : l'IA gratuite de Cloudflare ne prend que les infos restées en attente plus de 12 h
+  try { r.articles = await robotArticlesVeille(env, v, moderer, 3, false, 12); } catch (e) { r.articles = String(e).slice(0, 80); }
   // L'histoire de chez nous : monuments des communes à 20 km (une fois par semaine), puis une histoire par jour
   try { if (!(await cLire(env, "patzone2:vendome"))) { const { communes20 } = await import("./rattrapage.js"); r.patrimoine = await robotPatrimoineZone(env, v, await communes20()); try { const { robotPatrimoinePlus } = await import("./robots.js"); r.patrimoinePlus = await robotPatrimoinePlus(env, v, await communes20(30)); } catch (e) {} await cEcrire(env, "patzone2:vendome", { n: r.patrimoine }, 24 * 7); } } catch (e) { r.patrimoine = String(e).slice(0, 80); }
   try { const { robotPositif } = await import("./positif.js"); r.positif = await robotPositif(env, v); } catch (e) { r.positif = String(e).slice(0, 80); }
