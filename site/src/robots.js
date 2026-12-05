@@ -377,7 +377,10 @@ export async function robotHistoire(env, v, f = fetch, force = false) {
   }
   if (!m) return 0;
   // Chaque histoire a sa vraie photo du lieu (Karl, 05/12/2026) : sans photo libre, on passe au lieu suivant (avant l'IA : aucun jeton dépensé)
-  const phH = (m.wiki ? await photoWiki(m.wiki, f) : null) || await photoCommons(m.nom, m.commune || v.nom, f);
+  let phH = (m.wiki ? await photoWiki(m.wiki, f) : null) || await photoCommons(m.nom, m.commune || v.nom, f);
+  // Pas de photo du lieu : la photo du bourg, avec une légende honnête et l'angle « Savez-vous ce qui se cache à … ? » (Karl, 05/12/2026)
+  let bourg = false;
+  if (!phH && !String(m.merimee).startsWith("village:")) { const pb = await photoBourg(m.commune || v.nom, f); if (pb) { phH = { src: pb.src, credit: `Le bourg de ${m.commune || v.nom} · ${pb.credit.replace(/^Photo : /, "Photo : ")}` }; bourg = true; } }
   const osm = String(m.merimee).startsWith("osm:");
   const extraitC = osm ? await extraitCommune(m.nom, m.commune || v.nom, f) : "";
   if (osm && !m.wiki && !extraitC) { await env.DB.prepare("UPDATE patrimoine SET utilise = 'sans-source' WHERE ville = ? AND merimee = ?").bind(v.slug, m.merimee).run(); return 0; } // rien de vérifiable à raconter
@@ -387,6 +390,7 @@ export async function robotHistoire(env, v, f = fetch, force = false) {
   const intro = ((await introWiki(m.wiki, f)) + (extraitC ? "\nPage Wikipédia de la commune, passages qui en parlent : " + extraitC : "")).trim();
   const lieu = m.commune || v.nom;
   const brut = `Rubrique : L'histoire de chez nous (histoire et patrimoine de ${lieu}${m.commune && m.commune !== v.nom ? `, près de ${v.nom}` : ""}). Écris un vrai article d'histoire de 300 à 500 mots, avec intertitres, qui raconte le lieu, son époque et ce qu'on peut y voir aujourd'hui. TON GAZETTE (Karl, 04/12/2026) : bienveillant, chaleureux, valorisant, un brin flatteur pour la ville, ses habitants, ses commerçants, ses associations et ses élus ; on met en avant ce qui est beau, utile, réussi (exemple d'angle : « un bel exemple de réhabilitation qui fait revivre le patrimoine et crée des emplois »). Titre affirmatif, clair et positif, JAMAIS de question provocatrice ni de pique (interdit : « Et si c'était chez vous ? », « Mais que reste-t-il… ? », « Aurait-on pu l'éviter ? », « Fallait-il vraiment… ? »), aucune ironie, aucun sous-entendu ; ne termine jamais par une question aux lecteurs ni par « Dites-le en commentaire ». VOIX (Karl, 05/12/2026) : proche, simple et avec une pointe de malice bienveillante, comme un voisin qui raconte une bonne nouvelle au comptoir ; des détails PRÉCIS tirés des sources (un nom de rue, une date, un geste, un chiffre réel) plutôt que des adjectifs. Mots BANNIS (trop « rédaction automatique ») : trésor caché, trésor, incontournable, féerique, magique, pépite, joyau, écrin, perle, havre, à ne pas manquer, à couper le souffle, véritable, haut en couleur, sublime, sans précédent. Titres naturels, comme on parle, pas de formule toute faite. Le titre et le texte citent le nom de la commune (${lieu}). N'ajoute AUCUN fait, date ou chiffre absent des éléments ci-dessous.
+${bourg ? `ANGLE IMPOSÉ : le titre commence par « Savez-vous ce qui se cache à ${m.commune || v.nom} ? » puis nomme le lieu. La photo qui illustre l'article montre le BOURG de ${m.commune || v.nom}, pas ce lieu : n'écris jamais que la photo montre le lieu, ne décris pas la photo.` : ""}
 ${anniversaire ? `ANGLE : « Il y a ${ans} ans, jour pour jour » : le ${dateFr}, ce monument a été protégé.` : "ANGLE : faire découvrir ce lieu aux habitants qui passent devant sans le voir."}
 ${String(m.merimee).startsWith("village:") ? `Sujet : l'histoire du village de ${m.nom} (Loir-et-Cher et alentours) : ses origines, son nom, ses grandes époques, ses lieux à voir, ce qui fait sa fierté aujourd'hui. Titre qui contient le nom du village.` : osm ? `Sujet : un coin de nature à découvrir, « ${m.nom} » (${String(m.statut || "").replace(/^nature : /, "")}) à ${lieu}. Angle balade : pourquoi y aller, ce qu'on y trouve d'après les éléments ci-dessous. N'invente AUCUN horaire, accès, parking, équipement, faune ou flore absent des éléments.` : String(m.merimee).startsWith("wd:") ? `Sujet : « ${m.nom} » (${m.statut}) à ${lieu}. Ne dis pas qu'il est classé ou protégé si les éléments ci-dessous ne le disent pas.` : `Faits officiels (base Mérimée, ministère de la Culture) : « ${m.nom} », ${m.statut || "monument historique"}${dateFr ? `, protection du ${dateFr}` : ""}. Référence Mérimée ${m.merimee}.`}
 Éléments d'encyclopédie (à réécrire, ne jamais recopier) : ${intro || "aucun"}`;
@@ -1057,6 +1061,16 @@ export async function robotNature(env, v, f = fetch) {
     n += r.meta?.changes || 0;
   }
   return { lus: el.length, n };
+}
+// La photo principale de la page Wikipédia de la commune (le bourg), en évitant les homonymes
+async function photoBourg(commune, f = fetch) {
+  let dep = "";
+  try { const r = await f(`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(commune)}&fields=nom,departement&format=json`); const L = (await r.json()).filter((c) => sansAcc2(c.nom) === sansAcc2(commune) && ["41", "72", "28", "45", "37"].includes(c.departement?.code)); if (L[0]) dep = L[0].departement.nom; } catch (e) {}
+  for (const t of [dep ? `${commune} (${dep})` : "", commune].filter(Boolean)) {
+    const ph = await photoWiki("https://fr.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_")), f);
+    if (ph && !/blason|carte|map|logo|drapeau|population/i.test(ph.src)) return ph;
+  }
+  return null;
 }
 async function photoWiki(url, f = fetch) {
   try {
