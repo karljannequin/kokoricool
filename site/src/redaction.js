@@ -53,8 +53,8 @@ export async function importerRedaction(env, v) {
     const t = date ? new Date(date).getTime() : NaN;
     date = isNaN(t) || t > Date.now() || Date.now() - t > 15 * 864e5 ? null : new Date(t).toISOString().replace("T", " ").slice(0, 19);
     const tt = CLICHES.test(titre) ? titre.replace(CLICHES, (w) => CLICHE_DOUX[w.toLowerCase()] || w) : titre;
-    // photo libre (Wikimedia Commons uniquement, crédit obligatoire) : pour les lieux mis en avant
-    const photo = /^https:\/\/upload\.wikimedia\.org\//.test(String(d.photo || "")) && d.photo_credit ? String(d.photo) : null;
+    // photo libre (Wikimedia Commons) ou photo fournie par Karl (R2 photo/), crédit obligatoire : pour les lieux mis en avant
+    const photo = /^(https:\/\/upload\.wikimedia\.org\/|\/visuel\/photo\/)/.test(String(d.photo || "")) && d.photo_credit ? String(d.photo) : null;
     if (photo) for (const c of ["photo TEXT", "photo_credit TEXT"]) try { await env.DB.prepare("ALTER TABLE articles ADD COLUMN " + c).run(); } catch (e) {}
     let slug = slugify(tt); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND slug = ?").bind(v.slug, slug).first()) slug += "-" + Date.now().toString(36);
     await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, fb_texte, photo, photo_credit, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?, COALESCE(?, datetime('now')))")
