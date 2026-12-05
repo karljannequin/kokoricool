@@ -4,6 +4,7 @@
 //  2) OpenStreetMap (la carte collaborative) : les boutiques réellement visibles dans la rue, avec leur enseigne.
 // « Sûr » = présent dans les deux. Vie privée : jamais le nom d'un entrepreneur individuel (seulement son enseigne s'il en a une).
 import { cLire, cEcrire } from "./kv.js";
+import { slugify } from "./media.js";
 
 const INSEE = "41269";
 const UA = { "user-agent": "Kokoricool-Gazette/1.0 (kokoricool.fr)", accept: "application/json" };
@@ -358,7 +359,7 @@ export const secteur = (r) => {
 // Commerces publiés (répertoire officiel + carte, ou adhérents de la Fédération), avec leur secteur
 export async function annuaireRows(env, extra) {
   await schema(env);
-  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%')").all();
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%')").all();
   for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   tous.sort((a, b) => (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
@@ -465,4 +466,34 @@ export async function couvertures(env, max) {
   }
   await cEcrire(env, "couv:faites" + COUV_V, faites, 24 * 365);
   return { faites: faites.length, total: Object.keys(COUV).length, out };
+}
+
+// ===== « Ça ouvre à Vendôme » devient automatique (Karl, 05/12/2026) =====
+// Chaque création ou reprise publiée au BODACC (table entreprises, robotBodacc) = un article de la Gazette + une fiche dans les commerçants.
+// Rien d'inventé : seulement le nom affichable (société ou enseigne, jamais un entrepreneur individuel), l'activité déclarée et la rue.
+const joli = (t) => String(t || "").replace(/\s+/g, " ").trim().toLowerCase().replace(/(^|[\s\-'’(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Sarl|Sas|Sasu|Eurl|Snc|Sa)\b/g, (m) => m.toUpperCase()).replace(/(?<=\S )(De|Du|Des|La|Le|Les|Et|Aux|Au|Sur|En)(?= )/g, (m) => m.toLowerCase()).replace(/(?<=\S )(D|L)'/g, (m) => m.toLowerCase() + "'").replace(/''/g, "'");
+export async function robotOuvertures(env, depuis = "2026-12-01") {
+  await schema(env);
+  const { results } = await env.DB.prepare("SELECT * FROM entreprises WHERE ville = 'vendome' AND type IN ('ouverture','reprise') AND date_annonce >= ? ORDER BY date_annonce").bind(depuis).all();
+  let art = 0, fic = 0;
+  for (const e of results) {
+    if (/distance|internet|en ligne|e-commerce|vente par correspondance/i.test(e.activite || "") || INTERDIT.test(e.nom || "")) continue;
+    const nom = joli(e.nom), rue = joli(e.rue), act = String(e.activite || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+    const r1 = await env.DB.prepare("INSERT OR IGNORE INTO commerces (siret, ville, nom, enseigne, ei, activite, rue, creation, commune, vis) VALUES (?,?,?,?,0,?,?,?,?,1)")
+      .bind("bodacc:" + e.id, "vendome", nom, nom, act.slice(0, 200) || null, rue || null, e.date_annonce, "Vendôme").run();
+    await env.DB.prepare("UPDATE commerces SET rue = ? WHERE siret = ?").bind(rue || null, "bodacc:" + e.id).run();
+    fic += r1.meta?.changes || 0;
+    const slug = ("ca-ouvre-" + slugify(nom)).slice(0, 90);
+    const deja = await env.DB.prepare("SELECT origine FROM articles WHERE ville = 'vendome' AND slug = ?").bind(slug).first();
+    const dF = new Date(e.date_annonce + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    const rep = e.type === "reprise";
+    const titre = rep ? `Nouveau départ pour « ${nom} » à Vendôme !` : `Ça ouvre à Vendôme : bienvenue à « ${nom} » !`;
+    const chapo = rep ? `L'entreprise change de mains : la reprise a été publiée au registre officiel le ${dF}.` : `Une nouvelle entreprise s'installe à Vendôme : sa création a été publiée au registre officiel le ${dF}.`;
+    const texte = `${rep ? `« ${nom} » démarre un nouveau chapitre à Vendôme : sa reprise vient d'être publiée au Bulletin officiel des annonces civiles et commerciales (BODACC), le ${dF}.` : `Bonne nouvelle pour le commerce vendômois : « ${nom} » vient de voir le jour. Sa création a été publiée au Bulletin officiel des annonces civiles et commerciales (BODACC), le ${dF}.`}\n\n${act ? `## Ce qu'on y trouve\n\nActivité déclarée au registre officiel : « ${act} ».\n\n` : ""}${rue ? `## Où ?\n\n${rue}, à Vendôme.\n\n` : ""}## Bienvenue !\n\nToute la Gazette souhaite une belle réussite à cette ${rep ? "nouvelle équipe" : "nouvelle adresse"}. Chaque commerce qui ${rep ? "continue" : "ouvre"} fait vivre Vendôme : on n'hésite pas à aller leur dire bonjour !\n\nVous êtes le gérant ? Votre fiche est offerte dans les commerçants de la Gazette : photos, horaires, promos… Il suffit de cliquer sur « C'est mon commerce ».`;
+    if (deja) { if (deja.origine === "robot:ouvertures") await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville = 'vendome' AND slug = ?").bind(titre, chapo, texte, slug).run(); continue; }
+    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, MIN(datetime('now'), datetime(?)))")
+      .bind("vendome", slug, "actu", titre, chapo, texte, "BODACC (registre officiel)", null, rep ? "🔄" : "🛍️", "publie", "robot:ouvertures", e.date_annonce + " 09:00:00").run();
+    art++;
+  }
+  return { lus: results.length, articles: art, fiches: fic };
 }
