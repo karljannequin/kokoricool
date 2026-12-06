@@ -3,7 +3,7 @@ import { titresUne, pageUne, articleUne, communesAutour, slugC, positif as gzPos
 import { pageCats } from "./cats.js";
 import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp } from "./proposer.js";
 import { pageMaFiche, apiMaFiche } from "./fiche.js";
-import { apiMarche, pageMarcheLien } from "./marche.js";
+import { apiMarche, pageMarcheLien, pageProfil } from "./marche.js";
 import { robotMairies } from "./mairies.js";
 import { cLire as cLireM } from "./kv.js";
 import { pageIdentite } from "./identite.js";
@@ -218,6 +218,7 @@ export default {
       if (request.method === "POST" && p === "/api/gazette/proposer") return apiPropose(env, request, o, alerter);
       if (request.method === "POST" && p.startsWith("/api/gazette/fiche/")) return apiMaFiche(env, request, p.slice(19).replace(/[^0-9a-f]/g, ""), o, alerter);
       if (request.method === "POST" && p.startsWith("/api/gazette/marche/")) return apiMarche(env, request, p.slice(20), o, alerter);
+      { const mp = p.match(/^\/vendome\/marcheur\/([0-9a-f]{32})$/); if (mp) return new Response(await pageProfil(env, mp[1]), { headers: { ...H, "cache-control": "no-store" } }); }
       { const mm = p.match(/^\/vendome\/marche\/(ok|abo|stop)\/([0-9a-f]{32})$/); if (mm) return new Response(await pageMarcheLien(env, mm[1], mm[2], o, alerter), { headers: { ...H, "cache-control": "no-store" } }); }
       if (p.startsWith("/vendome/ma-fiche/")) return new Response(await pageMaFiche(env, p.slice(18).replace(/[^0-9a-f]/g, ""), url.searchParams.get("m")), { headers: { ...H, "cache-control": "no-store" } });
       { const ek = p.match(/^\/[a-z0-9-]+\/elu-ok\/([0-9a-f]{32})$/); if (ek) { const { eluValider } = await import("./elus.js"); return eluValider(env, request, ek[1]); } }
