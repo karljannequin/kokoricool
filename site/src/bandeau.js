@@ -70,5 +70,5 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 @media(prefers-reduced-motion:reduce){.i3-img img{animation:none}}
 </style>`;
   html = html.replace('<p class="i2-aide">Psst… touchez le chien !</p></div>', '<p class="i2-aide">Psst… touchez le chien !</p></div>' + gz);
-  return html.replace("</head>", css + "</head>").replace("<main>", "<main>" + b).replace("<head>", enLigne ? "<head>" : '<head><meta name="robots" content="noindex,nofollow">');
+  return html.replace("</head>", css + "</head>").replace("<head>", enLigne ? "<head>" : '<head><meta name="robots" content="noindex,nofollow">');
 }
