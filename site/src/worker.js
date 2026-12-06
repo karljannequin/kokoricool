@@ -1,5 +1,5 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
-import { titresUne, pageUne, articleUne, communesAutour, slugC } from "./une.js";
+import { titresUne, pageUne, articleUne, communesAutour, slugC, positif as gzPositif } from "./une.js";
 import { pageCats } from "./cats.js";
 import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp } from "./proposer.js";
 import { pageMaFiche, apiMaFiche } from "./fiche.js";
@@ -282,7 +282,7 @@ export default {
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/essai-accueil") { await ensureSchema(env.DB); return new Response((await agAccueil(env, o, true)).replace("<head>", "<head><meta name=\"robots\" content=\"noindex\">"), { headers: { ...H, "cache-control": "no-cache" } }); }
         if (p === "/e6c710d74702ebf047a91dfeec49f5f8.txt") return new Response("e6c710d74702ebf047a91dfeec49f5f8", { headers: { "content-type": "text/plain; charset=utf-8" } });
-        if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; let xml = agPlan(o, arts); try { const va = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'vendome' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 500").all()).results; const cs = await communesAutour(env); xml = xml.replace("</urlset>", [`${o}/vendome/autour`, ...cs.map((c) => `${o}/vendome/autour/${slugC(c.nom)}`), ...va.map((a) => `${o}/vendome/${encodeURIComponent(a.slug)}`)].map((u) => `<url><loc>${u}</loc></url>`).join("") + "</urlset>"); } catch (e) {} return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } }); }
+        if (p === "/sitemap.xml") { const arts = (await env.DB.prepare("SELECT slug FROM articles WHERE ville = 'blog' AND statut = 'publie'").all()).results; let xml = agPlan(o, arts); try { const va = (await env.DB.prepare("SELECT slug, titre, chapo, substr(texte,1,3000) AS texte, rubrique FROM articles WHERE ville = 'vendome' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 500").all()).results.filter(gzPositif); const cs = await communesAutour(env); xml = xml.replace("</urlset>", [`${o}/vendome/autour`, ...cs.map((c) => `${o}/vendome/autour/${slugC(c.nom)}`), ...va.map((a) => `${o}/vendome/${encodeURIComponent(a.slug)}`)].map((u) => `<url><loc>${u}</loc></url>`).join("") + "</urlset>"); } catch (e) {} return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } }); }
         if (p === "/essai-six") return new Response(agGabarit({ titre: "Kokoricool · six (essai)", description: "Version de test.", chemin: "/essai-six", corps: sixCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-phrase") return new Response(agGabarit({ titre: "Kokoricool · la phrase (essai)", description: "Version de test.", chemin: "/essai-phrase", corps: phraseCorps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
         if (p === "/essai-karl2") return new Response(agGabarit({ titre: "Kokoricool · Karl 2 (essai)", description: "Version de test.", chemin: "/essai-karl2", corps: karl2Corps(), origine: o }).replace("<head>", '<head><meta name="robots" content="noindex,nofollow">'), { headers: { ...H, "cache-control": "no-cache", "x-robots-tag": "noindex" } });
@@ -316,9 +316,9 @@ export default {
         let mm = p.match(/^\/blog\/([a-z0-9-]{1,90})$/); if (mm) { const r = await agArticle(env, mm[1], o); if (r) return new Response(r, { headers: H }); }
         if (p === "/contact") return new Response(agContact(o, url.searchParams).replace("</h1>", url.searchParams.has("merci") ? "</h1><p class=\"carte\" style=\"max-width:620px\"><b>Nous avons bien reçu votre message.</b><span>Merci, nous revenons vers vous très vite.</span></p>" : "</h1>"), { headers: { ...H, "cache-control": "no-store" } });
         if (p === "/agence-de-communication") return new Response(agToutes(o), { headers: H });
-        mm = p.match(/^\/agence-de-communication\/([a-z-]+)$/); if (mm) { const r = agVille(mm[1], o); if (r) return new Response(r, { headers: H }); }
+        mm = p.match(/^\/agence-de-communication\/([a-z0-9-]+)$/); if (mm) { const r = agVille(mm[1], o); if (r) return new Response(r, { headers: H }); }
         mm = p.match(/^\/communication\/([a-z-]+)$/); if (mm) { const r = agMetier(mm[1], o); if (r) return new Response(r, { headers: H }); }
-        mm = p.match(/^\/([a-z-]+)(?:\/([a-z-]+))?$/);
+        mm = p.match(/^\/([a-z-]+)(?:\/([a-z0-9-]+))?$/);
         if (mm && AG_RETIRES.includes(mm[1])) return Response.redirect(o + "/panier", 301);
         if (mm) { const s = AG_SERVICES.find((x) => x.slug === mm[1]); if (s) { const r = agService(s, mm[2] || null, o); if (r) return new Response(r, { headers: H }); } }
         // L'ancien média est arrêté : ses pages renvoient vers l'agence
@@ -389,7 +389,8 @@ export default {
 ## Réalisations
 Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôme (réservation), ZeBooster (jeux-concours par QR code), Controlator (pointage par QR code), Acquisitor (prospection par e-mail), Adopte une Franchise, La Maison des Marques, Yellow Travaux.
 `, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
-    if (url.pathname === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /robots/\nDisallow: /entraide/\nDisallow: /elu/\nDisallow: /maire/\nSitemap: ${url.origin}/sitemap.xml\nSitemap: ${url.origin}/sitemap-actus.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (url.pathname === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /robots/\nDisallow: /entraide/\nDisallow: /elu/\nDisallow: /maire/\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (url.pathname === "/sitemap-actus.xml") return Response.redirect(url.origin + "/sitemap.xml", 301);
     if (url.pathname === "/sitemap.xml" || url.pathname === "/sitemap-actus.xml") {
       await ensureSchema(env.DB);
       const x = (t) => String(t).replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
