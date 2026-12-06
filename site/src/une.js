@@ -94,7 +94,7 @@ import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
 import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS } from "./commerces.js";
 import { pratData, pratHtml, PRAT_CSS, marchesOT } from "./pratique.js";
 import { photosCommunes, photoPour, wm } from "./photos.js";
-import { marchesProchaines, marcheHtml, MARCHE_CSS } from "./marche.js";
+import { marchesProchaines, marcheHtml, MARCHE_CSS, quandFr as quandFrU } from "./marche.js";
 import { assosListe, assosCompte, carteAsso, famillesAssos, ASSO_CSS } from "./assos.js";
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
@@ -415,6 +415,10 @@ export async function pageUne(env) {
   const secs = secteursDe(comR);
   const coinD = await coinData(env);
   const mkS = (await marchesProchaines(env).catch(() => [])) || [];
+  // Bouton bien visible sous la bannière des parkings (Karl, 06/12/2026)
+  const mk0 = mkS[0], mkNoms = mk0 ? [mk0.prenom, ...String(mk0.noms || "").split("|").filter(Boolean)] : [];
+  const mkBtn = `<a class="mkb" href="#marcher"><span class="mkb-e">🚶</span><span class="mkb-t"><b>On va marcher, qui vient ?</b><span>${mk0 ? esc(`${quandFrU(mk0.quand)} · ${mk0.lieu} · ${mkNoms.slice(0, 4).join(", ")}${mkNoms.length > 4 ? "…" : ""} (${mk0.n + 1} partant${mk0.n ? "s" : ""})`) : "Les marches Kokoricool : proposez une balade, les voisins disent « Je viens ! »"}</span></span><em>${mk0 ? "Je viens !" : "Je propose une marche"} ›</em></a>
+<style>.mkb{display:flex;align-items:center;gap:14px;text-align:left;margin:-4px 0 14px;padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,#1f6d3e,#2e8b57);color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(31,109,62,.25);transition:transform .2s}.mkb:hover{transform:translateY(-2px)}.mkb-e{font-size:38px;line-height:1;flex:0 0 auto}.mkb-t{display:flex;flex-direction:column;min-width:0}.mkb-t b{font:900 clamp(20px,2.4vw,32px)/1.05 'Playfair Display',serif}.mkb-t span{font:700 clamp(12px,1.1vw,15px)/1.3 Figtree,sans-serif;opacity:.95;margin-top:3px}.mkb em{margin-left:auto;flex:0 0 auto;background:#fff;color:#1f6d3e;border-radius:30px;padding:9px 16px;font:900 clamp(12.5px,1.1vw,16px) Figtree,sans-serif;font-style:normal;white-space:nowrap}@media(max-width:760px){.mkb{display:grid;grid-template-columns:auto minmax(0,1fr);padding:10px 12px;gap:4px 10px}.mkb-e{font-size:30px}.mkb-t b{font-size:22px}.mkb-t span{font-size:12.5px}.mkb em{grid-column:1/-1;margin:6px 0 0;text-align:center;padding:8px 14px}}</style>`;
   // Les promos du moment des commerçants : mises en avant automatiquement, offert par Kokoricool (Karl, 04/12/2026)
   const promos = comR.filter((r) => r.promo);
   const promoH = promos.length
@@ -523,7 +527,7 @@ function cmpt(){if(mob.matches)return;var w=c[0].offsetWidth+14,i=Math.round(f.s
 /* Haut condensé (Karl, 05/12/2026) : « offert par », la ville et la recherche en petit sur les côtés */
 .gh-c{position:absolute;left:0;top:6px;text-align:left;display:flex;flex-direction:column;gap:3px;font:600 12px Figtree,sans-serif;color:#64748b;z-index:44}.gh-c a{display:inline-flex;align-items:center;gap:5px;color:#64748b}.gh-c .lk{font-size:15px;padding-top:3px}
 .gh-r{position:absolute;right:46px;top:4px;z-index:46}.gh-r summary{list-style:none;cursor:pointer;width:38px;height:38px;border-radius:50%;border:1.5px solid #cfd5e2;display:grid;place-items:center;font-size:17px}.gh-r summary::-webkit-details-marker{display:none}.gh-r[open] summary{border-color:#0b1a3f}.gh-r .rq{position:absolute;right:0;top:44px;width:min(420px,86vw);margin:0;box-shadow:0 12px 30px rgba(11,26,63,.18)}
-@media(max-width:820px){.gh-c{display:none}.gh-r{right:auto;left:0}.gh-r summary{width:32px;height:32px;font-size:14px}.gh-man{font-size:13.5px;margin:2px 4px 10px}}</style><div class="gh-c"><a href="/">Offert par ${LOGO}</a><span>📍 Vendôme et alentours</span></div><details class="gh-r"><summary aria-label="Rechercher">🔍</summary>${RECH}</details><a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=5" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a>${pkTop}</header>
+@media(max-width:820px){.gh-c{display:none}.gh-r{right:auto;left:0}.gh-r summary{width:32px;height:32px;font-size:14px}.gh-man{font-size:13.5px;margin:2px 4px 10px}}</style><div class="gh-c"><a href="/">Offert par ${LOGO}</a><span>📍 Vendôme et alentours</span></div><details class="gh-r"><summary aria-label="Rechercher">🔍</summary>${RECH}</details><a class="fed2" href="https://achetezvendomois.fr/" target="_blank" rel="noopener"><img src="/visuel/photo/fed-banniere.webp?v=5" alt="Fédération du Commerce Vendômois : La Clé vendômoise, votre carte de fidélité locale, et les chèques cadeaux Le Vendômois en cadeau" loading="lazy"></a>${pkTop}${mkBtn}</header>
 ${bandeauJour(fete, fbUrl)}
 <div class="haut">
 <div class="haut-a">

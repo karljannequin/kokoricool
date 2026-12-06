@@ -16,7 +16,7 @@ const net = (v, n = 200) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0,
 const mailOk = (m) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m);
 const pa = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
 const isoL = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-const quandFr = (q) => { const d = new Date(q + ":00"); if (isNaN(d)) return q; const a = pa(), j = Math.round((new Date(d.toDateString()) - new Date(a.toDateString())) / 864e5);
+export const quandFr = (q) => { const d = new Date(q + ":00"); if (isNaN(d)) return q; const a = pa(), j = Math.round((new Date(d.toDateString()) - new Date(a.toDateString())) / 864e5);
   return `${j === 0 ? "Aujourd'hui" : j === 1 ? "Demain" : `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`} à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`.replace(" h 00", " h"); };
 
 async function mail(env, to, sujet, html) {
