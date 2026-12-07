@@ -12,6 +12,8 @@ export async function schemaFiche(env) {
   // Nom affiché choisi par le commerçant (Karl, 07/12/2026) ; au premier passage, repris du nom qu'il a donné dans sa proposition
   try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN enseigne TEXT").run();
     await env.DB.prepare("UPDATE fiches SET enseigne = (SELECT p.titre FROM propositions p WHERE p.fiche = fiches.jeton ORDER BY p.id DESC LIMIT 1) WHERE enseigne IS NULL").run().catch(() => {}); } catch (e) {}
+  try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN adresse TEXT").run();
+    await env.DB.prepare("UPDATE fiches SET adresse = (SELECT p.lieu FROM propositions p WHERE p.fiche = fiches.jeton ORDER BY p.id DESC LIMIT 1) WHERE adresse IS NULL").run().catch(() => {}); } catch (e) {}
   try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN texte TEXT").run();
     await env.DB.prepare("UPDATE fiches SET texte = (SELECT p.texte FROM propositions p WHERE p.fiche = fiches.jeton ORDER BY p.id DESC LIMIT 1) WHERE texte IS NULL").run().catch(() => {}); } catch (e) {}
 }
@@ -27,10 +29,10 @@ const photosDe = (f) => { try { return JSON.parse(f.photos || "[]"); } catch (e)
 export async function creerFiche(env, siret, p) {
   await schemaFiche(env);
   const x = await env.DB.prepare("SELECT jeton FROM fiches WHERE siret = ?").bind(siret).first();
-  if (x) { await env.DB.prepare("UPDATE fiches SET nom=?, email=?, tel=?, texte=COALESCE(?, texte), enseigne=COALESCE(?, enseigne), masque=0 WHERE siret=?").bind(p.nom || "", p.email || "", p.tel || "", texteNet(p.texte) || null, net(p.enseigne, 120) || null, siret).run(); return x.jeton; }
+  if (x) { await env.DB.prepare("UPDATE fiches SET nom=?, email=?, tel=?, texte=COALESCE(?, texte), enseigne=COALESCE(?, enseigne), adresse=COALESCE(?, adresse), masque=0 WHERE siret=?").bind(p.nom || "", p.email || "", p.tel || "", texteNet(p.texte) || null, net(p.enseigne, 120) || null, net(p.adresse, 200) || null, siret).run(); return x.jeton; }
   const j = jetonNeuf();
-  await env.DB.prepare("INSERT INTO fiches (siret, jeton, nom, email, tel, photos, site, horaires, texte, enseigne, maj) VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))")
-    .bind(siret, j, p.nom || "", p.email || "", p.tel || "", JSON.stringify(p.photo ? [p.photo] : []), p.site || null, p.horaires || null, texteNet(p.texte) || null, net(p.enseigne, 120) || null).run();
+  await env.DB.prepare("INSERT INTO fiches (siret, jeton, nom, email, tel, photos, site, horaires, texte, enseigne, adresse, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,datetime('now'))")
+    .bind(siret, j, p.nom || "", p.email || "", p.tel || "", JSON.stringify(p.photo ? [p.photo] : []), p.site || null, p.horaires || null, texteNet(p.texte) || null, net(p.enseigne, 120) || null, net(p.adresse, 200) || null).run();
   return j;
 }
 
@@ -50,6 +52,7 @@ export async function fichesAppliquer(env, rows) {
     if (f.tel_pub) r.tel = f.tel_pub;
     if (f.texte) r.texte = texteNet(f.texte);
     if (f.enseigne) r.nomA = f.enseigne;
+    if (f.adresse) r.rue = f.adresse;
     r.avis = f.avis || ""; r.commande = f.commande || ""; r.commande_lien = f.commande_lien || "";
     if (f.promo && (!f.promo_fin || f.promo_fin >= j)) { r.promo = f.promo; r.promo_fin = f.promo_fin || ""; }
     r.gere = f.cree_le || "1"; // date de la fiche : la plus récente passe en premier (Karl, 07/12/2026)
@@ -87,7 +90,7 @@ export async function pageMaFiche(env, jeton, msg) {
 <form method="post" action="/api/gazette/fiche/${esc(jeton)}" enctype="multipart/form-data">
 <fieldset><legend>📷 Vos photos</legend>${phs.length ? `<div class="phs">${phs.map((k, i) => `<div class="ph"><img src="/visuel/${esc(k)}" alt=""><label><input type="checkbox" name="suppr" value="${i}"> Supprimer</label></div>`).join("")}</div>` : ""}
 <label>Ajouter des photos <small>(6 photos maximum en tout, jpg / png / webp, 6 Mo chacune ; la première sert de vitrine ; vous devez en avoir les droits)</small><input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label></fieldset>
-<fieldset><legend>🏷️ Nom de votre commerce</legend><label>Le nom affiché dans la Gazette<input name="enseigne" maxlength="120" value="${v("enseigne")}" placeholder="ex. Bijouterie Gelin Ag'Or"></label></fieldset>
+<fieldset><legend>🏷️ Nom de votre commerce</legend><label>Le nom affiché dans la Gazette<input name="enseigne" maxlength="120" value="${v("enseigne")}" placeholder="ex. Bijouterie Gelin Ag'Or"></label><label>Adresse<input name="adresse" maxlength="200" value="${v("adresse")}" placeholder="ex. 21 place de la République"></label></fieldset>
 <fieldset><legend>✍️ Présentation de votre commerce</legend><label>Votre texte <small>(il s'affiche quand on touche votre carte dans la Gazette)</small><textarea name="texte" maxlength="1500" rows="5" style="width:100%;border:1.5px solid #cfd5e2;border-radius:10px;padding:10px;font:15px Figtree,sans-serif">${esc(texteNet(f.texte))}</textarea></label></fieldset>
 <fieldset><legend>🔥 Votre promo du moment</legend><label>La promo <small>(ex. « -20 % sur les galettes jusqu'à dimanche »)</small><input name="promo" maxlength="140" value="${v("promo")}"></label>
 <label>Jusqu'au <small>(elle disparaît toute seule après cette date)</small><input type="date" name="promo_fin" value="${v("promo_fin")}"></label></fieldset>
@@ -136,8 +139,8 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
   const pf = net(fd.get("promo_fin"), 10);
   const commande = ["oui", "non"].includes(fd.get("commande")) ? fd.get("commande") : "";
   const tel = net(fd.get("tel_pub"), 20);
-  await env.DB.prepare("UPDATE fiches SET enseigne=COALESCE(?, enseigne), texte=?, photos=?, avis=?, insta=?, fb=?, site=?, tel_pub=?, horaires=?, promo=?, promo_fin=?, commande=?, commande_lien=?, maj=datetime('now') WHERE jeton=?")
-    .bind(net(fd.get("enseigne"), 120) || null, String(fd.get("texte") || "").trim().slice(0, 1500) || null, JSON.stringify(phs), avis || null, insta || null, fb || null, lien(fd.get("site")) || null, tel && tel.replace(/\D/g, "").length >= 9 ? tel : null, net(fd.get("horaires"), 200) || null,
+  await env.DB.prepare("UPDATE fiches SET enseigne=COALESCE(?, enseigne), adresse=COALESCE(?, adresse), texte=?, photos=?, avis=?, insta=?, fb=?, site=?, tel_pub=?, horaires=?, promo=?, promo_fin=?, commande=?, commande_lien=?, maj=datetime('now') WHERE jeton=?")
+    .bind(net(fd.get("enseigne"), 120) || null, net(fd.get("adresse"), 200) || null, String(fd.get("texte") || "").trim().slice(0, 1500) || null, JSON.stringify(phs), avis || null, insta || null, fb || null, lien(fd.get("site")) || null, tel && tel.replace(/\D/g, "").length >= 9 ? tel : null, net(fd.get("horaires"), 200) || null,
       net(fd.get("promo"), 140) || null, /^\d{4}-\d{2}-\d{2}$/.test(pf) ? pf : null, commande || null, commande === "oui" ? lien(fd.get("commande_lien")) || null : null, jeton).run();
   await alerter(env, "Gazette : un commerçant a modifié sa fiche", [["Commerce", f.siret], ["Promo", net(fd.get("promo"), 140)], ["Photos", String(phs.length)], ["Voir la fiche", `${o}${BASE}#commercants`]]);
   return retour("ok");
