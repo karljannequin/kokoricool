@@ -11,7 +11,7 @@ rules = [
 # IA gratuite de Cloudflare (Workers AI, quota gratuit quotidien) pour proposer des brèves
 # Robots du média : chaque jour à 6 h 17 (UTC)
 [triggers]
-crons = ["17 5-21 * * *"]
+crons = ["17 5-21 * * *", "*/10 5-21 * * *"]
 
 [ai]
 binding = "AI"

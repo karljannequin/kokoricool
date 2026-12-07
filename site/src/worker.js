@@ -649,6 +649,8 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
 
   // Tâche planifiée (chaque jour) : les robots du média
   async scheduled(event, env, ctx) {
+    // Mails « Bonne nouvelle » programmés par Karl (toutes les 10 min, rien d'autre ne tourne à ce rythme)
+    if (event.cron === "*/10 5-21 * * *") { try { const { envoisProgrammes } = await import("./proposer.js"); const f = await envoisProgrammes(env); if (f.length) console.log("mails programmés : " + f.join(", ")); } catch (e) { console.log("mailprog : " + e); } return; }
     // Média arrêté (Karl, 27/11/2026) : seul le blog de l'agence tourne (2 articles par jour, quota gratuit)
     await ensureSchema(env.DB);
     try { const r = await robotBlog(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('blog','agence',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("blog : " + e); }

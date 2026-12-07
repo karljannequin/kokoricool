@@ -175,11 +175,12 @@ ${r.date_debut ? `<dt>Date</dt><dd>${esc([r.date_debut, r.date_fin, r.heure].fil
 <dt>Texte</dt><dd>${esc(r.texte)}</dd><dt>Proposé par</dt><dd>${esc(r.nom)} · ${esc(r.tel)} · ${esc(r.email)}</dd><dt>Reçu le</dt><dd>${esc(r.cree_le)} (UTC)</dd></dl></div>`;
 
 export async function pageValider(env, jeton) {
+  let prog = null; try { const c = await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("mailprog:" + jeton).first(); prog = c && c.valeur; } catch (e) {}
   await schemaProp(env);
   const r = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ?").bind(jeton).first();
   const date = dateLongue();
   const corps = !r ? `<h1>Lien inconnu</h1>` : r.statut !== "attente"
-    ? `<h1>Déjà traitée</h1><p class="sous">Cette proposition a été ${r.statut === "publie" ? "publiée" : "refusée"} le ${esc(r.traite_le)}.</p>${fiche(r)}${r.statut === "publie" ? `<p><a href="${BASE}/p/${esc(r.jeton)}" style="text-decoration:underline">Voir la publication</a></p>` : ""}${r.statut === "publie" && r.email && !/\[Mail « (Bonne nouvelle|c'est en ligne)/.test(r.texte || "") ? `<div class="pv" style="background:#fff6d6"><b>👀 Publié sans la prévenir.</b> Regardez le rendu ${["revendiquer", "commerce"].includes(r.type) ? `dans <a href="${BASE}#commercants" style="text-decoration:underline">les commerçants</a>` : "sur la Gazette"}, puis :<form method="post" class="pb"><a href="${BASE}/valider/${esc(r.jeton)}?apercu=1" target="_blank" style="display:inline-block;margin:8px 0;text-decoration:underline">👁️ Voir le mail avant</a><button class="ok" name="action" value="annoncer" onclick="return confirm('Envoyer le mail « Bonne nouvelle » ?')">📧 Lui envoyer le mail « Bonne nouvelle »</button></form></div>` : ""}${r.fiche ? `<div class="pv"><b>Lien privé du commerçant</b> (pour gérer sa fiche) :<br><input readonly value="https://kokoricool.fr${BASE}/ma-fiche/${esc(r.fiche)}" onclick="this.select()" style="width:100%;margin:8px 0;padding:8px;border:1.5px solid #cfd5e2;border-radius:10px"><form method="post" class="pb"><button class="ok" name="action" value="envoyer" onclick="return confirm('Envoyer ce lien par e-mail à ${esc(r.email)} ?')">📧 Envoyer ce lien au commerçant</button></form>${/Lien de la fiche envoyé/.test(r.texte || "") ? `<p class="note">Déjà envoyé (voir la fin du texte).</p>` : ""}</div>` : ""}`
+    ? `<h1>Déjà traitée</h1><p class="sous">Cette proposition a été ${r.statut === "publie" ? "publiée" : "refusée"} le ${esc(r.traite_le)}.</p>${fiche(r)}${r.statut === "publie" ? `<p><a href="${BASE}/p/${esc(r.jeton)}" style="text-decoration:underline">Voir la publication</a></p>` : ""}${r.statut === "publie" && r.email && !/\[Mail « (Bonne nouvelle|c'est en ligne)/.test(r.texte || "") ? `<div class="pv" style="background:#fff6d6"><b>👀 Publié sans la prévenir.</b> Regardez le rendu ${["revendiquer", "commerce"].includes(r.type) ? `dans <a href="${BASE}#commercants" style="text-decoration:underline">les commerçants</a>` : "sur la Gazette"}, puis :<form method="post" class="pb"><a href="${BASE}/valider/${esc(r.jeton)}?apercu=1" target="_blank" style="display:inline-block;margin:8px 0;text-decoration:underline">👁️ Voir le mail avant</a></form>${prog ? `<p style="margin:10px 0 4px"><b>⏰ Envoi programmé le ${esc(new Date(prog).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "full", timeStyle: "short" }))}</b></p><form method="post" class="pb"><button name="action" value="deprogrammer">Annuler l'envoi programmé</button></form>` : `<form method="post" class="pb" onsubmit="var d=new Date(this.loc.value);if(isNaN(d))return false;this.quand.value=d.toISOString();return confirm('Programmer l’envoi du mail le '+d.toLocaleString('fr-FR')+' ?')"><input type="datetime-local" name="loc" required style="padding:8px;border:1.5px solid #cfd5e2;border-radius:10px"><input type="hidden" name="quand"><button name="action" value="programmer">⏰ Programmer l'envoi</button></form>`}<form method="post" class="pb"><button class="ok" name="action" value="annoncer" onclick="return confirm('Envoyer le mail « Bonne nouvelle » ?')">📧 Lui envoyer le mail « Bonne nouvelle »</button></form></div>` : ""}${r.fiche ? `<div class="pv"><b>Lien privé du commerçant</b> (pour gérer sa fiche) :<br><input readonly value="https://kokoricool.fr${BASE}/ma-fiche/${esc(r.fiche)}" onclick="this.select()" style="width:100%;margin:8px 0;padding:8px;border:1.5px solid #cfd5e2;border-radius:10px"><form method="post" class="pb"><button class="ok" name="action" value="envoyer" onclick="return confirm('Envoyer ce lien par e-mail à ${esc(r.email)} ?')">📧 Envoyer ce lien au commerçant</button></form>${/Lien de la fiche envoyé/.test(r.texte || "") ? `<p class="note">Déjà envoyé (voir la fin du texte).</p>` : ""}</div>` : ""}`
     : `<h1>À valider</h1><p class="sous">Rien n'est publié tant que tu n'as pas cliqué sur « Publier ».</p>${fiche(r)}
 <form method="post" class="pb"><button class="ok" name="action" value="publier">✓ Publier</button><button class="ok" style="background:#fff;color:#0b1a3f;border:2px solid #0b1a3f" name="action" value="publier-discret">👀 Publier sans la prévenir</button><button class="no" name="action" value="refuser" onclick="return confirm('Refuser cette proposition ?')">Refuser</button></form>`;
   return tete("Validation · La Gazette vendômoise") + `<meta name="robots" content="noindex">` + ENTETE + `<style>${CSS}</style><div class="pf">${corps}</div>` + PIED(date) + `</body></html>`;
@@ -254,6 +255,14 @@ export async function apiValider(env, request, jeton, o) {
     // « Bonne nouvelle, c'est en ligne ! » (Karl, 05/12/2026) : envoyé automatiquement à la personne quand Karl publie
     if (!discret) await bonneNouvelle(env, r, slug, fj, o);
   }
+  // Envoi programmé par Karl (07/12/2026 : « on lui envoie ça demain à 12 h 30 ») : c'est Karl qui programme, le site envoie à l'heure
+  if (action === "programmer") {
+    const q = await env.DB.prepare("SELECT id FROM propositions WHERE jeton = ? AND statut = 'publie'").bind(jeton).first();
+    const quand = String((fd && fd.get("quand")) || "");
+    if (q && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(quand)) await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur) VALUES (?, ?)").bind("mailprog:" + jeton, new Date(quand).toISOString()).run();
+    return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
+  }
+  if (action === "deprogrammer") { await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind("mailprog:" + jeton).run(); return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303); }
   if (action === "annoncer") {
     const q = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ? AND statut = 'publie'").bind(jeton).first();
     if (q && !/\[Mail « (Bonne nouvelle|c'est en ligne)/.test(q.texte || "")) await bonneNouvelle(env, q, q.slug, q.fiche, o);
@@ -348,4 +357,18 @@ export async function articleFiche(env, r) {
   try { await env.DB.prepare("UPDATE articles SET photo = ?, photo_credit = ? WHERE ville = 'vendome' AND slug = ?").bind(ph0 ? `/visuel/${String(ph0).replace(/^\/?visuel\//, "")}` : null, ph0 ? `Photo : ${nom}` : null, slug).run(); } catch (e) {}
   if (f) try { await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur) VALUES (?, ?)").bind("artfiche:" + f.jeton, slug).run(); } catch (e) {}
   return slug;
+}
+
+// Envoie les mails « Bonne nouvelle » programmés par Karl dont l'heure est passée (tâche planifiée toutes les 10 min)
+export async function envoisProgrammes(env) {
+  const { results } = await env.DB.prepare("SELECT cle, valeur FROM cache WHERE cle LIKE 'mailprog:%'").all().catch(() => ({ results: [] }));
+  const faits = [];
+  for (const c of results) {
+    if (String(c.valeur) > new Date().toISOString()) continue;
+    const j = c.cle.slice(9);
+    await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind(c.cle).run();
+    const q = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ? AND statut = 'publie'").bind(j).first();
+    if (q && !/\[Mail « (Bonne nouvelle|c'est en ligne)/.test(q.texte || "")) { await bonneNouvelle(env, q, q.slug, q.fiche, "https://kokoricool.fr"); faits.push(q.titre); }
+  }
+  return faits;
 }
