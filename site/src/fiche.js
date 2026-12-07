@@ -14,6 +14,7 @@ export async function schemaFiche(env) {
     await env.DB.prepare("UPDATE fiches SET enseigne = (SELECT p.titre FROM propositions p WHERE p.fiche = fiches.jeton ORDER BY p.id DESC LIMIT 1) WHERE enseigne IS NULL").run().catch(() => {}); } catch (e) {}
   try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN adresse TEXT").run();
     await env.DB.prepare("UPDATE fiches SET adresse = (SELECT p.lieu FROM propositions p WHERE p.fiche = fiches.jeton ORDER BY p.id DESC LIMIT 1) WHERE adresse IS NULL").run().catch(() => {}); } catch (e) {}
+  for (const c of ["clignote TEXT", "fcv INTEGER", "cle INTEGER", "cheque INTEGER"]) { try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN " + c).run(); } catch (e) {} } // 07/12/2026 : clignoter + Fédération déclarée par le commerçant
   try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN epingle INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {} // épinglée en haut par Karl (07/12/2026)
   try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN texte TEXT").run();
     await env.DB.prepare("UPDATE fiches SET texte = (SELECT p.texte FROM propositions p WHERE p.fiche = fiches.jeton ORDER BY p.id DESC LIMIT 1) WHERE texte IS NULL").run().catch(() => {}); } catch (e) {}
@@ -55,7 +56,9 @@ export async function fichesAppliquer(env, rows) {
     if (f.enseigne) r.nomA = f.enseigne;
     if (f.adresse) r.rue = f.adresse;
     r.avis = f.avis || ""; r.commande = f.commande || ""; r.commande_lien = f.commande_lien || "";
-    if (f.promo && (!f.promo_fin || f.promo_fin >= j)) { r.promo = f.promo; r.promo_fin = f.promo_fin || ""; }
+    // Faire clignoter son commerce (Karl, 07/12/2026) : « promo » (offre en cours) ou « autre » (une info du moment) ; « non » = rien
+    if (f.promo && f.clignote !== "non" && (!f.promo_fin || f.promo_fin >= j)) { r.promo = f.promo; r.promo_fin = f.promo_fin || ""; r.clig = f.clignote === "autre" ? "autre" : "promo"; }
+    for (const k of ["fcv", "cle", "cheque"]) if (f[k] === 0 || f[k] === 1) r[k] = f[k]; // ce que déclare le commerçant passe avant la liste de la Fédération
     r.epingle = f.epingle || 0;
     r.gere = f.cree_le || "1"; // date de la fiche : la plus récente passe en premier (Karl, 07/12/2026)
     return true;
@@ -95,8 +98,11 @@ export async function pageMaFiche(env, jeton, msg) {
 <label>Ajouter des photos <small>(5 photos maximum : votre photo de couverture + 4 supplémentaires ; jpg / png / webp, 6 Mo chacune ; vous devez en avoir les droits)</small><input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label></fieldset>
 <fieldset><legend>🏷️ Nom de votre commerce</legend><label>Le nom affiché dans la Gazette<input name="enseigne" maxlength="120" value="${v("enseigne")}" placeholder="ex. Bijouterie Gelin Ag'Or"></label><label>Adresse<input name="adresse" maxlength="200" value="${v("adresse")}" placeholder="ex. 21 place de la République"></label></fieldset>
 <fieldset><legend>✍️ Présentation de votre commerce</legend><label>Votre texte <small>(320 caractères maximum ; il s'affiche quand on touche votre carte dans la Gazette)</small><textarea name="texte" maxlength="320" rows="5" style="width:100%;border:1.5px solid #cfd5e2;border-radius:10px;padding:10px;font:15px Figtree,sans-serif">${esc(texteNet(f.texte))}</textarea></label></fieldset>
-<fieldset><legend>🔥 Votre promo du moment</legend><label>La promo <small>(ex. « -20 % sur les galettes jusqu'à dimanche »)</small><input name="promo" maxlength="140" value="${v("promo")}"></label>
-<label>Jusqu'au <small>(elle disparaît toute seule après cette date)</small><input type="date" name="promo_fin" value="${v("promo_fin")}"></label></fieldset>
+<fieldset><legend>✨ Faire clignoter mon commerce</legend><p style="margin:0;font-size:14px;color:#555">Votre carte clignote dans la Gazette avec « Voir la promo du moment » (ou « Voir l'info du moment ») ; le détail s'affiche quand on la touche.</p>
+<div class="rad"><label><input type="radio" name="clignote" value="non"${!f.promo || f.clignote === "non" ? " checked" : ""}> Non</label><label><input type="radio" name="clignote" value="promo"${f.promo && f.clignote !== "non" && f.clignote !== "autre" ? " checked" : ""}> Oui : une offre en cours</label><label><input type="radio" name="clignote" value="autre"${f.promo && f.clignote === "autre" ? " checked" : ""}> Oui : une autre info</label></div>
+<label>Votre offre ou votre info <small>(obligatoire si vous faites clignoter ; ex. « -20 % sur les galettes », « Nouvelle collection arrivée »)</small><input name="promo" maxlength="140" value="${v("promo")}"></label>
+<label>Jusqu'au <small>(elle s'arrête toute seule après cette date)</small><input type="date" name="promo_fin" value="${v("promo_fin")}"></label></fieldset>
+<fieldset><legend>🤝 Fédération du Commerce Vendômois</legend>${[["fcv", "Vous êtes adhérent de la Fédération du Commerce Vendômois ?"], ["cheque", "Vous acceptez les chèques cadeaux de la Fédération ?"], ["cle", "Vous acceptez la Clé vendômoise ?"]].map(([k, t]) => { const val = f[k] === 0 || f[k] === 1 ? f[k] : (c && c[k] ? 1 : 0); return `<div><b style="font:700 14px Figtree;color:#0b1a3f">${t}</b><div class="rad"><label><input type="radio" name="${k}" value="1"${val ? " checked" : ""}> Oui</label><label><input type="radio" name="${k}" value="0"${val ? "" : " checked"}> Non</label></div></div>`; }).join("")}</fieldset>
 <fieldset><legend>🛒 Commande en ligne</legend><div class="rad"><label><input type="radio" name="commande" value="oui"${f.commande === "oui" ? " checked" : ""}> Oui, on peut commander en ligne</label><label><input type="radio" name="commande" value="non"${f.commande === "non" ? " checked" : ""}> Non, sur place uniquement</label></div>
 <label>Lien de commande <small>(si oui)</small><input name="commande_lien" maxlength="300" placeholder="https://…" value="${v("commande_lien")}"></label></fieldset>
 <fieldset><legend>🔗 Vos liens</legend><label>Lien de vos avis Google <small>(sur votre fiche Google : « Partager » ou « Demander des avis », puis copiez le lien)</small><input name="avis" maxlength="300" placeholder="https://g.page/… ou https://maps.app.goo.gl/…" value="${v("avis")}"></label>
@@ -108,7 +114,7 @@ export async function pageMaFiche(env, jeton, msg) {
 <script>(function(){var F=document.querySelector(".mf form[enctype]"),U=F.getAttribute("action"),S=document.getElementById("mfs"),tm=0;
 function msg(t,ko){S.textContent=t;S.style.background=ko?"#d7141a":"#0b1a3f";S.style.display="block";clearTimeout(tm);tm=setTimeout(function(){S.style.display="none"},ko?6000:1800)}
 function post(fd){fd.append("x","1");return fetch(U,{method:"POST",body:fd}).then(function(r){return r.json()})}
-function champ(el){var fd=new FormData();fd.append("action","champ");fd.append("k",el.name);fd.append("v",el.type==="radio"?(F.querySelector("[name="+el.name+"]:checked")||{}).value||"":el.value);msg("Enregistrement…");
+function champ(el){if(el.name==="clignote"&&el.value!=="non"){var pz=F.querySelector("[name=promo]");if(!pz.value.trim()){msg("✍️ Écrivez votre offre ou votre info juste en dessous",1);pz.style.borderColor="#d7141a";pz.focus()}}var fd=new FormData();fd.append("action","champ");fd.append("k",el.name);fd.append("v",el.type==="radio"?(F.querySelector("[name="+el.name+"]:checked")||{}).value||"":el.value);msg("Enregistrement…");
 post(fd).then(function(j){if(j.ok){msg("✓ Enregistré");el.style.borderColor="#1f9d55"}else{msg("⚠️ "+j.m,1);el.style.borderColor="#d7141a"}}).catch(function(){msg("⚠️ Pas de connexion : réessayez",1)})}
 var att={};F.querySelectorAll("input,textarea").forEach(function(el){if(el.type==="file"||el.name==="suppr"||!el.name)return;el.addEventListener("change",function(){clearTimeout(att[el.name]);champ(el)});
 if(el.type!=="radio")el.addEventListener("input",function(){clearTimeout(att[el.name]);att[el.name]=setTimeout(function(){champ(el)},1500)})});
@@ -172,6 +178,8 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
     else if (k === "promo") x = net(val, 140) || null;
     else if (k === "promo_fin") { x = net(val, 10); x = /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : null; }
     else if (k === "commande") x = ["oui", "non"].includes(val) ? val : null;
+    else if (k === "clignote") x = ["non", "promo", "autre"].includes(val) ? val : null;
+    else if (["fcv", "cle", "cheque"].includes(k)) x = val === "1" ? 1 : 0;
     else if (k === "tel_pub") { x = net(val, 20); if (x && x.replace(/\D/g, "").length < 9) return J({ ok: false, m: "Numéro de téléphone incomplet." }); x = x || null; }
     else if (["site", "commande_lien", "avis", "insta", "fb"].includes(k)) {
       x = lien(val) || null;
@@ -209,6 +217,8 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
   await env.DB.prepare("UPDATE fiches SET enseigne=COALESCE(?, enseigne), adresse=COALESCE(?, adresse), texte=?, photos=?, avis=?, insta=?, fb=?, site=?, tel_pub=?, horaires=?, promo=?, promo_fin=?, commande=?, commande_lien=?, maj=datetime('now') WHERE jeton=?")
     .bind(net(fd.get("enseigne"), 120) || null, net(fd.get("adresse"), 200) || null, String(fd.get("texte") || "").trim().slice(0, 320) || null, JSON.stringify(phs), avis || null, insta || null, fb || null, lien(fd.get("site")) || null, tel && tel.replace(/\D/g, "").length >= 9 ? tel : null, net(fd.get("horaires"), 200) || null,
       net(fd.get("promo"), 140) || null, /^\d{4}-\d{2}-\d{2}$/.test(pf) ? pf : null, commande || null, commande === "oui" ? lien(fd.get("commande_lien")) || null : null, jeton).run();
+  { const cg = fd.get("clignote"), b = (k) => fd.get(k) === "1" ? 1 : fd.get(k) === "0" ? 0 : null;
+    await env.DB.prepare("UPDATE fiches SET clignote = COALESCE(?, clignote), fcv = COALESCE(?, fcv), cle = COALESCE(?, cle), cheque = COALESCE(?, cheque) WHERE jeton = ?").bind(["non", "promo", "autre"].includes(cg) ? cg : null, b("fcv"), b("cle"), b("cheque"), jeton).run(); }
   await alerter(env, "Gazette : un commerçant a modifié sa fiche", [["Commerce", f.siret], ["Promo", net(fd.get("promo"), 140)], ["Photos", String(phs.length)], ["Voir la fiche", `${o}${BASE}#commercants`]]);
   return retour("ok");
 }
