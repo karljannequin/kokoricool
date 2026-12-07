@@ -200,7 +200,7 @@ export async function apiValider(env, request, jeton, o) {
         await env.DB.prepare("INSERT OR IGNORE INTO commerces (siret, ville, nom, enseigne, ei, naf, activite, rue, adresse, commune, site, horaires, maj) VALUES (?, 'vendome', '', ?, 0, '', ?, ?, ?, ?, ?, ?, datetime('now'))")
           .bind(siret, r.titre, r.categorie || "", r.lieu, r.lieu, r.commune || "Vendôme", r.site || null, r.horaires || null).run();
       }
-      fj = await creerFiche(env, siret, { nom: r.nom, email: r.email, tel: r.tel, photo: r.photo, site: r.site, horaires: r.horaires, texte: r.texte });
+      fj = await creerFiche(env, siret, { nom: r.nom, email: r.email, tel: r.tel, photo: r.photo, site: r.site, horaires: r.horaires, texte: r.texte, enseigne: r.titre });
     }
     // Une asso (Karl, 05/12/2026 : « + ajouter ou revendiquer votre asso ») : on complète la fiche existante (même nom) ou on l'ajoute
     if (r.type === "asso") {
