@@ -56,3 +56,30 @@ export async function robotRattrapage(env, quoi) {
   }
   return e;
 }
+
+// Patrimoine : on reste à proximité (Karl, 07/12/2026 : « on doit rester à proximité, là tu vas loin » ;
+// « sur le site remplace ceux qui sont un peu loin »). Patrimoine : 20 km maximum :
+// les lieux plus loin sont mis de côté (utilise = 'loin', rien n'est effacé) et, avec retirer = true,
+// leurs histoires déjà publiées sont retirées du site (statut 'retire', gardées en archives).
+export const R_PAT = 20; // Karl, 07/12/2026 : « 30 km trop loin, 20 oui parfait, max »
+export async function patrimoineProche(env, v, retirer = false) {
+  const sA = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const proches = await communes20(R_PAT);
+  if (proches.length < 10) return { err: "liste des communes indisponible" };
+  const ok = new Set(proches.map((c) => sA(c.nom))); ok.add(sA(v.nom));
+  const rows = (await env.DB.prepare("SELECT merimee, nom, commune, wiki, utilise FROM patrimoine WHERE ville = ?").bind(v.slug).all()).results;
+  const loin = rows.filter((m) => m.commune && !ok.has(sA(m.commune)));
+  let deCote = 0, retires = [];
+  for (const m of loin) {
+    if (retirer && /^\d{4}-/.test(m.utilise || "")) {
+      const a = await env.DB.prepare("SELECT id, titre FROM articles WHERE ville = ? AND statut = 'publie' AND origine IN ('robot:histoire','robot:decouverte') AND ((? IS NOT NULL AND source_url = ?) OR instr(titre, ?) > 0)").bind(v.slug, m.wiki, m.wiki, m.nom).all();
+      for (const x of a.results) { await env.DB.prepare("UPDATE articles SET statut = 'retire' WHERE id = ?").bind(x.id).run(); retires.push(`${x.titre} (${m.commune})`); }
+    }
+    if (m.utilise !== "loin" && (m.utilise == null || m.utilise === "sans-photo" || m.utilise === "sans-source" || retirer)) {
+      await env.DB.prepare("UPDATE patrimoine SET utilise = 'loin' WHERE ville = ? AND merimee = ?").bind(v.slug, m.merimee).run(); deCote++;
+    }
+  }
+  // lieux à moins de 20 km mis de côté par erreur : on les remet dans le stock
+  let remis = 0; for (const m of rows) if (m.utilise === "loin" && (!m.commune || ok.has(sA(m.commune)))) { await env.DB.prepare("UPDATE patrimoine SET utilise = NULL WHERE ville = ? AND merimee = ?").bind(v.slug, m.merimee).run(); remis++; }
+  return { proches: proches.length, loin: loin.length, deCote, remis, retires };
+}

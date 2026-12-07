@@ -1030,7 +1030,7 @@ async function extraitCommune(nom, commune, f = fetch) {
 }
 // Les coins de nature qui ont un nom sur OpenStreetMap (forêts, bois, étangs, plans d'eau, bords du Loir, points de vue…), Karl 05/12/2026
 export async function robotNature(env, v, f = fetch) {
-  const lat = v.lat || 47.793, lon = v.lon || 1.0656, R = 16000;
+  const lat = v.lat || 47.793, lon = v.lon || 1.0656, R = 20000; // patrimoine : 20 km maximum (Karl, 07/12/2026)
   const q = `[out:json][timeout:90];(nwr(around:${R},${lat},${lon})["name"]["natural"~"^(wood|water|wetland|beach|cliff|peak|spring)$"];nwr(around:${R},${lat},${lon})["name"]["landuse"="forest"];nwr(around:${R},${lat},${lon})["name"]["leisure"~"^(park|nature_reserve|garden|swimming_area)$"];nwr(around:${R},${lat},${lon})["name"]["tourism"="viewpoint"];nwr(around:${R},${lat},${lon})["amenity"="place_of_worship"]["name"~"^(Église|Eglise|Chapelle)"];nwr(around:${R},${lat},${lon})["name"~"Compostelle"]["tourism"="information"];);out tags center;way(around:${R},${lat},${lon})["waterway"="river"]["name"="Le Loir"];out tags geom;`;
   let el = []; const err = [];
   for (const srv of ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"]) {
