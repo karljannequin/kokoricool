@@ -377,7 +377,7 @@ export const carteCommerce = (r, i) => {
     // Couverture paysage universelle (Karl, 04/12/2026 : « les logos c'est affreux, une couverture paysage rectangle ») :
     // photos du commerçant d'abord, sinon la photo du secteur (IA gratuite, sans texte ni logo), sinon un dégradé.
     const fond = r.gere && r.photo ? `url('${esc(r.photo).replace(/'/g, "%27")}') center/cover,` : `url('/visuel/photo/sect-${slugSect(f)}.jpg?v=${COUV_V}') center/cover,`;
-    const vis = `<div class="an-fa an-cv" style="background:${fond}linear-gradient(135deg,#0b1a3f,${c})"><span class="an-sc">${r.emo || EMO[f] || "🏪"} ${esc(f)}</span><b>${esc(r.nomA)}</b>${r.promo ? `<span class="an-bl">${r.clig === "autre" ? "✨ Voir l'info du moment" : "🔥 Voir la promo du moment"}</span>` : ""}</div>`;
+    const vis = `<div class="an-fa an-cv" style="background:${fond}linear-gradient(135deg,#0b1a3f,${c})"><span class="an-sc">${r.emo || EMO[f] || "🏪"} ${esc(f)}</span><b>${esc(r.nomA)}</b></div>`;
     const promo0 = r.promo ? `<div class="an-pr">🔥 ${esc(r.promo)}${r.promo_fin ? ` <small>jusqu'au ${esc(r.promo_fin.slice(8, 10) + "/" + r.promo_fin.slice(5, 7))}</small>` : ""}</div>` : "";
     const cmd = r.commande === "oui" ? (r.commande_lien ? `<a class="an-cmd" href="${esc(r.commande_lien)}" target="_blank" rel="noopener">🛒 Commander en ligne</a>` : `<span class="an-cmd">🛒 Commande en ligne</span>`) : r.commande === "non" ? `<span class="an-cmd an-cmd0">🏪 Sur place uniquement</span>` : "";
     const phs = (r.photos || []).length > 1 ? `<button class="an-phs" type="button" data-ph="${esc(JSON.stringify(r.photos))}">📷 ${r.photos.length} photos</button>` : "";
