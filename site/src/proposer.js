@@ -333,6 +333,10 @@ export async function articleFiche(env, r) {
   if (ex) { if (ex.origine === "fiche") await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville = 'vendome' AND slug = ?").bind(titre, chapo, texte, slug).run(); }
   else await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le) VALUES ('vendome', ?, 'actu', ?, ?, ?, ?, '🛍️', 'publie', 'fiche', datetime('now'))")
     .bind(slug, titre, chapo, texte, `« ${nom} »`).run();
-  if (r.photo) try { await env.DB.prepare("UPDATE articles SET photo = ?, photo_credit = ? WHERE ville = 'vendome' AND slug = ?").bind(`/visuel/${r.photo}`, `Photo : ${nom}`, slug).run(); } catch (e) {}
+  // La photo de l'article = la photo de couverture que le commerçant a mise dans sa fiche (règle de Karl, 07/12/2026), suivie à chaque changement
+  let ph0 = ""; try { ph0 = (JSON.parse((f && f.photos) || "[]")[0]) || ""; } catch (e) {}
+  if (!ph0 && r.photo) ph0 = r.photo;
+  try { await env.DB.prepare("UPDATE articles SET photo = ?, photo_credit = ? WHERE ville = 'vendome' AND slug = ?").bind(ph0 ? `/visuel/${String(ph0).replace(/^\/?visuel\//, "")}` : null, ph0 ? `Photo : ${nom}` : null, slug).run(); } catch (e) {}
+  if (f) try { await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur) VALUES (?, ?)").bind("artfiche:" + f.jeton, slug).run(); } catch (e) {}
   return slug;
 }

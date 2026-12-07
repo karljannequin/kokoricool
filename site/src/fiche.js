@@ -25,6 +25,15 @@ const net = (v, n = 300) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0,
 const lien = (v) => { v = net(v, 400); if (!v) return ""; if (!/^https?:\/\//i.test(v)) v = "https://" + v; try { return new URL(v).href; } catch (e) { return ""; } };
 const auj = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
 const isoJ = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// Garde la photo de l'article « Bienvenue dans la Gazette » identique à la couverture de la fiche (Karl, 07/12/2026)
+async function photoArticle(env, f, phs) {
+  try {
+    const c = await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("artfiche:" + f.jeton).first();
+    if (!c) return;
+    const k = phs[0] || null;
+    await env.DB.prepare("UPDATE articles SET photo = ?, photo_credit = ? WHERE ville = 'vendome' AND slug = ? AND origine = 'fiche'").bind(k ? "/visuel/" + k : null, k ? "Photo : " + (f.enseigne || f.nom || "le commerce") : null, c.valeur).run();
+  } catch (e) {}
+}
 const photosDe = (f) => { try { return JSON.parse(f.photos || "[]"); } catch (e) { return []; } };
 
 // Crée (ou retrouve) la fiche d'un commerce et renvoie son jeton
@@ -161,6 +170,7 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
       await env.IMAGES.put(k, await ph.arrayBuffer(), { httpMetadata: { contentType: ph.type } });
       phs.push(k);
       await env.DB.prepare("UPDATE fiches SET photos = ?, maj = datetime('now') WHERE jeton = ?").bind(JSON.stringify(phs), jeton).run();
+      await photoArticle(env, f, phs);
       await prevenir("photo ajoutée");
       return J({ ok: true, photos: phs });
     }
@@ -168,6 +178,7 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
       let phs = photosDe(f); const i = Number(fd.get("i"));
       if (phs[i]) { try { await env.IMAGES.delete(phs[i]); } catch (e) {} phs = phs.filter((_, j) => j !== i); }
       await env.DB.prepare("UPDATE fiches SET photos = ?, maj = datetime('now') WHERE jeton = ?").bind(JSON.stringify(phs), jeton).run();
+      await photoArticle(env, f, phs);
       return J({ ok: true, photos: phs });
     }
     const k = String(fd.get("k") || ""), val = fd.get("v");
