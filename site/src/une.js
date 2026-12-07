@@ -491,6 +491,8 @@ export async function pageUne(env) {
 .tc-ph{width:calc(100% + 32px);margin:-16px -16px 4px;aspect-ratio:16/9;object-fit:cover;display:block;pointer-events:none}#tf-c{display:none}
 @media(max-width:820px){.tc:has(.tc-ph) p{-webkit-line-clamp:3!important}}</style>` : "";
   const fil = []; let nb = 0, ib = 0;
+  // 1re carte du fil = le visuel du réveil du jour, le même que le post Facebook de 7 h (Karl, 07/12/2026)
+  fil.push(`<a class="tc tc-a tc-rv" href="#agenda" onclick="var m=document.getElementById('rvm'),i=document.getElementById('rvm-i');if(m&&i){if(!i.getAttribute('src'))i.src=this.querySelector('img').src;m.hidden=false;return false}"><img src="/vendome/reveil-du-jour.png?j=${new Date().toISOString().slice(0, 10)}" alt="Le rendez-vous du matin de la Gazette vendômoise" loading="lazy"><span class="tc-j">⏰ Le rendez-vous du matin</span><i>Que faire aujourd'hui ? ›</i></a><style>.tc-rv img{width:calc(100% + 32px);margin:-16px -16px 8px;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:#f6f1e7}.tc-rv .tc-j{color:#d7141a}</style>`);
   try { const dc = await env.DB.prepare("SELECT * FROM articles WHERE ville='vendome' AND statut='publie' AND origine='robot:decouverte' AND publie_le > datetime('now','-30 hours') ORDER BY publie_le DESC LIMIT 1").first(); if (dc) fil.push(`<a class="tc tc-a tc-dc" href="${BASE}/${esc(dc.slug)}">${dc.photo ? `<img src="${esc(photoPour(dc, {}).src)}" alt="" loading="lazy">` : ""}<span class="tc-j">🧭 La découverte du jour</span><b>${esc(dc.titre)}</b><i>On y va ? ›</i></a><style>.tc-dc img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block}.tc-dc .tc-j{color:#d7141a}</style>`); } catch (e) {}
   for (const g of jours) for (const a of g.l) {
     fil.push(`<a class="tc tc-a" href="${BASE}/${esc(a.slug)}">${phH(a, "tc-ph")}<span class="tc-j">${esc(nomJour(g.k))}</span><b>${esc(a.titre)}</b><p>${esc(coupe(a.chapo || a.texte, 230))}</p><i>Lire la suite ›</i></a>`);
@@ -629,8 +631,9 @@ h.onclick=function(){scrollTo({top:0,behavior:"smooth"})};})();</script>
 .fed2,.pkb img{animation:halo 4.5s ease-in-out infinite}.pkb img{animation-delay:1.2s}
 @keyframes brille{0%,55%{left:-60%}85%,100%{left:130%}}
 @keyframes halo{0%,55%,100%{box-shadow:0 3px 14px rgba(0,0,0,.12)}70%{box-shadow:0 0 0 3px rgba(215,20,26,.35),0 8px 26px rgba(215,20,26,.28)}}
-.anim .sec>.ban.rv{transform:translateX(-60px) scale(.96);transition:opacity .8s ease,transform .8s cubic-bezier(.2,1.25,.35,1)}
-.anim .sec>.ban.vu{transform:none}
+.anim .sec>.ban.rv{transform:perspective(1000px) rotateY(-90deg);transition:none}
+.anim .sec>.ban.rv.vu{opacity:1;transform:none;animation:tourne 1.2s cubic-bezier(.25,.9,.3,1) both}
+@keyframes tourne{0%{opacity:0;transform:perspective(1000px) rotateY(-360deg) scale(.85)}35%{opacity:1}100%{opacity:1;transform:perspective(1000px) rotateY(0) scale(1)}}
 .sec>.ban{position:relative;overflow:hidden}
 .sec>.ban.vu::after{content:"";position:absolute;top:0;left:-50%;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:brille1 1.3s .5s ease-out both;pointer-events:none}
 @keyframes brille1{from{left:-50%}to{left:130%}}
