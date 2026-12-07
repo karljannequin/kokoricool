@@ -2,6 +2,32 @@
 // Règle : uniquement des faits vérifiés, chacun avec sa source officielle. Jamais de chiffre inventé.
 // Pour en ajouter : une ligne [emoji, type, texte, nom de la source, lien de la source].
 export const BONS_MOTS = [
+  // Petits bonheurs gratuits et fierté vendômoise (validés par Karl le 07/12/2026) : sans chiffre ni source, pas de « Source » affichée
+  ["🌅", "Petit bonheur", "Le coucher de soleil, c'est gratuit, et il ne se ressemble jamais deux fois.", "", ""],
+  ["🌊", "Petit bonheur", "Une balade au bord du Loir : zéro euro, cent pour cent de bonne humeur.", "", ""],
+  ["🦆", "Petit bonheur", "Regarder les canards sur le Loir, ça détend et ça ne coûte rien.", "", ""],
+  ["🧺", "Petit bonheur", "Le plaisir d'un marché le matin : les couleurs, les odeurs, les « bonjour ».", "", ""],
+  ["☀️", "Petit bonheur", "Un banc au soleil, cinq minutes, et c'est les vacances.", "", ""],
+  ["🍂", "Petit bonheur", "Ramasser des feuilles mortes qui craquent sous les pieds : le bonheur des petits et des grands.", "", ""],
+  ["🧃", "Petit bonheur", "Un pique-nique au parc, et la journée devient une sortie.", "", ""],
+  ["📚", "Petit bonheur", "La médiathèque, c'est des milliers d'histoires à portée de main, gratuitement.", "", ""],
+  ["☕", "Petit bonheur", "Le premier café en terrasse quand le soleil revient : rien ne vaut ça.", "", ""],
+  ["✨", "Petit bonheur", "Une soirée à regarder les étoiles, loin des écrans.", "", ""],
+  ["🧸", "Petit bonheur", "Les vide-greniers du dimanche : on y va pour rien, on revient avec un trésor et le sourire.", "", ""],
+  ["🚶", "Petit bonheur", "Le plaisir de flâner sans but dans les petites rues.", "", ""],
+  ["💙", "Fierté vendômoise", "Vendôme, sa Trinité, son Loir, ses ruelles : on a de la chance, quand même.", "", ""],
+  ["⛪", "Fierté vendômoise", "Le clocher de la Trinité vu du bord du Loir : la carte postale, c'est chez nous.", "", ""],
+  ["🏰", "Fierté vendômoise", "Monter aux ruines du château pour admirer la vue : le meilleur point de vue de la ville, et il est gratuit.", "", ""],
+  ["🥕", "Fierté vendômoise", "Ici, le marché du vendredi place Saint-Martin, c'est un rendez-vous.", "", ""],
+  ["🛍️", "Fierté vendômoise", "Nos commerçants nous connaissent par notre prénom : ça n'a pas de prix.", "", ""],
+  ["👣", "Fierté vendômoise", "Vendôme à pied, c'est une balade dans l'histoire à chaque coin de rue.", "", ""],
+  ["🏡", "Fierté vendômoise", "Les alentours de Vendôme, ce sont des villages qui valent le détour, à quelques minutes.", "", ""],
+  ["❤️", "Fierté vendômoise", "Fiers de nos commerces, fiers de nos assos, fiers de notre coin.", "", ""],
+  ["😊", "Fierté vendômoise", "Il fait bon vivre dans le Vendômois.", "", ""],
+  ["💧", "Fierté vendômoise", "Le Loir qui traverse la ville, ce n'est pas donné à toutes les villes.", "", ""],
+  ["🌿", "Bon week-end", "Le week-end, on ralentit et on profite de chez nous.", "", ""],
+  ["🌙", "Bonne soirée", "Ce soir, une petite balade digestive au bord de l'eau ?", "", ""],
+  ["⭐", "Bonne soirée", "Bonne nuit Vendôme, demain sera une belle journée.", "", ""],
   // Conseils du quotidien (Karl, 05/12/2026 : « des trucs vrais »), chacun avec sa source officielle
   ["🪟", "Le conseil du jour", "Au réveil, on ouvre les fenêtres ! Aérer son logement au moins 10 minutes par jour, même en hiver, renouvelle l'air intérieur.", "ADEME (Agence de la transition écologique)", "https://agirpourlatransition.ademe.fr/particuliers/maison/qualite-lair-interieur"],
   ["🌡️", "Le conseil du jour", "19 °C dans les pièces à vivre et un peu moins dans les chambres : c'est la température conseillée pour être bien chez soi sans gaspiller.", "ADEME (Agence de la transition écologique)", "https://agirpourlatransition.ademe.fr/particuliers/maison/economies-denergie/bien-chauffer-logement"],

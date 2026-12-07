@@ -151,9 +151,9 @@ export async function pageValider(env, jeton) {
   const r = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ?").bind(jeton).first();
   const date = dateLongue();
   const corps = !r ? `<h1>Lien inconnu</h1>` : r.statut !== "attente"
-    ? `<h1>Déjà traitée</h1><p class="sous">Cette proposition a été ${r.statut === "publie" ? "publiée" : "refusée"} le ${esc(r.traite_le)}.</p>${fiche(r)}${r.statut === "publie" ? `<p><a href="${BASE}/p/${esc(r.jeton)}" style="text-decoration:underline">Voir la publication</a></p>` : ""}${r.fiche ? `<div class="pv"><b>Lien privé du commerçant</b> (pour gérer sa fiche) :<br><input readonly value="https://kokoricool.fr${BASE}/ma-fiche/${esc(r.fiche)}" onclick="this.select()" style="width:100%;margin:8px 0;padding:8px;border:1.5px solid #cfd5e2;border-radius:10px"><form method="post" class="pb"><button class="ok" name="action" value="envoyer" onclick="return confirm('Envoyer ce lien par e-mail à ${esc(r.email)} ?')">📧 Envoyer ce lien au commerçant</button></form>${/Lien de la fiche envoyé/.test(r.texte || "") ? `<p class="note">Déjà envoyé (voir la fin du texte).</p>` : ""}</div>` : ""}`
+    ? `<h1>Déjà traitée</h1><p class="sous">Cette proposition a été ${r.statut === "publie" ? "publiée" : "refusée"} le ${esc(r.traite_le)}.</p>${fiche(r)}${r.statut === "publie" ? `<p><a href="${BASE}/p/${esc(r.jeton)}" style="text-decoration:underline">Voir la publication</a></p>` : ""}${r.statut === "publie" && r.email && !/\[Mail « (Bonne nouvelle|c'est en ligne)/.test(r.texte || "") ? `<div class="pv" style="background:#fff6d6"><b>👀 Publié sans la prévenir.</b> Regardez le rendu ${["revendiquer", "commerce"].includes(r.type) ? `dans <a href="${BASE}#commercants" style="text-decoration:underline">les commerçants</a>` : "sur la Gazette"}, puis :<form method="post" class="pb"><button class="ok" name="action" value="annoncer" onclick="return confirm('Envoyer le mail « Bonne nouvelle » ?')">📧 Lui envoyer le mail « Bonne nouvelle »</button></form></div>` : ""}${r.fiche ? `<div class="pv"><b>Lien privé du commerçant</b> (pour gérer sa fiche) :<br><input readonly value="https://kokoricool.fr${BASE}/ma-fiche/${esc(r.fiche)}" onclick="this.select()" style="width:100%;margin:8px 0;padding:8px;border:1.5px solid #cfd5e2;border-radius:10px"><form method="post" class="pb"><button class="ok" name="action" value="envoyer" onclick="return confirm('Envoyer ce lien par e-mail à ${esc(r.email)} ?')">📧 Envoyer ce lien au commerçant</button></form>${/Lien de la fiche envoyé/.test(r.texte || "") ? `<p class="note">Déjà envoyé (voir la fin du texte).</p>` : ""}</div>` : ""}`
     : `<h1>À valider</h1><p class="sous">Rien n'est publié tant que tu n'as pas cliqué sur « Publier ».</p>${fiche(r)}
-<form method="post" class="pb"><button class="ok" name="action" value="publier">✓ Publier</button><button class="no" name="action" value="refuser" onclick="return confirm('Refuser cette proposition ?')">Refuser</button></form>`;
+<form method="post" class="pb"><button class="ok" name="action" value="publier">✓ Publier</button><button class="ok" style="background:#fff;color:#0b1a3f;border:2px solid #0b1a3f" name="action" value="publier-discret">👀 Publier sans la prévenir</button><button class="no" name="action" value="refuser" onclick="return confirm('Refuser cette proposition ?')">Refuser</button></form>`;
   return tete("Validation · La Gazette vendômoise") + `<meta name="robots" content="noindex">` + ENTETE + `<style>${CSS}</style><div class="pf">${corps}</div>` + PIED(date) + `</body></html>`;
 }
 
@@ -174,7 +174,8 @@ export async function apiValider(env, request, jeton, o) {
     return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
   }
   if (r && action === "refuser") await env.DB.prepare("UPDATE propositions SET statut='refuse', traite_le=datetime('now') WHERE id=?").bind(r.id).run();
-  if (r && action === "publier") {
+  const discret = action === "publier-discret";
+  if (r && (action === "publier" || discret)) {
     let slug = null;
     if (r.type === "agenda") {
       await env.DB.prepare("INSERT OR REPLACE INTO evenements (url, ville, titre, date_debut, date_fin, commune, categorie, image, description, horaires, adresse, source, detail) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)")
@@ -217,7 +218,17 @@ export async function apiValider(env, request, jeton, o) {
     }
     await env.DB.prepare("UPDATE propositions SET statut='publie', traite_le=datetime('now'), slug=?, fiche=? WHERE id=?").bind(slug, fj, r.id).run();
     // « Bonne nouvelle, c'est en ligne ! » (Karl, 05/12/2026) : envoyé automatiquement à la personne quand Karl publie
-    if (env.BREVO_API_KEY && r.email) {
+    if (!discret) await bonneNouvelle(env, r, slug, fj, o);
+  }
+  if (action === "annoncer") {
+    const q = await env.DB.prepare("SELECT * FROM propositions WHERE jeton = ? AND statut = 'publie'").bind(jeton).first();
+    if (q && !/\[Mail « (Bonne nouvelle|c'est en ligne)/.test(q.texte || "")) await bonneNouvelle(env, q, q.slug, q.fiche, o);
+  }
+  return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
+}
+// Mail « Bonne nouvelle : c'est en ligne » (à la publication, ou plus tard avec « Lui annoncer », Karl 07/12/2026)
+async function bonneNouvelle(env, r, slug, fj, o) {
+  if (!env.BREVO_API_KEY || !r.email) return;
       const lien = r.type === "actu" ? `${o}${BASE}/${slug}` : r.type === "agenda" ? `${o}${BASE}/p/${r.jeton}` : r.type === "asso" ? `${o}${BASE}#assos` : r.type === "parking" ? `${o}${BASE}#garer` : `${o}${BASE}#commercants`;
       const quoi = r.type === "actu" ? "Votre actu" : r.type === "agenda" ? "Votre sortie" : r.type === "asso" ? "Votre association" : r.type === "parking" ? "Le parking" : "Votre commerce";
       const bouton = (u, t) => `<p><a href="${u}" style="background:#0b1a3f;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:bold;display:inline-block">${t}</a></p>`;
@@ -233,10 +244,9 @@ ${fj ? `<div style="background:#f3f1ea;border-left:4px solid #d7141a;border-radi
 <div style="border-top:1px solid #e4e1d8;text-align:center;padding:14px;font-size:12px;color:#888">La Gazette vendômoise · offerte par Kokoricool, la boîte de kom atypique</div></div></div>`;
       try { await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: r.email }], subject: `Bonne nouvelle : ${r.titre} est en ligne !`, htmlContent: html }) }); } catch (e) {}
       if (fj) await env.DB.prepare("UPDATE propositions SET texte = texte || ? WHERE id = ?").bind(`\n\n[Mail « c'est en ligne » + lien de la fiche envoyés le ${new Date().toISOString().slice(0, 16)}]`, r.id).run();
-    }
-  }
-  return Response.redirect(`${o}${BASE}/valider/${jeton}`, 303);
+  await env.DB.prepare("UPDATE propositions SET texte = texte || ? WHERE id = ?").bind(`\n\n[Mail « Bonne nouvelle » envoyé le ${new Date().toISOString().slice(0, 16)}]`, r.id).run();
 }
+
 
 // ---------- Page publique d'une proposition publiée ----------
 export async function pageProp(env, jeton) {

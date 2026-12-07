@@ -41,7 +41,7 @@ export async function fichesAppliquer(env, rows) {
     if (f.tel_pub) r.tel = f.tel_pub;
     r.avis = f.avis || ""; r.commande = f.commande || ""; r.commande_lien = f.commande_lien || "";
     if (f.promo && (!f.promo_fin || f.promo_fin >= j)) { r.promo = f.promo; r.promo_fin = f.promo_fin || ""; }
-    r.gere = 1;
+    r.gere = f.cree_le || "1"; // date de la fiche : la plus récente passe en premier (Karl, 07/12/2026)
     return true;
   });
 }

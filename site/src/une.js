@@ -429,7 +429,7 @@ export async function pageUne(env) {
   const carteUne = (L, img, k, t, p, u) => `<article class="uc"><a class="uc-i o" href="${L}"><img src="/visuel/photo/gz-${img}.webp" alt=""></a><div><span class="uc-k">${esc(k)}</span><h3>${t}</h3><p>${esc(p)}</p><div class="uc-b"><a class="ub" href="${L}">Lire la suite ›</a><button class="ush" aria-label="Partager" onclick="var u=location.origin+'${u}';if(navigator.share)navigator.share({title:document.title,url:u});else{navigator.clipboard&&navigator.clipboard.writeText(u);this.title='Lien copié'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div></article>`;
   const jourN = Math.floor(Date.now() / 864e5);
   const BM_C = ["#fff4d6", "#e6f4ea", "#e8f0fe", "#fde8ec", "#efe8fd"];
-  const carteBonMot = ([e, t, x, sn, su], i) => `<aside class="uc bm" style="background:${BM_C[i % BM_C.length]}"><span class="bm-e">${e}</span><span class="uc-k">${esc(t)}</span><p class="bm-x">${esc(x)}</p><span class="bm-s">Source : ${esc(sn)}</span></aside>`;
+  const carteBonMot = ([e, t, x, sn, su], i) => `<aside class="uc bm" style="background:${BM_C[i % BM_C.length]}"><span class="bm-e">${e}</span><span class="uc-k">${esc(t)}</span><p class="bm-x">${esc(x)}</p>${sn ? `<span class="bm-s">Source : ${esc(sn)}</span>` : ""}</aside>`;
   const BH_C = { jaune: "#fff6d6", vert: "#e6f6ea", rouge: "#fde8e8", bleu: "#e7eefc", rose: "#fbe9f3", creme: "#f6f1e7" };
   const carteBh = ([e, b, x, k, h]) => `<${h ? `a href="${h}"` : "aside"} class="uc bm bh" style="background:${BH_C[k] || "#f6f1e7"}"><span class="bm-e">${e}</span><span class="uc-k">${esc(b)}</span><p class="bm-x">${esc(x)}</p></${h ? "a" : "aside"}>`;
   const bhC = bonheurs(auj, m, we.length, 0, carb);
@@ -476,7 +476,7 @@ export async function pageUne(env) {
   sts.splice(3, 0, ["📣", "Associations, organisateurs", "Publiez gratuitement vos actus et vos sorties !", "Loto, concert, repas, expo, nouvelle activité : 2 minutes et c'est dans la Gazette.", `${BASE}/proposer?type=actu`, [], "Je publie gratuitement"]); // Karl, 05/12/2026
   // La marche revient régulièrement dans le fil (Karl, 06/12/2026 : « une actu positive qu'on réintègre régulièrement »)
   { const mk = sts.find((x) => x[0] === "🚶"); if (mk) for (let i = 8; i < sts.length; i += 7) sts.splice(i, 0, mk); }
-  { const loc = sts.splice(0), bms = []; for (let n = 0; n < 40; n++) { const bm = bonMot(jourN, n); bms.push([bm[0], bm[1], bm[2], "Source : " + bm[3], ""]); }
+  { const loc = sts.splice(0), bms = []; for (let n = 0; n < 40; n++) { const bm = bonMot(jourN, n); bms.push([bm[0], bm[1], bm[2], bm[3] ? "Source : " + bm[3] : "", ""]); }
     while (loc.length || bms.length) { if (loc.length) sts.push(loc.shift()); if (bms.length) sts.push(bms.shift()); } }
   // Le fil de la une (Karl, 05/12/2026 : « 3 actus, un message ») : un boost toutes les 3 actus,
   // slider sur ordinateur, cartes à balayer façon Tinder sur téléphone. Les jours passés restent (7 jours).
@@ -859,9 +859,12 @@ export async function postsFacebook(env) {
   const sty = (cle, st) => { const x = P.find((q) => q.cle === cle); if (x) x.style = st; };
   sty("assos", "coeur"); sty("pratique", "info"); sty("dechet", "info"); sty("marchejour", "info"); sty("sorties", "agenda"); sty("weekend", "agenda"); sty("commerces", "ici"); sty("parking", "P"); sty("plein", "pompe"); sty("atable", "ici"); sty("dimanche", "agenda"); sty("soiree", "agenda"); { const x = P.find((q) => q.cle === "plein"); if (x && pl.length) x.lignes = pl.slice(0, 3); }
   const jN = Math.floor(auj.getTime() / 864e5);
-  const sav = bonsDuMois(auj).filter((b) => /saviez|Fierté|Bon plan|saison/i.test(b[1])), cons = bonsDuMois(auj).filter((b) => /conseil|défi/i.test(b[1]));
+  const sav = bonsDuMois(auj).filter((b) => b[3] && /saviez|Fierté|Bon plan|saison/i.test(b[1])), cons = bonsDuMois(auj).filter((b) => b[3] && /conseil|défi/i.test(b[1]));
   const bS = sav[jN % sav.length], bC = cons[jN % cons.length];
-  if (bS) { ajoute("savoir", "Chaque jour vers 13 h", "❓", "Le saviez-vous ?", bS[2], [`Source : ${bS[3]}`], `❓ Le saviez-vous ?\n\n${bS[2]}\n\n(Source : ${bS[3]})\n\nD'autres petites pépites chaque jour dans La Gazette vendômoise.`, U); P[P.length - 1].style = "question"; }
+  // Un jour sur deux à 13 h : un petit bonheur ou une fierté vendômoise (Karl, 07/12/2026), sinon le saviez-vous sourcé
+  const pbs = bonsDuMois(auj).filter((b) => !b[3]), bP = pbs[Math.floor(jN / 2) % (pbs.length || 1)];
+  if (bP && jN % 2) { ajoute("savoir", "Chaque jour vers 13 h", bP[0], bP[1], bP[2], [], `${bP[0]} ${bP[1]}\n\n${bP[2]}\n\nToutes les bonnes nouvelles de chez nous sont dans La Gazette vendômoise.`, U); P[P.length - 1].style = "coeur"; }
+  else if (bS) { ajoute("savoir", "Chaque jour vers 13 h", "❓", "Le saviez-vous ?", bS[2], [`Source : ${bS[3]}`], `❓ Le saviez-vous ?\n\n${bS[2]}\n\n(Source : ${bS[3]})\n\nD'autres petites pépites chaque jour dans La Gazette vendômoise.`, U); P[P.length - 1].style = "question"; }
   if (bC) { ajoute("conseil", "Chaque jour vers 18 h", "💡", bC[1], bC[2], [`Source : ${bC[3]}`], `💡 ${bC[1]}\n\n${bC[2]}\n\n(Source : ${bC[3]})\n\nPrenez soin de vous, la Gazette vendômoise veille sur votre bonne humeur.`, U); P[P.length - 1].style = "ampoule"; }
   { const dem = met && met[iso(new Date(auj.getTime() + 864e5))], jS = Math.round((Date.UTC(auj.getUTCFullYear(), 11, 21) - auj.getTime()) / 864e5);
     let b = ""; if (m && dem && dem.jour != null && m.jour != null && dem.jour > m.jour) { const g = Math.round((dem.jour - m.jour) / 60); b = g >= 1 ? `Demain, ${g} minute${g > 1 ? "s" : ""} de jour en plus !` : "Les jours rallongent, doucement mais sûrement !"; }
