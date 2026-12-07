@@ -6,7 +6,13 @@ const BASE = "/vendome";
 const DDL = `CREATE TABLE IF NOT EXISTS fiches (siret TEXT PRIMARY KEY, jeton TEXT UNIQUE NOT NULL, ville TEXT NOT NULL DEFAULT 'vendome', nom TEXT, email TEXT, tel TEXT,
   photos TEXT, avis TEXT, insta TEXT, fb TEXT, site TEXT, tel_pub TEXT, horaires TEXT, promo TEXT, promo_fin TEXT, commande TEXT, commande_lien TEXT,
   masque INTEGER NOT NULL DEFAULT 0, cree_le TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT)`;
-export async function schemaFiche(env) { await env.DB.prepare(DDL).run(); }
+export async function schemaFiche(env) {
+  await env.DB.prepare(DDL).run();
+  // Présentation du commerce (Karl, 07/12/2026 : popup avec le texte proposé) ; au premier passage, reprise des textes déjà envoyés
+  try { await env.DB.prepare("ALTER TABLE fiches ADD COLUMN texte TEXT").run();
+    await env.DB.prepare("UPDATE fiches SET texte = (SELECT p.texte FROM propositions p WHERE p.fiche = fiches.jeton ORDER BY p.id DESC LIMIT 1) WHERE texte IS NULL").run().catch(() => {}); } catch (e) {}
+}
+const texteNet = (t) => String(t || "").replace(/\n*\[[^\]]*(envoyé|Mail)[^\]]*\]/g, "").trim();
 const jetonNeuf = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const net = (v, n = 300) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const lien = (v) => { v = net(v, 400); if (!v) return ""; if (!/^https?:\/\//i.test(v)) v = "https://" + v; try { return new URL(v).href; } catch (e) { return ""; } };
@@ -18,10 +24,10 @@ const photosDe = (f) => { try { return JSON.parse(f.photos || "[]"); } catch (e)
 export async function creerFiche(env, siret, p) {
   await schemaFiche(env);
   const x = await env.DB.prepare("SELECT jeton FROM fiches WHERE siret = ?").bind(siret).first();
-  if (x) { await env.DB.prepare("UPDATE fiches SET nom=?, email=?, tel=?, masque=0 WHERE siret=?").bind(p.nom || "", p.email || "", p.tel || "", siret).run(); return x.jeton; }
+  if (x) { await env.DB.prepare("UPDATE fiches SET nom=?, email=?, tel=?, texte=COALESCE(?, texte), masque=0 WHERE siret=?").bind(p.nom || "", p.email || "", p.tel || "", texteNet(p.texte) || null, siret).run(); return x.jeton; }
   const j = jetonNeuf();
-  await env.DB.prepare("INSERT INTO fiches (siret, jeton, nom, email, tel, photos, site, horaires, maj) VALUES (?,?,?,?,?,?,?,?,datetime('now'))")
-    .bind(siret, j, p.nom || "", p.email || "", p.tel || "", JSON.stringify(p.photo ? [p.photo] : []), p.site || null, p.horaires || null).run();
+  await env.DB.prepare("INSERT INTO fiches (siret, jeton, nom, email, tel, photos, site, horaires, texte, maj) VALUES (?,?,?,?,?,?,?,?,?,datetime('now'))")
+    .bind(siret, j, p.nom || "", p.email || "", p.tel || "", JSON.stringify(p.photo ? [p.photo] : []), p.site || null, p.horaires || null, texteNet(p.texte) || null).run();
   return j;
 }
 
@@ -39,6 +45,7 @@ export async function fichesAppliquer(env, rows) {
     if (ph.length) { r.photos = ph; r.photo = ph[0]; }
     for (const k of ["insta", "fb", "site", "horaires"]) if (f[k]) r[k] = f[k];
     if (f.tel_pub) r.tel = f.tel_pub;
+    if (f.texte) r.texte = texteNet(f.texte);
     r.avis = f.avis || ""; r.commande = f.commande || ""; r.commande_lien = f.commande_lien || "";
     if (f.promo && (!f.promo_fin || f.promo_fin >= j)) { r.promo = f.promo; r.promo_fin = f.promo_fin || ""; }
     r.gere = f.cree_le || "1"; // date de la fiche : la plus récente passe en premier (Karl, 07/12/2026)
@@ -76,6 +83,7 @@ export async function pageMaFiche(env, jeton, msg) {
 <form method="post" action="/api/gazette/fiche/${esc(jeton)}" enctype="multipart/form-data">
 <fieldset><legend>📷 Vos photos</legend>${phs.length ? `<div class="phs">${phs.map((k, i) => `<div class="ph"><img src="/visuel/${esc(k)}" alt=""><label><input type="checkbox" name="suppr" value="${i}"> Supprimer</label></div>`).join("")}</div>` : ""}
 <label>Ajouter des photos <small>(6 photos maximum en tout, jpg / png / webp, 6 Mo chacune ; la première sert de vitrine ; vous devez en avoir les droits)</small><input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label></fieldset>
+<fieldset><legend>✍️ Présentation de votre commerce</legend><label>Votre texte <small>(il s'affiche quand on touche votre carte dans la Gazette)</small><textarea name="texte" maxlength="1500" rows="5" style="width:100%;border:1.5px solid #cfd5e2;border-radius:10px;padding:10px;font:15px Figtree,sans-serif">${esc(texteNet(f.texte))}</textarea></label></fieldset>
 <fieldset><legend>🔥 Votre promo du moment</legend><label>La promo <small>(ex. « -20 % sur les galettes jusqu'à dimanche »)</small><input name="promo" maxlength="140" value="${v("promo")}"></label>
 <label>Jusqu'au <small>(elle disparaît toute seule après cette date)</small><input type="date" name="promo_fin" value="${v("promo_fin")}"></label></fieldset>
 <fieldset><legend>🛒 Commande en ligne</legend><div class="rad"><label><input type="radio" name="commande" value="oui"${f.commande === "oui" ? " checked" : ""}> Oui, on peut commander en ligne</label><label><input type="radio" name="commande" value="non"${f.commande === "non" ? " checked" : ""}> Non, sur place uniquement</label></div>
@@ -123,8 +131,8 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
   const pf = net(fd.get("promo_fin"), 10);
   const commande = ["oui", "non"].includes(fd.get("commande")) ? fd.get("commande") : "";
   const tel = net(fd.get("tel_pub"), 20);
-  await env.DB.prepare("UPDATE fiches SET photos=?, avis=?, insta=?, fb=?, site=?, tel_pub=?, horaires=?, promo=?, promo_fin=?, commande=?, commande_lien=?, maj=datetime('now') WHERE jeton=?")
-    .bind(JSON.stringify(phs), avis || null, insta || null, fb || null, lien(fd.get("site")) || null, tel && tel.replace(/\D/g, "").length >= 9 ? tel : null, net(fd.get("horaires"), 200) || null,
+  await env.DB.prepare("UPDATE fiches SET texte=?, photos=?, avis=?, insta=?, fb=?, site=?, tel_pub=?, horaires=?, promo=?, promo_fin=?, commande=?, commande_lien=?, maj=datetime('now') WHERE jeton=?")
+    .bind(String(fd.get("texte") || "").trim().slice(0, 1500) || null, JSON.stringify(phs), avis || null, insta || null, fb || null, lien(fd.get("site")) || null, tel && tel.replace(/\D/g, "").length >= 9 ? tel : null, net(fd.get("horaires"), 200) || null,
       net(fd.get("promo"), 140) || null, /^\d{4}-\d{2}-\d{2}$/.test(pf) ? pf : null, commande || null, commande === "oui" ? lien(fd.get("commande_lien")) || null : null, jeton).run();
   await alerter(env, "Gazette : un commerçant a modifié sa fiche", [["Commerce", f.siret], ["Promo", net(fd.get("promo"), 140)], ["Photos", String(phs.length)], ["Voir la fiche", `${o}${BASE}#commercants`]]);
   return retour("ok");
