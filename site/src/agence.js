@@ -103,7 +103,7 @@ const piedDePage = () => `<footer class="bas"><div class="wrap"><div class="cols
 <div><h4>Par métier</h4><ul>${METIERS.map(([m, n]) => `<li><a href="/communication/${m}">${esc(n)}</a></li>`).join("")}<li><a href="/agence-de-communication">Toutes nos villes</a></li><li><a href="/blog">Actu &amp; blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">CGV</a></li></ul></div>
 </div>
 <nav class="nos-sites" aria-label="Nos autres sites"><span>Nos sites :</span><a href="https://zebooster.fr/">ZeBooster</a><a href="https://controlator.fr/">Controlator</a><a href="https://www.speedypizz.fr/">Speedy Pizz &amp; Co</a><a href="https://hebergements-insolites-vendome.fr/">Hébergements insolites à Vendôme</a><a href="https://yellowtravaux.fr/">Yellow Travaux</a><a href="https://adopteunefranchise.fr/">Adopte une Franchise</a><a href="https://lamaisondesmarques.fr/">La Maison des Marques</a><a href="https://www.acquisitor.fr/">Acquisitor</a><a href="https://www.meddleygroup.fr/">Meddley</a></nav>
-<div class="copy">© 2026 Kokoricool · une marque Meddley · Agence de communication 100 % française, basée à Vendôme (Loir-et-Cher).</div></div></footer>`;
+<div class="copy">© 2026 Kokoricool · une marque Meddley · Agence de communication 100 % française, basée à Vendôme (Loir-et-Cher). · <a href="/admin" rel="nofollow">🔒 Admin</a></div></div></footer>`;
 
 export function gabarit({ titre, description, chemin, corps, origine, ld, image }) {
   const url = origine + chemin;
