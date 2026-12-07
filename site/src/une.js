@@ -725,7 +725,7 @@ async function liensCoin(env) {
   try { const e = await cLire(env, "mairies:etat"); mairies = ((e && e.cs) || []).filter((c) => c.site && c.nom !== "Vendôme").sort((a, b) => (a.km ?? 99) - (b.km ?? 99)); } catch (e) {}
   const bloc = (titre, e, L) => L.length ? `<details class="lu-d"><summary>${e} ${titre} <em>${L.length}</em></summary><div>${L.join("")}</div></details>` : "";
   // Jamais de GPS (Karl, 05/12/2026) : adresse, téléphone et site internet seulement
-  const lien = (o) => `<div class="lu-f"><b><span>${o.e}</span>${esc(o.nom)}</b>${o.sous ? `<small>📍 ${esc(o.sous)}</small>` : ""}${o.tel ? `<a href="tel:${esc(o.tel.replace(/[^+\d]/g, ""))}">📞 ${esc(o.tel)}</a>` : ""}${o.site ? `<a href="${esc(o.site)}" target="_blank" rel="noopener">🌐 Site internet</a>` : ""}</div>`;
+  const lien = (o) => `<div class="lu-f"><b><span>${o.e}</span>${esc(o.nom)}</b>${o.sous ? `<small>📍 ${esc(o.sous)}</small>` : ""}${o.tel ? `<a href="tel:${esc(o.tel.replace(/[^+\d]/g, ""))}">📞 ${esc(String(o.tel).replace(/[^+\d]/g, "").replace(/^\+33/, "0").replace(/^(\d{10})$/, (m) => m.replace(/(\d\d)(?=\d)/g, "$1 ")) || o.tel)}</a>` : ""}${o.site ? `<a href="${esc(o.site)}" target="_blank" rel="noopener">🌐 Site internet</a>` : ""}</div>`;
   const ph = (d.pharma || []).slice(0, 8).map((o) => lien({ ...o, e: "💊", sous: o.rue }));
   const bi = (d.biblio || []).slice(0, 6).map((o) => lien({ ...o, e: "📚", sous: o.rue }));
   const ma = mairies.slice(0, 40).map((c) => lien({ nom: "Mairie de " + c.nom, site: c.site, e: "🏛️" }));

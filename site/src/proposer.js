@@ -310,18 +310,20 @@ export async function photoArticle(env, slug) {
 
 // Chaque fiche commerçant publiée = un article tout de suite sur le site, repris sur Facebook en visuel Gazette (Karl, 07/12/2026).
 // Uniquement ses mots à lui (aucune IA, rien d'inventé). Une promo ajoutée ensuite par le commerçant ne crée pas d'article.
+const telFr = (t) => { t = String(t || ""); const n = t.replace(/[^+\d]/g, "").replace(/^\+33/, "0"); return n.length === 10 ? n.replace(/(\d\d)(?=\d)/g, "$1 ") : t; };
 export async function articleFiche(env, r) {
   // Ce que le commerçant a écrit dans sa fiche passe avant tout (règle de Karl, 07/12/2026)
   const nom0 = r.titre; // l'adresse de l'article ne change jamais, même si le commerçant renomme sa fiche
   let f = null; try { f = await env.DB.prepare("SELECT * FROM fiches WHERE jeton = ?").bind(r.fiche || "").first(); } catch (e) {}
   if (f) r = { ...r, titre: f.enseigne || r.titre, lieu: f.adresse || r.lieu, texte: f.texte || r.texte, horaires: f.horaires || r.horaires, site: f.site || r.site, fb: f.fb || r.fb, insta: f.insta || r.insta };
+  let telCom = ""; try { if (f) { const cx = await env.DB.prepare("SELECT tel FROM commerces WHERE siret = ?").bind(f.siret).first(); telCom = (cx && cx.tel) || ""; } } catch (e) {} // téléphone public du commerce (listes officielles)
   const nom = r.titre, com = r.commune || "Vendôme";
   const slug = ("bienvenue-" + nom0.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 80) + "-" + r.jeton.slice(0, 4);
   // Le téléphone n'est publié que s'il a été donné comme « téléphone du commerce » (formulaire du 07/12/2026, 13 h UTC) ; avant, c'était un contact privé
   const telOk = r.tel && String(r.cree_le || "") >= "2026-12-07 13:00";
   const titre = `Bienvenue dans la Gazette : « ${nom} » à ${com} !`;
   const chapo = `${r.categorie ? r.categorie + " à " + com : "Un commerce de " + com} : découvrez « ${nom} » et le mot de son équipe.`;
-  const lignes = [r.lieu ? `- Adresse : ${r.lieu}, ${com}` : "", (f && f.tel_pub) ? `- Téléphone : ${f.tel_pub}` : telOk ? `- Téléphone : ${r.tel}` : "", r.horaires ? `- Horaires : ${r.horaires}` : "", r.site ? `- [Son site internet](${r.site})` : "", r.fb ? `- [Sa page Facebook](${r.fb})` : "", r.insta ? `- [Son Instagram](${r.insta})` : "", `- [Entrer dans sa boutique sur la Gazette](/vendome?c=${encodeURIComponent((f && f.siret) || "")}#commercants)`].filter(Boolean).join("\n");
+  const lignes = [r.lieu ? `- Adresse : ${r.lieu}, ${com}` : "", (f && f.tel_pub) ? `- Téléphone : ${telFr(f.tel_pub)}` : telCom ? `- Téléphone : ${telFr(telCom)}` : telOk ? `- Téléphone : ${telFr(r.tel)}` : "", r.horaires ? `- Horaires : ${r.horaires}` : "", r.site ? `- [Son site internet](${r.site})` : "", r.fb ? `- [Sa page Facebook](${r.fb})` : "", r.insta ? `- [Son Instagram](${r.insta})` : "", `- [Entrer dans sa boutique sur la Gazette](/vendome?c=${encodeURIComponent((f && f.siret) || "")}#commercants)`].filter(Boolean).join("\n");
   const texte = `« ${nom} » rejoint les commerçants de la Gazette vendômoise. Voici comment ${r.type === "revendiquer" ? "l'équipe présente" : "il se présente"} :\n\n## Le mot du commerçant\n\n« ${String(r.texte || "").trim()} »\n\n## En pratique\n\n${lignes}`;
   const ex = await env.DB.prepare("SELECT origine FROM articles WHERE ville = 'vendome' AND slug = ?").bind(slug).first();
   if (ex) { if (ex.origine === "fiche") await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville = 'vendome' AND slug = ?").bind(titre, chapo, texte, slug).run(); }
