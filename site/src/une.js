@@ -622,6 +622,29 @@ els.forEach(function(e){if(e.getBoundingClientRect().top<innerHeight*.9)return;e
 var b=document.getElementById("lecture"),h=document.getElementById("haut");
 addEventListener("scroll",function(){var m=d.scrollHeight-innerHeight;b.style.width=(m>0?scrollY/m*100:0)+"%";h.classList.toggle("on",scrollY>900)},{passive:true});
 h.onclick=function(){scrollTo({top:0,behavior:"smooth"})};})();</script>
+<style>/* Animations au défilement + brillance (Karl, 07/12/2026) */
+.fed2,.pkb{position:relative;overflow:hidden;border-radius:14px;display:block}
+.fed2::after,.pkb::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:brille 4.5s ease-in-out infinite;pointer-events:none}
+.pkb::after{animation-delay:1.2s}
+.fed2,.pkb img{animation:halo 4.5s ease-in-out infinite}.pkb img{animation-delay:1.2s}
+@keyframes brille{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes halo{0%,55%,100%{box-shadow:0 3px 14px rgba(0,0,0,.12)}70%{box-shadow:0 0 0 3px rgba(215,20,26,.35),0 8px 26px rgba(215,20,26,.28)}}
+.anim .sec>.ban.rv{transform:translateX(-60px) scale(.96);transition:opacity .8s ease,transform .8s cubic-bezier(.2,1.25,.35,1)}
+.anim .sec>.ban.vu{transform:none}
+.sec>.ban{position:relative;overflow:hidden}
+.sec>.ban.vu::after{content:"";position:absolute;top:0;left:-50%;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:brille1 1.3s .5s ease-out both;pointer-events:none}
+@keyframes brille1{from{left:-50%}to{left:130%}}
+.anim #commercants .sl>.rv,.anim #assos .sl>.rv,.anim #histoire .sl>.rv{transform:translateY(40px) scale(.88) rotate(-2deg);transition:opacity .6s ease,transform .7s cubic-bezier(.2,1.35,.4,1)}
+.anim #commercants .sl>.vu,.anim #assos .sl>.vu,.anim #histoire .sl>.vu{transform:none}
+.ag2-e.ar{opacity:0;transform:translateX(40px)}
+.ag2-e.ar.vu{opacity:1;transform:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.2,.4,1)}
+@media(prefers-reduced-motion:reduce){.fed2::after,.pkb::after,.sec>.ban.vu::after{display:none}.fed2,.pkb img{animation:none}.ag2-e.ar{opacity:1;transform:none}}
+</style>
+<script>(function(){if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("vu");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});
+function prep(l){var n=0;l.querySelectorAll(".ag2-e").forEach(function(r){r.classList.remove("vu");r.classList.add("ar");r.style.transitionDelay=Math.min(n++,8)*60+"ms";io.observe(r)})}
+document.querySelectorAll(".ag2-l:not([hidden])").forEach(prep);
+document.addEventListener("click",function(e){if(!e.target.closest(".ag2-p"))return;setTimeout(function(){document.querySelectorAll(".ag2-l:not([hidden])").forEach(prep)},20)});})();</script>
 ` + feteHtml(fete, auj.toISOString().slice(0, 10)) + PIED(date, await liensCoin(env)) + `</body></html>`;
 }
 
