@@ -125,14 +125,21 @@ async function ensureSchema(db) {
 // Adresse et clé dans les réglages Cloudflare : ALERTE_EMAIL (variable) et BREVO_API_KEY (secret). Jamais dans le code.
 async function alerter(env, sujet, lignes) {
   if (!env.BREVO_API_KEY || !env.ALERTE_EMAIL) return;
-  const corps = lignes.filter(([, v]) => v).map(([k, v]) =>
-    `<tr><td style="padding:4px 12px 4px 0;color:#5f6b88">${k}</td><td style="padding:4px 0"><b>${String(v).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]).replace(/\n/g, "<br>")}</b></td></tr>`).join("");
+  // Liens cliquables + gros bouton pour valider (Karl, 07/12/2026 : « j'ai pas de bouton valider »)
+  const echap = (t) => String(t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]);
+  const corps = lignes.filter(([, v]) => v).map(([k, v]) => {
+    const t = String(v);
+    const val = /^https?:\/\/\S+$/.test(t)
+      ? (/valider|elu-ok/.test(t) ? `<a href="${echap(t)}" style="background:#d7141a;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:bold;display:inline-block">✓ Ouvrir pour valider ou refuser</a>` : `<a href="${echap(t)}" style="color:#003087">${echap(t)}</a>`)
+      : `<b>${echap(t).replace(/\n/g, "<br>")}</b>`;
+    return `<tr><td style="padding:4px 12px 4px 0;color:#5f6b88">${k}</td><td style="padding:4px 0">${val}</td></tr>`;
+  }).join("");
   try {
     await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({
-        sender: { name: "Site Kokoricool", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL },
+        sender: { name: /Gazette/.test(sujet) ? "La Gazette vendômoise" : "Site Kokoricool", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL },
         to: [{ email: env.ALERTE_EMAIL }],
         subject: sujet,
         htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#003087">${sujet}</h2><table>${corps}</table><p style="color:#5f6b88;font-size:12px">Message automatique du site Kokoricool.</p></div>`,
