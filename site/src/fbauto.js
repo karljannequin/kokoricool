@@ -5,6 +5,7 @@
 import puppeteer from "@cloudflare/puppeteer";
 import { postsFacebook } from "./une.js";
 import { cLire, cEcrire } from "./kv.js";
+import { genre } from "./fbsite.js";
 
 const parisNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
 const isoP = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -14,7 +15,7 @@ const isoP = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "
 // les sorties du jour, un rappel pratique, et tous les 3 jours (en alternance) les assos ou « consommez local ».
 // "actu" et "histoire" = la plus récente pas encore publiée (choisie dans aPublier).
 export function planHeure(h, dj, jn = 0) {
-  const pr = { 5: "dechet" }[dj] || "pratique";
+  const pr = { 1: "pratique", 5: "pratique" }[dj] || ""; // infos utiles 2 fois par semaine seulement (Karl, 07/12/2026)
   const tous3 = ["assos", "commerces", "parking"][jn % 3];
   const soir = jn % 4 === 3 ? (jn % 8 === 3 ? "atable" : "soiree") : jn % 2 ? "conseil" : "soleil|conseil"; // le soir à Vendôme, un jour sur 4 (Karl, 05/12/2026) // soleil seulement quand il y a une bonne nouvelle, sinon le conseil
   const p = { 7: ["reveil"], 8: ["actu"], 9: ["marchejour", dj === 0 ? "dimanche" : "actu"], 10: ["histoire"], 11: ["sorties"], 12: [pr], 13: ["savoir"], 14: [tous3, { 2: "ouvre" }[dj]],
@@ -22,13 +23,22 @@ export function planHeure(h, dj, jn = 0) {
   return (p || []).filter(Boolean);
 }
 
-export async function imageFb(env, cle, jour, refaire = false) {
+export async function imageFb(env, cle, jour, refaire = false, g = "gazette") {
   const k = `fb/${jour}-${cle}.png`;
   if (!refaire) { const o = await env.IMAGES.get(k); if (o) return o.body; }
   if (!env.BROWSER) throw new Error("navigateur indisponible");
   const b = await puppeteer.launch(env.BROWSER);
   try {
     const pg = await b.newPage();
+    if (g !== "gazette") { // visuel pris sur le site (bannière, carte du fil ou photo de l'article)
+      await pg.setViewport({ width: 900, height: 900, deviceScaleFactor: 1.2 });
+      await pg.goto(`https://kokoricool.fr/vendome/fb-site/${cle}?t=${Date.now()}`, { waitUntil: "networkidle0", timeout: 30000 });
+      await pg.waitForFunction(() => document.title === "PRET", { timeout: 20000 });
+      const el = await pg.$("#shot"); if (!el) throw new Error("pas de visuel pour " + cle);
+      const bin = await el.screenshot({ type: "png" });
+      await env.IMAGES.put(k, bin, { httpMetadata: { contentType: "image/png" } });
+      return bin;
+    }
     await pg.setViewport({ width: 1200, height: 1500 });
     await pg.goto(`https://kokoricool.fr/vendome/fb-visuel/${cle}?t=${Date.now()}`, { waitUntil: "networkidle0", timeout: 30000 });
     await pg.waitForFunction(() => document.title === "PRET", { timeout: 20000 });
@@ -69,9 +79,10 @@ export async function aPublier(env, url) {
     const p = posts.find((x) => x.cle === cle); if (!p) continue;
     const marque = `fbpub:${jour}:${cle}`;
     if (!test && await cLire(env, marque)) continue;
-    try { await imageFb(env, cle, jour, test); } catch (e) { if (test) return { err: String(e).slice(0, 300) }; continue; }
+    const g = genre(p);
+    if (g !== "aucun") try { await imageFb(env, cle, jour, test, g); } catch (e) { if (test) return { err: String(e).slice(0, 300) }; continue; }
     if (!test) { await cEcrire(env, marque, { h }, 48); if (/^[ah]-/.test(cle)) await cEcrire(env, "fbart:" + cle, { jour }, 24 * 60); }
-    out.push({ cle, message: p.texte, image: `https://kokoricool.fr/vendome/fb-image/${jour}-${cle}.png` });
+    out.push({ cle, message: p.texte, image: g === "aucun" ? "" : `https://kokoricool.fr/vendome/fb-image/${jour}-${cle}.png` });
   }
   return { posts: out };
 }
@@ -85,8 +96,8 @@ export async function publierDirect(env, url = new URL("https://kokoricool.fr/ve
   if (err) return { err };
   const out = [];
   for (const p of posts) {
-    const f = new URLSearchParams({ url: p.image, caption: p.message, access_token: env.FB_PAGE_TOKEN });
-    const r = await fetch(`https://graph.facebook.com/v21.0/${page}/photos`, { method: "POST", body: f });
+    const f = p.image ? new URLSearchParams({ url: p.image, caption: p.message, access_token: env.FB_PAGE_TOKEN }) : new URLSearchParams({ message: p.message, access_token: env.FB_PAGE_TOKEN });
+    const r = await fetch(`https://graph.facebook.com/v21.0/${page}/${p.image ? "photos" : "feed"}`, { method: "POST", body: f });
     const j = await r.json().catch(() => ({}));
     out.push({ cle: p.cle, ok: r.ok, id: j.post_id || j.id, err: j.error?.message });
     if (!r.ok) { const n = parisNow(); await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind(`fbpub:${isoP(n)}:${p.cle}`).run().catch(() => {}); }

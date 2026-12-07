@@ -846,3 +846,6 @@ export async function postsFacebook(env) {
   P.sort((a, b) => (b.cle === "reveil") - (a.cle === "reveil") || (b.cle === "marchejour") - (a.cle === "marchejour") || (b.cle === duJ) - (a.cle === duJ) || (b.cle === "recap") - (a.cle === "recap"));
   return { posts: P, duJ, date: jf(A) };
 }
+
+// Pour les visuels Facebook « à la manière du site » (Karl, 07/12/2026)
+export { BAN_CSS, banniere };
