@@ -144,6 +144,7 @@ export async function robotAgendaPlus(env, v) {
   } catch (e) {}
   try { const { robotAgendaAssos } = await import("./agendamairies.js"); trouves.push(...(await robotAgendaAssos(env, v)).out); } catch (e) {} // sites des assos + Fédération (Karl, 07/12/2026)
   try { trouves.push(...(await annonceur(env, lire))); } catch (e) {}
+  try { trouves.push(...(await intensite(env, lire, v))); } catch (e) {} // Radio Intensité (robots.txt : tout autorisé)
   try { trouves.push(...(await depuisActus(env, v))); } catch (e) {}
   try { const { robotAgendaMairies } = await import("./agendamairies.js"); trouves.push(...(await robotAgendaMairies(env, v)).out); } catch (e) {} // Karl, 05/12/2026 : les sites des mairies
   try { await env.DB.prepare("ALTER TABLE evenements ADD COLUMN organisateur TEXT").run(); } catch (e) {}
@@ -168,6 +169,40 @@ export async function robotAgendaPlus(env, v) {
     if (r.meta && r.meta.changes) n++;
   }
   return { trouves: trouves.length, ajoutes: n };
+}
+
+// Radio Intensité (intensite.net, robots.txt : tout autorisé) : agenda des communes du 41, fiches « COMMUNE (41) - Titre ».
+// Liste par leurs plans de site du mois (et du précédent) ; seuls les faits sont gardés (titre, jour, heure, commune) ; 15 nouvelles fiches par passage.
+async function intensite(env, lire, v) {
+  const dansZone = zoneDe(v);
+  const vus = new Set(JSON.parse((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'int:vus'").first().catch(() => null))?.valeur || "[]"));
+  const d = new Date(), m0 = d.toISOString().slice(0, 7), d1 = new Date(d.getFullYear(), d.getMonth() - 1, 15), m1 = `${d1.getFullYear()}-${String(d1.getMonth() + 1).padStart(2, "0")}`;
+  const liens = [];
+  for (const m of [m0, m1]) for (const x of (await lire(`https://www.intensite.net/sitemap-v3-${m}.xml`)).matchAll(/<loc>(https:\/\/www\.intensite\.net\/([a-z0-9-]+?)-41-([a-z0-9-]+))<\/loc>/g)) {
+    if (/conseil-municipal|conseil-communautaire/.test(x[3])) continue;
+    if (dansZone(x[2].replace(/-/g, " "))) liens.push(x[1]);
+  }
+  const out = []; let n = 0;
+  const MS = { janvier: "01", fevrier: "02", mars: "03", avril: "04", mai: "05", juin: "06", juillet: "07", aout: "08", septembre: "09", octobre: "10", novembre: "11", decembre: "12" };
+  const iso = (j, mo, a, h, mi) => { const mm = MS[norm(mo)]; return mm ? `${a}-${mm}-${String(j).padStart(2, "0")}` + (h ? `T${String(h).padStart(2, "0")}:${mi || "00"}` : "") : ""; };
+  for (const u of [...new Set(liens)]) {
+    if (vus.has(u) || n >= 15) continue;
+    n++; vus.add(u); await new Promise((r) => setTimeout(r, 1500));
+    const h = await lire(u); if (!h) continue;
+    const t1 = deco(((h.match(/<h1[^>]*>([^<]+)/) || [])[1] || "").trim()), mt = t1.match(/^(.+?)\s*\(41\)\s*-\s*(.+)$/);
+    if (!mt) continue;
+    const txt = deco(h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, "\n")).replace(/\n\s*\n+/g, "\n");
+    const re = /(\d{1,2})\s+([a-zéû]+)\s+(\d{4})(?:\s+à\s+(\d{1,2})h(\d{2})?)?/gi;
+    const i = txt.search(/\nDate\n/); if (i < 0) continue;
+    const ds = [...txt.slice(i, i + 200).matchAll(re)];
+    if (!ds.length) continue;
+    const deb = iso(ds[0][1], ds[0][2], ds[0][3], ds[0][4], ds[0][5]), fin = ds[1] ? iso(ds[1][1], ds[1][2], ds[1][3]) : deb.slice(0, 10);
+    const cp = txt.match(/\n41\d{3}\n([^\n]{2,60})\n/);
+    const commune = cp ? cp[1].trim() : mt[1].toLowerCase().replace(/(^|[ -])\S/g, (c) => c.toUpperCase());
+    if (deb) out.push({ titre: mt[2].trim(), debut: deb, fin: fin || deb.slice(0, 10), commune, url: u, source: "Radio Intensité" });
+  }
+  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('int:vus', ?, ?)").bind(JSON.stringify([...vus].slice(-2000)), Date.now() + 365 * 864e5).run();
+  return out;
 }
 
 // L'Annonceur (lannonceur.fr, robots.txt : tout autorisé, 10 s entre deux pages) : agenda de Vendôme, fiches avec données structurées.
