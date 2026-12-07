@@ -649,9 +649,11 @@ async function photoSujet(env, v, motcles, articleId) {
   return false;
 }
 
+// Sources officielles seulement (Karl, 07/12/2026 : « que des choses où ça ne craint rien ») : les journaux et radios servent à repérer, jamais à écrire
+export const OFFICIEL = /^(Mairie de |Préfecture|La Gazette vendômoise|Vendôme le Mag|Service[ -]Public|Département|Conseil départemental|Région Centre|Agglo|Communauté)/i;
 export async function robotArticlesVeille(env, v, moderer, max = 4, dater = false, attente = 0) {
   if (!(await iaDisponible(env, 0))) return 0; // quota IA du jour épuisé : on garde les infos pour le prochain passage (rien de perdu)
-  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media <> 'Le Petit Vendômois' AND cree_le < datetime('now', ?) ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, `-${attente} hours`, max * 6).all()).results;
+  const items = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media <> 'Le Petit Vendômois' AND cree_le < datetime('now', ?) ORDER BY COALESCE(date, cree_le) DESC LIMIT ?").bind(v.slug, `-${attente} hours`, max * 40).all()).results.filter((x) => OFFICIEL.test(x.media || "")).slice(0, max * 6);
   const recents = (await env.DB.prepare("SELECT titre FROM articles WHERE ville = ? AND cree_le > datetime('now','-10 days')").bind(v.slug).all()).results.map((a) => a.titre);
   const VIDES = new Set("pour dans avec sans plus elle elles sont cette leur leurs nous vous mais apres avant entre chez tous toute toutes comme quoi quel quelle deux trois sera etre fait faire conseil conseils municipal municipale municipaux communautaire mairie ville commune communes jeunes seance reunion".split(" "));
   const motsT = (t) => new Set(sansAcc(t).split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !VIDES.has(x)));
@@ -672,7 +674,7 @@ export async function robotArticlesVeille(env, v, moderer, max = 4, dater = fals
     // Le même sujet vu par d'autres médias : on croise toutes les sources pour un article plus complet
     const mt = [...motsT(it.titre)].filter((x) => !nomsVille.has(x));
     const autres = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND id != ? AND cree_le > datetime('now','-21 days')").bind(v.slug, it.id).all()).results
-      .filter((x) => { const m2 = motsT(x.titre); return mt.length >= 3 && mt.filter((w) => m2.has(w)).length >= 3; }).slice(0, 2);
+      .filter((x) => { const m2 = motsT(x.titre); return OFFICIEL.test(x.media || "") && mt.length >= 3 && mt.filter((w) => m2.has(w)).length >= 3; }).slice(0, 2);
     for (const x of autres) await env.DB.prepare("UPDATE veille SET statut = 'traite' WHERE id = ?").bind(x.id).run();
     const toutes = [it, ...autres];
     const textes = [];

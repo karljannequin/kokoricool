@@ -4,7 +4,7 @@
 // ce qui a été déposé (contrôles : zone 15 km, sujets interdits, homonymes, doublons) et range le fichier
 // dans gazette/publie/ ou gazette/refus/ (avec la raison). L'IA gratuite de Cloudflare ne prend plus que
 // les infos restées en attente plus de 12 h (relais). Aucune clé secrète : tout passe par R2.
-import { NEGATIF, exclureVille, CLICHES, CLICHE_DOUX } from "./robots.js";
+import { NEGATIF, exclureVille, CLICHES, CLICHE_DOUX, OFFICIEL } from "./robots.js";
 import { testeZone } from "./kv.js";
 import { slugify } from "./media.js";
 
@@ -13,7 +13,7 @@ const RUBS = ["actu", "sorties", "commerces", "assos", "sport", "pratique", "emp
 export async function exporterVeille(env, v) {
   if (!env.IMAGES) return 0;
   const ex = exclureVille(v);
-  const items = (await env.DB.prepare("SELECT id, media, titre, lien, date, resume FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media <> 'Le Petit Vendômois' AND date > datetime('now','-15 days') ORDER BY date DESC LIMIT 80").bind(v.slug).all()).results
+  const items = (await env.DB.prepare("SELECT id, media, titre, lien, date, resume FROM veille WHERE ville = ? AND local = 1 AND statut = 'nouveau' AND media <> 'Le Petit Vendômois' AND date > datetime('now','-15 days') ORDER BY date DESC LIMIT 400").bind(v.slug).all()).results.filter((x) => OFFICIEL.test(x.media || "")).slice(0, 80)
     .filter((it) => !NEGATIF.test(it.titre + " " + (it.resume || "")) && !(ex && ex.test(it.titre + " " + (it.resume || ""))));
   const recents = (await env.DB.prepare("SELECT titre, publie_le FROM articles WHERE ville = ? AND statut = 'publie' AND cree_le > datetime('now','-10 days') ORDER BY id DESC LIMIT 200").bind(v.slug).all()).results;
   await env.IMAGES.put("gazette/a-rediger.json", JSON.stringify({ genere: new Date().toISOString(), ville: v.nom, communes: String(v.alentours || "").split(",").map((x) => x.trim()).filter(Boolean), infos: items, deja_publies: recents.map((a) => a.titre) }), { httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store" } });
@@ -39,6 +39,7 @@ export async function importerRedaction(env, v) {
     let raison = "";
     if (!titre || texte.length < 600) raison = "titre manquant ou texte trop court (600 caractères minimum)";
     else if (!sources.length) raison = "aucune source citée";
+    else if (!sources.every((s) => OFFICIEL.test(String(s.nom || "")))) raison = "source non officielle (journaux et radios : on ne reprend plus leurs articles)";
     else if (sources.some((s) => /petit vend[ôo]mois/i.test(s.nom + " " + (s.url || "")))) raison = "Le Petit Vendômois : leurs articles ne sont pas repris";
     else if (NEGATIF.test(tout)) raison = "sujet interdit (drame, fait divers, justice, politique partisane, décès…)";
     else if (ex && ex.test(tout)) raison = "homonyme (pas Vendôme du Loir-et-Cher)";
@@ -97,7 +98,7 @@ export async function surveillerGazette(env, v, r) {
     const rv = await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind(`fbpub:${jour}:reveil`).first();
     const fb = (await env.DB.prepare("SELECT COUNT(*) n FROM cache WHERE cle LIKE ?").bind(`fbpub:${jour}:%`).first()).n;
     if (!n) pb.push("Aucun article publié sur la Gazette depuis 24 h.");
-    if (!c) pb.push("La rédaction Claude n'a publié aucune actu depuis 24 h (tâche de 7 h / 12 h / 18 h à vérifier).");
+    // (07/12/2026) sources officielles seulement : un jour sans actu de la rédaction est normal, pas d alerte
     if (!rv) pb.push("Le réveil du matin n'est pas parti sur Facebook aujourd'hui (scénario Make 8994186 à vérifier).");
     if (fb < 5) pb.push(`Seulement ${fb} publication(s) Facebook préparée(s) aujourd'hui (une douzaine attendues).`);
   }

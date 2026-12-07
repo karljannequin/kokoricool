@@ -59,6 +59,7 @@ export async function robotPositif(env, v, forcer = false) {
     const ia = await rediger(env, `${TON}\nSujet : aujourd'hui, c'est la « ${j[0]} » (journée officielle ${j[1]}). Explique simplement ce que célèbre cette journée et propose des façons positives d'en profiter à la maison, dehors ou entre voisins.`, { long: true });
     if (ia && ia.titre && ia.texte) return { journee: await publier(env, v, ia, `Liste officielle des journées internationales (${j[1]})`, URL_ONU, "robot:positif:journee") };
   }
+  return { rien: "pas de journée aujourd'hui" }; // The Conversation : licence « pas de modification », on ne réécrit plus (07/12/2026)
   // The Conversation France : un article de chercheurs sur le bien-être, pas encore traité
   const faits = (await cLire(env, "conv:faits")) || [];
   const r = await fetch("https://theconversation.com/fr/articles.atom", { headers: { "user-agent": "Mozilla/5.0 (compatible; KokoricoolBot/1.0; +https://kokoricool.fr)" } });
