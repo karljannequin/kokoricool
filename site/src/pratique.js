@@ -179,3 +179,19 @@ export async function articleParkings(env) {
   await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES ('vendome',?, 'pratique', ?,?,?, 'OpenStreetMap (contributeurs)', NULL, '🅿️', 'publie', 'robot:parkings', datetime('now'))").bind(slug, titre, chapo, texte).run();
   return 1;
 }
+
+// Article régulier « Votre asso dans la Gazette » (Karl, 07/12/2026) : sans IA, remonté en tête des actus chaque lundi
+export async function articleAssos(env) {
+  const slug = "votre-asso-dans-la-gazette-vendomoise";
+  const titre = "Associations de Vendôme et alentours : votre actu dans la Gazette, c'est gratuit !";
+  const chapo = "Un événement, un appel à bénévoles, une belle réussite ? Envoyez-nous votre affiche : on en parle gratuitement dans la Gazette vendômoise.";
+  const texte = `Loto, concert, repas, vide-greniers, tournoi, exposition, nouvelle activité, recherche de bénévoles… Les associations font vivre Vendôme et ses alentours, et la Gazette vendômoise leur ouvre ses pages.\n\n## Comment ça marche ?\n\n- Remplissez le formulaire de la Gazette : [Envoyer mon affiche ou mon actu](/vendome/proposer?type=actu)\n- Ajoutez votre affiche ou une photo, la date et le lieu\n- Après une rapide vérification, votre info est publiée dans la Gazette (et dans l'agenda si c'est une sortie)\n\n## C'est gratuit\n\nAucun frais, aucun abonnement : la Gazette vendômoise est offerte par Kokoricool, la boîte de kom atypique de Vendôme.\n\n## Votre asso n'est pas encore dans la liste ?\n\nAjoutez-la ou mettez sa fiche à jour (logo, site, présentation) : [Ajouter ou revendiquer mon asso](/vendome/proposer?type=asso)\n\nÀ très vite dans la Gazette !`;
+  const ph = "/visuel/photo/asso-actu.webp";
+  const ex = await env.DB.prepare("SELECT id, publie_le FROM articles WHERE ville='vendome' AND slug = ?").bind(slug).first();
+  if (!ex) { await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le, photo, photo_credit) VALUES ('vendome', ?, 'actu', ?, ?, ?, 'La Gazette vendômoise', '📣', 'publie', 'robot:assos-appel', datetime('now'), ?, 'Visuel : La Gazette vendômoise')").bind(slug, titre, chapo, texte, ph).run(); return "créé"; }
+  await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ?, photo = ? WHERE id = ?").bind(titre, chapo, texte, ph, ex.id).run();
+  // Chaque lundi, l'article remonte en tête des actus
+  const lundi = new Date().getUTCDay() === 1, vieux = Date.now() - Date.parse(String(ex.publie_le).replace(" ", "T") + "Z") > 5 * 864e5;
+  if (lundi && vieux) { await env.DB.prepare("UPDATE articles SET publie_le = datetime('now') WHERE id = ?").bind(ex.id).run(); return "remonté"; }
+  return "à jour";
+}
