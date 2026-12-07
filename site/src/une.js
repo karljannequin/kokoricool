@@ -91,7 +91,7 @@ async function copainsH(env, base) {
 const JEU_LIEN = "";
 import { elusH } from "./elus.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
-import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS } from "./commerces.js";
+import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS, telFr } from "./commerces.js";
 import { pratData, pratHtml, PRAT_CSS, marchesOT } from "./pratique.js";
 import { photosCommunes, photoPour, wm } from "./photos.js";
 import { marchesProchaines, marcheHtml, MARCHE_CSS, quandFr as quandFrU } from "./marche.js";
@@ -698,10 +698,76 @@ export async function articleUne(env, slug) {
   const autres = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville='vendome' AND statut='publie' AND id != ? ORDER BY publie_le DESC LIMIT 30").bind(a.id).all()).results.filter((x) => positif({ ...x, chapo: "" })).slice(0, 4);
   const src = a.source_nom ? `<div class="orig">Info d'origine : ${esc(a.source_nom)}</div>` : "";
   const phA = photoPour(a, await photosCommunes(env).catch(() => ({})));
+  if (a.origine === "fiche") return tete(a.titre + " · La gazette vendômoise", coupe(a.chapo || a.texte, 155)) + ENTETE + (await ficheArticle(env, a, phA)) + (autres.length ? `<article class="art"><section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section></article>` : "") + PIED(date) + `</body></html>`;
   return tete(a.titre + " · La gazette vendômoise", coupe(a.chapo || a.texte, 155)) + ENTETE + `
 <article class="art"><span class="ki">${esc(rub(a.rubrique))}</span><h1>${esc(a.titre)}</h1><div class="meta">Publié le ${esc(dateFr(a.publie_le))} · La gazette vendômoise</div>${phA ? `<figure class="ph"><img src="${esc(phA.src)}" alt="${esc(phA.commune ? "Photo de " + phA.commune : a.titre)}"><figcaption>${esc((phA.commune && !a.photo ? phA.commune + " · " : "") + (phA.credit || ""))}</figcaption></figure><style>.ph{margin:14px 0}.ph img{width:100%;max-height:520px;object-fit:cover;border-radius:14px;display:block}.ph figcaption{font:500 12px Figtree,sans-serif;color:#7a8396;margin-top:5px}</style>` : ""}${a.chapo ? `<p class="ch">${esc(a.chapo)}</p>` : ""}${corpsArticle(a.rubrique === "parler" ? a.texte : sansQuestion(a.texte))}${src}
 ${autres.length ? `<section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section>` : ""}</article>
 ` + PIED(date) + `</body></html>`;
+}
+
+// Article « Bienvenue dans la Gazette » d'un commerçant, à la charte de la vitrine (Karl, 07/12/2026).
+// Ce que le commerçant a écrit dans sa fiche passe avant le texte de l'article (fiche lue en direct).
+async function ficheArticle(env, a, phA) {
+  const T = String(a.texte || "");
+  const m = T.match(/\/vendome\?c=([^)#\s]+)/); const siret = m ? decodeURIComponent(m[1]) : "";
+  let f = null; if (siret) try { f = await env.DB.prepare("SELECT * FROM fiches WHERE siret = ? AND COALESCE(masque,0) = 0").bind(siret).first(); } catch (e) {}
+  const ligne = (k) => { const x = T.match(new RegExp("- " + k + " : (.+)")); return x ? x[1].trim() : ""; };
+  const lien = (k) => { const x = T.match(new RegExp("\\[" + k + "\\]\\(([^)]+)\\)")); return x ? x[1] : ""; };
+  const motT = (T.match(/## Le mot du commerçant\s+« ([\s\S]*?) »\s*(##|$)/) || [])[1] || "";
+  const nom = (f && f.enseigne) || ((a.titre.match(/« (.+?) »/) || [])[1]) || a.titre;
+  const mot = (f && f.texte) || motT;
+  const adr = (f && f.adresse) || ligne("Adresse");
+  const tel = telFr((f && f.tel_pub) || ligne("Téléphone"));
+  const hor = (f && f.horaires) || ligne("Horaires");
+  const site = (f && f.site) || lien("Son site internet"), fb = (f && f.fb) || lien("Sa page Facebook"), ins = (f && f.insta) || lien("Son Instagram");
+  let phs = []; try { phs = JSON.parse((f && f.photos) || "[]"); } catch (e) {}
+  const cover = phs[0] ? "/visuel/" + phs[0] : (phA && phA.src) || "";
+  const promo = f && f.promo && (!f.promo_fin || f.promo_fin >= new Date().toISOString().slice(0, 10)) ? f.promo : "";
+  const boutique = `${BASE}?c=${encodeURIComponent(siret)}#commercants`;
+  const ok = (u) => /^https?:\/\//.test(u) && !/google\.[a-z.]+\/url|\/goto/.test(u);
+  const tuiles = [adr ? `<div class="fa-t"><i>📍</i><span>Adresse</span><b>${esc(adr)}</b></div>` : "", tel ? `<a class="fa-t" href="tel:${esc(tel.replace(/\s/g, ""))}"><i>📞</i><span>Téléphone</span><b>${esc(tel)}</b></a>` : "", hor ? `<div class="fa-t"><i>🕐</i><span>Horaires</span><b>${esc(hor)}</b></div>` : ""].join("");
+  const liens = [ok(site) ? `<a href="${esc(site)}" target="_blank" rel="noopener">🌐 Son site</a>` : "", ok(fb) ? `<a href="${esc(fb)}" target="_blank" rel="noopener">👍 Facebook</a>` : "", ok(ins) ? `<a href="${esc(ins)}" target="_blank" rel="noopener">📸 Instagram</a>` : ""].join("");
+  return `<article class="fa">
+<a class="fa-r" href="${BASE}#commercants">← Les commerçants de la Gazette</a>
+<div class="fa-v"><div class="fa-store"></div>${cover ? `<img class="fa-c" src="${esc(cover)}" alt="${esc(nom)}">` : ""}<div class="fa-en">🛍️ Nouveau dans la Gazette</div></div>
+<div class="fa-b">
+<span class="fa-k">Bienvenue dans la Gazette</span>
+<h1>${esc(nom)}</h1><div class="fa-m">${adr ? esc(adr) + " · " : ""}Publié le ${esc(dateFr(a.publie_le))}</div>
+${a.chapo ? `<p class="fa-ch">${esc(a.chapo)}</p>` : ""}
+${mot ? `<figure class="fa-q"><figcaption>Le mot du commerçant</figcaption><blockquote>${esc(mot)}</blockquote></figure>` : ""}
+${promo ? `<div class="fa-p"><b>🔥 L'info du moment</b>${esc(promo)}</div>` : ""}
+${tuiles ? `<div class="fa-ts">${tuiles}</div>` : ""}
+${phs.length > 1 ? `<div class="fa-g">${phs.slice(1, 5).map((k) => `<img src="/visuel/${esc(k)}" alt="" loading="lazy">`).join("")}</div>` : ""}
+${liens ? `<div class="fa-l">${liens}</div>` : ""}
+<a class="fa-go" href="${boutique}">Entrer dans sa boutique sur la Gazette ›</a>
+<p class="fa-src">Présentation écrite par « ${esc(nom)} ». Commerçant, vous aussi ? <a href="${BASE}/proposer?type=commerce">Votre fiche gratuite dans la Gazette</a></p>
+</div></article>
+<style>.fa{max-width:760px;margin:18px auto 10px;font-family:Figtree,sans-serif;color:#0b1a3f}
+.fa-r{display:inline-block;font:700 13px 'Roboto Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#0b1a3f;text-decoration:none;margin-bottom:12px}
+.fa-v{position:relative;border-radius:18px;overflow:hidden;background:#fbf7f0;box-shadow:0 10px 30px rgba(11,26,63,.14)}
+.fa-store{position:absolute;top:0;left:0;right:0;height:34px;z-index:2;background:repeating-linear-gradient(90deg,#d7141a 0 34px,#fff 34px 68px);-webkit-mask:radial-gradient(17px 12px at 17px 22px,#000 98%,transparent) 0 0/34px 100% repeat-x,linear-gradient(#000,#000) 0 0/100% 22px no-repeat;mask:radial-gradient(17px 12px at 17px 22px,#000 98%,transparent) 0 0/34px 100% repeat-x,linear-gradient(#000,#000) 0 0/100% 22px no-repeat;opacity:.92;animation:faS .8s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes faS{from{transform:translateY(-100%)}}
+.fa-c{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top}
+.fa-en{position:absolute;left:16px;bottom:14px;background:#0b1a3f;color:#fff;font:800 13px Figtree,sans-serif;padding:7px 14px;border-radius:99px;transform:rotate(-2deg);box-shadow:3px 3px 0 #d7141a}
+.fa-b{padding:22px 4px 0}
+.fa-k{display:inline-block;background:#d7141a;color:#fff;font:800 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:5px 12px;border-radius:99px}
+.fa h1{font:900 clamp(32px,5vw,48px)/1.05 'Playfair Display',serif;margin:12px 0 6px;display:block;width:fit-content;background:linear-gradient(transparent 82%,rgba(215,20,26,.28) 82%)}
+.fa-m{font-size:14px;color:#6b7488;margin-bottom:14px}
+.fa-ch{font:600 18px/1.5 Figtree,sans-serif;margin:0 0 18px}
+.fa-q{margin:0 0 20px;background:#fbf6ea;border-left:5px solid #d7141a;border-radius:0 16px 16px 0;padding:18px 22px}
+.fa-q figcaption{font:700 22px Caveat,cursive;color:#d7141a;margin-bottom:4px}
+.fa-q blockquote{margin:0;font:italic 600 19px/1.55 'Playfair Display',serif;color:#0b1a3f}
+.fa-q blockquote:before{content:"« "}.fa-q blockquote:after{content:" »"}
+.fa-p{background:#0b1a3f;color:#fff;border-radius:14px;padding:14px 18px;margin:0 0 18px;font-size:16px}.fa-p b{display:block;color:#ffcf33;margin-bottom:3px}
+.fa-ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 18px}
+.fa-t{display:block;background:#fff;border:1.5px solid #e4e7ef;border-radius:14px;padding:12px 14px;text-decoration:none;color:#0b1a3f}
+.fa-t i{font-style:normal;font-size:20px}.fa-t span{display:block;font:700 11px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8a93a8;margin:4px 0 2px}.fa-t b{font:700 15px/1.35 Figtree,sans-serif}
+.fa-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 18px}.fa-g img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.fa-l{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.fa-l a{border:1.5px solid #dde1ea;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;color:#0b1a3f;text-decoration:none}
+.fa-go{display:block;text-align:center;background:#d7141a;color:#fff;font:800 18px Figtree,sans-serif;padding:16px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(215,20,26,.3)}
+.fa-src{font-size:13px;color:#7a8396;margin:14px 0 0}.fa-src a{color:#0b1a3f}
+@media(max-width:640px){.fa{margin-top:12px}.fa h1{font-size:32px}.fa-q blockquote{font-size:17px}.fa-store{height:26px}.fa-ts{grid-template-columns:1fr 1fr}.fa-ts .fa-t:last-child:nth-child(odd){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.fa-store{animation:none}}</style>`;
 }
 
 // Les 3 derniers titres positifs, pour la gazette pliée de l'écran du chien.
