@@ -71,13 +71,13 @@ async function sonder(site) {
   return { type: "aucun" };
 }
 
-async function extraireIA(env, texte, commune, url) {
+async function extraireIA(env, texte, commune, url, qui) {
   const { iaDisponible } = await import("./media.js");
   if (!env.AI || !(await iaDisponible(env, 8))) return null;
   const auj = new Date().toISOString().slice(0, 10);
   try {
     const r = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [
-      { role: "system", content: `Tu lis la page « agenda » du site de la mairie de ${commune}. Nous sommes le ${auj}. Extrais les événements publics À VENIR. Réponds UNIQUEMENT en JSON : {"events":[{"titre":"nom court","date":"AAAA-MM-JJ","fin":"AAAA-MM-JJ ou vide","heure":"14h ou vide","commune":"commune si une autre que ${commune}, sinon vide","lieu":"salle ou lieu si écrit"}]}. Seulement les événements dont le jour précis est écrit (sinon ignore-les). N'invente rien. Si rien : {"events":[]}.` },
+      { role: "system", content: `Tu lis la page « agenda » du site ${qui || "de la mairie de " + commune}. Nous sommes le ${auj}. Extrais les événements publics À VENIR. Réponds UNIQUEMENT en JSON : {"events":[{"titre":"nom court","date":"AAAA-MM-JJ","fin":"AAAA-MM-JJ ou vide","heure":"14h ou vide","commune":"commune si une autre que ${commune}, sinon vide","lieu":"salle ou lieu si écrit"}]}. Seulement les événements dont le jour précis est écrit (sinon ignore-les). N'invente rien. Si rien : {"events":[]}.` },
       { role: "user", content: texte.slice(0, 7000) }], max_tokens: 900 });
     const t = typeof r.response === "object" ? JSON.stringify(r.response) : String(r.response || "");
     const j = JSON.parse((t.match(/\{[\s\S]*\}/) || ["{}"])[0]);
@@ -88,14 +88,26 @@ async function extraireIA(env, texte, commune, url) {
 
 export async function robotAgendaMairies(env, v, force = false) {
   const etat = (await cLire(env, "mairies:etat")) || {};
-  const cs = (etat.cs || []).filter((c) => c.site && !/vendome\.eu/i.test(c.site)); // vendome.eu bloque les robots (418) : on ne force pas
-  let plan = (await cLire(env, "agm:plan")) || {};
+  const cs = (etat.cs || []).filter((c) => c.site && !/vendome\.eu/i.test(c.site)).map((c) => ({ ...c, source: "Mairie de " + c.nom })); // vendome.eu bloque les robots (418) : on ne force pas
+  return robotAgendaSites(env, cs, "agm", force);
+}
+
+// Sites des associations recensées + Fédération du Commerce Vendômois (Karl, 07/12/2026 : « on prend tout partout »)
+export async function robotAgendaAssos(env, v, force = false) {
+  let as = []; try { as = (await env.DB.prepare("SELECT titre, site FROM assos WHERE ville = ? AND vis = 1 AND site IS NOT NULL AND site <> ''").bind(v.slug).all()).results; } catch (e) {}
+  const cs = as.filter((a) => /^https?:/.test(a.site) && !/facebook|instagram|helloasso|linktr|youtube|wix\.com\/?$/i.test(a.site)).map((a) => ({ nom: "Vendôme", site: a.site, source: a.titre, qui: "de l'association « " + a.titre + " » (Vendôme)" }));
+  cs.unshift({ nom: "Vendôme", site: "https://achetezvendomois.fr/events.php", fixe: { type: "ia", url: "https://achetezvendomois.fr/events.php" }, source: "Fédération du Commerce Vendômois", qui: "de la Fédération du Commerce Vendômois (commerçants de Vendôme)" });
+  return robotAgendaSites(env, cs, "aga", force);
+}
+
+async function robotAgendaSites(env, cs, cle, force) {
+  let plan = (await cLire(env, cle + ":plan")) || {};
   const out = [], rapport = [];
   // Sonder 8 sites par passage (les plus anciens d'abord), plan gardé 7 jours par site
   const aSonder = cs.filter((c) => force || !plan[c.site] || Date.now() - (plan[c.site].quand || 0) > 7 * 864e5).slice(0, 8);
-  for (const c of aSonder) { plan[c.site] = { ...(await sonder(c.site)), quand: Date.now(), nom: c.nom }; }
-  if (aSonder.length) await cEcrire(env, "agm:plan", plan, 24 * 30);
-  const hachs = (await cLire(env, "agm:hash")) || {};
+  for (const c of aSonder) { plan[c.site] = { ...(c.fixe || await sonder(c.site)), quand: Date.now(), nom: c.source }; }
+  if (aSonder.length) await cEcrire(env, cle + ":plan", plan, 24 * 30);
+  const hachs = (await cLire(env, cle + ":hash")) || {};
   let nIA = 0;
   for (const c of cs) {
     const p = plan[c.site]; if (!p || !p.url) continue;
@@ -111,11 +123,11 @@ export async function robotAgendaMairies(env, v, force = false) {
       const txt = deco(r.t.replace(/<(script|style|nav|header|footer)[\s\S]*?<\/\1>/gi, " "));
       const h = [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(txt.slice(0, 20000))))].slice(0, 8).map((b) => b.toString(16)).join("");
       if (!force && hachs[c.site] && hachs[c.site].h === h) { evs = hachs[c.site].evs || []; }
-      else { nIA++; const x = await extraireIA(env, txt, c.nom, p.url); if (x) { evs = x; hachs[c.site] = { h, evs: x }; } }
+      else { nIA++; const x = await extraireIA(env, txt, c.nom, p.url, c.qui); if (x) { evs = x; hachs[c.site] = { h, evs: x }; } }
     }
-    for (const e of evs) out.push({ ...e, source: "Mairie de " + c.nom });
-    rapport.push({ commune: c.nom, type: p.type, n: evs.length });
+    for (const e of evs) out.push({ ...e, source: c.source, organisateur: e.organisateur || (/^Mairie de /.test(c.source) ? c.source : c.source) });
+    rapport.push({ commune: c.source, type: p.type, n: evs.length });
   }
-  await cEcrire(env, "agm:hash", hachs, 24 * 30);
+  await cEcrire(env, cle + ":hash", hachs, 24 * 30);
   return { out, rapport, plan: Object.values(plan).map((p) => ({ nom: p.nom, type: p.type, url: p.url })) };
 }

@@ -13,10 +13,11 @@ import { bonMot, bonsDuMois } from "./bonsmots.js";
 // Le Petit Vendômois (Karl, 07/12/2026) : on peut s'inspirer de leur agenda, mais on ne les cite JAMAIS comme source et on ne met aucun lien vers leur site
 const PV = /petit vend|lepetitvendomois/i;
 async function sansPV(env, evs) {
-  const ids = evs.filter((e) => PV.test((e.source || "") + " " + (e.url || "")) && e.article_id > 0).map((e) => +e.article_id);
+  const ids = evs.filter((e) => e.article_id > 0).map((e) => +e.article_id);
   const slugs = {};
   if (ids.length) try { for (const r of (await env.DB.prepare(`SELECT id, slug FROM articles WHERE statut = 'publie' AND id IN (${ids.join(",")})`).all()).results) slugs[r.id] = r.slug; } catch (e) {}
-  return evs.map((e) => PV.test((e.source || "") + " " + (e.url || "")) ? { ...e, url: slugs[e.article_id] ? "/vendome/" + slugs[e.article_id] : "/vendome#agenda", source: null } : e);
+  // Agenda minimal (Karl, 07/12/2026) : plus aucun lien vers les sites d'origine, quelle que soit la source ; seulement notre propre article s'il existe
+  return evs.map((e) => ({ ...e, url: slugs[e.article_id] ? "/vendome/" + slugs[e.article_id] : "/vendome#agenda", source: PV.test((e.source || "") + " " + (e.url || "")) ? null : e.source }));
 }
 
 const MAIRIE_SVG = `<svg viewBox="0 0 90 70" aria-hidden="true"><path d="M44 4v14" stroke="#555" stroke-width="1.6"/><path d="M44 4h7v4.5h-7z" fill="#000091"/><path d="M51 4h7v4.5h-7z" fill="#fff" stroke="#ddd" stroke-width=".4"/><path d="M58 4h7v4.5h-7z" fill="#e1000f"/><path d="M10 34 45 16l35 18z" fill="#000091"/><rect x="14" y="34" width="62" height="28" fill="#fff" stroke="#000091" stroke-width="2"/><g fill="#000091"><rect x="20" y="39" width="5" height="18"/><rect x="31" y="39" width="5" height="18"/><rect x="54" y="39" width="5" height="18"/><rect x="65" y="39" width="5" height="18"/></g><path d="M40 62V46a5 5 0 0 1 10 0v16z" fill="#e1000f"/><rect x="8" y="62" width="74" height="5" fill="#000091"/></svg>`;
@@ -387,7 +388,7 @@ export async function pageUne(env) {
   const phare = we.find((e) => /^vend/i.test(e.commune || "")) || we[0] || court[0];
   const uneH = une
     ? `<span class="ki">${esc(rub(une.rubrique))} · À la une</span><h1><a href="${BASE}/${esc(une.slug)}">${esc(une.titre)}</a></h1><p class="ch">${esc(coupe(une.chapo || une.texte, 320))}</p><a class="lire" href="${BASE}/${esc(une.slug)}">Lire l'article →</a>`
-    : phare ? `<span class="ki">${esc(quand(phare))} à ${esc(phare.commune || "Vendôme")}, on sort !</span><h1><a href="${esc(phare.url)}" target="_blank" rel="noopener">${esc(titre(phare))}</a></h1><p class="ch">Le rendez-vous à ne pas manquer ce week-end. Tout l'agenda des sorties de Vendôme et des alentours est juste en dessous, mis à jour chaque jour.</p><a class="lire" href="#agenda">Voir l'agenda des sorties →</a>`
+    : phare ? `<span class="ki">${esc(quand(phare))} à ${esc(phare.commune || "Vendôme")}, on sort !</span><h1><a href="${esc(phare.url)}">${esc(titre(phare))}</a></h1><p class="ch">Le rendez-vous à ne pas manquer ce week-end. Tout l'agenda des sorties de Vendôme et des alentours est juste en dessous, mis à jour chaque jour.</p><a class="lire" href="#agenda">Voir l'agenda des sorties →</a>`
     : `<h1>Bienvenue dans la gazette vendômoise</h1>`;
 
   const artsH = arts.slice(8, 20).map((a) => `<a class="ar" href="${BASE}/${esc(a.slug)}"><span class="ki">${esc(rub(a.rubrique))}</span><h3>${esc(a.titre)}</h3><p>${esc(coupe(a.chapo || a.texte, 260))}</p><small>${esc(dateFr(a.publie_le))}</small></a>`).join("");
@@ -397,7 +398,8 @@ export async function pageUne(env) {
   const jIso = (k) => iso(new Date(new Date(A + "T12:00:00Z").getTime() + k * 864e5));
   const jours14 = Array.from({ length: 14 }, (_, k) => jIso(k));
   const actif = (e, j) => e.date_debut <= j && e.date_fin >= j;
-  const ligneEv = (e) => `<a class="ag2-e" href="${esc(e.url)}" target="_blank" rel="noopener"><span class="ag2-c">${esc(e.commune || "Vendôme")}</span><b>${esc(titre(e))}</b>${e.horaires ? `<small>${esc(coupe(net(e.horaires), 90))}</small>` : e.categorie ? `<small>${esc(e.categorie)}</small>` : ""}<i>›</i></a>`;
+  // Agenda minimal (Karl, 07/12/2026) : la sortie, la ville, l'organisateur, l'heure. Rien de cliquable.
+  const ligneEv = (e) => { const det = [e.organisateur ? "Organisé par " + coupe(net(e.organisateur), 60) : "", e.horaires ? coupe(net(e.horaires), 70) : ""].filter(Boolean).join(" · "); return `<div class="ag2-e"><span class="ag2-c">${esc(e.commune || "Vendôme")}</span><b>${esc(titre(e))}</b>${det ? `<small>${esc(det)}</small>` : ""}</div>`; };
   const nbJ = jours14.map((j) => court.filter((e) => actif(e, j)).length + longs.filter((e) => actif(e, j)).length); // Karl 04/12 : un seul total par jour (sorties + expos en cours)
   const jDef = Math.max(0, nbJ.findIndex((n) => n > 0));
   const nomJ = (j, k) => k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : jr(j).replace(/^(\S+) (\d+) (\S+)$/, (m, a, b, c) => `${a.slice(0, 3)}. ${b}`);
@@ -410,7 +412,7 @@ export async function pageUne(env) {
 
   const IMG = { actu: "actus", sorties: "sorties", commerces: "commerces", bonsplans: "commerces" };
   const uneImg = une ? (/carburant|plein|essence|pharmac|santé|médecin/i.test(une.titre) ? "pratique" : IMG[une.rubrique] || "actus") : "sorties";
-  const uneT = une ? `<a href="${BASE}/${esc(une.slug)}">${esc(une.titre)}</a>` : phare ? `<a href="${esc(phare.url)}" target="_blank" rel="noopener">${esc(titre(phare))}</a>` : "Bienvenue dans la gazette vendômoise";
+  const uneT = une ? `<a href="${BASE}/${esc(une.slug)}">${esc(une.titre)}</a>` : phare ? `<a href="${esc(phare.url)}">${esc(titre(phare))}</a>` : "Bienvenue dans la gazette vendômoise";
   const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
   const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#une";
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "L'actu" : rub(une.rubrique)) : "L'agenda des sorties";
@@ -572,9 +574,9 @@ ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent(
 .ag2-p span{display:block;font:800 15px Figtree,sans-serif;white-space:nowrap}.ag2-p em{display:block;font-style:normal;font-size:12px;color:#d7141a;font-weight:700}.ag2-p.vide em{color:#999}
 .ag2-p.on{background:#0b1a3f;border-color:#0b1a3f;color:#fff}.ag2-p.on em{color:#ffb3b5}
 .ag2-l h3{font:900 22px 'Playfair Display',serif;margin:10px 0 6px;color:#0b1a3f}.ag2-s{margin:18px 0 4px;font:800 13px Figtree,sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.04em}.ag2-d{margin-top:16px}.ag2-d summary{cursor:pointer;font:800 15px Figtree,sans-serif;color:#0b1a3f;padding:10px 14px;border:1.5px solid #dde1ea;border-radius:99px;display:inline-block}.ag2-d[open] summary{margin-bottom:6px}.ag2-l h4{font:800 14px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#666;margin:22px 0 4px}
-.ag2-e{display:grid;grid-template-columns:120px 1fr 20px;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid #e6e8ee;text-decoration:none;color:#0b1a3f;border-radius:10px;transition:background .2s}.ag2-e:hover{background:#f6f7fa}
-.ag2-c{grid-row:span 2;font:700 13px Figtree,sans-serif;color:#666}.ag2-e b{font:800 18px/1.2 'Roboto Condensed',sans-serif}.ag2-e small{grid-column:2;color:#666;font-size:13px}.ag2-e i{grid-row:1/span 2;grid-column:3;font-style:normal;font-weight:800;color:#d7141a}.ag2-e:hover b{color:#d7141a}
-@media(max-width:700px){.ag2-e{grid-template-columns:1fr 18px}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
+.ag2-e{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid #e6e8ee;text-decoration:none;color:#0b1a3f;border-radius:10px;transition:background .2s}
+.ag2-c{grid-row:span 2;font:700 13px Figtree,sans-serif;color:#666}.ag2-e b{font:800 18px/1.2 'Roboto Condensed',sans-serif}.ag2-e small{grid-column:2;color:#666;font-size:13px}.ag2-e i{grid-row:1/span 2;grid-column:3;font-style:normal;font-weight:800;color:#d7141a}
+@media(max-width:700px){.ag2-e{grid-template-columns:1fr}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".ag2-p");if(!b)return;var r=b.closest(".ag2");r.querySelectorAll(".ag2-p").forEach(function(x){x.classList.toggle("on",x===b)});r.querySelectorAll(".ag2-l").forEach(function(l){l.hidden=l.dataset.j!==b.dataset.j})});</script></section>
 
 <section class="sec" id="commercants">${banniere("commerces2", "Les commerçants", "Chez qui il fait bon se rendre !", "")}

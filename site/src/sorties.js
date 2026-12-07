@@ -20,7 +20,7 @@ async function inserer(env, slug, titre, chapo, texte, origine, source, url) {
   return 1;
 }
 
-const ligne = (e) => `- [${net(e.titre).replace(/[\[\]()]/g, " ")}](${e.slug ? "/vendome/" + e.slug : /lepetitvendomois/i.test(e.url || "") ? "/vendome#agenda" : e.url})${e.commune ? " · " + e.commune : ""}${e.horaires ? " · " + net(e.horaires).slice(0, 80) : ""}${e.prix ? " · " + net(e.prix).slice(0, 40) : ""}`;
+const ligne = (e) => `- [${net(e.titre).replace(/[\[\]()]/g, " ")}](${e.slug ? "/vendome/" + e.slug : "/vendome#agenda"})${e.commune ? " · " + e.commune : ""}${e.horaires ? " · " + net(e.horaires).slice(0, 80) : ""}${e.prix ? " · " + net(e.prix).slice(0, 40) : ""}`;
 
 export async function robotArticlesSorties(env, v) {
   const r = { jour: 0, weekend: 0, sorties: 0 };
@@ -68,7 +68,7 @@ export async function robotArticlesSorties(env, v) {
   if (faits < 8 && (await iaDisponible(env, 0))) {
     const fin = iso(new Date(Date.parse(A) + 3 * 864e5));
     const prets = uniq((await env.DB.prepare("SELECT * FROM evenements WHERE ville = 'vendome' AND article_id IS NULL AND date_debut IS NOT NULL AND date_debut >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut LIMIT 60").bind(A, fin).all()).results.filter(court).filter((e) => !repetitif(e)));
-    for (const e of prets.slice(0, 4)) {
+    for (const e of prets.filter((x) => !/petit vend|lepetitvendomois/i.test((x.source || "") + " " + (x.url || ""))).slice(0, 4)) { // pas d'article détaillé pour leurs sorties (Karl, 07/12/2026)
       if (faits >= 24) break;
       await env.DB.prepare("UPDATE evenements SET article_id = 0 WHERE url = ?").bind(e.url).run(); // pris (0 = pas d'article si l'IA échoue)
       const quand = e.date_debut === (e.date_fin || e.date_debut) ? "le " + jourFr(e.date_debut) : `du ${jourFr(e.date_debut)} au ${jourFr(e.date_fin)}`;

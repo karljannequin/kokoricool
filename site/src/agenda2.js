@@ -20,7 +20,7 @@ function events(h) {
       if (!x || typeof x !== "object") continue;
       if (/Event/.test(String(x["@type"] || "")) && x.startDate && x.name) {
         const loc = x.location || {}, a = loc.address || {}, g = loc.geo || {};
-        out.push({ titre: deco(x.name), debut: String(x.startDate), fin: String(x.endDate || x.startDate), commune: deco(a.addressLocality), lat: +g.latitude, lon: +g.longitude, url: x.url || "", annule: /Cancelled/i.test(String(x.eventStatus || "")) });
+        out.push({ titre: deco(x.name), debut: String(x.startDate), fin: String(x.endDate || x.startDate), commune: deco(a.addressLocality), lat: +g.latitude, lon: +g.longitude, url: x.url || "", organisateur: deco((Array.isArray(x.organizer) ? x.organizer[0] : x.organizer || {}).name || ""), annule: /Cancelled/i.test(String(x.eventStatus || "")) });
         continue;
       }
       pile.push(...Object.values(x));
@@ -106,7 +106,8 @@ export async function petitVendomois(lire) {
     const titre = deco(g("SUMMARY").replace(/\\,/g, ",").replace(/\\;/g, ";")), url = g("URL");
     if (!titre || !url) continue;
     const commune = deco(g("LOCATION").replace(/\\,/g, ",")).replace(/\s*\(\d{2}\)\s*$/, "").split(",")[0];
-    out.push({ titre, debut: iso(g("DTSTART")), fin: iso(g("DTEND")) || iso(g("DTSTART")), commune, url, source: "Le Petit Vendômois" });
+    const org = (deco(g("DESCRIPTION").replace(/\\n/g, " ").replace(/\\,/g, ",")).match(/\bOrg(?:\.|anis[ée]e?s?) par ([^.;]{3,60})/i) || [])[1] || "";
+    out.push({ titre, debut: iso(g("DTSTART")), fin: iso(g("DTEND")) || iso(g("DTSTART")), commune, url, organisateur: org.trim(), source: "Le Petit Vendômois" });
   }
   return out;
 }
@@ -141,8 +142,12 @@ export async function robotAgendaPlus(env, v) {
     for (const u of liens) { if (vus.has(u) || n >= 25) continue; n++; vus.add(u); for (const e of events(await lire(u))) trouves.push({ ...e, debut: e.debut.slice(0, 10), fin: (e.fin || e.debut).slice(0, 10), url: e.url || u, source: "JDS (jds.fr)" }); }
     await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('jds:vus', ?, ?)").bind(JSON.stringify([...vus].slice(-1500)), Date.now() + 365 * 864e5).run();
   } catch (e) {}
+  try { const { robotAgendaAssos } = await import("./agendamairies.js"); trouves.push(...(await robotAgendaAssos(env, v)).out); } catch (e) {} // sites des assos + Fédération (Karl, 07/12/2026)
+  try { trouves.push(...(await annonceur(env, lire))); } catch (e) {}
   try { trouves.push(...(await depuisActus(env, v))); } catch (e) {}
   try { const { robotAgendaMairies } = await import("./agendamairies.js"); trouves.push(...(await robotAgendaMairies(env, v)).out); } catch (e) {} // Karl, 05/12/2026 : les sites des mairies
+  try { await env.DB.prepare("ALTER TABLE evenements ADD COLUMN organisateur TEXT").run(); } catch (e) {}
+  for (const e of trouves) if (e.organisateur && e.url) try { await env.DB.prepare("UPDATE evenements SET organisateur = ? WHERE url = ? AND organisateur IS NULL").bind(String(e.organisateur).slice(0, 90), e.url).run(); } catch (x) {}
   const dansZone = zoneDe(v);
   // Déjà connus (office de tourisme ou autre source) : même titre + même jour + même commune
   const deja = new Set((await env.DB.prepare("SELECT titre, date_debut, commune FROM evenements WHERE ville = ? AND date_fin >= date('now')").bind(v.slug).all()).results.map((x) => norm(x.titre) + "|" + x.date_debut + "|" + norm(x.commune)));
@@ -158,9 +163,26 @@ export async function robotAgendaPlus(env, v) {
     // Même sortie déjà vue sous un titre proche le même jour dans la même commune (« Marché de Noël » / « Marché de Noël de X »)
     if ([...deja].some((k) => { const [t, dd, c] = k.split("|"); return dd === d && c === norm(e.commune) && (t.includes(norm(e.titre)) || norm(e.titre).includes(t)); })) continue;
     deja.add(cle);
-    const r = await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail) VALUES (?,?,?,?,?,?,?,?,1)")
-      .bind(e.source === "L'Hectare" || e.heureTxt ? e.url + "#" + d : e.url, v.slug, e.titre.slice(0, 200), d, f, e.commune || null, e.heureTxt || e.lieu || heure(e.debut), e.source).run();
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail, organisateur) VALUES (?,?,?,?,?,?,?,?,1,?)")
+      .bind(e.source === "L'Hectare" || e.heureTxt ? e.url + "#" + d : e.url, v.slug, e.titre.slice(0, 200), d, f, e.commune || null, e.heureTxt || e.lieu || heure(e.debut), e.source, e.organisateur ? String(e.organisateur).slice(0, 90) : null).run();
     if (r.meta && r.meta.changes) n++;
   }
   return { trouves: trouves.length, ajoutes: n };
+}
+
+// L'Annonceur (lannonceur.fr, robots.txt : tout autorisé, 10 s entre deux pages) : agenda de Vendôme, fiches avec données structurées.
+// Seuls les faits sont gardés (titre, jour, commune, organisateur) ; 6 nouvelles fiches par passage.
+async function annonceur(env, lire) {
+  const pause = () => new Promise((r) => setTimeout(r, 10500));
+  const vus = new Set(JSON.parse((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'ann:vus'").first().catch(() => null))?.valeur || "[]"));
+  const liste = await lire("https://lannonceur.fr/agenda/41-loir-et-cher/vendome/");
+  const liens = [...new Set([...liste.matchAll(/href="(\/agenda\/evenement\/[^"]+\.html)"/g)].map((m) => "https://lannonceur.fr" + m[1]))];
+  const out = []; let n = 0;
+  for (const u of liens) {
+    if (vus.has(u) || n >= 6) continue;
+    n++; vus.add(u); await pause();
+    for (const e of events(await lire(u))) out.push({ ...e, url: e.url || u, source: "L'Annonceur" });
+  }
+  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('ann:vus', ?, ?)").bind(JSON.stringify([...vus].slice(-1500)), Date.now() + 365 * 864e5).run();
+  return out;
 }
