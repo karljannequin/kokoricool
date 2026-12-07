@@ -20,7 +20,7 @@ async function inserer(env, slug, titre, chapo, texte, origine, source, url) {
   return 1;
 }
 
-const ligne = (e) => `- [${net(e.titre).replace(/[\[\]()]/g, " ")}](${e.slug ? "/vendome/" + e.slug : e.url})${e.commune ? " · " + e.commune : ""}${e.horaires ? " · " + net(e.horaires).slice(0, 80) : ""}${e.prix ? " · " + net(e.prix).slice(0, 40) : ""}`;
+const ligne = (e) => `- [${net(e.titre).replace(/[\[\]()]/g, " ")}](${e.slug ? "/vendome/" + e.slug : /lepetitvendomois/i.test(e.url || "") ? "/vendome#agenda" : e.url})${e.commune ? " · " + e.commune : ""}${e.horaires ? " · " + net(e.horaires).slice(0, 80) : ""}${e.prix ? " · " + net(e.prix).slice(0, 40) : ""}`;
 
 export async function robotArticlesSorties(env, v) {
   const r = { jour: 0, weekend: 0, sorties: 0 };
@@ -77,7 +77,7 @@ export async function robotArticlesSorties(env, v) {
       if (!ia || !ia.titre || !ia.texte || String(ia.texte).length < 120 || chiffresInventes(ia, brut).length) continue; // 100 % factuel
       let slug = slugify(ia.titre); if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = 'vendome' AND slug = ?").bind(slug).first()) slug += "-" + Date.now().toString(36);
       const ins = await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, statut, origine, publie_le) VALUES ('vendome',?, 'sorties', ?,?,?,?,?, 'publie', 'robot:sortie', datetime('now'))")
-        .bind(slug, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 6000), e.source || "Office de tourisme de Vendôme", e.url).run();
+        .bind(slug, String(ia.titre).slice(0, 140), String(ia.chapo || "").slice(0, 400), String(ia.texte).replace(/\\n/g, "\n").slice(0, 6000), ...(/petit vend|lepetitvendomois/i.test((e.source || "") + " " + e.url) ? [null, null] : [e.source || "Office de tourisme de Vendôme", e.url])).run(); // Petit Vendômois : jamais cité ni lié (Karl, 07/12/2026)
       await env.DB.prepare("UPDATE evenements SET article_id = ? WHERE url = ?").bind(ins.meta.last_row_id, e.url).run();
       faits++; r.sorties++;
     }

@@ -128,7 +128,7 @@ export async function robotAgendaPlus(env, v) {
       trouves.push({ titre: deco((e.title || {}).fr), debut: t.begin || "", fin: (e.lastTiming || t).end || t.begin || "", commune: deco(l.city), lat: +l.latitude, lon: +l.longitude, url: `https://openagenda.com/territoires-vendomois/events/${e.slug}`, source: "Territoires vendômois (OpenAgenda)" });
     }
   } catch (e) {}
-  try { trouves.push(...(await petitVendomois(lire))); } catch (e) {}
+  try { trouves.push(...(await petitVendomois(lire))); } catch (e) {} // jamais cité ni lié sur le site (sansPV d'une.js, Karl 07/12/2026)
   try { trouves.push(...(await hectare(lire))); } catch (e) {}
   try { trouves.push(...(await fest(lire))); } catch (e) {}
   // JDS (jds.fr, robots.txt autorise tout) : programme du Minotaure et des spectacles de Vendôme. Leurs heures sont souvent fausses : on garde la date seulement.

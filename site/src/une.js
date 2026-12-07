@@ -9,6 +9,16 @@ import { bonMot, bonsDuMois } from "./bonsmots.js";
 // Données : table partenaires (/admin/partenaires). Toujours marqué « Partenaires » (contenu promotionnel identifiable).
 // « Les maires ont la parole » (Karl, 04/12/2026) : à gauche le titre et les communes, à droite le portrait de chaque maire.
 // La photo est envoyée par le maire lui-même (lien personnel) : jamais de photo copiée ailleurs (droit d'auteur du photographe).
+
+// Le Petit Vendômois (Karl, 07/12/2026) : on peut s'inspirer de leur agenda, mais on ne les cite JAMAIS comme source et on ne met aucun lien vers leur site
+const PV = /petit vend|lepetitvendomois/i;
+async function sansPV(env, evs) {
+  const ids = evs.filter((e) => PV.test((e.source || "") + " " + (e.url || "")) && e.article_id > 0).map((e) => +e.article_id);
+  const slugs = {};
+  if (ids.length) try { for (const r of (await env.DB.prepare(`SELECT id, slug FROM articles WHERE statut = 'publie' AND id IN (${ids.join(",")})`).all()).results) slugs[r.id] = r.slug; } catch (e) {}
+  return evs.map((e) => PV.test((e.source || "") + " " + (e.url || "")) ? { ...e, url: slugs[e.article_id] ? "/vendome/" + slugs[e.article_id] : "/vendome#agenda", source: null } : e);
+}
+
 const MAIRIE_SVG = `<svg viewBox="0 0 90 70" aria-hidden="true"><path d="M44 4v14" stroke="#555" stroke-width="1.6"/><path d="M44 4h7v4.5h-7z" fill="#000091"/><path d="M51 4h7v4.5h-7z" fill="#fff" stroke="#ddd" stroke-width=".4"/><path d="M58 4h7v4.5h-7z" fill="#e1000f"/><path d="M10 34 45 16l35 18z" fill="#000091"/><rect x="14" y="34" width="62" height="28" fill="#fff" stroke="#000091" stroke-width="2"/><g fill="#000091"><rect x="20" y="39" width="5" height="18"/><rect x="31" y="39" width="5" height="18"/><rect x="54" y="39" width="5" height="18"/><rect x="65" y="39" width="5" height="18"/></g><path d="M40 62V46a5 5 0 0 1 10 0v16z" fill="#e1000f"/><rect x="8" y="62" width="74" height="5" fill="#000091"/></svg>`;
 async function mairesH(env, base) {
   let m = [], comm = [];
@@ -47,7 +57,7 @@ export async function rechercheUne(env, q0) {
   if (mots.length) {
     const like = "%" + mots.sort((a, b) => b.length - a.length)[0] + "%";
     try { arts = (await env.DB.prepare("SELECT slug, titre, chapo, texte, rubrique, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 1500").all()).results.filter(positif).filter((a) => ok(a.titre + " " + a.chapo + " " + String(a.texte).slice(0, 3000))).slice(0, 30); } catch (e) {}
-    try { evs = (await env.DB.prepare("SELECT url, titre, date_debut, date_fin, commune FROM evenements WHERE ville='vendome' AND date_fin >= ? ORDER BY date_debut LIMIT 2000").bind(A).all()).results.filter((e) => ok(e.titre + " " + e.commune)).slice(0, 20); } catch (e) {}
+    try { evs = (await env.DB.prepare("SELECT url, titre, date_debut, date_fin, commune, source, article_id FROM evenements WHERE ville='vendome' AND date_fin >= ? ORDER BY date_debut LIMIT 2000").bind(A).all()).results.filter((e) => ok(e.titre + " " + e.commune)).slice(0, 20); evs = await sansPV(env, evs); } catch (e) {}
     try { com = (await annuaireRows(env)).filter((r) => ok([r.nomA, r.activite, r.rue].join(" "))).slice(0, 20); } catch (e) {}
     try { as = (await env.DB.prepare("SELECT titre, objet, site FROM assos WHERE ville='vendome' AND vis = 1").all()).results.filter((a) => ok(a.titre + " " + a.objet)).slice(0, 20); } catch (e) {}
     void like;
@@ -245,7 +255,7 @@ function bandeau(date, meteoH) {
 const NAV = `<nav class="nav"><a href="${BASE}#une">Actus positives</a><a href="${BASE}#agenda">L'agenda des sorties</a><a href="${BASE}/jeu" class="j">🎯 Le jeu du jour</a><a href="${BASE}#commercants">Commerçants</a><a href="${BASE}#assos">Assos</a><a href="${BASE}#pratique">Vendôme pratique</a></nav>`;
 export const ENTETE = `<header class="gh"><a class="gh-t" href="${BASE}">La Gazette vendômoise</a><div class="gh-s"><i></i><em>Votre ville, du bon côté · 100 % positif</em><i></i></div><div class="gh-o">Offert par la boîte de kom <a href="/">${LOGO}</a></div></header><nav class="nav sub"><a href="${BASE}">← Retour à la gazette</a></nav>`;
 // Liens utiles (Karl, 04/12/2026 : « en bas : office de tourisme, mairie, hôpital, la fédé… ») — adresses vérifiées
-const LIENS = [["🏛️", "Mairie de Vendôme", "https://www.vendome.eu/"], ["🗺️", "Territoires vendômois (agglo)", "https://www.territoiresvendomois.fr/"], ["🏰", "Office de tourisme", "https://www.vendome-tourisme.fr/"], ["🏥", "Centre hospitalier Vendôme-Montoire", "https://www.ch-vendome.fr/"], ["💊", "Pharmacie de garde (32 37)", "https://www.3237.fr/"], ["🤝", "Fédération du Commerce Vendômois", "https://achetezvendomois.fr/"], ["🎬", "Cinéma Majestic", "https://www.cinevendome.fr/"], ["🎭", "L'Hectare, scène conventionnée", "https://www.lhectare.fr/"], ["🇫🇷", "Préfecture de Loir-et-Cher", "https://www.loir-et-cher.gouv.fr/"], ["📰", "La Nouvelle République (Loir-et-Cher)", "https://www.lanouvellerepublique.fr/loir-et-cher"], ["📰", "Le Petit Vendômois", "https://lepetitvendomois.fr/"]];
+const LIENS = [["🏛️", "Mairie de Vendôme", "https://www.vendome.eu/"], ["🗺️", "Territoires vendômois (agglo)", "https://www.territoiresvendomois.fr/"], ["🏰", "Office de tourisme", "https://www.vendome-tourisme.fr/"], ["🏥", "Centre hospitalier Vendôme-Montoire", "https://www.ch-vendome.fr/"], ["💊", "Pharmacie de garde (32 37)", "https://www.3237.fr/"], ["🤝", "Fédération du Commerce Vendômois", "https://achetezvendomois.fr/"], ["🎬", "Cinéma Majestic", "https://www.cinevendome.fr/"], ["🎭", "L'Hectare, scène conventionnée", "https://www.lhectare.fr/"], ["🇫🇷", "Préfecture de Loir-et-Cher", "https://www.loir-et-cher.gouv.fr/"], ["📰", "La Nouvelle République (Loir-et-Cher)", "https://www.lanouvellerepublique.fr/loir-et-cher"]];
 const LIENS_H = (extra = "") => `<section class="lu"><h2>Les liens utiles du Vendômois</h2><div class="lu-a">${LIENS.map(([e, n, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${e}</span>${n}</a>`).join("")}<a href="/vendome#assos"><span>⚽</span>Les associations de Vendôme</a><a href="/vendome/autour"><span>📍</span>Toutes les communes autour de Vendôme</a></div>${extra}</section>
 <style>.lu{margin:34px 0 10px;padding-top:22px;border-top:1px solid #e6e8ee}.lu h2{font:900 22px 'Playfair Display',serif;color:#0b1a3f;margin:0 0 12px}.lu .lu-a{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.lu a{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid #dde1ea;border-radius:12px;color:#0b1a3f;text-decoration:none;font:700 14.5px Figtree,sans-serif;transition:border-color .2s,transform .2s}.lu a:hover{border-color:#d7141a;transform:translateY(-2px)}.lu span{font-size:20px}</style>`;
 export const PIED = (date, extra) => LIENS_H(extra) + `<div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Un média offert par <a href="/">Kokoricool, la boîte de kom atypique</a> · <a href="/contact">Votre vitrine dans la gazette</a> · <a href="/admin" rel="nofollow">🔒 Admin</a></span></div></div>`;
@@ -357,7 +367,7 @@ export async function pageUne(env) {
   const sam = new Date(auj.getTime() + ((6 - dj + 7) % 7 - (dj === 0 ? 7 : 0)) * 864e5);
   const S = iso(sam), D = iso(new Date(sam.getTime() + 864e5)), A = iso(auj), dans14 = iso(new Date(auj.getTime() + 14 * 864e5));
   let evs = [], ouv = [], arts = [], assos = [];
-  try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_debut IS NOT NULL AND date_fin >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut, titre").bind(A, dans14).all()).results; } catch (e) {}
+  try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_debut IS NOT NULL AND date_fin >= ? AND date_debut <= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut, titre").bind(A, dans14).all()).results; evs = await sansPV(env, evs); } catch (e) {}
   try { ouv = (await env.DB.prepare("SELECT * FROM entreprises WHERE ville='vendome' AND type IN ('ouverture','reprise') ORDER BY date_annonce DESC LIMIT 30").all()).results.filter((e) => !/distance|internet|en ligne|e-commerce/i.test(e.activite || "")).slice(0, 6); } catch (e) {}
   try { arts = (await env.DB.prepare("SELECT id, slug, rubrique, titre, chapo, texte, publie_le, photo, photo_credit, origine FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 160").all()).results.filter((a) => a.rubrique !== "savoir").filter(positif).filter((a) => a.rubrique === "positif" || a.rubrique === "national" || aZone(v)(a)).filter(unique()).slice(0, 60); } catch (e) {}
   try { assos = (await cLire(env, "assos:vendome")) || []; } catch (e) {}
@@ -667,7 +677,7 @@ async function pageCommune(env, cs) {
   }
   const motif = esc(cs.nom).replace(/[^\p{L}0-9]+/gu, "%");
   const arts = (await env.DB.prepare("SELECT slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' AND (titre LIKE ? OR chapo LIKE ? OR texte LIKE ?) ORDER BY publie_le DESC LIMIT 60").bind("%" + motif + "%", "%" + motif + "%", "%" + motif + "%").all()).results.filter(positif).slice(0, 24);
-  let evs = []; try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_fin >= date('now') AND commune LIKE ? ORDER BY date_debut LIMIT 20").bind(motif).all()).results; } catch (e) {}
+  let evs = []; try { evs = (await env.DB.prepare("SELECT * FROM evenements WHERE ville='vendome' AND detail=1 AND date_fin >= date('now') AND commune LIKE ? ORDER BY date_debut LIMIT 20").bind(motif).all()).results;  evs = await sansPV(env, evs); } catch (e) {}
   const voisins = tous.filter((c) => c.nom !== cs.nom).map((c) => ({ ...c, d: Math.hypot((c.lat - cs.lat) * 111, (c.lon - cs.lon) * 74) })).sort((a, b) => a.d - b.d).slice(0, 8);
   const desc = `Actualités, sorties et infos pratiques à ${cs.nom} (${cs.km} km de Vendôme)${cs.pop ? `, ${cs.pop.toLocaleString("fr-FR")} habitants` : ""} : la Gazette vendômoise, votre ville du bon côté, gratuitement.`;
   return tete(`${cs.nom} : actualités et sorties · La Gazette vendômoise`, desc) + ENTETE + `
@@ -696,7 +706,7 @@ export async function articleUne(env, slug) {
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const date = `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`;
   const autres = (await env.DB.prepare("SELECT slug, titre, rubrique FROM articles WHERE ville='vendome' AND statut='publie' AND id != ? ORDER BY publie_le DESC LIMIT 30").bind(a.id).all()).results.filter((x) => positif({ ...x, chapo: "" })).slice(0, 4);
-  const src = a.source_nom ? `<div class="orig">Info d'origine : ${esc(a.source_nom)}</div>` : "";
+  const src = a.source_nom && !PV.test(a.source_nom + " " + (a.source_url || "")) ? `<div class="orig">Info d'origine : ${esc(a.source_nom)}</div>` : "";
   const phA = photoPour(a, await photosCommunes(env).catch(() => ({})));
   if (a.origine === "fiche") return tete(a.titre + " · La gazette vendômoise", coupe(a.chapo || a.texte, 155)) + ENTETE + (await ficheArticle(env, a, phA)) + (autres.length ? `<article class="art"><section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section></article>` : "") + PIED(date) + `</body></html>`;
   return tete(a.titre + " · La gazette vendômoise", coupe(a.chapo || a.texte, 155)) + ENTETE + `
@@ -918,7 +928,7 @@ export async function postsFacebook(env) {
       `🌙 Ce soir, on profite de notre belle ville !\n\nUn bon restau, un verre entre amis, une séance au ciné… Vendôme et ses alentours ont tout ce qu'il faut pour passer une belle soirée.\n\nToutes les adresses et le programme du ciné sont dans La Gazette vendômoise. Belle soirée à tous ! ✨`, U + "#commercants"); }
   const actF = (await q("SELECT id, slug, rubrique, titre, chapo, texte, source_nom, photo, photo_credit, origine FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique NOT IN ('savoir','maires') AND publie_le >= ? ORDER BY publie_le DESC LIMIT 40", iso(new Date(auj.getTime() - 864e5)))).filter(positif).filter((a) => !RETIRES.has(a.slug)).filter((a) => a.rubrique === "positif" || a.rubrique === "national" || aZone(v)(a)).filter(unique()).slice(0, 20);
   for (const a of actF) ajoute("a-" + a.id, "Au fil de la journée", a.rubrique === "national" ? "🇫🇷" : "📰", a.rubrique === "national" ? "Ce qui change pour vous" : "L'actu", a.titre, [coupe(sansQuestion(a.chapo || a.texte), 320)],
-    `📰 ${net(a.titre)}\n\n${coupe(sansQuestion(a.chapo || a.texte), 360)}${a.source_nom ? `\n\n(Info d'origine : ${net(a.source_nom)})` : ""}\n\nL'article complet, gratuit, dans La Gazette vendômoise.`, `${U}/${a.slug}`);
+    `📰 ${net(a.titre)}\n\n${coupe(sansQuestion(a.chapo || a.texte), 360)}${a.source_nom && !PV.test(a.source_nom) ? `\n\n(Info d'origine : ${net(a.source_nom)})` : ""}\n\nL'article complet, gratuit, dans La Gazette vendômoise.`, `${U}/${a.slug}`);
   const hisF = await q("SELECT id, slug, titre, chapo, texte, photo, photo_credit FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='savoir' AND photo IS NOT NULL AND photo <> '' ORDER BY publie_le DESC LIMIT 40"); // sur Facebook, seulement les histoires avec leur photo (Karl, 05/12/2026)
   for (const a of hisF) ajoute("h-" + a.id, "2 fois par jour", "🏰", "Le patrimoine local", a.titre, [coupe(a.chapo || a.texte, 320)],
     `🏰 Le patrimoine local\n\n${net(a.titre)}\n\n${coupe(a.chapo || a.texte, 360)}\n\nLa suite (gratuite) dans La Gazette vendômoise.`, `${U}/${a.slug}`);
