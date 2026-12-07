@@ -50,7 +50,7 @@ export async function fichesAppliquer(env, rows) {
     if (f.masque) return false;
     const ph = photosDe(f).map((k) => "/visuel/" + k);
     if (ph.length) { r.photos = ph; r.photo = ph[0]; }
-    for (const k of ["insta", "fb", "site", "horaires"]) if (f[k]) r[k] = f[k];
+    for (const k of ["insta", "fb", "site", "horaires"]) if (f[k] && !/google\.[a-z.]+\/(goto|url)\b/i.test(f[k])) r[k] = f[k]; // un lien de redirection Google (copié d'une recherche) ne mène nulle part
     if (f.tel_pub) r.tel = f.tel_pub;
     if (f.texte) r.texte = texteNet(f.texte);
     if (f.enseigne) r.nomA = f.enseigne;

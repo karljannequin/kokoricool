@@ -316,6 +316,10 @@ export async function articleFiche(env, r) {
   const nom0 = r.titre; // l'adresse de l'article ne change jamais, même si le commerçant renomme sa fiche
   let f = null; try { f = await env.DB.prepare("SELECT * FROM fiches WHERE jeton = ?").bind(r.fiche || "").first(); } catch (e) {}
   if (f) r = { ...r, titre: f.enseigne || r.titre, lieu: f.adresse || r.lieu, texte: f.texte || r.texte, horaires: f.horaires || r.horaires, site: f.site || r.site, fb: f.fb || r.fb, insta: f.insta || r.insta };
+  // Horaires sur une seule ligne (un « - » devenait une liste) ; liens de redirection Google (copiés depuis une recherche) écartés
+  const h1 = (x) => String(x || "").replace(/\s*\n\s*/g, " · ").replace(/\s+-\s+/g, " – ").replace(/^-\s*/, "");
+  const lienOk = (u) => u && !/google\.[a-z.]+\/(goto|url)\b/i.test(u) ? u : "";
+  r = { ...r, horaires: h1(r.horaires), site: lienOk(r.site), fb: lienOk(r.fb), insta: lienOk(r.insta) };
   let telCom = ""; try { if (f) { const cx = await env.DB.prepare("SELECT tel FROM commerces WHERE siret = ?").bind(f.siret).first(); telCom = (cx && cx.tel) || ""; } } catch (e) {} // téléphone public du commerce (listes officielles)
   const nom = r.titre, com = r.commune || "Vendôme";
   const slug = ("bienvenue-" + nom0.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 80) + "-" + r.jeton.slice(0, 4);
