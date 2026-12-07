@@ -71,7 +71,7 @@ async function sonder(site) {
   return { type: "aucun" };
 }
 
-async function extraireIA(env, texte, commune, url, qui) {
+export async function extraireIA(env, texte, commune, url, qui) {
   const { iaDisponible } = await import("./media.js");
   if (!env.AI || !(await iaDisponible(env, 8))) return null;
   const auj = new Date().toISOString().slice(0, 10);

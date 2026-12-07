@@ -173,9 +173,9 @@ export async function robotAgendaPlus(env, v) {
 
 // Radio Intensité (intensite.net, robots.txt : tout autorisé) : agenda des communes du 41, fiches « COMMUNE (41) - Titre ».
 // Liste par leurs plans de site du mois (et du précédent) ; seuls les faits sont gardés (titre, jour, heure, commune) ; 15 nouvelles fiches par passage.
-async function intensite(env, lire, v) {
+export async function intensite(env, lire, v) {
   const dansZone = zoneDe(v);
-  const vus = new Set(JSON.parse((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'int:vus2'").first().catch(() => null))?.valeur || "[]"));
+  const vus = new Set(JSON.parse((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'int:vus3'").first().catch(() => null))?.valeur || "[]"));
   const d = new Date(), m0 = d.toISOString().slice(0, 7), d1 = new Date(d.getFullYear(), d.getMonth() - 1, 15), m1 = `${d1.getFullYear()}-${String(d1.getMonth() + 1).padStart(2, "0")}`;
   const liens = [];
   for (const m of [m0, m1]) for (const x of (await lire(`https://www.intensite.net/sitemap-v3-${m}.xml`)).matchAll(/<loc>(https:\/\/www\.intensite\.net\/([a-z0-9-]+?)-41-([a-z0-9-]+))<\/loc>/g)) {
@@ -191,7 +191,8 @@ async function intensite(env, lire, v) {
     const h = await lire(u); if (!h) continue; vus.add(u);
     const t1 = deco(((h.match(/<h1[^>]*>([^<]+)/) || [])[1] || "").trim()), mt = t1.match(/^(.+?)\s*\(41\)\s*-\s*(.+)$/);
     if (!mt) continue;
-    const txt = deco(h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, "\n")).replace(/\n\s*\n+/g, "\n");
+    const ent = { agrave: "à", eacute: "é", egrave: "è", ecirc: "ê", ucirc: "û", ocirc: "ô", icirc: "î", ccedil: "ç", Agrave: "À", Eacute: "É", nbsp: " ", amp: "&", quot: '"', rsquo: "’" };
+    const txt = h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, "\n").replace(/&([a-zA-Z]+);/g, (m, k) => ent[k] || m).replace(/&#x27;|&#39;/g, "’").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n");
     const re = /(\d{1,2})\s+([a-zéû]+)\s+(\d{4})(?:\s+à\s+(\d{1,2})h(\d{2})?)?/gi;
     const i = txt.search(/\nDate\n/); if (i < 0) continue;
     const ds = [...txt.slice(i, i + 200).matchAll(re)];
@@ -199,9 +200,10 @@ async function intensite(env, lire, v) {
     const deb = iso(ds[0][1], ds[0][2], ds[0][3], ds[0][4], ds[0][5]), fin = ds[1] ? iso(ds[1][1], ds[1][2], ds[1][3]) : deb.slice(0, 10);
     const cp = txt.match(/\n41\d{3}\n([^\n]{2,60})\n/);
     const commune = cp ? cp[1].trim() : mt[1].toLowerCase().replace(/(^|[ -])\S/g, (c) => c.toUpperCase());
+    if (/annul|report[ée]/i.test(mt[2])) continue;
     if (deb) out.push({ titre: mt[2].trim(), debut: deb, fin: fin || deb.slice(0, 10), commune, url: u, source: "Radio Intensité" });
   }
-  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('int:vus2', ?, ?)").bind(JSON.stringify([...vus].slice(-2000)), Date.now() + 365 * 864e5).run();
+  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('int:vus3', ?, ?)").bind(JSON.stringify([...vus].slice(-2000)), Date.now() + 365 * 864e5).run();
   return out;
 }
 

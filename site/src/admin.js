@@ -134,6 +134,37 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   }
 
 
+  // ===== Coller une annonce (Facebook d'une asso, affiche, message…) : on lit, on ne garde que les faits, on met dans l'agenda (Karl, 07/12/2026) =====
+  if (p === "/admin/agenda-coller") {
+    const e2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let res = "";
+    if (request.method === "POST") {
+      const f = await request.formData();
+      if (f.get("action") === "ajouter") {
+        let evs = []; try { evs = JSON.parse(f.get("evs") || "[]"); } catch (x) {}
+        const garder = new Set(f.getAll("k").map(Number)); let n = 0;
+        for (const [i, e] of evs.entries()) {
+          if (!garder.has(i) || !e.titre || !/^\d{4}-\d\d-\d\d$/.test(e.debut || "")) continue;
+          const u = "https://kokoricool.fr/vendome#ajout-" + Date.now().toString(36) + i;
+          const r = await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail, organisateur) VALUES (?,?,?,?,?,?,?,?,1,?)")
+            .bind(u, "vendome", String(e.titre).slice(0, 200), e.debut, e.fin || e.debut, e.commune || "Vendôme", e.lieu || null, "Ajout Gazette", f.get("org") ? String(f.get("org")).slice(0, 90) : null).run();
+          if (r.meta && r.meta.changes) n++;
+        }
+        res = `<p class="carte" style="background:#e9f8ee">✅ ${n} sortie(s) ajoutée(s) à l'agenda.</p>`;
+      } else {
+        const { extraireIA } = await import("./agendamairies.js");
+        const texte = String(f.get("texte") || "").slice(0, 7000), org = String(f.get("org") || "").trim();
+        const evs = texte.length > 20 ? (await extraireIA(env, texte, String(f.get("commune") || "Vendôme"), "", org ? "de « " + org + " » (annonce copiée)" : "d'une association du Vendômois (annonce copiée)")) || [] : [];
+        res = evs.length ? `<form method="post" class="carte"><input type="hidden" name="action" value="ajouter"><input type="hidden" name="org" value="${e2(org)}"><input type="hidden" name="evs" value="${e2(JSON.stringify(evs))}"><h2>Ce que j'ai trouvé</h2>${evs.map((e, i) => `<label style="display:block;margin:8px 0"><input type="checkbox" name="k" value="${i}" checked> <b>${e2(e.titre)}</b> · ${e2(e.commune)} · ${e2(e.debut)}${e.fin && e.fin !== e.debut ? " → " + e2(e.fin) : ""}${e.lieu ? " · " + e2(e.lieu) : ""}${org ? " · organisé par " + e2(org) : ""}</label>`).join("")}<button class="btn rouge">Ajouter à l'agenda</button></form>`
+          : request.method === "POST" ? `<p class="carte" style="background:#fdeaea">Je n'ai trouvé aucune sortie avec un jour et un mois écrits dans le texte (ou l'IA gratuite du jour est épuisée). Vérifiez que la date est bien dans le texte collé.</p>` : "";
+      }
+    }
+    return html(PAGE("Coller une annonce", `<p><a href="/admin">← Tableau de bord</a></p><h1>📋 Coller une annonce dans l'agenda</h1><p class="note">Vous voyez une sortie sur la page Facebook d'une asso, une affiche, un message ? Copiez le texte, collez-le ici : on garde seulement les faits (quoi, où, quand, qui). Rien n'est recopié ni lié.</p>${res}
+      <form method="post" class="carte" style="display:grid;gap:10px"><label class="note" for="tx">Texte de l'annonce</label><textarea id="tx" name="texte" rows="9" required placeholder="Ex. : Grand loto du comité des fêtes samedi 20 décembre à 20 h, salle des fêtes de Naveil…"></textarea>
+      <label class="note" for="og">Qui organise ? (facultatif)</label><input id="og" name="org" placeholder="Ex. : Comité des fêtes de Naveil">
+      <label class="note" for="cm">Commune (si elle n'est pas écrite)</label><input id="cm" name="commune" value="Vendôme"><button class="btn rouge">Lire l'annonce</button></form>`));
+  }
+
   // ===== Posts Facebook prêts à copier (Karl, 04/12/2026) =====
   if (p === "/admin/facebook") return pageFacebook(env);
 
@@ -373,6 +404,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   const villes = (await env.DB.prepare("SELECT * FROM villes ORDER BY nom").all()).results;
   const choix = villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0];
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
+  corps += `<p><a class="btn rouge" href="/admin/agenda-coller">📋 Coller une annonce dans l'agenda (Facebook d'une asso, affiche…)</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/facebook">📣 Facebook : les posts du jour, prêts à copier</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/gazette">📰 Gazette : commerçants, assos, marcheurs, archives</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🏛️ La mairie a la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a> <a class="btn clair" href="/admin/communaute">🗣️ Le média des gens</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
