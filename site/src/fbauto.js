@@ -75,6 +75,8 @@ export async function aPublier(env, url) {
   for (const c of cles) res.push(c === "actu" ? await prochain("a-") : c === "histoire" ? await prochain("h-") : c.includes("|") ? (c.split("|").find((k) => posts.some((x) => x.cle === k)) || "") : c);
   // Fiche commerçant publiée : son article part sur Facebook dès le passage suivant, à toute heure de 7 h à 21 h (Karl, 07/12/2026)
   if (!url.searchParams.get("cle") && h >= 7 && h <= 21) for (const p of posts.filter((x) => x.fiche)) if (!pris.has(p.cle) && !(await deja(p.cle))) { pris.add(p.cle); res.push(p.cle); }
+  // Articles lancés à la main (Karl, 07/12/2026 : « lance l'article ») : /vendome/fb-forcer?slugs=a,b → partent au passage suivant
+  if (!url.searchParams.get("cle") && !test) { const fo = (await cLire(env, "fb:forcer")) || []; for (const c of fo) if (posts.some((x) => x.cle === c) && !(await deja(c))) { pris.add(c); res.push(c); } if (fo.length) await env.DB.prepare("DELETE FROM cache WHERE cle = 'fb:forcer'").run().catch(() => {}); }
   cles = [...new Set(res.filter(Boolean))];
   const out = [];
   for (const cle of cles) {
