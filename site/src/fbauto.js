@@ -65,14 +65,16 @@ export async function aPublier(env, url) {
     await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind(`fbpub:${jour}:reveil`).run().catch(() => {});
     cles = []; for (let hh = 7; hh <= Math.max(7, h); hh++) cles.push(...planHeure(hh, n.getDay(), jn));
   }
-  if (!cles.length) return { posts: [] };
   const { posts } = await postsFacebook(env);
+  if (!cles.length && !posts.some((x) => x.fiche)) return { posts: [] };
   // Une actu / une histoire = la plus récente pas encore publiée sur Facebook (chaque article une seule fois)
   const deja = async (c) => !!(await cLire(env, "fbart:" + c));
   const pris = new Set();
   const prochain = async (pre) => { for (const p of posts.filter((x) => x.cle.startsWith(pre))) if (!pris.has(p.cle) && !(await deja(p.cle))) { pris.add(p.cle); return p.cle; } return ""; };
   const res = [];
   for (const c of cles) res.push(c === "actu" ? await prochain("a-") : c === "histoire" ? await prochain("h-") : c.includes("|") ? (c.split("|").find((k) => posts.some((x) => x.cle === k)) || "") : c);
+  // Fiche commerçant publiée : son article part sur Facebook dès le passage suivant, à toute heure de 7 h à 21 h (Karl, 07/12/2026)
+  if (!url.searchParams.get("cle") && h >= 7 && h <= 21) for (const p of posts.filter((x) => x.fiche)) if (!pris.has(p.cle) && !(await deja(p.cle))) { pris.add(p.cle); res.push(p.cle); }
   cles = [...new Set(res.filter(Boolean))];
   const out = [];
   for (const cle of cles) {

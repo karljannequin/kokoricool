@@ -13,7 +13,7 @@ const CARTE = new Set(["savoir", "conseil", "soleil"]);
 // "gazette" | "site" | "photo" | "aucun"
 export function genre(p) {
   const c = p.cle;
-  if (GAZETTE.has(c) || c.startsWith("h-")) return "gazette";
+  if (GAZETTE.has(c) || c.startsWith("h-") || p.fiche) return "gazette";
   if (c.startsWith("a-")) return p.photo ? "photo" : "aucun";
   return "site";
 }
