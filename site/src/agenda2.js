@@ -129,6 +129,7 @@ export async function robotAgendaPlus(env, v) {
       trouves.push({ titre: deco((e.title || {}).fr), debut: t.begin || "", fin: (e.lastTiming || t).end || t.begin || "", commune: deco(l.city), lat: +l.latitude, lon: +l.longitude, url: `https://openagenda.com/territoires-vendomois/events/${e.slug}`, source: "Territoires vendômois (OpenAgenda)" });
     }
   } catch (e) {}
+  try { trouves.push(...(await intensite(env, lire, v))); } catch (e) {} // Radio Intensité (robots.txt : tout autorisé)
   try { trouves.push(...(await petitVendomois(lire))); } catch (e) {} // jamais cité ni lié sur le site (sansPV d'une.js, Karl 07/12/2026)
   try { trouves.push(...(await hectare(lire))); } catch (e) {}
   try { trouves.push(...(await fest(lire))); } catch (e) {}
@@ -144,7 +145,6 @@ export async function robotAgendaPlus(env, v) {
   } catch (e) {}
   try { const { robotAgendaAssos } = await import("./agendamairies.js"); trouves.push(...(await robotAgendaAssos(env, v)).out); } catch (e) {} // sites des assos + Fédération (Karl, 07/12/2026)
   try { trouves.push(...(await annonceur(env, lire))); } catch (e) {}
-  try { trouves.push(...(await intensite(env, lire, v))); } catch (e) {} // Radio Intensité (robots.txt : tout autorisé)
   try { trouves.push(...(await depuisActus(env, v))); } catch (e) {}
   try { const { robotAgendaMairies } = await import("./agendamairies.js"); trouves.push(...(await robotAgendaMairies(env, v)).out); } catch (e) {} // Karl, 05/12/2026 : les sites des mairies
   try { await env.DB.prepare("ALTER TABLE evenements ADD COLUMN organisateur TEXT").run(); } catch (e) {}
@@ -175,7 +175,7 @@ export async function robotAgendaPlus(env, v) {
 // Liste par leurs plans de site du mois (et du précédent) ; seuls les faits sont gardés (titre, jour, heure, commune) ; 15 nouvelles fiches par passage.
 async function intensite(env, lire, v) {
   const dansZone = zoneDe(v);
-  const vus = new Set(JSON.parse((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'int:vus'").first().catch(() => null))?.valeur || "[]"));
+  const vus = new Set(JSON.parse((await env.DB.prepare("SELECT valeur FROM cache WHERE cle = 'int:vus2'").first().catch(() => null))?.valeur || "[]"));
   const d = new Date(), m0 = d.toISOString().slice(0, 7), d1 = new Date(d.getFullYear(), d.getMonth() - 1, 15), m1 = `${d1.getFullYear()}-${String(d1.getMonth() + 1).padStart(2, "0")}`;
   const liens = [];
   for (const m of [m0, m1]) for (const x of (await lire(`https://www.intensite.net/sitemap-v3-${m}.xml`)).matchAll(/<loc>(https:\/\/www\.intensite\.net\/([a-z0-9-]+?)-41-([a-z0-9-]+))<\/loc>/g)) {
@@ -187,8 +187,8 @@ async function intensite(env, lire, v) {
   const iso = (j, mo, a, h, mi) => { const mm = MS[norm(mo)]; return mm ? `${a}-${mm}-${String(j).padStart(2, "0")}` + (h ? `T${String(h).padStart(2, "0")}:${mi || "00"}` : "") : ""; };
   for (const u of [...new Set(liens)]) {
     if (vus.has(u) || n >= 15) continue;
-    n++; vus.add(u); await new Promise((r) => setTimeout(r, 1500));
-    const h = await lire(u); if (!h) continue;
+    n++; await new Promise((r) => setTimeout(r, 1500));
+    const h = await lire(u); if (!h) continue; vus.add(u);
     const t1 = deco(((h.match(/<h1[^>]*>([^<]+)/) || [])[1] || "").trim()), mt = t1.match(/^(.+?)\s*\(41\)\s*-\s*(.+)$/);
     if (!mt) continue;
     const txt = deco(h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, "\n")).replace(/\n\s*\n+/g, "\n");
@@ -201,7 +201,7 @@ async function intensite(env, lire, v) {
     const commune = cp ? cp[1].trim() : mt[1].toLowerCase().replace(/(^|[ -])\S/g, (c) => c.toUpperCase());
     if (deb) out.push({ titre: mt[2].trim(), debut: deb, fin: fin || deb.slice(0, 10), commune, url: u, source: "Radio Intensité" });
   }
-  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('int:vus', ?, ?)").bind(JSON.stringify([...vus].slice(-2000)), Date.now() + 365 * 864e5).run();
+  await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES ('int:vus2', ?, ?)").bind(JSON.stringify([...vus].slice(-2000)), Date.now() + 365 * 864e5).run();
   return out;
 }
 
