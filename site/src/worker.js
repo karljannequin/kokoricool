@@ -197,8 +197,48 @@ async function lire(request) {
   try { return await request.json(); } catch { return null; }
 }
 
+// ===== Domaine propre de la Gazette : lagazettevendomoise.fr (Karl, 08/12/2026) =====
+// Même site, mêmes données : lagazettevendomoise.fr/<x> = kokoricool.fr/vendome/<x>.
+const GZ_DOM = "lagazettevendomoise.fr";
+const GZ_LIVE = false; // passe à true quand le domaine répond : kokoricool.fr/vendome redirige alors vers lui
+const GZ_RACINE = /^\/(visuel|api|elu|admin|img|robots\.txt$|llms\.txt$|e6c710d74702ebf047a91dfeec49f5f8\.txt$)/;
+const GZ_GARDE = /^\/vendome\/(fb-|reveil-du-jour|wm$|essai-)/; // appels techniques (Make, images) : pas de redirection
+function gzReecrire(t) {
+  return t
+    .replace(/(href|action)=(["'])\/(?=["'#?]|contact|panier|realisations|blog|cgv|mentions-legales|offre)/g, "$1=$2https://kokoricool.fr/")
+    .replace(/https?:\/\/(www\.)?kokoricool\.fr\/vendome(?=[\/"'`?#)\s<]|$)/g, "https://" + GZ_DOM)
+    .replace(/https:\/\/lagazettevendomoise\.fr\/vendome(?=[\/"'`?#)\s<])/g, "https://" + GZ_DOM)
+    .replace(/(["'`(])\/vendome(\/|(?=["'`?#)]))/g, "$1/");
+}
+async function gzDomaine(request, env, ctx, site) {
+  const url = new URL(request.url);
+  if (url.hostname !== GZ_DOM && url.hostname.startsWith("www.")) return Response.redirect("https://" + GZ_DOM + url.pathname + url.search, 301);
+  const p = url.pathname;
+  if (p === "/vendome" || p.startsWith("/vendome/")) return Response.redirect("https://" + GZ_DOM + (p.slice(8) || "/") + url.search, 301);
+  if (p === "/robots.txt") return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /valider/\nDisallow: /ma-fiche/\nDisallow: /marcheur/\nSitemap: https://${GZ_DOM}/sitemap.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8" } });
+  if (p === "/sitemap.xml") {
+    const r = await site.fetchSite(new Request("https://kokoricool.fr/sitemap.xml"), env, ctx);
+    const locs = ((await r.text()).match(/<url>[\s\S]*?<\/url>/g) || []).filter((u) => /kokoricool\.fr\/vendome/.test(u)).map((u) => u.replace(/https:\/\/kokoricool\.fr\/vendome/g, "https://" + GZ_DOM));
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs.join("\n")}\n</urlset>`, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  }
+  const interne = GZ_RACINE.test(p) ? p : "/vendome" + (p === "/" ? "" : p);
+  const u2 = new URL(request.url); u2.hostname = GZ_DOM; u2.pathname = interne;
+  const r = await site.fetchSite(new Request(u2.toString(), request), env, ctx);
+  const h = new Headers(r.headers);
+  const loc = h.get("location"); if (loc) h.set("location", gzReecrire(`"${loc}"`).slice(1, -1).replace(/^\/\//, "/"));
+  if (!/text\/html/.test(h.get("content-type") || "")) return new Response(r.body, { status: r.status, headers: h });
+  h.delete("content-length");
+  return new Response(gzReecrire(await r.text()), { status: r.status, headers: h });
+}
+
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.hostname === GZ_DOM || url.hostname === "www." + GZ_DOM || request.headers.get("x-gazette-test") === "1") return gzDomaine(request, env, ctx, this);
+    if (GZ_LIVE && (request.method === "GET" || request.method === "HEAD") && /^(www\.)?kokoricool\.fr$/.test(url.hostname) && (url.pathname === "/vendome" || url.pathname.startsWith("/vendome/")) && !GZ_GARDE.test(url.pathname)) return Response.redirect("https://" + GZ_DOM + (url.pathname.slice(8) || "/") + url.search, 301);
+    return this.fetchSite(request, env, ctx);
+  },
+  async fetchSite(request, env, ctx) {
     const url = new URL(request.url);
 
     // Le média est l'accueil ; l'aide à domicile est sur /maison
