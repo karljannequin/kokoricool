@@ -425,7 +425,7 @@ export async function pageUne(env) {
   const pratH = pratHtml(prat, carbH);
   // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
   let comR = []; try { comR = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" }))); } catch (e) {}
-  const secs = secteursDe(comR);
+  const comC = comR.filter((r) => r.genre !== "pro"), comP = comR.filter((r) => r.genre === "pro");
   const coinD = await coinData(env);
   const mkS = (await marchesProchaines(env).catch(() => [])) || [];
   // Bouton bien visible sous la bannière des parkings (Karl, 06/12/2026)
@@ -582,12 +582,13 @@ ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent(
 
 <section class="sec" id="commercants">${banniere("commerces2", "Les commerçants", "Chez qui il fait bon se rendre !", "")}
 ${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}</div>` : ""}
-<div class="cmf"><input type="search" id="cmq" placeholder="🔎 Un commerce, une rue…" aria-label="Rechercher un commerce"><div class="cmp" id="cmp"><button class="on" data-f="">Tous (${comR.length})</button>${secs.map(([f, [e, n]]) => `<button data-f="${esc(f)}">${e} ${esc(f)} <em>${n}</em></button>`).join("")}</div></div>
-<div class="sl sl-cm" id="cmg">${comR.map((r, i) => i < 24 ? carteCommerce(r, i) : carteCommerce(r, i).replace(/^<article /, '<article style="display:none" ')).join("")}</div><button type="button" class="cm-plus" id="cmplus">Voir plus de commerces ›</button><style>.cm-plus{display:block;margin:10px auto 0;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;border-radius:99px;padding:9px 18px;font:800 14px Figtree,sans-serif;cursor:pointer}</style>${ANN_JS}<script>document.addEventListener("click",function(e){var a=e.target.closest(".prm-t a");if(!a)return;var q=document.getElementById("cmq");if(q){q.value=a.dataset.n;q.dispatchEvent(new Event("input"))}});</script><p class="vide" id="cmv" style="display:none">Aucun commerce trouvé. Il manque le vôtre ? <a href="${BASE}/proposer?type=commerce">Ajoutez-le gratuitement</a>.</p>
-<style>${ANN_CSS}.cmf{margin:14px 0 6px}.cmf input{width:100%;box-sizing:border-box;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}.cmp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 6px}.cmp::-webkit-scrollbar{display:none}.cmp button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.cmp button em{font-style:normal;color:#8a93a8;font-weight:600;margin-left:2px}.cmp button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}.cmp button.on em{color:#cfd6e6}
-.sl.sl-cm>.an-c{flex-basis:calc((100% - 48px)/4);padding:0!important}@media(min-width:821px){.sl.sl-cm{display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);align-items:start}.sl.sl-cm>.an-c{scroll-snap-align:start}}.cmf+.slw .slb{top:120px;box-shadow:0 4px 14px rgba(11,26,63,.18);z-index:3}.cmf+.slw .slb.p{left:-14px;right:auto}.cmf+.slw .slb.n{right:-14px}@media(max-width:820px){.sl.sl-cm>.an-c{flex-basis:78%}}</style>
-<script>(function(){var q=document.getElementById("cmq"),f="",g=document.getElementById("cmg"),cs=[].slice.call(g.children),v=document.getElementById("cmv");var lim=24,pl=document.getElementById("cmplus");/* au plus 24 cartes affichées à la fois : sinon Safari sur iPhone plante (05/12/2026) */function m(keep){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);if(ok)n++;c.style.display=ok&&n<=lim?"":"none"});v.style.display=n?"none":"block";pl.style.display=n>lim?"":"none";if(!keep)g.scrollLeft=0}pl.onclick=function(){var vis=cs.filter(function(c){return c.style.display!=="none"}).length;lim+=24;m(1);var vs=cs.filter(function(c){return c.style.display!=="none"}),c0=vs[vis];if(c0){g.scrollTo({left:c0.offsetLeft-g.offsetLeft-4,behavior:"smooth"});c0.scrollIntoView({block:"nearest",behavior:"smooth"})}};q.oninput=function(){lim=24;m()};document.getElementById("cmp").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;lim=24;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()};m(1)})();</script>
+${annBloc("commerce", comC)}${ANN_JS}<script>document.addEventListener("click",function(e){var a=e.target.closest(".prm-t a");if(!a)return;var q=document.getElementById("cmq");if(q){q.value=a.dataset.n;q.dispatchEvent(new Event("input"))}});</script>
 <p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p></section>
+
+<section class="sec" id="pros">${banniere("commerces2", "Artisans & pros", "Pour vos travaux, une réparation ou un service", "")}<p class="ann-i">Plombiers, électriciens, paysagistes, garages, comptables… ceux qu'on appelle quand on a besoin d'eux, à Vendôme et tout autour.</p>
+${annBloc("pro", comP)}
+<p class="prop"><a href="${BASE}/proposer?type=entreprise">➕ Référencer mon entreprise (gratuit)</a></p></section>
+<style>${ANN_BLOC_CSS}</style><script>${ANN_BLOC_JS}</script>
 
 <section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pkTop.replace(/<style>[\s\S]*?<\/style>/, "")}${pkBan}${pratH}</section>
 ${coinHtml(coinD, await cineData(env))}<style>${COIN_CSS}</style>
@@ -670,6 +671,38 @@ document.addEventListener("click",function(e){if(!e.target.closest(".ag2-p"))ret
 
 // Une page par commune autour de Vendôme (Karl, 04/12/2026 : « toutes les communes une par une pour le référencement »)
 export const slugC = (n) => String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// ===== Annuaire par commune (Karl, 08/12/2026) : commerçants et artisans & pros de Vendôme et des communes à 15 km =====
+// Une seule commune affichée à la fois (Vendôme par défaut) ; les autres arrivent à la demande (/vendome/annuaire?g=…&c=…)
+const annCommunes = (rows) => { const m = {}; for (const r of rows) { const c = r.commune || "Vendôme"; m[c] = (m[c] || 0) + 1; } return Object.entries(m).sort((a, b) => (b[0] === "Vendôme") - (a[0] === "Vendôme") || a[0].localeCompare(b[0], "fr")); };
+export async function annFragment(env, sp) {
+  let prat = {}; try { prat = (await pratData(env)) || {}; } catch (e) {}
+  const rows = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" })));
+  const s = sp.get("s");
+  if (s) { const r = rows.find((x) => x.siret === s); return r ? { g: r.genre === "pro" ? "pro" : "commerce", c: r.commune || "Vendôme" } : {}; }
+  const g = sp.get("g") === "pro" ? "pro" : "commerce", c = sp.get("c") || "Vendôme";
+  return annContenu(rows.filter((r) => (r.genre === "pro") === (g === "pro") && (r.commune || "Vendôme") === c));
+}
+export const annContenu = (rows) => {
+  const secs = secteursDe(rows);
+  return { p: `<button class="on" data-f="">Tous (${rows.length})</button>${secs.map(([f, [e, n]]) => `<button data-f="${esc(f)}">${e} ${esc(f)} <em>${n}</em></button>`).join("")}`, c: rows.map((r, i) => (i < 24 ? carteCommerce(r, i) : carteCommerce(r, i).replace(/^<article /, '<article style="display:none" '))).join(""), n: rows.length };
+};
+function annBloc(g, rows) {
+  const cs = annCommunes(rows), sel = cs.length && cs[0][0] === "Vendôme" ? "Vendôme" : (cs[0] || [""])[0];
+  const x = annContenu(rows.filter((r) => (r.commune || "Vendôme") === sel));
+  const pro = g === "pro", id = pro ? "pr" : "cm";
+  return `<div class="ann" data-g="${g}"><div class="cmf"><label class="ann-cl">📍 <select class="ann-c" aria-label="Choisir la commune">${cs.map(([c, n]) => `<option value="${esc(c)}"${c === sel ? " selected" : ""}>${esc(c)} (${n})</option>`).join("")}</select></label><input type="search" class="ann-q" id="${id}q" placeholder="${pro ? "🔎 Un métier, un nom…" : "🔎 Un commerce, une rue…"}" aria-label="Rechercher"><div class="cmp ann-p">${x.p}</div></div>
+<div class="sl sl-cm ann-g">${x.c}</div><button type="button" class="cm-plus ann-plus">Voir plus ›</button><p class="vide ann-v" style="display:none">Rien trouvé ici. Il manque ${pro ? "votre entreprise" : "votre commerce"} ? <a href="${BASE}/proposer?type=${pro ? "entreprise" : "commerce"}">Ajoutez-${pro ? "la" : "le"} gratuitement</a>.</p></div>`;
+}
+const ANN_BLOC_CSS = `${ANN_CSS}.cmf{margin:14px 0 6px}.ann-cl{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;font:800 14px Figtree,sans-serif;color:#0b1a3f}.ann-c{border:1.5px solid #0b1a3f;border-radius:99px;padding:8px 14px;font:700 15px Figtree,sans-serif;color:#0b1a3f;background:#fff;max-width:80vw}.ann-i{margin:6px 0 0;color:#5b6478;font:15px/1.5 Figtree,sans-serif}.cmf input{width:100%;box-sizing:border-box;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}.cmp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 6px}.cmp::-webkit-scrollbar{display:none}.cmp button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.cmp button em{font-style:normal;color:#8a93a8;font-weight:600;margin-left:2px}.cmp button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}.cmp button.on em{color:#cfd6e6}.cm-plus{display:block;margin:10px auto 0;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;border-radius:99px;padding:9px 18px;font:800 14px Figtree,sans-serif;cursor:pointer}.ann-g.charge{opacity:.4}
+.sl.sl-cm>.an-c{flex-basis:calc((100% - 48px)/4);padding:0!important}@media(min-width:821px){.sl.sl-cm{display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);align-items:start}.sl.sl-cm>.an-c{scroll-snap-align:start}}.cmf+.slw .slb{top:120px;box-shadow:0 4px 14px rgba(11,26,63,.18);z-index:3}.cmf+.slw .slb.p{left:-14px;right:auto}.cmf+.slw .slb.n{right:-14px}@media(max-width:820px){.sl.sl-cm>.an-c{flex-basis:78%}}`;
+const ANN_BLOC_JS = `(function(){function bloc(B){var q=B.querySelector(".ann-q"),P=B.querySelector(".ann-p"),g=B.querySelector(".ann-g"),v=B.querySelector(".ann-v"),pl=B.querySelector(".ann-plus"),C=B.querySelector(".ann-c"),f="",lim=24,cs;function init(){cs=[].slice.call(g.querySelectorAll(".an-c"));f="";lim=24}
+function m(keep){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);if(ok)n++;c.style.display=ok&&n<=lim?"":"none"});v.style.display=n?"none":"block";pl.style.display=n>lim?"":"none";if(!keep)g.scrollLeft=0}
+pl.onclick=function(){var vis=cs.filter(function(c){return c.style.display!=="none"}).length;lim+=24;m(1);var vs=cs.filter(function(c){return c.style.display!=="none"}),c0=vs[vis];if(c0){g.scrollTo({left:c0.offsetLeft-g.offsetLeft-4,behavior:"smooth"});c0.scrollIntoView({block:"nearest",behavior:"smooth"})}};q.oninput=function(){lim=24;m()};P.onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;lim=24;[].forEach.call(P.children,function(x){x.classList.toggle("on",x===b)});m()};
+function charge(c,apres){g.classList.add("charge");fetch("/vendome/annuaire?g="+B.dataset.g+"&c="+encodeURIComponent(c)).then(function(r){return r.json()}).then(function(d){P.innerHTML=d.p;g.innerHTML=d.c;g.classList.remove("charge");init();q.value="";m();if(apres)apres()}).catch(function(){g.classList.remove("charge")})}
+C.onchange=function(){charge(C.value)};B.charge=function(c,apres){C.value=c;charge(c,apres)};init();m(1)}
+var bs=[].slice.call(document.querySelectorAll(".ann"));bs.forEach(bloc);
+var k=new URLSearchParams(location.search).get("c");if(k&&!document.querySelector('.an-c[data-s="'+k.replace(/"/g,"")+'"]'))fetch("/vendome/annuaire?s="+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(d){if(!d.c)return;var B=document.querySelector('.ann[data-g="'+d.g+'"]');if(B)B.charge(d.c,function(){var c=B.querySelector('.an-c[data-s="'+k.replace(/"/g,"")+'"]');if(c){c.scrollIntoView({block:"center"});var cv=c.querySelector(".an-cv");if(cv)cv.click()}})})})();`;
+
 export async function communesAutour(env) { return ((await cLire(env, "communes20").catch(() => null)) || []).filter((c) => c.nom !== "Vendôme"); }
 async function pageCommune(env, cs) {
   const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));

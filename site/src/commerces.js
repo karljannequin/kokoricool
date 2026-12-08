@@ -254,6 +254,63 @@ async function etapeVisuels(env, e) {
 }
 
 // Une étape par passage (limites de Cloudflare) ; liste refaite chaque semaine
+// ===== Commerces et artisans & pros de la zone à 15 km (Karl, 08/12/2026) =====
+// OpenStreetMap seulement (gratuit) : on garde ce qui a un nom ; commune = celle écrite sur la carte, sinon la plus proche.
+// Jamais les professions qui exercent sous leur nom (médecins, avocats, notaires…). Une fois par semaine.
+const N0 = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+export async function robotZone(env, force) {
+  await schema(env);
+  const fait = await cLire(env, "zone:fait");
+  if (fait && !force) return { deja: fait };
+  const cs = (await cLire(env, "communes20")) || [];
+  if (!cs.length) return { err: "communes manquantes" };
+  const C = { lat: 47.7929, lon: 1.0656 };
+  const com = `nwr(around:16000,${C.lat},${C.lon})`;
+  const q = `[out:json][timeout:90];(${com}["shop"];${com}["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|pharmacy|fuel)$"];${com}["craft"];${com}["office"~"^(accountant|it|company|architect|consulting|employment_agency|advertising_agency|telecommunication|surveyor|engineer|tax_advisor|financial|logistics|moving_company|graphic_design|coworking|estate_agent|insurance)$"];${com}["tourism"="hotel"];);out center tags;`;
+  let j = null;
+  for (const u of ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+    try { const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { ...UA, "content-type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(28000) }); if (!r.ok) continue; j = JSON.parse(await r.text()); break; } catch (x) {}
+  }
+  if (!j) return { err: "osm indisponible" };
+  const dk = (a, b, c, d) => Math.hypot((a - c) * 111, (b - d) * 74);
+  const deja = new Set(((await env.DB.prepare("SELECT osm_id FROM commerces WHERE ville = 'vendome' AND osm_id IS NOT NULL AND siret NOT LIKE 'z:%'").all()).results || []).map((x) => x.osm_id));
+  const parNom = new Map(cs.map((c) => [N0(c.nom), c]));
+  let tous = (await cLire(env, "communes41b")) || [];
+  if (!tous.length) { try { for (const d of ["41", "72", "28"]) { const r = await fetch(`https://geo.api.gouv.fr/departements/${d}/communes?fields=nom,centre`, { headers: UA, signal: AbortSignal.timeout(15000) }); if (r.ok) for (const x of await r.json()) if (x.centre) tous.push({ nom: x.nom, lat: x.centre.coordinates[1], lon: x.centre.coordinates[0] }); } if (tous.length > 500) await cEcrire(env, "communes41b", tous, 24 * 30); } catch (e) {} }
+  const st = []; let n = 0, ignores = 0;
+  for (const x of j.elements || []) {
+    const t = x.tags || {}, la = x.lat ?? x.center?.lat, lo = x.lon ?? x.center?.lon, id = x.type[0] + x.id;
+    const nom = t.name || t.brand || "";
+    if (la == null || !nom || t.disused || t.shop === "vacant" || deja.has(id)) continue;
+    if (/^(parking|toilettes|wc|distributeur)$/i.test(nom.trim()) || INTERDIT.test(nom)) continue;
+    if (/^(doctor|dentist|lawyer|notary|physician|psychologist|therapist|healthcare|nurse)/.test(t.office || t.healthcare || t.craft || "")) { ignores++; continue; }
+    // Commune : celle écrite sur la carte, sinon la plus proche parmi TOUTES les communes du coin ; hors zone 15 km = écarté (ex. Montoire, rangé à tort dans Lavardin, 08/12/2026)
+    const ville = t["addr:city"] ? N0(t["addr:city"]) : "";
+    let c = ville ? parNom.get(ville) : null;
+    if (!c && ville && tous.some((v) => N0(v.nom) === ville)) continue;
+    if (!c) { const pr = (tous.length ? tous : cs).reduce((m, v) => (dk(la, lo, v.lat, v.lon) < dk(la, lo, m.lat, m.lon) ? v : m)); c = parNom.get(N0(pr.nom)); if (!c || dk(la, lo, c.lat, c.lon) > 5) continue; }
+    const type = t.craft || t.office || t.shop || t.amenity || t.tourism || "";
+    const enVendome = c.nom === "Vendôme";
+    // Dans Vendôme, les commerces viennent déjà du robot principal : ici seulement les artisans et pros
+    if (enVendome && !t.craft && !t.office) continue;
+    if (enVendome && /^(bakery|confectionery|caterer|shoemaker|photographer|hairdresser|estate_agent|insurance)$/.test(type)) continue;
+    const rue = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ");
+    st.push(env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, activite, rue, adresse, commune, lat, lon, osm_nom, osm_id, osm_type, site, tel, horaires, fb, insta, vis, maj)
+      VALUES (?, 'vendome', '', ?, 0, '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), 0, datetime('now'))
+      ON CONFLICT(siret) DO UPDATE SET enseigne=excluded.enseigne, rue=excluded.rue, adresse=excluded.adresse, commune=excluded.commune, lat=excluded.lat, lon=excluded.lon, osm_nom=excluded.osm_nom, osm_type=excluded.osm_type, site=excluded.site, tel=excluded.tel, horaires=excluded.horaires, maj=datetime('now')`)
+      .bind("z:" + id, nom, rue.replace(/^\d+\s*/, ""), rue, c.nom, la, lo, nom, id, type, t.website || t["contact:website"] || "", t.phone || t["contact:phone"] || "", t.opening_hours || "", t["contact:facebook"] || "", t["contact:instagram"] || ""));
+    n++;
+  }
+  for (let i = 0; i < st.length; i += 50) await env.DB.batch(st.slice(i, i + 50));
+  // Ce qui a disparu de la carte depuis plus d'un mois (et n'est pas tenu par son commerçant) est retiré
+  await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'z:%' AND maj < datetime('now','-35 days') AND siret NOT IN (SELECT siret FROM fiches)").run().catch(() => {});
+  // Relance forcée : ce qui n'a pas été revu à ce passage disparaît (rien n'est perdu côté fiches tenues)
+  if (force && n > 50) await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'z:%' AND maj < datetime('now','-10 minutes') AND siret NOT IN (SELECT siret FROM fiches)").run().catch(() => {});
+  const r = { lus: (j.elements || []).length, gardes: n, ignores, communes: tous.length, quand: new Date().toISOString() };
+  await cEcrire(env, "zone:fait", r, 24 * 7);
+  return r;
+}
+
 export async function robotCommerces(env) {
   await schema(env);
   await couvertures(env, 3).catch(() => {});
@@ -338,7 +395,12 @@ const SECT = [
   ["Maison, déco, bricolage", "🏡", /^(furniture|interior_decoration|doityourself|hardware|houseware|kitchen|bed|curtain|paint|carpet|lighting|antiques|second_hand|charity)$/, /meuble|d[ée]co|brico|quincaill|cuisine|literie|brocant/i, /^47\.5/],
   ["High-tech, téléphonie", "📱", /^(electronics|mobile_phone|computer|hifi|appliance)$/, /t[ée]l[ée]phon|informatique|[ée]lectrom|orange|sfr|bouygues|free/i, /^47\.4/],
   ["Sport, loisirs, jouets", "⚽", /^(sports|outdoor|bicycle|toys|games|music|musical_instrument|art|craft|photo|video_games|pet|fishing)$/, /sport|v[ée]lo|cycle|jouet|jeux|musique|animal|photo/i, /^(47\.6[45]|74\.20|93\.13)/],
-  ["Garages, auto, moto", "🚗", /^(car|car_repair|car_parts|motorcycle|tyres)$/, /garage|auto|moto|pneu|carross/i, /^45\./],
+  ["Producteurs locaux", "🌾", /^(farm|winery|brewery|distillery|beekeeper)$/, /ferme|vigne|vignoble|domaine viticole|brasserie artisanale|mielle|apicult/i, /^01\./],
+  ["Garages, auto, moto", "🚗", /^(car|car_repair|car_parts|motorcycle|tyres|agricultural_engines)$/, /garage|auto|moto|pneu|carross/i, /^45\./],
+  ["Bâtiment, travaux", "🧱", /^(plumber|electrician|carpenter|roofer|painter|plasterer|tiler|stonemason|builder|hvac|heating_engineer|glaziery|joiner|cabinet_maker|floorer|insulation|metal_construction|window_construction|scaffolder|blacksmith|construction_company|chimney_sweeper|well_digger|parquet_layer)$/, /plomb|[ée]lectricit|[ée]lectricien|ma[çc]on|couvreur|couverture|charpent|menuis|peintre|peinture|carrel|chauffag|isolation|b[âa]timent|\bbtp\b|terrass|plaqu|r[ée]novation|ramon/i, /^(41|42|43)\./],
+  ["Jardin, paysage", "🌳", /^(gardener|landscaper|tree_surgeon)$/, /paysag|jardin|[ée]lagag/i, /^81\.30/],
+  ["Artisans, réparation", "🛠️", /^(electronics_repair|computer_repair|upholsterer|watchmaker|sculptor|pottery|printer|sign_maker|handicraft|saddler|bookbinder|glass|goldsmith|piano_tuner|clockmaker|signmaker)$/, /tapiss|[ée]b[ée]nist|ferronn|imprim|enseigne|d[ée]pannage|r[ée]paration/i, /^(33\.|95\.1|18\.)/],
+  ["Bureaux, conseil, services", "💼", /^(accountant|it|company|architect|consulting|employment_agency|advertising_agency|telecommunication|surveyor|engineer|tax_advisor|financial|logistics|cleaning|security|moving_company|graphic_design|coworking)$/, /comptab|architect|g[ée]om[èe]tre|conseil|informatique|expert|nettoyage|d[ée]m[ée]nag|int[ée]rim|communication|transport/i, /^(62|69\.2|71\.1|73|70\.2|78|81\.2|49\.4)/],
   ["Stations-service", "⛽", /^fuel$/, null, /^47\.30/],
   ["Agences immobilières", "🔑", /^estate_agent$/, /immobili/i, /^68\.31/],
   ["Hôtels", "🛏️", /^hotel$/, /h[ôo]tel/i, /^55\.10/],
@@ -348,8 +410,13 @@ const SECT = [
 const FORCE = [[/\borpi\b|century ?21|lafor[eê]t|guy hoquet|st[ée]phane plaza|square habitat|nestenn|\bera immo|immobili|\bimmo\b/i, "Agences immobilières"], [/\bpna\b|adn ?41|nuisib|d[ée]ratis|apicult/i, "Pressing, cordonnerie, services"], [/fitness|musculation|\bgym\b|crossfit|salle de sport/i, "Sport, loisirs, jouets"]];
 // Domino's interdit sur tous les sites de Karl (concurrent de Speedy Pizz), Karl 04/12/2026
 export const INTERDIT = /domino/i;
+// Les deux rubriques de la Gazette (Karl, 08/12/2026) : « Les commerçants » (on y va acheter, manger, se faire plaisir)
+// et « Artisans & pros » (on les appelle pour des travaux, une réparation, un service)
+export const PRO_SECT = new Set(["Garages, auto, moto", "Bâtiment, travaux", "Jardin, paysage", "Artisans, réparation", "Bureaux, conseil, services", "Autres artisans et pros"]);
+export const genreDe = (r) => (PRO_SECT.has(r.secteur) ? "pro" : "commerce");
 export const secteur = (r) => {
   const t = r.osm_type || "", n = r.nomA || "", naf = r.naf || "";
+  if (t === "pro_entreprise") { const x = SECT.find((x) => PRO_SECT.has(x[0]) && x[3] && x[3].test(n + " " + (r.activite || ""))); return x || ["Autres artisans et pros", "🔧"]; }
   for (const [re, nom] of FORCE) if (re.test(n)) return SECT.find((x) => x[0] === nom);
   // Le nom d'abord quand il est sans ambiguïté (« 12/10 Opticien » rangé en pharmacie par sa fiche…)
   for (const x of SECT) if (/^(Opticiens|Chocolatiers|Banques|Boulangeries|Fleuristes|Bijouteries|Coiffeurs|Agences)/.test(x[0]) && x[3] && x[3].test(n)) return x;
@@ -364,7 +431,11 @@ export const telFr = (t) => { t = String(t || ""); const n = t.replace(/[^+\d]/g
 export async function annuaireRows(env, extra) {
   await schema(env);
   const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%')").all();
-  for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; }
+  for (const r of rows) if (r.siret && r.siret.startsWith("prop:") && r.naf === "pro") r.osm_type = "pro_entreprise";
+  // Nom de commune toujours écrit pareil (ex. « SAINT OUEN » / « Saint Ouen » → « Saint-Ouen », 08/12/2026)
+  const ofc = new Map(((await cLire(env, "communes20")) || []).map((c) => [N0(c.nom), c.nom])); ofc.set("vendome", "Vendôme");
+  for (const r of rows.concat(extra || [])) { r.commune = ofc.get(N0(r.commune)) || (r.commune && r.commune === r.commune.toUpperCase() ? r.commune.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) => m.toUpperCase()) : r.commune); }
+  for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; r.genre = genreDe(r); }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   for (const r of tous) if (r.tel) r.tel = telFr(r.tel); // numéros écrits « 02 54 77 03 73 » partout (Karl, 07/12/2026)
   tous.sort((a, b) => ((b.epingle || 0) - (a.epingle || 0)) || (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || String(b.gere || "").localeCompare(String(a.gere || "")) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));

@@ -1,5 +1,5 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
-import { titresUne, pageUne, articleUne, communesAutour, slugC, positif as gzPositif } from "./une.js";
+import { titresUne, pageUne, articleUne, communesAutour, slugC, positif as gzPositif, annFragment } from "./une.js";
 import { pageCats } from "./cats.js";
 import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp } from "./proposer.js";
 import { pageMaFiche, apiMaFiche } from "./fiche.js";
@@ -19,7 +19,7 @@ import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js
 import { introDouble } from "./double.js";
 import { pageKV, robotsKV } from "./kv.js";
 import { robotRattrapage } from "./rattrapage.js";
-import { robotCommerces, couvertures, pageCommercesEssai, pageAnnuaire } from "./commerces.js";
+import { robotCommerces, couvertures, pageCommercesEssai, pageAnnuaire, robotZone } from "./commerces.js";
 import { pageAssos, pageAssosEssai } from "./assos.js";
 import { tete as gzTete, ENTETE as gzEntete, PIED as gzPied } from "./une.js";
 import { accueilConvertit } from "./conv.js";
@@ -340,6 +340,9 @@ export default {
       const esc2 = (t) => String(t ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]);
       return new Response(`<!--STATS ${JSON.stringify(st)}--><!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Mairies · contrôle</title><body style="font:15px system-ui;max-width:900px;margin:auto;padding:16px"><h1>Mairies à 15 km : contrôle</h1><p>Étape : ${esc2(e.phase)} ${e.i != null ? `(${e.i}/${(e.cs || []).length})` : ""} ${e.err ? "· " + esc2(e.err) : ""}</p><h2>Derniers articles</h2><ol>${(await env.DB.prepare("SELECT titre, cree_le, publie_le, statut, origine FROM articles WHERE ville='vendome' ORDER BY id DESC LIMIT 40").all()).results.map((a) => `<li>${esc2(a.cree_le)} · ${esc2(a.statut)} · ${esc2(a.origine)} · ${esc2(a.titre)}</li>`).join("")}</ol><h2>Fils trouvés (${src.length})</h2><ul>${src.map((x) => `<li>${esc2(x.nom)} · ${esc2(x.url)}</li>`).join("")}</ul><h2>Communes</h2><ul>${(e.cs || []).map((c) => `<li>${esc2(c.nom)} (${c.km} km) ${c.site ? "· " + esc2(c.site) : ""} ${c.fil ? "· <b>fil ✓</b>" : ""}</li>`).join("")}</ul>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
+    // Annuaire par commune, chargé à la demande (commerçants / artisans & pros, Karl 08/12/2026)
+    if (p === "/vendome/annuaire") { await ensureSchema(env.DB); return new Response(JSON.stringify(await annFragment(env, url.searchParams)), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600" } }); }
+    if (p === "/vendome/essai-zone-pros") { await ensureSchema(env.DB); let r; try { r = await robotZone(env, url.searchParams.get("go") === "1"); } catch (x) { r = { err: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-commerces") { await ensureSchema(env.DB); let dbg = ""; if (url.searchParams.get("go") === "couv") { try { dbg = JSON.stringify(await couvertures(env, 4)); } catch (x) { dbg = "ERR " + x; } } else if (url.searchParams.get("go")) { try { dbg = JSON.stringify(await robotCommerces(env)); } catch (x) { dbg = "ERR " + x; } } else ctx.waitUntil(robotCommerces(env).catch(() => {})); return new Response((await pageCommercesEssai(env)).replace("</h1>", "</h1><!--" + dbg.replace(/--/g, "") + "-->"), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/vendome") { await ensureSchema(env.DB); if (!/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, "vendome")); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
     if (p === "/vendome/recherche") { await ensureSchema(env.DB); const { rechercheUne } = await import("./une.js"); return new Response(await rechercheUne(env, url.searchParams.get("q")), { headers: { ...H, "cache-control": "no-store" } }); }

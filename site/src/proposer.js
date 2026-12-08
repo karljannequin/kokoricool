@@ -12,6 +12,7 @@ export async function schemaProp(env) { await env.DB.prepare(DDL).run(); try { a
 const TXT_MAX = 320; // texte de présentation d'un commerce : la longueur du texte de Gelin, pour que la vitrine ne déborde pas (Karl, 07/12/2026)
 const TYPES = {
   commerce: { t: "Ajouter mon commerce", e: "🏪", titre: "Nom du commerce", cat: "Activité (boulangerie, coiffeur, garage…)", lieu: "Adresse", texte: "Présentez votre commerce en quelques lignes (ce texte apparaîtra sur votre fiche)" },
+  entreprise: { t: "Référencer mon entreprise", e: "🔧", titre: "Nom de l'entreprise", cat: "Métier (plombier, électricien, paysagiste, comptable…)", lieu: "Adresse", texte: "Présentez votre entreprise en quelques lignes (ce texte apparaîtra sur votre fiche)" },
   revendiquer: { t: "C'est mon commerce", e: "✋", titre: "Nom du commerce", cat: "Activité", lieu: "Adresse", texte: "Présentez votre commerce (ce texte apparaîtra sur votre fiche)" },
   agenda: { t: "Ajouter un événement à l'agenda", e: "📅", titre: "Nom de l'événement", cat: "Type d'événement", lieu: "Lieu (salle, adresse…)", texte: "Décrivez l'événement (programme, prix, réservation…)" },
   asso: { t: "Ajouter ou revendiquer mon asso", e: "🤝", titre: "Nom de l'association", cat: "Activité (foot, théâtre, chorale, solidarité…)", lieu: "Ville ou lieu d'activité", texte: "Présentez votre asso en quelques lignes (activités, horaires, comment nous rejoindre) et dites-nous votre rôle (président, bénévole…)" },
@@ -48,7 +49,7 @@ export function pagePropose(q) {
   const T = TYPES[type];
   const pre = (k) => esc(net(q.get(k) || "", 200));
   const cats = type === "agenda" ? CATS_EV : type === "actu" ? CATS_ACTU : null;
-  const com = type === "commerce" || type === "revendiquer";
+  const com = type === "commerce" || type === "revendiquer" || type === "entreprise";
   const onglets = Object.entries(TYPES).filter(([k]) => k !== "revendiquer" || type === "revendiquer").map(([k, v]) => `<a href="${BASE}/proposer?type=${k}" class="${k === type ? "on" : ""}">${v.e} ${v.t}</a>`).join("");
   const date = dateLongue();
   return tete(`${T.t} · La Gazette vendômoise`, "Proposez gratuitement votre commerce, votre événement ou votre actu à la Gazette vendômoise. Publication après vérification.") + ENTETE + `<style>${CSS}</style>
@@ -82,7 +83,7 @@ ${com ? `<label>📷 Votre photo de couverture <small>(la grande photo de votre 
 <p class="err" id="err"></p>
 <button class="go" id="go">Envoyer à la Gazette →</button>
 </form></div>
-${["revendiquer", "commerce", "asso"].includes(type) ? `<template id="bravo"><div class="bv"><canvas class="bv-c"></canvas><div class="bv-in"><div class="bv-e">🎉</div><div class="bv-s">Bravo !</div><h2 class="bv-t">Votre fiche <span class="bv-n"></span> est revendiquée</h2><p class="bv-p">Elle sera validée très rapidement.</p><p class="bv-m">À très bientôt sur <i>la Gazette vendômoise</i> !</p><a class="bv-b" href="${BASE}">Retour à la Gazette →</a><div class="bv-sig">Votre ville, du bon côté · offert par Kokoricool</div></div></div></template>
+${["revendiquer", "commerce", "entreprise", "asso"].includes(type) ? `<template id="bravo"><div class="bv"><canvas class="bv-c"></canvas><div class="bv-in"><div class="bv-e">🎉</div><div class="bv-s">Bravo !</div><h2 class="bv-t">Votre fiche <span class="bv-n"></span> est revendiquée</h2><p class="bv-p">Elle sera validée très rapidement.</p><p class="bv-m">À très bientôt sur <i>la Gazette vendômoise</i> !</p><a class="bv-b" href="${BASE}">Retour à la Gazette →</a><div class="bv-sig">Votre ville, du bon côté · offert par Kokoricool</div></div></div></template>
 <style>.bv{position:relative;overflow:hidden;border-radius:20px;background:#0b1a3f;color:#fff;text-align:center;padding:46px 22px 34px;animation:bvA .6s cubic-bezier(.2,1.4,.4,1)}.bv-c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bv-in{position:relative}.bv-e{font-size:54px;animation:bvS 1.4s ease-in-out infinite}.bv-s{display:inline-block;margin:10px 0 6px;background:#d7141a;padding:6px 18px;border-radius:99px;font:800 15px Figtree;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg)}.bv-t{font:800 30px/1.15 "Playfair Display",serif;margin:8px auto 10px;max-width:520px}.bv-n{color:#ffd7d8;font-style:italic}.bv-p{font:600 17px Figtree;margin:0 0 4px;opacity:.92}.bv-m{font:400 17px Figtree;margin:0 0 22px;opacity:.92}.bv-b{display:inline-block;background:#fff;color:#0b1a3f;padding:12px 22px;border-radius:99px;font:800 15px Figtree;text-decoration:none}.bv-sig{margin-top:22px;font:600 12.5px Figtree;opacity:.6;letter-spacing:.04em}@keyframes bvA{from{transform:scale(.85);opacity:0}}@keyframes bvS{50%{transform:scale(1.15) rotate(-8deg)}}@media(max-width:560px){.bv-t{font-size:24px}}</style>` : ""}
 <script>var bravo=!!document.getElementById("bravo");function bravoFin(){var f=document.getElementById("pf"),nom=(f.titre&&f.titre.value||"").trim(),t=document.getElementById("bravo").content.cloneNode(true);t.querySelector(".bv-n").textContent=nom?"« "+nom+" »":"";f.replaceWith(t);scrollTo(0,0);var c=document.querySelector(".bv-c"),x=c.getContext("2d"),W,H,P=[],n=0,col=["#d7141a","#ffffff","#3b6cff","#ffd34d","#ff8fa3"];function rs(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight}rs();function feu(){var cx=W*(.15+Math.random()*.7),cy=H*(.15+Math.random()*.4),k=col[Math.floor(Math.random()*col.length)];for(var i=0;i<46;i++){var a=Math.PI*2*i/46,v=1.5+Math.random()*3;P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*25,k:k})}}function anim(){x.clearRect(0,0,W,H);if(n%28==0&&n<300)feu();n++;P=P.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.l--;x.globalAlpha=Math.max(p.l/80,0);x.fillStyle=p.k;x.beginPath();x.arc(p.x,p.y,2.3,0,7);x.fill();return p.l>0});if(n<420||P.length)requestAnimationFrame(anim)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)anim()}</script>
 <script>(function(){var f=document.getElementById("pf"),tx=document.getElementById("tx"),cor=document.getElementById("cor"),corp=document.getElementById("corp"),err=document.getElementById("err"),go=document.getElementById("go"),ia=document.getElementById("ia"),dejaVu=false,propose="";
@@ -138,7 +139,7 @@ export async function apiPropose(env, request, o, alerter) {
   const ex = { avis: hx("avis"), promo: g("promo", 140), promo_fin: /^\d{4}-\d{2}-\d{2}$/.test(g("promo_fin", 10)) ? g("promo_fin", 10) : "", commande: ["oui", "non"].includes(g("commande", 3)) ? g("commande", 3) : "", commande_lien: hx("commande_lien"), clignote: ["promo", "autre"].includes(g("clignote", 6)) ? g("clignote", 6) : "", fcv: g("fcv", 1), cle: g("cle", 1), cheque: g("cheque", 1) };
   if (ex.clignote && !ex.promo) return Response.json({ erreur: "Vous avez choisi de faire clignoter votre commerce : écrivez votre offre ou votre info." });
   if (ex.avis) { let h = ""; try { h = new URL(ex.avis).hostname; } catch (e) {} if (!/(^|\.)(google\.[a-z.]+|g\.page|goo\.gl)$/i.test(h)) return Response.json({ erreur: "Le lien des avis doit venir de Google (g.page, maps.app.goo.gl, google.com…)." }); }
-  if ((type === "commerce" || type === "revendiquer") && d.texte.length > TXT_MAX) return Response.json({ erreur: `Votre présentation dépasse ${TXT_MAX} caractères : raccourcissez-la un peu.` });
+  if ((type === "commerce" || type === "revendiquer" || type === "entreprise") && d.texte.length > TXT_MAX) return Response.json({ erreur: `Votre présentation dépasse ${TXT_MAX} caractères : raccourcissez-la un peu.` });
   await schemaProp(env);
   const n = await env.DB.prepare("SELECT COUNT(*) n FROM propositions WHERE (email = ? OR tel = ?) AND cree_le > datetime('now','-1 day')").bind(d.email, d.tel).first();
   if (n && n.n >= 8) return Response.json({ erreur: "Beaucoup de propositions aujourd'hui : réessayez demain." });
@@ -216,7 +217,7 @@ export async function apiValider(env, request, jeton, o) {
         .bind(r.ville, slug, "actu", r.titre, null, r.texte).run();
     }
     let fj = null, fjS = null;
-    if (r.type === "revendiquer" || r.type === "commerce") {
+    if (r.type === "revendiquer" || r.type === "commerce" || r.type === "entreprise") {
       let siret = r.ref;
       if (!siret && r.type === "revendiquer") {
         const n = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
@@ -226,8 +227,8 @@ export async function apiValider(env, request, jeton, o) {
       }
       if (!siret) {
         siret = "prop:" + r.jeton;
-        await env.DB.prepare("INSERT OR IGNORE INTO commerces (siret, ville, nom, enseigne, ei, naf, activite, rue, adresse, commune, site, horaires, maj) VALUES (?, 'vendome', '', ?, 0, '', ?, ?, ?, ?, ?, ?, datetime('now'))")
-          .bind(siret, r.titre, r.categorie || "", r.lieu, r.lieu, r.commune || "Vendôme", r.site || null, r.horaires || null).run();
+        await env.DB.prepare("INSERT OR IGNORE INTO commerces (siret, ville, nom, enseigne, ei, naf, activite, rue, adresse, commune, site, horaires, maj) VALUES (?, 'vendome', '', ?, 0, ?, ?, ?, ?, ?, ?, ?, datetime('now'))")
+          .bind(siret, r.titre, r.type === "entreprise" ? "pro" : "", r.categorie || "", r.lieu, r.lieu, r.commune || "Vendôme", r.site || null, r.horaires || null).run();
       }
       let xs = []; try { xs = JSON.parse(r.photos || "[]"); } catch (e) {}
       fjS = siret;
@@ -281,7 +282,7 @@ async function bonneNouvelle(env, r, slug, fj, o, apercu) {
   if (!apercu && (!env.BREVO_API_KEY || !r.email)) return;
       let lien = r.type === "actu" ? `${o}${BASE}/${slug}` : r.type === "agenda" ? `${o}${BASE}/p/${r.jeton}` : r.type === "asso" ? `${o}${BASE}#assos` : r.type === "parking" ? `${o}${BASE}#garer` : `${o}${BASE}#commercants`;
       const quoi = r.type === "actu" ? "Votre actu" : r.type === "agenda" ? "Votre sortie" : r.type === "asso" ? "Votre association" : r.type === "parking" ? "Le parking" : "Votre commerce";
-      const estCom = r.type === "commerce" || r.type === "revendiquer";
+      const estCom = r.type === "commerce" || r.type === "revendiquer" || r.type === "entreprise";
       if (estCom && fj) { try { const fx = await env.DB.prepare("SELECT siret FROM fiches WHERE jeton = ?").bind(fj).first(); if (fx) lien = `${o}${BASE}?c=${encodeURIComponent(fx.siret)}#commercants`; } catch (e) {} }
       let artL = ""; if (estCom && fj) { try { const c = await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("artfiche:" + fj).first(); const sl = (c && c.valeur) || (String(slug || "").startsWith("bienvenue-") ? slug : ""); if (sl) { const ok = await env.DB.prepare("SELECT 1 FROM articles WHERE ville='vendome' AND statut='publie' AND slug = ?").bind(sl).first(); if (ok) artL = `${o}${BASE}/${sl}`; } } catch (e) {} }
       const bouton = (u, t) => `<p><a href="${u}" style="background:#0b1a3f;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:bold;display:inline-block">${t}</a></p>`;
@@ -319,7 +320,7 @@ ${r.texte.split(/\n+/).map((x) => `<p>${esc(x)}</p>`).join("")}`;
 
 // Commerces publiés (pour le slider des commerçants)
 export async function commercesPublies(env) {
-  try { await schemaProp(env); return (await env.DB.prepare("SELECT jeton, titre, categorie, lieu, photo, type FROM propositions WHERE ville='vendome' AND statut='publie' AND type IN ('commerce','revendiquer') ORDER BY traite_le DESC LIMIT 20").all()).results; } catch (e) { return []; }
+  try { await schemaProp(env); return (await env.DB.prepare("SELECT jeton, titre, categorie, lieu, photo, type FROM propositions WHERE ville='vendome' AND statut='publie' AND type IN ('commerce','revendiquer','entreprise') ORDER BY traite_le DESC LIMIT 20").all()).results; } catch (e) { return []; }
 }
 // Photo d'une actu proposée par un lecteur (page article)
 export async function photoArticle(env, slug) {
