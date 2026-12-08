@@ -5,7 +5,7 @@
 import { cLire, cEcrire } from "./kv.js";
 import { lireFil } from "./robots.js";
 
-const UA = { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://kokoricool.fr/vendome)", accept: "text/html,application/xhtml+xml,application/rss+xml,application/xml;q=0.9,*/*;q=0.8" };
+const UA = { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://lagazettevendomoise.fr)", accept: "text/html,application/xhtml+xml,application/rss+xml,application/xml;q=0.9,*/*;q=0.8" };
 const CENTRE = [47.793, 1.066], RAYON = 15;
 const km = (a, b, c, d) => { const p = Math.PI / 180, x = Math.sin((c - a) * p / 2) ** 2 + Math.cos(a * p) * Math.cos(c * p) * Math.sin((d - b) * p / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));

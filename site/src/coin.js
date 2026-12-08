@@ -52,7 +52,7 @@ export async function cineData(env) {
   if (c) return c;
   const films = [];
   try {
-    const r = await fetch(CINE_URL, { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://kokoricool.fr/vendome)" }, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(CINE_URL, { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://lagazettevendomoise.fr)" }, signal: AbortSignal.timeout(15000) });
     const s = await r.text();
     const vus = new Set();
     for (const b of s.split('class="mini-aff"').slice(1)) {

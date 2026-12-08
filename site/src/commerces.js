@@ -220,7 +220,7 @@ async function etapeFcv(env, e) {
 // licence libre), sinon l'icône et l'image de partage de leur propre site. 12 commerces par passage.
 const absolu = (u, base) => { try { return new URL(u.replace(/&amp;/g, "&"), base).href; } catch (e) { return ""; } };
 export async function visuelsSite(site) {
-  const r = await fetch(siteOk(site), { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://kokoricool.fr/vendome)", accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
+  const r = await fetch(siteOk(site), { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://lagazettevendomoise.fr)", accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
   if (!r.ok) return {};
   const base = r.url, s = (await r.text()).slice(0, 200000);
   const meta = (k) => { const m = s.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*>`, "i")); return m ? (m[0].match(/content=["']([^"']+)/i) || [])[1] || "" : ""; };

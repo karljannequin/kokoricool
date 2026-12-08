@@ -80,7 +80,7 @@ export async function alerteKarl(env, sujet, lignes) {
   try {
     await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: env.ALERTE_EMAIL }], subject: "🚨 " + sujet,
-        htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#d7141a">🚨 ${e(sujet)}</h2><ul>${corps}</ul><p>Claudio, le super assistant du Boss 😎</p><p style="color:#5f6b88;font-size:12px">Message automatique de la Gazette (kokoricool.fr/vendome), envoyé seulement en cas de problème.</p></div>` }) });
+        htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#d7141a">🚨 ${e(sujet)}</h2><ul>${corps}</ul><p>Claudio, le super assistant du Boss 😎</p><p style="color:#5f6b88;font-size:12px">Message automatique de la Gazette (lagazettevendomoise.fr), envoyé seulement en cas de problème.</p></div>` }) });
   } catch (x) {}
 }
 

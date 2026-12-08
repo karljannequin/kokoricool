@@ -821,7 +821,7 @@ async function liensCoin(env) {
 
 // ===== Posts Facebook prêts à copier (Karl, 04/12/2026) : un rendez-vous par jour, tiré des vraies données de la Gazette =====
 export async function postsFacebook(env) {
-  const U = "https://kokoricool.fr/vendome";
+  const U = "https://lagazettevendomoise.fr";
   const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first().catch(() => null);
   const paris = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const auj = new Date(Date.UTC(paris.getFullYear(), paris.getMonth(), paris.getDate()));
