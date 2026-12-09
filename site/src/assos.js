@@ -180,3 +180,13 @@ export async function pageAssosEssai(env, go) {
   let dist = []; try { dist = (await env.DB.prepare("SELECT substr(derniere,1,4) an, count(*) n FROM assos WHERE ville='vendome' GROUP BY an ORDER BY an").all()).results; } catch (x) {}
   return `<!doctype html><meta charset="utf-8"><title>Assos · contrôle</title><meta name="robots" content="noindex"><body style="font:15px system-ui;padding:16px"><h1>Associations de Vendôme : contrôle</h1><p>${n} associations en base.</p><!--DIST ${JSON.stringify(dist)}--><pre>${esc(JSON.stringify(e, null, 1))}</pre><!--${JSON.stringify(e)}--></body>`;
 }
+
+// Assos en menus déroulants par famille, sans logo (Karl, 09/12/2026 : « les logos servent à rien et moches », trop de scroll)
+export function assosMenus(rows) {
+  if (!rows.length) return "";
+  const g = {}; for (const a of rows) { const [f, e] = dom(a); (g[f] ||= { e, L: [] }).L.push(a); }
+  const cats = Object.entries(g).sort((a, b) => (a[0] === "Autres") - (b[0] === "Autres") || b[1].L.length - a[1].L.length);
+  const li = (a) => `<details class="pq-l pq-d"><summary><b>${esc(a.titre)}</b><i>▾</i></summary><div class="pq-x">${a.objet ? `<p>${esc(court(a.objet, 300))}</p>` : ""}${a.creation ? `<p>📅 Créée en ${esc(String(a.creation).slice(0, 4))}</p>` : ""}${a.site ? `<p><a href="${esc(urlOk(a.site))}" target="_blank" rel="noopener">🌐 Site internet</a></p>` : ""}</div></details>`;
+  const col = (part) => `<div class="pq-c">${part.map(([f, { e, L }]) => `<details class="sa-d"><summary>${e} ${esc(f)} <em>${L.length}</em></summary><div class="sa-l">${L.sort((a, b) => a.titre.localeCompare(b.titre, "fr")).map(li).join("")}</div></details>`).join("")}</div>`;
+  return `<div class="pq asm">${col(cats.filter((x, i) => i % 2 === 0))}${col(cats.filter((x, i) => i % 2 === 1))}</div><style>.asm{grid-template-columns:1fr 1fr!important;margin-top:4px}.asm .pq-c{padding:6px 16px}.asm .pq-c>details:first-child{border-top:0}.asm .pq-d summary::before,.asm .sa-d>summary::before{content:none!important}@media(max-width:620px){.asm{display:block!important}.asm .pq-c{margin-bottom:0;border-radius:0}.asm .pq-c:first-child{border-radius:16px 16px 0 0;border-bottom:0}.asm .pq-c:last-child{border-radius:0 0 16px 16px;border-top:1px solid #eef0f4}}</style>`;
+}
