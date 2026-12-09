@@ -104,7 +104,7 @@ export async function pratData(env) {
 }
 
 const CATS = [
-  ["parking", "🅿️", "Se garer", "parkings"], ["wc", "🚻", "Toilettes publiques", "toilettes"], ["pharma", "💊", "Pharmacies", "pharmacies"], ["hopital", "🏥", "Hôpital, cliniques, urgences", "lieux"], ["sante", "🩺", "Médecins et santé", "cabinets"],
+  ["parking", "🅿️", "Se garer", "parkings"], ["wc", "🚻", "Toilettes publiques", "toilettes"], ["pharma", "💊", "Pharmacies", "pharmacies"], ["hopital", "🏥", "Hôpital, cliniques, urgences", "lieux"],
   ["marche", "🧺", "Les marchés", "marchés"], ["dechet", "♻️", "Déchetteries", "déchetteries"], ["defib", "❤️", "Défibrillateurs", "défibrillateurs"], ["borne", "🔌", "Recharger sa voiture", "bornes"], ["biblio", "📚", "Médiathèques", "médiathèques"],
 ];
 const telFr = (t) => { const n = t.replace(/[^+\d]/g, "").replace(/^\+33/, "0"); return n.length === 10 ? n.replace(/(\d\d)(?=\d)/g, "$1 ") : t; };
@@ -205,3 +205,58 @@ export async function articleAssos(env) {
   if (lundi && vieux) { await env.DB.prepare("UPDATE articles SET publie_le = datetime('now') WHERE id = ?").bind(ex.id).run(); return "remonté"; }
   return "à jour";
 }
+
+// ===== Médecins et santé : TOUS, sans exception (Karl, 09/12/2026) =====
+// Sources officielles en Licence Ouverte : annuaire des professionnels de santé de l'Assurance Maladie (ameli) et fichier FINESS
+// des établissements (ministère de la Santé), via public.opendatasoft.com, à 20 km de Vendôme. Relu une fois par semaine.
+const ODS = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets";
+const PTV = "geom'POINT(1.0656 47.7929)', 20km";
+const JRS = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+const FIN_HORS = /asile|jeunes travailleurs|maisons relais|entreprise adaptée|prévention spécialisée|lieux de vie|pharmacie d'officine|propharmacie|groupement de coopération/i;
+const jol = (t) => String(t || "").toLowerCase().replace(/(^|[\s'’\-(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Du|Des|La|Le|Les|Et|Aux|Au|Sur|En|D|L)\b(?!$)/g, (m, w, i) => (i ? w.toLowerCase() : w)).replace(/\b(d|l)\s/g, "$1'").replace(/\bSt\b/g, "Saint").replace(/\bCh\b/g, "CH").replace(/\b(Ehpad|Esat|Ssiad|Cmp|Cattp|Ime|Mas|Savs|Saa|Cpts|Cmpp|Ssr)\b/gi, (m) => m.toUpperCase());
+const hh = (t) => (t ? t.slice(11, 16).replace(":00", "h").replace(":", "h") : "");
+export async function santeData(env, force) {
+  if (!force) { const c = await cLire(env, "sante1:vendome"); if (c) return c; }
+  const noms = {};
+  for (const dep of ["41", "72", "28", "37"]) try { for (const c of await (await fetch(`https://geo.api.gouv.fr/departements/${dep}/communes?fields=nom,code`)).json()) noms[c.code] = c.nom; } catch (e) {}
+  const pros = new Map();
+  const L = await (await fetch(`${ODS}/annuaire-des-professionnels-de-sante/exports/json?where=${encodeURIComponent(`within_distance(coordonnees, ${PTV})`)}`)).json();
+  for (const x of L) {
+    if (!x.nom || !x.libelle_profession) continue;
+    const k = x.nom + "|" + x.adresse3 + "|" + x.libelle_profession;
+    const o = pros.get(k) || { n: jol(x.nom), p: x.libelle_profession, a: jol(x.adresse3 || ""), c: noms[x.code_commune] || jol(String(x.adresse || "").split(/\s\s/).pop().slice(6)), t: x.telephone ? String(x.telephone).replace(/\./g, " ") : "", v: x.convention || "", h: {}, r: new Set() };
+    if (x.jour && x.heure_debut) { (o.h[x.jour] ||= []).push(hh(x.heure_debut) + "-" + hh(x.heure_fin)); }
+    if (x.type_consultation) o.r.add({ avc_rdv: "sur rendez-vous", non_r: "sans rendez-vous", a_dom: "à domicile" }[x.type_consultation] || "");
+    pros.set(k, o);
+  }
+  const P = [...pros.values()].map((o) => ({ ...o, h: Object.keys(o.h).sort().map((j) => JRS[j] + " " + [...new Set(o.h[j])].join(", ")).join(" · "), r: [...o.r].filter(Boolean).join(", ") }));
+  let E = [];
+  try {
+    const F = await (await fetch(`${ODS}/healthref-france-finess/exports/json?where=${encodeURIComponent(`within_distance(coord, ${PTV})`)}`)).json();
+    E = F.filter((x) => !FIN_HORS.test(x.libcategetab || "")).map((x) => ({ n: jol(x.rslongue || x.rs), p: x.libcategetab, a: jol(x.address || ""), c: x.com_name || "", t: x.telephone ? String(x.telephone).replace(/(\d\d)(?=\d)/g, "$1 ") : "" }));
+  } catch (e) {}
+  const d = { pros: P.sort((a, b) => a.n.localeCompare(b.n, "fr")), etabs: E.sort((a, b) => a.n.localeCompare(b.n, "fr")), maj: new Date().toISOString().slice(0, 10) };
+  if (P.length) await cEcrire(env, "sante1:vendome", d, 24 * 7);
+  return d;
+}
+export function santeHtml(d) {
+  if (!d || !(d.pros || []).length) return "";
+  const tous = d.pros.concat((d.etabs || []).map((e) => ({ ...e, et: 1 })));
+  const cs = {}; for (const x of tous) cs[x.c] = (cs[x.c] || 0) + 1;
+  const cl = Object.entries(cs).sort((a, b) => (b[0] === "Vendôme") - (a[0] === "Vendôme") || a[0].localeCompare(b[0], "fr"));
+  return `<div class="sa" id="sante"><h3><span>🩺</span>Médecins et santé<em>${tous.length} professionnels et lieux de soin</em></h3>
+<p class="sa-i">Tous les professionnels de santé et les établissements de soins à moins de 20 km de Vendôme. Touchez un nom pour l'adresse, le téléphone et les horaires.</p>
+<div class="sa-f"><select class="sa-c" aria-label="Commune">${cl.map(([c, n]) => `<option${c === "Vendôme" ? " selected" : ""}>${c}</option>`).join("")}<option value="">Toutes les communes</option></select><input type="search" class="sa-q" placeholder="🔎 Un nom, une spécialité…" aria-label="Rechercher"></div>
+<div class="sa-p"></div><div class="sa-l"></div><button type="button" class="sa-plus">Voir plus</button>
+<p class="coin-src">Sources officielles : annuaire des professionnels de santé de l'Assurance Maladie et fichier FINESS du ministère de la Santé (Licence Ouverte), mis à jour le ${d.maj.split("-").reverse().join("/")}. Les horaires peuvent changer : appelez avant de vous déplacer.</p>
+<script type="application/json" id="sa-j">${JSON.stringify(tous).replace(/</g, "\\u003c")}</script>
+<script>(function(){var D=JSON.parse(document.getElementById("sa-j").textContent),R=document.getElementById("sante"),C=R.querySelector(".sa-c"),Q=R.querySelector(".sa-q"),P=R.querySelector(".sa-p"),L=R.querySelector(".sa-l"),B=R.querySelector(".sa-plus"),f="",lim=12;
+function e(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fam(x){return x.et?"🏥 Établissements de santé":x.p}
+function base(){var c=C.value;return D.filter(function(x){return !c||x.c===c})}
+function pills(){var m={};base().forEach(function(x){m[fam(x)]=(m[fam(x)]||0)+1});var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]});P.innerHTML='<button data-f=""'+(f?"":' class="on"')+'>Tous ('+base().length+')</button>'+k.map(function(a){return '<button data-f="'+e(a)+'"'+(f===a?' class="on"':"")+'>'+e(a)+' <em>'+m[a]+'</em></button>'}).join("")}
+function li(x){return '<details class="pq-l pq-d"><summary><b>'+e(x.n)+'</b><small>'+e(x.p)+' · '+e(x.c)+'</small><i>▾</i></summary><div class="pq-x">'+(x.a?'<p>📍 '+e(x.a)+', '+e(x.c)+'</p>':'')+(x.t?'<p><a href="tel:'+e(x.t.replace(/\\s/g,""))+'">📞 '+e(x.t)+'</a></p>':'')+(x.h?'<p>🕒 '+e(x.h)+'</p>':'')+(x.r?'<p>ℹ️ Consultations '+e(x.r)+'</p>':'')+(x.v?'<p>ℹ️ '+e(x.v)+'</p>':'')+'</div></details>'}
+function m(){var t=Q.value.toLowerCase().trim(),V=base().filter(function(x){return(!f||fam(x)===f)&&(!t||(x.n+" "+x.p+" "+x.c).toLowerCase().indexOf(t)>=0)});L.innerHTML=V.slice(0,lim).map(li).join("")||'<p class="vide">Rien trouvé ici.</p>';B.style.display=V.length>lim?"":"none";B.textContent="Voir plus ("+(V.length-lim)+")"}
+C.onchange=function(){f="";lim=12;pills();m()};Q.oninput=function(){lim=12;m()};P.onclick=function(ev){var b=ev.target.closest("button");if(!b)return;f=b.dataset.f;lim=12;pills();m()};B.onclick=function(){lim+=24;m()};pills();m()})();</script></div>`;
+}
+export const SANTE_CSS = `.sa{margin-top:16px;border:1.5px solid #dde1ea;border-radius:16px;padding:14px 16px;background:#fff}.sa h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:800 18px Figtree;color:#0b1a3f}.sa h3 span{font-size:22px}.sa h3 em{margin-left:auto;font:600 12px Figtree;color:#7a8299;font-style:normal;background:#f2f4f8;border-radius:99px;padding:3px 9px}.sa-i{margin:0 0 10px;font:500 14px/1.45 Figtree;color:#5b6478}.sa-f{display:flex;gap:8px;flex-wrap:wrap}.sa-c{border:1.5px solid #0b1a3f;border-radius:99px;padding:8px 14px;font:700 15px Figtree;color:#0b1a3f;background:#fff;max-width:80vw}.sa-q{flex:1 1 220px;border:1.5px solid #dde1ea;border-radius:99px;padding:9px 16px;font:16px Figtree}.sa-p{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 6px}.sa-p::-webkit-scrollbar{display:none}.sa-p button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:7px 13px;font:700 13.5px Figtree;cursor:pointer;color:#0b1a3f}.sa-p button em{font-style:normal;color:#8a93a8;font-weight:600}.sa-p button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}.sa-p button.on em{color:#cfd6e6}.sa-l{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}.sa-plus{display:block;margin:10px auto 0;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;border-radius:99px;padding:8px 18px;font:800 14px Figtree;cursor:pointer}@media(max-width:980px){.sa-l{grid-template-columns:1fr 1fr}}@media(max-width:620px){.sa-l{grid-template-columns:1fr}}`;

@@ -501,6 +501,8 @@ export async function annuaireRows(env, extra) {
   const auto = (r) => /^(sp|aq):/.test(String(r.siret));
   for (const r of rows) if (auto(r)) { r.enseigne = joli(r.enseigne); r.nom = joli(r.nom); }
   for (const r of rows) if (r.siret && ((r.siret.startsWith("prop:") && r.naf === "pro") || r.siret.startsWith("sp:") || (r.siret.startsWith("aq:") && r.osm_type === "pro"))) r.osm_type = "pro_entreprise";
+  // Acquisitor « artisan » : on cherche d'abord le vrai métier par le nom (esthéticienne → Beauté, coiffeur…), sinon secteur artisans (Karl, 09/12/2026)
+  for (const r of rows) if (String(r.siret).startsWith("aq:") && !r.sect_aq) { const x = secteur({ ...r, osm_type: "", nomA: r.enseigne || r.nom }); if (x && x[0] !== "Autres commerces") r.sect_aq = x[0]; }
   { const aqS = new Set(rows.filter((r) => String(r.siret).startsWith("aq:")).map((r) => r.siret.slice(3))); for (let i = rows.length - 1; i >= 0; i--) if (String(rows[i].siret).startsWith("sp:") && aqS.has(rows[i].siret.slice(3))) rows.splice(i, 1); }
   // Nom de commune toujours écrit pareil (ex. « SAINT OUEN » / « Saint Ouen » → « Saint-Ouen », 08/12/2026)
   const ofc = new Map(((await cLire(env, "communes20")) || []).map((c) => [N0(c.nom), c.nom])); ofc.set("vendome", "Vendôme");
@@ -709,9 +711,11 @@ const AQ_EXCLU = /\b(sci|soci[ée]t[ée] civile|holding|gestion de patrimoine|no
 export async function importAcquisitor(env, force) {
   await schema(env);
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS demarchage (siret TEXT PRIMARY KEY, nom TEXT, genre TEXT, secteur TEXT, commune TEXT, tel TEXT, email TEXT, site TEXT, statut TEXT NOT NULL DEFAULT 'a_inviter', historique TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT NOT NULL DEFAULT (datetime('now')))").run();
-  const jour = new Date().toISOString().slice(0, 10);
-  if (!force && (await cLire(env, "aq:import")) === jour) return { deja: 1 };
-  await cEcrire(env, "aq:import", jour, 48);
+  // Intégré une seule fois par nouveau fichier (le fichier est refait une fois par jour)
+  const h = await env.IMAGES.head("gazette/import/entreprises.json");
+  if (!h) return { fichier: 0 };
+  if (!force && (await cLire(env, "aq:import")) === h.etag) return { deja: 1 };
+  await cEcrire(env, "aq:import", h.etag, 24 * 30);
   const o = await env.IMAGES.get("gazette/import/entreprises.json");
   if (!o) return { fichier: 0 };
   let L; try { L = JSON.parse(await o.text()); } catch (e) { return { erreur: "fichier illisible" }; }
@@ -720,10 +724,11 @@ export async function importAcquisitor(env, force) {
   const debut = new Date(Date.now() - 60000).toISOString().replace("T", " ").slice(0, 19);
   let pub = 0, ecart = 0, mails = 0;
   for (const x of L) {
-    const siret = String(x.siret || "").replace(/\D/g, ""), nom = String(x.nom || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const nom = String(x.nom || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    let siret = String(x.siret || "").replace(/\D/g, ""); if (siret.length !== 14 && nom) siret = "n" + slugify(nom + "-" + (x.commune || "")).slice(0, 60); // sans SIRET : clé nom + commune
     const commune = zone.get(N0(x.commune || ""));
     const naf = String(x.naf || "");
-    if (siret.length !== 14 || !nom || !commune || INTERDIT.test(nom) || AQ_EXCLU.test(nom + " " + (x.secteur || "")) || /^(86|69\.10|75|96\.03|64\.20|68\.20|65)/.test(naf)) { ecart++; continue; }
+    if (!siret || !nom || !commune || INTERDIT.test(nom) || AQ_EXCLU.test(nom + " " + (x.secteur || "")) || /^(86|69\.10|75|96\.03|64\.20|68\.20|65)/.test(naf)) { ecart++; continue; }
     const ei = x.entrepreneur_individuel ? 1 : 0, pro = x.genre === "pro";
     const site = /^https?:\/\//.test(x.site || "") ? String(x.site).slice(0, 300) : null, tel = String(x.telephone || "").slice(0, 30) || null;
     await env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, rue, commune, site, tel, osm_type, sect_aq, vis, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'))

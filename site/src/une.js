@@ -103,7 +103,7 @@ const JEU_LIEN = "";
 import { elusH } from "./elus.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
 import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS, telFr } from "./commerces.js";
-import { pratData, pratHtml, PRAT_CSS, marchesOT, cartePrat } from "./pratique.js";
+import { pratData, pratHtml, PRAT_CSS, marchesOT, cartePrat, santeData, santeHtml, SANTE_CSS } from "./pratique.js";
 import { photosCommunes, photoPour, wm } from "./photos.js";
 import { marchesProchaines, marcheHtml, MARCHE_CSS, quandFr as quandFrU } from "./marche.js";
 import { assosListe, assosCompte, carteAsso, famillesAssos, ASSO_CSS } from "./assos.js";
@@ -416,13 +416,14 @@ export async function pageUne(env) {
   const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
   const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#une";
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "L'actu" : rub(une.rubrique)) : "L'agenda des sorties";
-  const CATS = [["actus", "Actus", "#une"], ["agenda", "Agenda", "#agenda"], ["commerces", "Commerces", "#commercants"], ["pratique", "Pratique", "#pratique"], ["sorties", "Sorties", "#coin"], ["assos", "Assos & sports", "#assos"]];
+  const CATS = [["actus", "Actus", "#une"], ["agenda", "Agenda", "#agenda"], ["commerces", "Commerces", "#commercants"], ["sorties", "Sorties", "#coin"], ["pratique", "Pratique", "#pratique"], ["assos", "Assos & sports", "#assos"]];
   const vl0 = (x) => (x || "").toLowerCase().replace(/(^|[\s-])\S/g, (y) => y.toUpperCase());
   const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom}</b><small>${(carb[k].top || [carb[k]]).map((x, i) => `${i ? "" : "🥇 "}<strong>${x.prix.toFixed(3).replace(".", ",")} €</strong> · ${x.station ? `<b>${esc(x.station)}</b>, ` : ""}${esc(vl0(x.adresse))}, ${esc(vl0(x.ville))}`).join("<br>")}</small></div>`).join("") : "";
   const prat = await pratData(env);
   try { const mo = await marchesOT(env); if (mo.length) prat.marche = mo; } catch (e) {}
   try { const { results } = await env.DB.prepare("SELECT nom, adresse, info FROM lieux_lecteurs WHERE ville = 'vendome' AND type = 'parking' ORDER BY maj DESC").all(); if (results.length) prat.parking = [...results.map((x) => ({ nom: x.nom, rue: x.adresse, d: x.info ? [x.info] : [] })), ...(prat.parking || [])]; } catch (e) {}
-  const pratH = pratHtml(prat, carbH, await liensPrat(env));
+  let saH = ""; try { saH = santeHtml(await santeData(env)) + `<style>${SANTE_CSS}</style>`; } catch (e) { console.log("sante " + e); }
+  const pratH = pratHtml(prat, carbH, await liensPrat(env)) + saH;
   // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
   let comR = []; try { comR = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" }))); } catch (e) {}
   const coinD = await coinData(env);
@@ -585,10 +586,10 @@ ${annBloc("tout", comR)}${ANN_JS}<script>document.addEventListener("click",funct
 <p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a> · <a href="${BASE}/proposer?type=entreprise">➕ Référencer mon entreprise (gratuit)</a></p></section>
 <style>${ANN_BLOC_CSS}</style><script>${ANN_BLOC_JS}</script>
 
-<section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pkTop.replace(/<style>[\s\S]*?<\/style>/, "")}${pkBan}${pratH}</section>
 ${coinHtml(coinD, await cineData(env))}<style>${COIN_CSS}</style>
 ${marcheHtml(mkS, coinD.marche)}<style>${MARCHE_CSS}</style>
 ${await histoireH(env)}
+<section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pkTop.replace(/<style>[\s\S]*?<\/style>/, "")}${pkBan}${pratH}</section>
 <section class="sec" id="assos">${banniere("assos", "Les associations", "Elles dynamisent la ville. Bravo !", "")}<a class="asb" href="${BASE}/proposer?type=actu"><img src="/visuel/photo/asso-banniere-1000.webp?v=2" srcset="/visuel/photo/asso-banniere-1000.webp?v=2 1000w, /visuel/photo/asso-banniere.webp?v=2 2000w" sizes="(max-width:1240px) 100vw, 1200px" width="2000" height="462" alt="Votre asso dans la Gazette : envoyez-nous votre affiche, on en parle gratuitement" loading="lazy"></a><style>.asb{display:block;margin:12px 0 14px;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(11,26,63,.12)}.asb img{display:block;width:100%;height:auto}</style>${assosV.length ? `<div class="cmf"><input type="search" id="asq" placeholder="🔎 Foot, théâtre, chorale, un nom…" aria-label="Rechercher une association"><div class="cmp" id="asp"><button class="on" data-f="">Toutes (${assosV.length})</button>${famillesAssos(assosV).map(([f, [e, n]]) => `<button data-f="${esc(f)}">${e} ${esc(f)} <em>${n}</em></button>`).join("")}</div></div><div class="sl sl-as" id="asg">${assosV.map((r, i) => i < 24 ? carteAsso(r, i) : carteAsso(r, i).replace(/^<(\w+) /, '<$1 style="display:none" ')).join("")}</div><button type="button" class="cm-plus" id="asplus">Voir plus d'associations ›</button><p class="vide" id="asv" style="display:none">Aucune association trouvée. Il manque la vôtre ? <a href="${BASE}/proposer?type=asso">Ajoutez-la gratuitement</a>.</p><style>${ASSO_CSS}.sl.sl-as>.as-c{flex-basis:calc((100% - 48px)/4)}@media(max-width:820px){.sl.sl-as>.as-c{flex:0 0 46%!important;min-width:0}}@media(min-width:821px){.sl.sl-as{display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);align-items:start}.sl.sl-as>.as-c{scroll-snap-align:start}}.cmf+.slw .slb{top:110px;z-index:3}.cmf+.slw .slb.p{left:-14px;right:auto}.cmf+.slw .slb.n{right:-14px}</style><script>(function(){var q=document.getElementById("asq"),f="",g=document.getElementById("asg"),cs=[].slice.call(g.children),v=document.getElementById("asv");var lim=24,pl=document.getElementById("asplus");/* au plus 24 cartes affichées à la fois : sinon Safari sur iPhone plante (05/12/2026) */function m(keep){var t=q.value.toLowerCase().trim(),n=0;cs.forEach(function(c){var ok=(!f||c.dataset.f===f)&&(!t||c.dataset.q.indexOf(t)>=0);if(ok)n++;c.style.display=ok&&n<=lim?"":"none"});v.style.display=n?"none":"block";pl.style.display=n>lim?"":"none";if(!keep)g.scrollLeft=0}function plein(fn){if(B.dataset.full==="1")return fn();B.dataset.full="1";charge(C.value,fn,1)}
 pl.onclick=function(){if(B.dataset.full!=="1"){var t=q.value,ff=f;return plein(function(){q.value=t;f=ff;[].forEach.call(P.children,function(x){x.classList.toggle("on",x.dataset.f===ff)});lim=48;m(1)})}var vis=cs.filter(function(c){return c.style.display!=="none"}).length;lim+=24;m(1);var vs=cs.filter(function(c){return c.style.display!=="none"}),c0=vs[vis];if(c0){g.scrollTo({left:c0.offsetLeft-g.offsetLeft-4,behavior:"smooth"});c0.scrollIntoView({block:"nearest",behavior:"smooth"})}};q.oninput=function(){lim=24;m()};document.getElementById("asp").onclick=function(e){var b=e.target.closest("button");if(!b)return;f=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});m()}})();</script>` : ""}<p class="prop"><a href="${BASE}/proposer?type=asso">➕ Ajouter ou revendiquer votre asso (gratuit)</a></p><p class="src">D'après le Journal officiel des associations. Chaque nouvelle association a son article dans l'actu.</p>
 </section>
@@ -675,7 +676,7 @@ export async function annFragment(env, sp) {
   const rows = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" })));
   const s = sp.get("s");
   if (s) { const r = rows.find((x) => x.siret === s); return r ? { g: "tout", c: r.commune || "Vendôme" } : {}; }
-  const g = sp.get("g") === "pro" ? "pro" : "commerce", c = sp.get("c") || "Vendôme";
+  const g = ["pro", "tout"].includes(sp.get("g")) ? sp.get("g") : "commerce", c = sp.get("c") || "Vendôme";
   return annContenu(rows.filter((r) => (g === "tout" || (r.genre === "pro") === (g === "pro")) && (r.commune || "Vendôme") === c));
 }
 export const annContenu = (rows) => {
