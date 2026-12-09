@@ -78,14 +78,16 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
   html = html.replace(/<div class="i2-logo">[\s\S]*?<\/span>&nbsp;!<\/p>/, guide)
     // Animation d'origine gardée (Karl : « l'animation d'avant était top ») : chiens détourés (-t) pour voir le grand panneau derrière ;
     // à l'arrêt, le chien tient le petit panneau « VENDÔME » ; de dos et pour le pipi, chien sans panneau (le texte serait à l'envers / cacherait le jet).
-    .replace("['chien-debout','arrete dos'", "['chien-debout-t','arrete dos'").replace("['chien-debout','arrete pipi'", "['chien-debout-t','arrete pipi'")
-    .replace(/chien-debout(?!-t)/g, "chien-panneau-t2").replace(/chien-danse/g, "chien-danse-t").replace(/chien-doigts/g, "chien-doigts-t")
+    // Karl : pas de panneau devant le chien pendant l'animation ; une étape à part où il prend le panneau « VENDÔME » et le secoue, puis la suite
+    .replace("['chien-doigts','arrete pose','Tadaaa !'],", "['chien-doigts','arrete pose','Tadaaa !'],['chien-panneau-t2','arrete secoue','Bienvenue à Vendôme\\u00a0!'],")
+    .replace(/chien-debout(?!-t)/g, "chien-debout-t").replace(/chien-danse/g, "chien-danse-t").replace(/chien-doigts/g, "chien-doigts-t")
     .replace('alt=""><span class="i2-bul"', 'alt=""><img class="ig-pan" src="/visuel/photo/panneau-vendome.webp" alt="" aria-hidden="true"><span class="i2-bul"')
     .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" type="button">Accéder au site <i>→</i></button>');
   const css2 = `<style>
 #intro .i2-chien{width:min(40vh,64vw)!important;margin-top:19vh!important}
 #intro .i2-chien img{position:relative;z-index:1;mix-blend-mode:normal;-webkit-mask:none;mask:none}
-#intro .i2-chien .ig-pan{position:absolute;z-index:0;left:-17.5%;bottom:1%;width:135%;height:auto;transform:none;animation:igPan .8s 1.35s cubic-bezier(.3,1.5,.5,1) both!important;transform-origin:50% 100%;pointer-events:none}
+#intro .i2-chien .ig-pan{position:absolute;z-index:0;left:-17.5%;bottom:1%;width:135%;height:auto;transform:rotate(-8deg);animation:igPan .8s 1.35s cubic-bezier(.3,1.5,.5,1) both!important;transform-origin:50% 100%;pointer-events:none}
+#intro .i2-chien.secoue img:not(.ig-pan){animation:igSec .17s ease-in-out infinite alternate!important;transform-origin:50% 90%}@keyframes igSec{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-5px)}}
 @keyframes igPan{from{opacity:0;transform:translateY(30%) scale(.6)}to{opacity:1}}
 #intro .i2-bul{z-index:2}#intro .i2-pipi{z-index:2}
 .ig-g{display:flex;flex-direction:column;align-items:center;gap:.5vh;text-decoration:none;color:#0b1a3f;text-align:center;animation:i2-fade .8s 1s both}
