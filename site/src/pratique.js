@@ -9,12 +9,13 @@ const iti = (la, lo) => `https://www.google.com/maps/search/?api=1&query=${la}%2
 const JOURS = { Mo: "lun.", Tu: "mar.", We: "mer.", Th: "jeu.", Fr: "ven.", Sa: "sam.", Su: "dim.", PH: "fériés", off: "fermé" };
 const heures = (h) => String(h || "").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (m) => JOURS[m]).replace(/;\s*/g, " · ").replace(/,/g, ", ").replace(/:00\b/g, "h").replace(/(\d{2}):(\d{2})/g, "$1h$2").slice(0, 120);
 
+const SPEC = { general: "Médecin généraliste", centre: "Centre de santé", laboratory: "Laboratoire d'analyses", dentist: "Dentiste", dentistry: "Dentiste", physiotherapist: "Kinésithérapeute", physiotherapy: "Kinésithérapeute", nurse: "Infirmier", midwife: "Sage-femme", psychotherapist: "Psychologue", optometrist: "Ophtalmologie", ophthalmology: "Ophtalmologie", speech_therapist: "Orthophoniste", podiatrist: "Podologue", radiology: "Radiologie", gynaecology: "Gynécologie", paediatrics: "Pédiatrie", dermatology: "Dermatologie", cardiology: "Cardiologie", doctor: "Médecin" };
 export async function pratData(env) {
-  const c = await cLire(env, "prat12:vendome");
+  const c = await cLire(env, "prat14:vendome");
   if (c) return c;
   const v = "47.765,1.02,47.82,1.11", l = "47.66,0.86,47.93,1.27";
-  const q = `[out:json][timeout:25];(nwr["amenity"="parking"](${v});nwr["amenity"="toilets"](${v});nwr["amenity"="recycling"]["recycling_type"="centre"](${l});nwr["amenity"="marketplace"](${l});nwr["emergency"="defibrillator"](${v});nwr["amenity"="charging_station"](${v});nwr["amenity"="pharmacy"](${v});nwr["amenity"="bank"](${v});nwr["amenity"="library"](${l}););out center tags;`;
-  const d = { parking: [], wc: [], dechet: [], marche: [], defib: [], borne: [], pharma: [], banque: [], biblio: [] };
+  const q = `[out:json][timeout:25];(nwr["amenity"="parking"](${v});nwr["amenity"="toilets"](${v});nwr["amenity"="recycling"]["recycling_type"="centre"](${l});nwr["amenity"="marketplace"](${l});nwr["emergency"="defibrillator"](${v});nwr["amenity"="charging_station"](${v});nwr["amenity"="pharmacy"](${v});nwr["amenity"="bank"](${v});nwr["amenity"="library"](${l});nwr["amenity"~"^(hospital|clinic)$"](${l});nwr["healthcare"~"^(hospital|clinic)$"](${l});nwr["amenity"~"^(doctors|dentist)$"](${v});nwr["healthcare"~"^(centre|laboratory|doctor|dentist|physiotherapist|nurse|midwife|psychotherapist|optometrist|speech_therapist|podiatrist)$"](${v}););out center tags;`;
+  const d = { parking: [], wc: [], dechet: [], marche: [], defib: [], borne: [], pharma: [], banque: [], biblio: [], hopital: [], sante: [] };
   try {
     let j = null;
     for (const u of ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"]) {
@@ -60,6 +61,13 @@ export async function pratData(env) {
         o.nom ||= t.brand || t.operator || ""; if (o.nom) d.banque.push(o);
       } else if (t.amenity === "library") {
         if (!o.nom) continue; if (t.opening_hours) o.d.push(heures(t.opening_hours)); d.biblio.push(o);
+      } else if (/^(hospital|clinic)$/.test(t.amenity || "") || /^(hospital|clinic)$/.test(t.healthcare || "")) {
+        // Hôpitaux, cliniques, urgences (Karl, 09/12/2026)
+        o.nom ||= t.operator || ""; if (!o.nom) continue; if (t.emergency === "yes") o.d.push("Urgences"); if (t.opening_hours) o.d.push(heures(t.opening_hours)); d.hopital.push(o);
+      } else if (t.amenity !== "pharmacy" && t.healthcare !== "pharmacy" && (/^(doctors|dentist)$/.test(t.amenity || "") || t.healthcare)) {
+        // Médecins et santé (Karl, 09/12/2026) : données publiques OpenStreetMap, nom tel qu'il est affiché
+        if (!o.nom) continue; const sp = SPEC[t["healthcare:speciality"]] || SPEC[t.healthcare] || (t.amenity === "dentist" ? "Dentiste" : t.amenity === "doctors" ? "Médecin" : "");
+        if (sp) o.d.push(sp); if (t.opening_hours) o.d.push(heures(t.opening_hours)); d.sante.push(o);
       } else if (t.amenity === "pharmacy") {
         if (!o.nom) continue; if (t.opening_hours) o.d.push(heures(t.opening_hours)); d.pharma.push(o);
       }
@@ -90,13 +98,13 @@ export async function pratData(env) {
     }
     for (const k in d) d[k] = d[k].filter((o, i, L) => !L.slice(0, i).some((x) => x.nom === o.nom && Math.abs(x.m - o.m) < 200 && !/^(Toilettes publiques|Défibrillateur|Borne de recharge|Parking|Marché)$/.test(o.nom)));
     for (const k in d) d[k].sort((a, b) => k === "parking" ? (!!b.nom.length - !!a.nom.length) || a.m - b.m : a.m - b.m);
-    await cEcrire(env, "prat12:vendome", d, 24 * 7);
-  } catch (e) { await cEcrire(env, "prat12:vendome", d, 1); }
+    await cEcrire(env, "prat14:vendome", d, 24 * 7);
+  } catch (e) { await cEcrire(env, "prat14:vendome", d, 1); }
   return d;
 }
 
 const CATS = [
-  ["parking", "🅿️", "Se garer", "parkings"], ["wc", "🚻", "Toilettes publiques", "toilettes"], ["pharma", "💊", "Pharmacies", "pharmacies"],
+  ["parking", "🅿️", "Se garer", "parkings"], ["wc", "🚻", "Toilettes publiques", "toilettes"], ["pharma", "💊", "Pharmacies", "pharmacies"], ["hopital", "🏥", "Hôpital, cliniques, urgences", "lieux"], ["sante", "🩺", "Médecins et santé", "cabinets"],
   ["marche", "🧺", "Les marchés", "marchés"], ["dechet", "♻️", "Déchetteries", "déchetteries"], ["defib", "❤️", "Défibrillateurs", "défibrillateurs"], ["borne", "🔌", "Recharger sa voiture", "bornes"], ["biblio", "📚", "Médiathèques", "médiathèques"],
 ];
 const telFr = (t) => { const n = t.replace(/[^+\d]/g, "").replace(/^\+33/, "0"); return n.length === 10 ? n.replace(/(\d\d)(?=\d)/g, "$1 ") : t; };
