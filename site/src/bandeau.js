@@ -91,7 +91,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 @keyframes igPan{from{opacity:0;transform:translateY(30%) scale(.6)}to{opacity:1}}
 #intro .i2-bul{z-index:2}#intro .i2-pipi{z-index:2}
 .ig-g{display:flex;flex-direction:column;align-items:center;gap:.5vh;text-decoration:none;color:#0b1a3f;text-align:center;animation:i2-fade .8s 1s both}
-.ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(30px,5vw,52px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
+.ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(46px,7.5vw,80px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
 .ig-v{display:inline-block;font:900 .62em/1 Figtree,sans-serif;color:#fff;background:#d7141a;padding:.14em .32em .18em;border-radius:6px;transform:rotate(-4deg);box-shadow:.09em .09em 0 #0b1a3f}
 .ig-t{font:800 clamp(18px,2.2vw,28px)/1.15 Figtree,sans-serif;color:#0b1a3f;margin-top:.6vh}
 .ig-s{font:600 clamp(15px,1.4vw,19px) Figtree,sans-serif;color:#2b3550}.ig-o{margin-top:.4vh;font:600 clamp(13px,1.2vw,17px) Figtree,sans-serif;color:#2b3550}.ig-o b{color:#d7141a}.ig-o em{font:700 1.25em Caveat,cursive;color:#d7141a}
