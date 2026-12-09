@@ -76,13 +76,18 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
   const LOGO_K = (html.match(/<div class="i2-logo">([\s\S]*?)<\/div><p class="i2-base">/) || [])[1] || "Kokoricool";
   const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}<span class="ig-v">Vendôme</span></span><b class="ig-t">Le guide positif de Vendôme</b><span class="ig-o">Offert par Kokoricool, la boîte de <b>kom</b> <em>atypique</em></span></a>`;
   html = html.replace(/<div class="i2-logo">[\s\S]*?<\/span>&nbsp;!<\/p>/, guide)
-    .replace(/chien-(danse|debout|doigts)\b/g, "chien-panneau2")
-    .replace("'Ma queue qui frétille !'", "'Bienvenue à Vendôme !'")
-    .replace("'Hé ouais, fallait pas me chercher\u00a0!'", "'Tout Vendôme, du bon côté\u00a0!'")
+    // Animation d'origine gardée (Karl : « l'animation d'avant était top ») : chiens détourés (-t) pour voir le grand panneau derrière ;
+    // à l'arrêt, le chien tient le petit panneau « VENDÔME » ; de dos et pour le pipi, chien sans panneau (le texte serait à l'envers / cacherait le jet).
+    .replace("['chien-debout','arrete dos'", "['chien-debout-t','arrete dos'").replace("['chien-debout','arrete pipi'", "['chien-debout-t','arrete pipi'")
+    .replace(/chien-debout(?!-t)/g, "chien-panneau-t").replace(/chien-danse/g, "chien-danse-t").replace(/chien-doigts/g, "chien-doigts-t")
+    .replace('alt=""><span class="i2-bul"', 'alt=""><img class="ig-pan" src="/visuel/photo/panneau-vendome.webp" alt="" aria-hidden="true"><span class="i2-bul"')
     .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" type="button">Accéder au site <i>→</i></button>');
   const css2 = `<style>
-#intro .i2-pipi{display:none!important}@media(min-width:1000px){#intro .i2-chien{width:min(56vh,44vw)!important}}#intro .i2-chien.dos img,#intro .i2-chien img{transform:none}
-#intro .i2-chien img{animation:igHop 2.6s ease-in-out infinite}@keyframes igHop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-1.5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-6px) rotate(1.5deg)}}
+#intro .i2-chien{width:min(40vh,64vw)!important;margin-top:19vh!important}
+#intro .i2-chien img{position:relative;z-index:1;mix-blend-mode:normal;-webkit-mask:none;mask:none}
+#intro .i2-chien .ig-pan{position:absolute;z-index:0;left:-17.5%;bottom:1%;width:135%;height:auto;transform:none;animation:igPan .8s 1.35s cubic-bezier(.3,1.5,.5,1) both!important;transform-origin:50% 100%;pointer-events:none}
+@keyframes igPan{from{opacity:0;transform:translateY(30%) scale(.6)}to{opacity:1}}
+#intro .i2-bul{z-index:2}#intro .i2-pipi{z-index:2}
 .ig-g{display:flex;flex-direction:column;align-items:center;gap:.5vh;text-decoration:none;color:#0b1a3f;text-align:center;animation:i2-fade .8s 1s both}
 .ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(30px,5vw,52px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
 .ig-v{display:inline-block;font:900 .62em/1 Figtree,sans-serif;color:#fff;background:#d7141a;padding:.14em .32em .18em;border-radius:6px;transform:rotate(-4deg);box-shadow:.09em .09em 0 #0b1a3f}
