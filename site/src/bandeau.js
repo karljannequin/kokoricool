@@ -74,7 +74,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
   // et, sous lui, « Kokoricool Vendôme · Le guide positif de Vendôme · Offert par Kokoricool, la boîte de kom atypique ».
   void gz; void pile; void b;
   const LOGO_K = (html.match(/<div class="i2-logo">([\s\S]*?)<\/div><p class="i2-base">/) || [])[1] || "Kokoricool";
-  const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}<span class="ig-v">Vendôme</span></span><b class="ig-t">Le guide positif de Vendôme</b><span class="ig-o">Offert par Kokoricool, la boîte de <b>kom</b> <em>atypique</em></span></a>`;
+  const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}</span><b class="ig-t">Tout Vendôme, du bon côté</b><span class="ig-s">Commerçants, promos, assos, agenda et infos pratiques.</span><span class="ig-o">Offert par Kokoricool, la boîte de <b>kom</b> <em>atypique</em></span></a>`;
   html = html.replace(/<div class="i2-logo">[\s\S]*?<\/span>&nbsp;!<\/p>/, guide)
     // Animation d'origine gardée (Karl : « l'animation d'avant était top ») : chiens détourés (-t) pour voir le grand panneau derrière ;
     // à l'arrêt, le chien tient le petit panneau « VENDÔME » ; de dos et pour le pipi, chien sans panneau (le texte serait à l'envers / cacherait le jet).
@@ -92,7 +92,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 .ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(30px,5vw,52px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
 .ig-v{display:inline-block;font:900 .62em/1 Figtree,sans-serif;color:#fff;background:#d7141a;padding:.14em .32em .18em;border-radius:6px;transform:rotate(-4deg);box-shadow:.09em .09em 0 #0b1a3f}
 .ig-t{font:800 clamp(18px,2.2vw,28px)/1.15 Figtree,sans-serif;color:#0b1a3f;margin-top:.6vh}
-.ig-o{font:600 clamp(13px,1.2vw,17px) Figtree,sans-serif;color:#2b3550}.ig-o b{color:#d7141a}.ig-o em{font:700 1.25em Caveat,cursive;color:#d7141a}
+.ig-s{font:600 clamp(15px,1.4vw,19px) Figtree,sans-serif;color:#2b3550}.ig-o{margin-top:.4vh;font:600 clamp(13px,1.2vw,17px) Figtree,sans-serif;color:#2b3550}.ig-o b{color:#d7141a}.ig-o em{font:700 1.25em Caveat,cursive;color:#d7141a}
 .ig-b{display:inline-block;margin-top:1.4vh;background:#d7141a;color:#fff;text-decoration:none;font:800 clamp(16px,1.4vw,20px) Figtree,sans-serif;padding:.7em 1.9em;border-radius:999px;box-shadow:0 10px 22px rgba(215,20,26,.28)}.ig-b i{font-style:normal}
 #intro #intro-passer{background:none!important;color:#0b1a3f!important;box-shadow:none!important;font-size:15px!important;text-decoration:underline;padding:.5em 1em!important;margin-top:.6vh!important}
 @media(prefers-reduced-motion:reduce){#intro .i2-chien img{animation:none}}
