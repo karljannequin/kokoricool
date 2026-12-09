@@ -84,7 +84,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
     .replace('alt=""><span class="i2-bul"', 'alt=""><span class="ig-pw" aria-hidden="true"><img class="ig-pan" src="/visuel/photo/panneau-vendome.webp" alt=""></span><span class="i2-bul"')
     .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" class="ig-o" type="button">Découvrir Kokoricool, la boîte de <b>kom</b> <em>atypique</em> qui vous offre ce guide <i>→</i></button>');
   const css2 = `<style>
-#intro .i2-chien{width:min(40vh,64vw)!important;margin-top:15vh!important;margin-bottom:4.5vh!important}
+#intro .i2-chien{width:min(40vh,64vw)!important;margin-top:15vh!important}#intro .i2-sol{margin-bottom:4.5vh!important}
 #intro .i2-chien img{position:relative;z-index:1;mix-blend-mode:normal;-webkit-mask:none;mask:none}
 #intro .i2-chien .ig-pw{position:absolute;z-index:0;left:-17.5%;bottom:1%;width:135%;animation:igPan .8s 1.35s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 100%;pointer-events:none}#intro .i2-chien .ig-pan{position:static;display:block;width:100%;height:auto;transform:rotate(-8deg);transform-origin:50% 100%;animation:none!important;mix-blend-mode:normal;-webkit-mask:none;mask:none}
 #intro .i2-chien.secoue img:not(.ig-pan){animation:igSec .16s ease-in-out 16 alternate!important;transform-origin:50% 95%}@keyframes igSec{from{transform:rotate(-6deg) translateX(-2%)}to{transform:rotate(6deg) translateX(2%) translateY(-4px)}}#intro .i2-chien.secoue .ig-pan{animation:igSecP .16s ease-in-out 16 alternate!important}@keyframes igSecP{from{transform:rotate(-17deg)}to{transform:rotate(1deg)}}
