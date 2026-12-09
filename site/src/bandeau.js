@@ -76,12 +76,12 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
   const LOGO_K = (html.match(/<div class="i2-logo">([\s\S]*?)<\/div><p class="i2-base">/) || [])[1] || "Kokoricool";
   const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}<span class="ig-v">Vendôme</span></span><b class="ig-t">Le guide positif de Vendôme</b><span class="ig-o">Offert par Kokoricool, la boîte de <b>kom</b> <em>atypique</em></span></a>`;
   html = html.replace(/<div class="i2-logo">[\s\S]*?<\/span>&nbsp;!<\/p>/, guide)
-    .replace(/chien-(danse|debout|doigts)\.webp/g, "chien-panneau.webp")
+    .replace(/chien-(danse|debout|doigts)\b/g, "chien-panneau2")
     .replace("'Ma queue qui frétille !'", "'Bienvenue à Vendôme !'")
     .replace("'Hé ouais, fallait pas me chercher\u00a0!'", "'Tout Vendôme, du bon côté\u00a0!'")
     .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" type="button">Accéder au site <i>→</i></button>');
   const css2 = `<style>
-#intro .i2-pipi{display:none!important}#intro .i2-chien.dos img,#intro .i2-chien img{transform:none}
+#intro .i2-pipi{display:none!important}@media(min-width:1000px){#intro .i2-chien{width:min(56vh,44vw)!important}}#intro .i2-chien.dos img,#intro .i2-chien img{transform:none}
 #intro .i2-chien img{animation:igHop 2.6s ease-in-out infinite}@keyframes igHop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-1.5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-6px) rotate(1.5deg)}}
 .ig-g{display:flex;flex-direction:column;align-items:center;gap:.5vh;text-decoration:none;color:#0b1a3f;text-align:center;animation:i2-fade .8s 1s both}
 .ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(30px,5vw,52px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
