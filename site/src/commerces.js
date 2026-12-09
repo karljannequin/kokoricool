@@ -734,6 +734,31 @@ export async function robotOuvertures(env, depuis = "2026-12-01") {
   return { lus: results.length, articles: art, fiches: fic };
 }
 
+// « Ça ouvre près de chez vous » (Karl, 09/12/2026) : chaque établissement créé dans les 20 km (répertoire officiel Sirene, lignes so:)
+// devient un court article sans IA. Jamais pour un entrepreneur en nom propre (son nom = une personne), jamais de rue inventée.
+export async function robotOuverturesZone(env, depuis = "2026-12-01", max = 8) {
+  await schema(env);
+  const { results } = await env.DB.prepare("SELECT * FROM commerces WHERE siret LIKE 'so:%' AND ei = 0 AND creation >= ? AND COALESCE(masque,0) = 0 ORDER BY creation LIMIT 200").bind(depuis).all();
+  let art = 0;
+  for (const e of results) {
+    if (art >= max) break;
+    const nom = joli(e.nom || ""); if (!nom || nom.length < 3 || INTERDIT.test(nom)) continue;
+    const commune = e.commune || "Vendôme";
+    const slug = ("ca-ouvre-" + slugify(nom + " " + commune)).slice(0, 90);
+    if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = 'vendome' AND (slug = ? OR slug = ?)").bind(slug, ("ca-ouvre-" + slugify(nom)).slice(0, 90)).first()) continue;
+    const [sec, emo] = secteur(e);
+    const dF = new Date(String(e.creation).slice(0, 10) + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    const rue = e.rue ? rueJolie(e.rue) : "";
+    const titre = `Ça ouvre à ${commune} : bienvenue à « ${nom} » !`;
+    const chapo = `Une nouvelle entreprise s'installe à ${commune} : elle est inscrite au répertoire officiel des entreprises depuis le ${dF}.`;
+    const texte = `Bonne nouvelle pour ${commune} : « ${nom} » vient de voir le jour. L'établissement est inscrit au répertoire officiel des entreprises (Sirene, Insee) depuis le ${dF}.\n\n${sec && sec !== "Autres commerces" ? `## Son domaine\n\n${sec}.\n\n` : ""}${rue ? `## Où le trouver ?\n\n${rue}, ${commune}.\n\n` : ""}## Bienvenue !\n\nToute la Gazette souhaite une belle réussite à cette nouvelle entreprise. Vous la connaissez, ou c'est la vôtre ? Elle peut compléter gratuitement sa fiche dans la Gazette (photos, horaires, présentation) avec « C'est mon commerce ».`;
+    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
+      .bind("vendome", slug, "actu", titre.slice(0, 140), chapo, texte, "Répertoire Sirene (Insee)", null, emo || "🛍️", "publie", "robot:ouvertures-zone").run();
+    art++;
+  }
+  return { lus: results.length, articles: art };
+}
+
 // ===== Import des entreprises recensées par Acquisitor (Karl, 09/12/2026) =====
 // Acquisitor dépose R2 gazette/import/entreprises.json ; la Gazette l'intègre UNE FOIS PAR JOUR (Karl : « une fois par jour ça suffit »).
 // Lignes publiques `aq:<siret>` (jamais l'e-mail) ; e-mails et téléphones gardés à part dans la table privée `demarchage` (liste à démarcher du back-office).

@@ -9,7 +9,7 @@ import { LOGO } from "./agence.js";
 import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille, robotPatrimoineZone, robotHistoire, robotDecouverte } from "./robots.js";
 import { moderer } from "./communaute.js";
 import { coinData, cineData } from "./coin.js";
-import { robotCommerces, robotOuvertures, robotZone, robotSirenePros, importAcquisitor, robotSireneODS } from "./commerces.js";
+import { robotCommerces, robotOuvertures, robotZone, robotSirenePros, importAcquisitor, robotSireneODS, robotOuverturesZone } from "./commerces.js";
 import { robotAssosVille } from "./assos.js";
 import { robotBodacc } from "./media.js";
 
@@ -96,6 +96,7 @@ export async function robotsKV(env) {
     await cEcrire(env, "kvjour:" + new Date().toISOString().slice(0, 10), 1, 30);
     try { r.bodacc = await robotBodacc(env, v.slug, v.nom_officiel || v.nom); } catch (e) {}
     try { r.ouvertures = await robotOuvertures(env); } catch (e) {}
+    try { r.ouvZone = await robotOuverturesZone(env); } catch (e) {}
     try { await robotCarburant(env, v); } catch (e) {}
     try { if (!(await cLire(env, "sante:" + v.slug))) await robotSante(env, v); } catch (e) {}
     try { await robotAssos(env, v); } catch (e) {}
