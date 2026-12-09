@@ -79,7 +79,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
     // Animation d'origine gardée (Karl : « l'animation d'avant était top ») : chiens détourés (-t) pour voir le grand panneau derrière ;
     // à l'arrêt, le chien tient le petit panneau « VENDÔME » ; de dos et pour le pipi, chien sans panneau (le texte serait à l'envers / cacherait le jet).
     .replace("['chien-debout','arrete dos'", "['chien-debout-t','arrete dos'").replace("['chien-debout','arrete pipi'", "['chien-debout-t','arrete pipi'")
-    .replace(/chien-debout(?!-t)/g, "chien-panneau-t").replace(/chien-danse/g, "chien-danse-t").replace(/chien-doigts/g, "chien-doigts-t")
+    .replace(/chien-debout(?!-t)/g, "chien-panneau-t2").replace(/chien-danse/g, "chien-danse-t").replace(/chien-doigts/g, "chien-doigts-t")
     .replace('alt=""><span class="i2-bul"', 'alt=""><img class="ig-pan" src="/visuel/photo/panneau-vendome.webp" alt="" aria-hidden="true"><span class="i2-bul"')
     .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" type="button">Accéder au site <i>→</i></button>');
   const css2 = `<style>
