@@ -70,6 +70,27 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 /* Téléphone : tout sur un seul écran, centré dans la hauteur (Karl, 06/12/2026) */@media(max-width:999px){#intro{display:flex!important;flex-direction:column;justify-content:flex-start;min-height:100%}#intro .i2{padding:.6svh 16px 0!important;flex:0 0 auto}#intro .i2-chien{width:min(25svh,52vw)!important}#intro .i2-logo .lk{font-size:clamp(34px,6.2svh,56px)!important}#intro .i2-base{font-size:clamp(14px,2.2svh,18px)!important;margin-top:.6svh!important}#intro #intro-passer{margin-top:1.6svh!important;font-size:clamp(15px,2.3svh,19px)!important;padding:.6em 1.7em!important}.i3-d{flex:0 0 auto;padding:1.8svh 8px 2.4svh!important;margin:auto 6%!important}.i3-in{max-width:420px;margin:0 auto}.i3-k{font-size:clamp(11px,1.6svh,13px)!important;gap:8px!important;letter-spacing:.1em!important}.i3-k .i3-t{width:18px;height:18px}.i3-s,.i3-r{display:none!important}.i3-h{margin:.6svh 0 0!important;font-size:clamp(24px,4svh,34px)!important;white-space:nowrap}.i3-img{display:inline-block!important;width:auto!important;margin:1.4svh 0 0!important}.i3-img img{height:clamp(90px,17svh,170px)!important;width:auto!important;max-width:78vw}.i3-pill{font-size:clamp(9px,1.4svh,12px)!important;right:-14%!important;top:4%!important}.i3-tp{display:none}.i3-btn{margin-top:1.6svh!important;font-size:clamp(14px,2.1svh,17px)!important;padding:.6em 1.5em!important}}
 @media(prefers-reduced-motion:reduce){.i3-img img{animation:none}}
 </style>`;
-  html = html.replace('<p class="i2-aide">Psst… touchez le chien !</p></div>', '<p class="i2-aide">Psst… touchez le chien !</p></div>' + gz);
-  return html.replace("</head>", css + "</head>").replace("<head>", enLigne ? "<head>" : '<head><meta name="robots" content="noindex,nofollow">');
+  // Karl, 09/12/2026 : plus d'écran coupé en deux ni de visuel « journal » ; le chien tient le panneau d'entrée de ville « VENDÔME »
+  // et, sous lui, « Kokoricool Vendôme · Le guide positif de Vendôme · Offert par Kokoricool, la boîte de kom atypique ».
+  void gz; void pile; void b;
+  const LOGO_K = (html.match(/<div class="i2-logo">([\s\S]*?)<\/div><p class="i2-base">/) || [])[1] || "Kokoricool";
+  const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}<span class="ig-v">Vendôme</span></span><b class="ig-t">Le guide positif de Vendôme</b><span class="ig-o">Offert par Kokoricool, la boîte de <b>kom</b> <em>atypique</em></span></a>`;
+  html = html.replace(/<div class="i2-logo">[\s\S]*?<\/span>&nbsp;!<\/p>/, guide)
+    .replace(/chien-(danse|debout|doigts)\.webp/g, "chien-panneau.webp")
+    .replace("'Ma queue qui frétille !'", "'Bienvenue à Vendôme !'")
+    .replace("'Hé ouais, fallait pas me chercher\u00a0!'", "'Tout Vendôme, du bon côté\u00a0!'")
+    .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" type="button">Accéder au site <i>→</i></button>');
+  const css2 = `<style>
+#intro .i2-pipi{display:none!important}#intro .i2-chien.dos img,#intro .i2-chien img{transform:none}
+#intro .i2-chien img{animation:igHop 2.6s ease-in-out infinite}@keyframes igHop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-1.5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-6px) rotate(1.5deg)}}
+.ig-g{display:flex;flex-direction:column;align-items:center;gap:.5vh;text-decoration:none;color:#0b1a3f;text-align:center;animation:i2-fade .8s 1s both}
+.ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(30px,5vw,52px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
+.ig-v{display:inline-block;font:900 .62em/1 Figtree,sans-serif;color:#fff;background:#d7141a;padding:.14em .32em .18em;border-radius:6px;transform:rotate(-4deg);box-shadow:.09em .09em 0 #0b1a3f}
+.ig-t{font:800 clamp(18px,2.2vw,28px)/1.15 Figtree,sans-serif;color:#0b1a3f;margin-top:.6vh}
+.ig-o{font:600 clamp(13px,1.2vw,17px) Figtree,sans-serif;color:#2b3550}.ig-o b{color:#d7141a}.ig-o em{font:700 1.25em Caveat,cursive;color:#d7141a}
+.ig-b{display:inline-block;margin-top:1.4vh;background:#d7141a;color:#fff;text-decoration:none;font:800 clamp(16px,1.4vw,20px) Figtree,sans-serif;padding:.7em 1.9em;border-radius:999px;box-shadow:0 10px 22px rgba(215,20,26,.28)}.ig-b i{font-style:normal}
+#intro #intro-passer{background:none!important;color:#0b1a3f!important;box-shadow:none!important;font-size:15px!important;text-decoration:underline;padding:.5em 1em!important;margin-top:.6vh!important}
+@media(prefers-reduced-motion:reduce){#intro .i2-chien img{animation:none}}
+</style>`;
+  return html.replace("</head>", css2 + "</head>").replace("<head>", enLigne ? "<head>" : '<head><meta name="robots" content="noindex,nofollow">');
 }
