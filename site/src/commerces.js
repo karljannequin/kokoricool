@@ -515,9 +515,35 @@ export async function annuaireRows(env, extra) {
     const rg = (r) => ({ aq: 1, so: 2, sp: 3 })[String(r.siret).slice(0, 2)] || 0; rows.sort((a, b) => rg(a) - rg(b));
     for (let i = 0; i < rows.length; i++) { const r = rows[i]; if (!auto(r)) continue; const k = norm(r.nomA) + "|" + N0(r.commune); if (vu.has(k) || v2.has(k)) { rows.splice(i, 1); i--; } else v2.add(k); } }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
+  dedoublonne(tous); // Karl, 09/12/2026 : « plein de trucs doublés »
   for (const r of tous) if (r.tel) r.tel = telFr(r.tel); // numéros écrits « 02 54 77 03 73 » partout (Karl, 07/12/2026)
   tous.sort((a, b) => ((b.epingle || 0) - (a.epingle || 0)) || (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || String(b.gere || "").localeCompare(String(a.gere || "")) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
   return tous;
+}
+// Doublons (Karl, 09/12/2026) : on garde la fiche la plus riche (tenue par le commerçant > Fédération > carte / lecteurs > Acquisitor > répertoire officiel)
+const rangF = (r) => (r.gere ? 0 : r.fcv ? 1 : /^(sp|so):/.test(String(r.siret)) ? 4 : String(r.siret).startsWith("aq:") ? 3 : 2);
+const nomK = (t) => N0(t).replace(/\b(sarl|sas|sasu|eurl|sa|snc|ets|etablissements|selarl|scp|ste|societe)\b/g, "").replace(/\s+/g, "");
+const rueK = (t) => N0(String(t || "").split(",")[0].replace(/^[\s\d/-]+(bis|ter|[a-z])?\b/i, "")).replace(/\b(rue|avenue|av|bd|boulevard|place|pl|faubourg|fbg|route|rte|chemin|allee|impasse|quai|cours|de|du|des|la|le|les|d|l)\b/g, "").replace(/\s+/g, "");
+const GEN = /^(boulangerie|patisserie|pharmacie|restaurant|garage|salon|coiffure|cabinet|maison|institut|agence|boucherie|le|la|les|l|au|aux|chez|sarl|sas)/;
+const debutK = (a, b) => { while (GEN.test(a) && GEN.test(b) && a.match(GEN)[0] === b.match(GEN)[0]) { const g = a.match(GEN)[0]; a = a.slice(g.length); b = b.slice(g.length); } let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+function dedoublonne(rows) {
+  rows.sort((a, b) => rangF(a) - rangF(b));
+  const vus = [], sirets = new Set(), out = [];
+  for (const r of rows) {
+    const dg = (String(r.siret || "").match(/\d{14}/) || [""])[0];
+    if (dg && sirets.has(dg)) continue;
+    const nk = nomK(r.nomA), rk = rueK(r.rue), c = N0(r.commune);
+    const lat = Number(r.lat), lon = Number(r.lon);
+    const dbl = vus.find((v) => v.c === c && (
+      (v.nk === nk && nk.length > 2 && (!v.rk || !rk || v.rk === rk)) ||
+      (rk && v.rk === rk && Math.min(nk.length, v.nk.length) >= 5 && (nk.startsWith(v.nk) || v.nk.startsWith(nk) || debutK(nk, v.nk) >= 8)) || // « Speedy Pizz » = « Speedy Pizz & Co » à la même adresse
+      (rangF(r) >= 3 && v.sect === r.secteur && lat && v.lat && Math.hypot((lat - v.lat) * 111000, (lon - v.lon) * 75000) < 15)));
+    if (dg) sirets.add(dg); // même un doublon écarté garde son SIRET : sa copie du répertoire ne revient pas
+    if (dbl) continue;
+    vus.push({ nk, rk, c, lat: lat || 0, lon: lon || 0, sect: r.secteur });
+    out.push(r);
+  }
+  rows.length = 0; rows.push(...out);
 }
 export const secteursDe = (rows) => { const m = {}; for (const r of rows) { m[r.secteur] = m[r.secteur] || [r.emo, 0]; m[r.secteur][1]++; } return Object.entries(m).sort((a, b) => (a[0] === "Autres commerces") - (b[0] === "Autres commerces") || b[1][1] - a[1][1]); };
 export const carteCommerce = (r, i) => {
