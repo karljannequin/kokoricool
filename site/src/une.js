@@ -909,7 +909,7 @@ export async function postsFacebook(env) {
   }
 
   // 3. Le réveil du matin (Karl, 04/12/2026 ; 05/12 : plus l'actu d'hier, un petit mot positif à la place) : bon réveil, météo, éphéméride, petit mot, sorties du jour
-  const fete = await feteDuJour(env, auj).catch(() => null), m = met && met[A], lA = duJour(A);
+  const fete = await feteDuJour(env, auj).catch(() => null), m = met && met[A] ? { ...met[A], code: ((await meteoJour(env).catch(() => null)) || met[A]).code } : null, lA = duJour(A);
   const nj = Math.round((auj - Date.UTC(auj.getUTCFullYear(), 0, 1)) / 864e5) + 1;
   const noel = Math.round((Date.UTC(auj.getUTCFullYear(), 11, 25) - auj) / 864e5);
   const dureeJ = m && m.jour ? `${Math.floor(m.jour / 3600)} h ${String(Math.round((m.jour % 3600) / 60)).padStart(2, "0")}` : "";
@@ -1039,16 +1039,27 @@ async function aussiSur(env, a) {
 // ===== Météo du jour (Karl, 09/12/2026) : carte du fil « L'actu », données Open-Meteo, lien radar Pleinchamp =====
 const RADAR = "https://www.pleinchamp.com/meteo/detail-radar/41100-vendome";
 async function meteoJour(env) {
-  const c = await cLire(env, "meteoj:vendome"); if (c) return c;
-  const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=47.7929&longitude=1.0656&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FParis&forecast_days=1");
+  const c = await cLire(env, "meteoj2:vendome"); if (c) return c;
+  const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=47.7929&longitude=1.0656&current=temperature_2m&hourly=temperature_2m,weather_code,precipitation_probability,cloud_cover&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FParis&forecast_days=1");
   if (!r.ok) return null; const d = await r.json(); const D = d.daily || {}, H = d.hourly || {};
-  if (!D.time) return null;
-  const h = (n) => { const i = (H.time || []).findIndex((t) => t.endsWith("T" + n + ":00")); return i < 0 ? null : { t: Math.round(H.temperature_2m[i]), c: H.weather_code[i] }; };
-  const o = { code: D.weather_code[0], max: Math.round(D.temperature_2m_max[0]), min: Math.round(D.temperature_2m_min[0]), pluie: D.precipitation_probability_max ? D.precipitation_probability_max[0] : null, vent: D.wind_speed_10m_max ? Math.round(D.wind_speed_10m_max[0]) : null, now: d.current ? Math.round(d.current.temperature_2m) : null, h: [["Matin", h("09")], ["Midi", h("13")], ["Soir", h("18")]] };
-  await cEcrire(env, "meteoj:vendome", o, 1); return o;
+  if (!D.time || !H.time) return null;
+  // Le temps qui marque la journée (Karl, 09/12/2026 : « pas de pluie s'il ne pleut pas vraiment ») : on regarde chaque heure de 8 h à 19 h,
+  // la pluie, la neige ou l'orage ne comptent que si leur probabilité atteint 40 %, sinon on garde le ciel (nuages ou soleil)
+  const ciel = (nu) => (nu < 25 ? 0 : nu < 55 ? 1 : nu < 85 ? 2 : 3);
+  const vrai = (i) => { const w = H.weather_code[i], p = (H.precipitation_probability || [])[i] ?? 100; return w >= 51 && p < 40 ? ciel((H.cloud_cover || [])[i] ?? 90) : w; };
+  const idx = H.time.map((t, i) => [Number(t.slice(11, 13)), i]).filter(([h]) => h >= 8 && h <= 19).map(([, i]) => i);
+  const n = {}; for (const i of idx) { const w = vrai(i); const g = w >= 95 ? 95 : w >= 71 && w <= 77 ? 71 : w >= 51 ? 61 : w; n[g] = (n[g] || 0) + 1; }
+  // précipitations sur au moins 3 heures : elles marquent la journée ; sinon le ciel le plus fréquent
+  const pr = [95, 71, 61].find((g) => (n[g] || 0) >= 3);
+  const code = pr != null ? (pr === 61 && (n[61] || 0) >= 7 ? 63 : pr) : Number(Object.entries(n).filter(([g]) => g < 51).sort((x, y) => y[1] - x[1])[0]?.[0] ?? 3);
+  const h = (hh) => { const i = H.time.findIndex((t) => t.endsWith("T" + hh + ":00")); return i < 0 ? null : { t: Math.round(H.temperature_2m[i]), c: vrai(i) }; };
+  const max = Math.round(D.temperature_2m_max[0]), min = Math.round(D.temperature_2m_min[0]);
+  const o = { code, max, min, froid: max <= 6, pluie: D.precipitation_probability_max ? D.precipitation_probability_max[0] : null, vent: D.wind_speed_10m_max ? Math.round(D.wind_speed_10m_max[0]) : null, now: d.current ? Math.round(d.current.temperature_2m) : null, h: [["Matin", h("09")], ["Midi", h("13")], ["Soir", h("18")]] };
+  await cEcrire(env, "meteoj2:vendome", o, 1); return o;
 }
+const libMeteo = (m) => { const M = METEO[m.code] || ["🌤️", "Temps variable"]; const t = m.code === 3 ? "Ciel gris" : M[1]; const f = m.max <= 6 ? "froid" : m.min <= 4 ? "frais" : ""; return [M[0], t + (f && m.code < 51 ? (m.code <= 1 ? ", mais " + f : " et " + f) : "")]; };
 function meteoCarte(m, lien) {
-  const M = METEO[m.code] || ["🌤️", "Variable"]; const c = m.code;
+  const M = libMeteo(m); const c = m.code;
   const ciel = c <= 1 ? "soleil" : c <= 3 || c === 45 || c === 48 ? "gris" : c >= 71 && c <= 77 ? "neige" : c >= 95 ? "orage" : "pluie";
   const gouttes = ciel === "pluie" || ciel === "orage" ? `<span class="mt-pl">${Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 7.3 + 3) % 100}%;animation-delay:${(i * 0.23) % 1.4}s"></i>`).join("")}</span>` : ciel === "neige" ? `<span class="mt-pl mt-ng">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 8.7 + 4) % 100}%;animation-delay:${(i * 0.37) % 3}s"></i>`).join("")}</span>` : "";
   const hs = m.h.filter((x) => x[1]).map(([n, x]) => `<span><small>${n}</small><span class="mt-ji">${(METEO[x.c] || ["🌤️"])[0]}</span><em>${x.t}°</em></span>`).join("");
@@ -1066,7 +1077,7 @@ function meteoCarte(m, lien) {
 // Article météo du jour (Karl, 09/12/2026) : un seul article, remis à jour chaque jour avec la vraie prévision, lien radar Pleinchamp
 export async function articleMeteo(env) {
   const m = await meteoJour(env); if (!m) return "pas de météo";
-  const M = METEO[m.code] || ["🌤️", "Temps variable"]; const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  const M = libMeteo(m); const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
   const date = `${JOURS[p.getDay()].toLowerCase()} ${p.getDate()} ${MOIS[p.getMonth()]}`;
   const slug = "meteo-du-jour-a-vendome";
   const titre = `La météo à Vendôme ce ${date} : ${M[1].toLowerCase()}, de ${m.min}° à ${m.max}°`;
