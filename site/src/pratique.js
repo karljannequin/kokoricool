@@ -241,22 +241,29 @@ export async function santeData(env, force) {
 }
 export function santeHtml(d) {
   if (!d || !(d.pros || []).length) return "";
+  // Carte de la même taille que les autres, un menu déroulant par catégorie (Karl, 09/12/2026 : « trop de scroll »)
   const tous = d.pros.concat((d.etabs || []).map((e) => ({ ...e, et: 1 })));
-  const cs = {}; for (const x of tous) cs[x.c] = (cs[x.c] || 0) + 1;
-  const cl = Object.entries(cs).sort((a, b) => (b[0] === "Vendôme") - (a[0] === "Vendôme") || a[0].localeCompare(b[0], "fr"));
-  return `<div class="sa" id="sante"><h3><span>🩺</span>Médecins et santé<em>${tous.length} professionnels et lieux de soin</em></h3>
-<p class="sa-i">Tous les professionnels de santé et les établissements de soins à moins de 20 km de Vendôme. Touchez un nom pour l'adresse, le téléphone et les horaires.</p>
-<div class="sa-f"><select class="sa-c" aria-label="Commune">${cl.map(([c, n]) => `<option${c === "Vendôme" ? " selected" : ""}>${c}</option>`).join("")}<option value="">Toutes les communes</option></select><input type="search" class="sa-q" placeholder="🔎 Un nom, une spécialité…" aria-label="Rechercher"></div>
-<div class="sa-p"></div><div class="sa-l"></div><button type="button" class="sa-plus">Voir plus</button>
-<p class="coin-src">Sources officielles : annuaire des professionnels de santé de l'Assurance Maladie et fichier FINESS du ministère de la Santé (Licence Ouverte), mis à jour le ${d.maj.split("-").reverse().join("/")}. Les horaires peuvent changer : appelez avant de vous déplacer.</p>
-<script type="application/json" id="sa-j">${JSON.stringify(tous).replace(/</g, "\\u003c")}</script>
-<script>(function(){var D=JSON.parse(document.getElementById("sa-j").textContent),R=document.getElementById("sante"),C=R.querySelector(".sa-c"),Q=R.querySelector(".sa-q"),P=R.querySelector(".sa-p"),L=R.querySelector(".sa-l"),B=R.querySelector(".sa-plus"),f="",lim=12;
-function e(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function fam(x){return x.et?"🏥 Établissements de santé":x.p}
-function base(){var c=C.value;return D.filter(function(x){return !c||x.c===c})}
-function pills(){var m={};base().forEach(function(x){m[fam(x)]=(m[fam(x)]||0)+1});var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]});P.innerHTML='<button data-f=""'+(f?"":' class="on"')+'>Tous ('+base().length+')</button>'+k.map(function(a){return '<button data-f="'+e(a)+'"'+(f===a?' class="on"':"")+'>'+e(a)+' <em>'+m[a]+'</em></button>'}).join("")}
-function li(x){return '<details class="pq-l pq-d"><summary><b>'+e(x.n)+'</b><small>'+e(x.p)+' · '+e(x.c)+'</small><i>▾</i></summary><div class="pq-x">'+(x.a?'<p>📍 '+e(x.a)+', '+e(x.c)+'</p>':'')+(x.t?'<p><a href="tel:'+e(x.t.replace(/\\s/g,""))+'">📞 '+e(x.t)+'</a></p>':'')+(x.h?'<p>🕒 '+e(x.h)+'</p>':'')+(x.r?'<p>ℹ️ Consultations '+e(x.r)+'</p>':'')+(x.v?'<p>ℹ️ '+e(x.v)+'</p>':'')+'</div></details>'}
-function m(){var t=Q.value.toLowerCase().trim(),V=base().filter(function(x){return(!f||fam(x)===f)&&(!t||(x.n+" "+x.p+" "+x.c).toLowerCase().indexOf(t)>=0)});L.innerHTML=V.slice(0,lim).map(li).join("")||'<p class="vide">Rien trouvé ici.</p>';B.style.display=V.length>lim?"":"none";B.textContent="Voir plus ("+(V.length-lim)+")"}
-C.onchange=function(){f="";lim=12;pills();m()};Q.oninput=function(){lim=12;m()};P.onclick=function(ev){var b=ev.target.closest("button");if(!b)return;f=b.dataset.f;lim=12;pills();m()};B.onclick=function(){lim+=24;m()};pills();m()})();</script></div>`;
+  const fam = (x) => { const p = x.p || "";
+    if (x.et) return "🏥 Établissements de santé";
+    if (/généraliste/i.test(p)) return "👨‍⚕️ Médecins généralistes";
+    if (/dentiste/i.test(p)) return "🦷 Dentistes";
+    if (/infirmier/i.test(p)) return "💉 Infirmiers";
+    if (/kinésithérapeute/i.test(p)) return "💪 Kinésithérapeutes";
+    if (/sage-femme/i.test(p)) return "🤰 Sages-femmes";
+    if (/podologue|orthophoniste|orthoptiste/i.test(p)) return "🦶 Podologues, orthophonistes, orthoptistes";
+    if (/pharmacien/i.test(p)) return "💊 Pharmaciens";
+    if (/matériel|ambulance|laboratoire/i.test(p)) return "🚑 Ambulances, labos, matériel médical";
+    return "🩻 Médecins spécialistes"; };
+  const g = {}; for (const x of tous) (g[fam(x)] ||= []).push(x);
+  const cats = Object.entries(g).sort((a, b) => b[1].length - a[1].length);
+  for (const [, L] of cats) L.sort((a, b) => (b.c === "Vendôme") - (a.c === "Vendôme") || a.c.localeCompare(b.c, "fr") || a.n.localeCompare(b.n, "fr"));
+  const data = cats.map(([k, L]) => L.map(({ n, p, a, c, t, v, h, r }) => [n, a, c, t, h, r, v, /spécialistes|Établissements|Ambulances|Podologues/.test(k) ? p : ""]));
+  return `<div class="pq-c sa" id="sante"><h3><span>🩺</span>Médecins et santé<em>${tous.length} à 20 km</em></h3>
+${cats.map(([c, L], i) => `<details class="sa-d" data-i="${i}"><summary>${c} <em>${L.length}</em></summary><div class="sa-l"></div></details>`).join("")}
+<p class="pq-cr">Sources officielles : Assurance Maladie et FINESS (Licence Ouverte), ${d.maj.split("-").reverse().join("/")}. Appelez avant de vous déplacer.</p>
+<script type="application/json" id="sa-j">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
+<script>(function(){var D=JSON.parse(document.getElementById("sa-j").textContent);function e(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function li(x){return '<details class="pq-l pq-d"><summary><b>'+e(x[0])+'</b><small>'+(x[7]?e(x[7])+' · ':'')+e(x[2])+'</small><i>▾</i></summary><div class="pq-x">'+(x[1]?'<p>📍 '+e(x[1])+', '+e(x[2])+'</p>':'')+(x[3]?'<p><a href="tel:'+e(x[3].replace(/\\s/g,""))+'">📞 '+e(x[3])+'</a></p>':'')+(x[4]?'<p>🕒 '+e(x[4])+'</p>':'')+(x[5]?'<p>ℹ️ Consultations '+e(x[5])+'</p>':'')+(x[6]?'<p>ℹ️ '+e(x[6])+'</p>':'')+'</div></details>'}
+document.querySelectorAll("#sante .sa-d").forEach(function(d){d.addEventListener("toggle",function(){var l=d.querySelector(".sa-l");if(d.open&&!l.innerHTML)l.innerHTML=D[d.dataset.i].map(li).join("")})})})();</script></div>`;
 }
-export const SANTE_CSS = `.sa{margin-top:16px;border:1.5px solid #dde1ea;border-radius:16px;padding:14px 16px;background:#fff}.sa h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:800 18px Figtree;color:#0b1a3f}.sa h3 span{font-size:22px}.sa h3 em{margin-left:auto;font:600 12px Figtree;color:#7a8299;font-style:normal;background:#f2f4f8;border-radius:99px;padding:3px 9px}.sa-i{margin:0 0 10px;font:500 14px/1.45 Figtree;color:#5b6478}.sa-f{display:flex;gap:8px;flex-wrap:wrap}.sa-c{border:1.5px solid #0b1a3f;border-radius:99px;padding:8px 14px;font:700 15px Figtree;color:#0b1a3f;background:#fff;max-width:80vw}.sa-q{flex:1 1 220px;border:1.5px solid #dde1ea;border-radius:99px;padding:9px 16px;font:16px Figtree}.sa-p{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 6px}.sa-p::-webkit-scrollbar{display:none}.sa-p button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:7px 13px;font:700 13.5px Figtree;cursor:pointer;color:#0b1a3f}.sa-p button em{font-style:normal;color:#8a93a8;font-weight:600}.sa-p button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}.sa-p button.on em{color:#cfd6e6}.sa-l{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}.sa-plus{display:block;margin:10px auto 0;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;border-radius:99px;padding:8px 18px;font:800 14px Figtree;cursor:pointer}@media(max-width:980px){.sa-l{grid-template-columns:1fr 1fr}}@media(max-width:620px){.sa-l{grid-template-columns:1fr}}`;
+export const SANTE_CSS = `.sa-d{border-top:1px solid #eef0f4}.sa-d>summary{cursor:pointer;list-style:none;padding:9px 0;font:700 14.5px Figtree;color:#0b1a3f;display:flex;justify-content:space-between;gap:8px}.sa-d>summary::-webkit-details-marker{display:none}.sa-d>summary em{font:600 12px Figtree;color:#7a8299;font-style:normal;background:#f2f4f8;border-radius:99px;padding:2px 8px;margin-left:auto}.sa-d>summary::after{content:"▾";color:var(--rouge);font-weight:800}.sa-d[open]>summary::after{transform:rotate(180deg)}.pq-c .sa-d>summary::before,#sante .pq-d summary::before{content:none!important}.sa-l{max-height:340px;overflow-y:auto;padding-left:6px}`;

@@ -422,8 +422,8 @@ export async function pageUne(env) {
   const prat = await pratData(env);
   try { const mo = await marchesOT(env); if (mo.length) prat.marche = mo; } catch (e) {}
   try { const { results } = await env.DB.prepare("SELECT nom, adresse, info FROM lieux_lecteurs WHERE ville = 'vendome' AND type = 'parking' ORDER BY maj DESC").all(); if (results.length) prat.parking = [...results.map((x) => ({ nom: x.nom, rue: x.adresse, d: x.info ? [x.info] : [] })), ...(prat.parking || [])]; } catch (e) {}
-  let saH = ""; try { saH = santeHtml(await santeData(env)) + `<style>${SANTE_CSS}</style>`; } catch (e) { console.log("sante " + e); }
-  const pratH = pratHtml(prat, carbH, await liensPrat(env)) + saH;
+  let saH = ""; try { saH = santeHtml(await santeData(env)); } catch (e) { console.log("sante " + e); }
+  const pratH = pratHtml(prat, carbH, saH + (await liensPrat(env))) + `<style>${SANTE_CSS}</style>`;
   // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
   let comR = []; try { comR = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" }))); } catch (e) {}
   const coinD = await coinData(env);
