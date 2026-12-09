@@ -113,7 +113,7 @@ export async function petitVendomois(lire) {
 }
 
 export async function robotAgendaPlus(env, v) {
-  const LAT = 47.7929, LON = 1.0656, RAYON = 15;
+  const LAT = 47.7929, LON = 1.0656, RAYON = 20;
   const trouves = [];
   const lire = async (u) => { try { const r = await fetch(u, { headers: UA }); return r.ok ? await r.text() : ""; } catch (e) { return ""; } };
   for (const u of ["https://brocabrac.fr/41/vendome/", "https://brocabrac.fr/41/vendome/?p=2", "https://brocabrac.fr/41/vendome/?p=3"])

@@ -7,7 +7,7 @@ import { cLire, cEcrire } from "./kv.js";
 import { robotVeille, robotArticlesVeille } from "./robots.js";
 import { moderer } from "./communaute.js";
 
-const CENTRE = [47.793, 1.066], RAYON = 15;
+const CENTRE = [47.793, 1.066], RAYON = 20;
 const km = (a, b, c, d) => { const p = Math.PI / 180, x = Math.sin((c - a) * p / 2) ** 2 + Math.cos(a * p) * Math.cos(c * p) * Math.sin((d - b) * p / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 
 export async function communes20(rayon = RAYON) {

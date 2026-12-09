@@ -712,8 +712,8 @@ async function pageCommune(env, cs) {
   const date = `${JOURS[p.getDay()]} ${p.getDate()} ${MOIS[p.getMonth()]} ${p.getFullYear()}`;
   const tous = await communesAutour(env);
   if (!cs) {
-    return tete("Les communes autour de Vendôme · La Gazette vendômoise", `L'actu positive, l'agenda et les infos pratiques des ${tous.length} communes à moins de 15 km de Vendôme.`) + ENTETE + `
-<section class="sec"><h1 class="cm-h">Autour de Vendôme : ${tous.length} communes</h1><p>Toutes les communes à moins de 15 km de Vendôme. Touchez la vôtre pour voir ses actus et ses sorties.</p><div class="cm-l">${tous.map((c) => `<a href="${BASE}/autour/${slugC(c.nom)}">${esc(c.nom)}<small>${c.km} km</small></a>`).join("")}</div></section>${CM_CSS}` + PIED(date) + `</body></html>`;
+    return tete("Les communes autour de Vendôme · La Gazette vendômoise", `L'actu positive, l'agenda et les infos pratiques des ${tous.length} communes à moins de 20 km de Vendôme.`) + ENTETE + `
+<section class="sec"><h1 class="cm-h">Autour de Vendôme : ${tous.length} communes</h1><p>Toutes les communes à moins de 20 km de Vendôme. Touchez la vôtre pour voir ses actus et ses sorties.</p><div class="cm-l">${tous.map((c) => `<a href="${BASE}/autour/${slugC(c.nom)}">${esc(c.nom)}<small>${c.km} km</small></a>`).join("")}</div></section>${CM_CSS}` + PIED(date) + `</body></html>`;
   }
   const motif = esc(cs.nom).replace(/[^\p{L}0-9]+/gu, "%");
   const arts = (await env.DB.prepare("SELECT slug, rubrique, titre, chapo, texte, publie_le FROM articles WHERE ville='vendome' AND statut='publie' AND (titre LIKE ? OR chapo LIKE ? OR texte LIKE ?) ORDER BY publie_le DESC LIMIT 60").bind("%" + motif + "%", "%" + motif + "%", "%" + motif + "%").all()).results.filter(positif).slice(0, 24);

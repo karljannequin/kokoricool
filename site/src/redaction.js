@@ -43,7 +43,7 @@ export async function importerRedaction(env, v) {
     else if (sources.some((s) => /petit vend[ôo]mois/i.test(s.nom + " " + (s.url || "")))) raison = "Le Petit Vendômois : leurs articles ne sont pas repris";
     else if (NEGATIF.test(tout)) raison = "sujet interdit (drame, fait divers, justice, politique partisane, décès…)";
     else if (ex && ex.test(tout)) raison = "homonyme (pas Vendôme du Loir-et-Cher)";
-    else if (!zone(titre + " " + chapo + " " + texte.slice(0, 2500))) raison = "hors zone (Vendôme et 15 km)";
+    else if (!zone(titre + " " + chapo + " " + texte.slice(0, 2500))) raison = "hors zone (Vendôme et 20 km)";
     else if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND titre = ?").bind(v.slug, titre).first()) raison = "doublon (même titre déjà publié)";
     if (raison) { await ranger(env, o.key, "refus", d, raison); refus++; continue; }
     const ids = (Array.isArray(d.veille_ids) ? d.veille_ids : []).map(Number).filter((x) => x > 0);

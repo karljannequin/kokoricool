@@ -329,7 +329,7 @@ export async function robotZone(env, force) {
   const cs = (await cLire(env, "communes20")) || [];
   if (!cs.length) return { err: "communes manquantes" };
   const C = { lat: 47.7929, lon: 1.0656 };
-  const com = `nwr(around:16000,${C.lat},${C.lon})`;
+  const com = `nwr(around:21000,${C.lat},${C.lon})`;
   const q = `[out:json][timeout:90];(${com}["shop"];${com}["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|pharmacy|fuel)$"];${com}["craft"];${com}["office"~"^(accountant|it|company|architect|consulting|employment_agency|advertising_agency|telecommunication|surveyor|engineer|tax_advisor|financial|logistics|moving_company|graphic_design|coworking|estate_agent|insurance)$"];${com}["tourism"="hotel"];);out center tags;`;
   let j = null;
   for (const u of ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
