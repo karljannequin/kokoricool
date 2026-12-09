@@ -354,7 +354,7 @@ function bonheurs(auj, m, nbWe, nbOuv, carb) {
   // (nouvelles entreprises : seulement dans leur rubrique Commerçants, Karl 04/12/2026)
   // 6. Le plein le moins cher (prix officiels des carburants, 25 km autour)
   const cb = carb && (carb.gazole || carb.e10);
-  if (cb) { const l = []; if (carb.gazole) l.push(`Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} €`); if (carb.e10) l.push(`SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} €`); const vl = (cb.ville || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase()); c.unshift(["⛽", "Le plein le moins cher", `${l.join(" · ")}${vl ? ` · ${vl}` : ""}`, "creme", "#pratique"]); }
+  if (cb) { const l = []; if (carb.gazole) l.push(`Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} €`); if (carb.e10) l.push(`SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} €`); const vl = (cb.ville || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase()); c.unshift(["⛽", "Le plein le moins cher", `${l.join(" · ")}${vl ? ` · ${vl}` : ""}`, "creme", "#plein"]); }
   // Karl, 04/12/2026 : plus de bloc à part, ces cartes vont entre les actus de la une (le plein en premier)
   return c;
 }
@@ -475,7 +475,7 @@ export async function pageUne(env) {
   const ST_C = ["#fff1d6", "#e3f1ff", "#ffe4e6", "#e6f6ea", "#efe7ff", "#fdf0e3", "#e0f7f6", "#fbe9f6"];
   const story = (e, k, t, x, h, i) => `<${h ? `a href="${h}"` : "div"} class="st" style="background:${ST_C[i % ST_C.length]}"><span class="st-e">${e}</span><span class="st-k">${esc(k)}</span><b class="st-t">${esc(t)}</b>${x ? `<span class="st-x">${esc(x)}</span>` : ""}</${h ? "a" : "div"}>`;
   const sts = [];
-  const plein = bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", plein[4] || "#pratique", [], "Voir tous les prix et les stations"]);
+  const plein = bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", "#plein", [], "Voir tous les prix et les stations"]);
   // « Suivez Kokoricool Vendôme sur Facebook » (Karl, 04/12/2026), seulement si l'adresse de la Page est réglée (villes.fb_page_url)
   let fbUrl = ""; try { const v = await env.DB.prepare("SELECT fb_page_url FROM villes WHERE slug='vendome'").first(); fbUrl = v && /^https:\/\/(www\.|m\.)?facebook\.com\//.test(v.fb_page_url || "") ? v.fb_page_url : ""; } catch (e) {}
   if (fbUrl) sts.push(["FB", "", "", "", fbUrl]);

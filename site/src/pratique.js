@@ -113,14 +113,14 @@ const ligne = (o) => `<details class="pq-l pq-d"><summary><b>${esc(o.nom)}</b><s
 
 // Carte « à la façon de Vendôme pratique » pour d'autres listes (liens utiles, mairies, radios : Karl, 09/12/2026)
 export const cartePrat = (e, t, n, L) => L.length ? `<details class="pq-c pq-f"><summary><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3></summary><div class="pq-in">${L.slice(0, 60).map(ligne).join("")}</div></details>` : "";
-const PQ_JS = `<script>(function(){function o(){var h=location.hash.slice(1);if(!h)return;var d=document.getElementById(h);if(d&&d.tagName==="DETAILS"){d.open=true;setTimeout(function(){d.scrollIntoView({block:"start"})},50)}}addEventListener("hashchange",o);document.addEventListener("click",function(e){var a=e.target.closest('a[href$="#garer"],a[href$="#sante"]');if(a)setTimeout(o,0)})})();</script>`;
+const PQ_JS = `<script>(function(){function o(){var h=location.hash.slice(1);if(!h)return;var d=document.getElementById(h);if(d&&d.tagName==="DETAILS"){d.open=true;setTimeout(function(){d.scrollIntoView({block:"start"})},50)}}addEventListener("hashchange",o);document.addEventListener("click",function(e){var a=e.target.closest('a[href$="#garer"],a[href$="#sante"],a[href$="#plein"]');if(a)setTimeout(o,0)})})();</script>`;
 export function pratHtml(d, carb, plus = "", avant = "") {
   const cartes = CATS.filter(([k]) => d[k]?.length).map(([k, e, t, n]) => {
     const L = d[k];
     return `<details class="pq-c pq-f"${k === "parking" ? ' id="garer"' : ""}><summary><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3></summary><div class="pq-in">${L.slice(0, 40).map(ligne).join("")}${k === "parking" ? `<a class="pq-add" href="/vendome/proposer?type=parking">➕ Signaler un parking utile</a>` : ""}</div></details>`;
   }).join("");
   return `
-<div class="pq">${avant}${cartes}${carb ? `<details class="pq-c pq-f"><summary><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3></summary><div class="pq-in">${carb}</div></details>` : ""}${plus}</div>
+<div class="pq">${avant}${cartes}${carb ? `<details class="pq-c pq-f" id="plein"><summary><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3></summary><div class="pq-in">${carb}</div></details>` : ""}${plus}</div>
 ${PQ_JS}<p class="coin-src">Lieux : © les contributeurs OpenStreetMap. Une info manque ou a changé ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p>`;
 }
 
