@@ -258,6 +258,70 @@ async function etapeVisuels(env, e) {
 // OpenStreetMap seulement (gratuit) : on garde ce qui a un nom ; commune = celle écrite sur la carte, sinon la plus proche.
 // Jamais les professions qui exercent sous leur nom (médecins, avocats, notaires…). Une fois par semaine.
 const N0 = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// ===== Artisans & pros depuis le répertoire officiel Sirene (Karl, 09/12/2026 : « il en manque des tonnes, on met tout ») =====
+// Toutes les communes à 15 km. Garde-fous : sociétés = nom + métier + adresse ; entrepreneur individuel = seulement avec une enseigne,
+// commune seule (jamais la rue : souvent son domicile) ; non-diffusibles, SCI / sociétés civiles, associations, organismes publics,
+// holdings, professions qui exercent sous leur nom (69.10 avocats / notaires, santé) et pompes funèbres jamais pris.
+const SP_REQS = [
+  "section_activite_principale=F",
+  "activite_principale=45.20A,45.20B,45.40Z,81.30Z,81.21Z,81.22Z,81.29A,81.29B,95.11Z,95.12Z,95.21Z,95.22Z,95.23Z,95.24Z,95.25Z,95.29Z,33.12Z,33.14Z,33.20A,33.20B,33.20C,16.23Z,25.11Z,25.62B,01.61Z,02.40Z,38.11Z",
+  "activite_principale=69.20Z,71.11Z,71.12A,71.12B,71.20B,62.01Z,62.02A,62.09Z,63.11Z,73.11Z,73.12Z,74.10Z,74.20Z,74.90B,80.10Z,82.11Z,82.19Z,82.30Z,49.32Z,49.41A,49.41B,49.42Z,52.29A,77.11A,77.32Z,77.39Z,78.10Z,78.20Z,18.12Z,96.09Z,58.11Z",
+];
+export async function robotSirenePros(env, max = 8, force) {
+  await schema(env);
+  let e = (await cLire(env, "spro:etat")) || {};
+  if (e.fini && !force && Date.now() - e.fini < 7 * 864e5) return { deja: e.fini, vus: e.vus };
+  if (e.fini || force) e = {};
+  if (force) await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'sp:%' AND siret NOT IN (SELECT siret FROM fiches)").run().catch(() => {});
+  if (!e.cs) { const cs = (await cLire(env, "communes20")) || []; if (!cs.length) return { err: "communes manquantes" }; e = { cs: cs.filter((c) => c.insee).map((c) => [c.insee, c.nom]), ci: 0, req: 0, page: 1, vus: 0, debut: new Date().toISOString().slice(0, 19).replace("T", " ") }; }
+  let pages = 0;
+  while (e.ci < e.cs.length && pages < max) {
+    const [insee, nomC] = e.cs[e.ci];
+    const u = `https://recherche-entreprises.api.gouv.fr/search?${SP_REQS[e.req]}&code_commune=${insee}&etat_administratif=A&per_page=25&limite_matching_etablissements=30&page=${e.page}`;
+    let j = null;
+    try { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15000) }); pages++; if (r.status === 429) { (e.dbg = e.dbg || {}).q429 = (e.dbg.q429 || 0) + 1; break; } if (r.ok) j = await r.json(); else e.err = "sirene " + r.status; } catch (x) { pages++; e.err = String(x).slice(0, 80); }
+    for (const x of (j && j.results) || []) {
+      const nj = String(x.nature_juridique || "");
+      const D = (e.dbg = e.dbg || {}); const sk = (k) => { D[k] = (D[k] || 0) + 1; };
+      if (/^(65|7|8|9)/.test(nj) && nj !== "1000") { sk("nj" + nj.slice(0, 2)); continue; } // sociétés civiles (SCI…), public, associations
+      if (x.statut_diffusion && x.statut_diffusion !== "O") { sk("diff"); continue; }
+      const ei = nj === "1000" || x.complements?.est_entrepreneur_individuel ? 1 : 0;
+      for (const t of x.matching_etablissements || []) {
+        if (t.etat_administratif && t.etat_administratif !== "A") { sk("ferme"); continue; }
+        if (t.commune && t.commune !== insee) { sk("autrecommune"); continue; }
+        if (t.statut_diffusion_etablissement && t.statut_diffusion_etablissement !== "O") { sk("diffEt"); continue; }
+        const naf = t.activite_principale || x.activite_principale || "";
+        if (/^(69\.10|86\.|87\.|88\.|96\.03|64\.20|68\.)/.test(naf)) { sk("naf"); continue; }
+        if (ei && !((t.liste_enseignes || []).filter(Boolean).length || t.nom_commercial)) { sk("eiSansEnseigne"); continue; }
+        const ens = (t.liste_enseignes || []).filter(Boolean).join(" / ") || t.nom_commercial || "";
+        const nom = ei ? ens : (ens || x.nom_raison_sociale || x.nom_complet || "");
+        // Jamais un nom de personne : enseigne / raison sociale faite seulement du nom ou prénom d'un dirigeant (ou de l'entrepreneur)
+        const mots = N0(nom).split(" ").filter((w) => w.length > 1 && !/^(sarl|sas|sasu|eurl|sa|ets|entreprise|ent|et|fils|cie|freres)$/.test(w));
+        // Entrepreneur individuel : rien qui reprenne son nom. Société : écartée seulement si elle porte le prénom ET le nom d'un dirigeant (« Bertin Frédéric ») ; « Garage Dupont » passe (nom de société public).
+        const dirs = (x.dirigeants || []).filter((d) => d.type_dirigeant !== "personne morale");
+        const estPers = ei ? mots.every((w) => new Set(N0(x.nom_complet).split(" ")).has(w)) || mots.some((w) => w.length > 2 && N0(x.nom_complet).split(" ").includes(w))
+          : dirs.some((d) => { const nm = N0(d.nom).split(" "), pr = N0(d.prenoms).split(" ").filter(Boolean); return mots.some((w) => nm.includes(w)) && mots.some((w) => pr.includes(w)); });
+        if (!mots.length || estPers) { sk("nomPersonne"); continue; }
+        if (!nom || /\[ND\]/.test(nom + " " + (t.adresse || "")) || /holding|patrimoine|\bsci\b|invest/i.test(nom) || INTERDIT.test(nom)) continue;
+        const ad = ei ? "" : String(t.adresse || "").replace(/\s*\d{5}\s.*$/, "").trim();
+        await env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, activite, rue, adresse, commune, lat, lon, osm_type, creation, maj) VALUES (?, 'vendome', ?, ?, ?, ?, '', ?, ?, ?, ?, ?, 'pro_entreprise', ?, datetime('now'))
+          ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, enseigne=excluded.enseigne, ei=excluded.ei, naf=excluded.naf, rue=excluded.rue, adresse=excluded.adresse, commune=excluded.commune, lat=excluded.lat, lon=excluded.lon, maj=datetime('now')`)
+          .bind("sp:" + t.siret, ei ? "" : nom, ens || (ei ? nom : ""), ei, naf, ad.replace(/^\d+\s*(bis|ter)?\s*/i, ""), ad, nomC, ei ? null : Number(t.latitude) || null, ei ? null : Number(t.longitude) || null, t.date_creation || "").run();
+        e.vus++;
+      }
+    }
+    if (j) { e.total = e.total || {}; e.total[insee + ':' + e.req] = j.total_results; }
+    if (!j || e.page >= Math.min(j.total_pages || 1, 40)) { e.page = 1; e.req++; if (e.req >= SP_REQS.length) { e.req = 0; e.ci++; } } else e.page++;
+    await attendre(700);
+  }
+  if (e.ci >= e.cs.length) {
+    await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'sp:%' AND maj < ? AND siret NOT IN (SELECT siret FROM fiches)").bind(e.debut).run().catch(() => {});
+    e.fini = Date.now();
+  }
+  await cEcrire(env, "spro:etat", e, 24 * 30);
+  return { commune: e.cs[Math.min(e.ci, e.cs.length - 1)]?.[1], ci: e.ci, sur: e.cs.length, vus: e.vus, fini: !!e.fini, err: e.err, dbg: e.dbg, total: e.total };
+}
+
 export async function robotZone(env, force) {
   await schema(env);
   const fait = await cLire(env, "zone:fait");
@@ -416,7 +480,7 @@ export const PRO_SECT = new Set(["Garages, auto, moto", "Bâtiment, travaux", "J
 export const genreDe = (r) => (PRO_SECT.has(r.secteur) ? "pro" : "commerce");
 export const secteur = (r) => {
   const t = r.osm_type || "", n = r.nomA || "", naf = r.naf || "";
-  if (t === "pro_entreprise") { const x = SECT.find((x) => PRO_SECT.has(x[0]) && x[3] && x[3].test(n + " " + (r.activite || ""))); return x || ["Autres artisans et pros", "🔧"]; }
+  if (t === "pro_entreprise") { const x = SECT.find((x) => PRO_SECT.has(x[0]) && x[4] && naf && x[4].test(naf)) || SECT.find((x) => PRO_SECT.has(x[0]) && x[3] && x[3].test(n + " " + (r.activite || ""))); return x || ["Autres artisans et pros", "🔧"]; }
   for (const [re, nom] of FORCE) if (re.test(n)) return SECT.find((x) => x[0] === nom);
   // Le nom d'abord quand il est sans ambiguïté (« 12/10 Opticien » rangé en pharmacie par sa fiche…)
   for (const x of SECT) if (/^(Opticiens|Chocolatiers|Banques|Boulangeries|Fleuristes|Bijouteries|Coiffeurs|Agences)/.test(x[0]) && x[3] && x[3].test(n)) return x;
@@ -430,12 +494,16 @@ export const telFr = (t) => { t = String(t || ""); const n = t.replace(/[^+\d]/g
 
 export async function annuaireRows(env, extra) {
   await schema(env);
-  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%')").all();
-  for (const r of rows) if (r.siret && r.siret.startsWith("prop:") && r.naf === "pro") r.osm_type = "pro_entreprise";
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%' OR siret LIKE 'sp:%')").all();
+  const joli = (n) => (n && n === n.toUpperCase() && /[A-Z]{2}/.test(n) ? n.toLowerCase().replace(/(^|[\s'\-\/(])(\p{L})/gu, (m, a, c) => a + c.toUpperCase()).replace(/\b(Et|De|Du|Des|La|Le|Les|En|Sur|Aux?)\b/g, (m, w, i) => (i ? w.toLowerCase() : w)).replace(/\b(Sarl|Sas|Sasu|Eurl|Sa|Snc|Btp|Bmw|Pvc|Vtc|Vl|Pl|Ht|Ce|Rge)\b/g, (m) => m.toUpperCase()) : n);
+  for (const r of rows) if (String(r.siret).startsWith("sp:")) { r.enseigne = joli(r.enseigne); r.nom = joli(r.nom); }
+  for (const r of rows) if (r.siret && ((r.siret.startsWith("prop:") && r.naf === "pro") || r.siret.startsWith("sp:"))) r.osm_type = "pro_entreprise";
   // Nom de commune toujours écrit pareil (ex. « SAINT OUEN » / « Saint Ouen » → « Saint-Ouen », 08/12/2026)
   const ofc = new Map(((await cLire(env, "communes20")) || []).map((c) => [N0(c.nom), c.nom])); ofc.set("vendome", "Vendôme");
   for (const r of rows.concat(extra || [])) { r.commune = ofc.get(N0(r.commune)) || (r.commune && r.commune === r.commune.toUpperCase() ? r.commune.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) => m.toUpperCase()) : r.commune); }
   for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; r.genre = genreDe(r); }
+  { const vu = new Set(rows.filter((r) => !String(r.siret).startsWith("sp:")).map((r) => norm(r.nomA) + "|" + N0(r.commune))); const v2 = new Set();
+    for (let i = rows.length - 1; i >= 0; i--) { const r = rows[i]; if (!String(r.siret).startsWith("sp:")) continue; const k = norm(r.nomA) + "|" + N0(r.commune); if (vu.has(k) || v2.has(k)) rows.splice(i, 1); else v2.add(k); } }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   for (const r of tous) if (r.tel) r.tel = telFr(r.tel); // numéros écrits « 02 54 77 03 73 » partout (Karl, 07/12/2026)
   tous.sort((a, b) => ((b.epingle || 0) - (a.epingle || 0)) || (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || String(b.gere || "").localeCompare(String(a.gere || "")) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
