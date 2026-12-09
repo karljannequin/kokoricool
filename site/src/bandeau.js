@@ -84,14 +84,14 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
     .replace('alt=""><span class="i2-bul"', 'alt=""><span class="ig-pw" aria-hidden="true"><img class="ig-pan" src="/visuel/photo/panneau-vendome.webp" alt=""></span><span class="i2-bul"')
     .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" class="ig-o" type="button">Découvrir Kokoricool, la boîte de <b>kom</b> <em>atypique</em> qui vous offre ce guide <i>→</i></button>');
   const css2 = `<style>
-#intro .i2-chien{width:min(40vh,64vw)!important;margin-top:19vh!important}
+#intro .i2-chien{width:min(40vh,64vw)!important;margin-top:15vh!important;margin-bottom:4.5vh!important}
 #intro .i2-chien img{position:relative;z-index:1;mix-blend-mode:normal;-webkit-mask:none;mask:none}
 #intro .i2-chien .ig-pw{position:absolute;z-index:0;left:-17.5%;bottom:1%;width:135%;animation:igPan .8s 1.35s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 100%;pointer-events:none}#intro .i2-chien .ig-pan{position:static;display:block;width:100%;height:auto;transform:rotate(-8deg);transform-origin:50% 100%;animation:none!important;mix-blend-mode:normal;-webkit-mask:none;mask:none}
 #intro .i2-chien.secoue img:not(.ig-pan){animation:igSec .16s ease-in-out 16 alternate!important;transform-origin:50% 95%}@keyframes igSec{from{transform:rotate(-6deg) translateX(-2%)}to{transform:rotate(6deg) translateX(2%) translateY(-4px)}}#intro .i2-chien.secoue .ig-pan{animation:igSecP .16s ease-in-out 16 alternate!important}@keyframes igSecP{from{transform:rotate(-17deg)}to{transform:rotate(1deg)}}
 @keyframes igPan{from{opacity:0;transform:translateY(30%) scale(.6)}to{opacity:1}}
 #intro .i2-bul{z-index:2}#intro .i2-pipi{z-index:2}
 .ig-g{display:flex;flex-direction:column;align-items:center;gap:.5vh;text-decoration:none;color:#0b1a3f;text-align:center;animation:i2-fade .8s 1s both}
-.ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(46px,7.5vw,80px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
+.ig-l{display:inline-flex;align-items:center;gap:.28em;font-size:clamp(60px,9.5vw,104px);line-height:1}.ig-l .lk{font-size:1em!important;padding-top:0!important}
 .ig-v{display:inline-block;font:900 .62em/1 Figtree,sans-serif;color:#fff;background:#d7141a;padding:.14em .32em .18em;border-radius:6px;transform:rotate(-4deg);box-shadow:.09em .09em 0 #0b1a3f}
 .ig-t{font:800 clamp(18px,2.2vw,28px)/1.15 Figtree,sans-serif;color:#0b1a3f;margin-top:.6vh}
 .ig-s{font:600 clamp(15px,1.4vw,19px) Figtree,sans-serif;color:#2b3550}.ig-o{margin-top:.4vh;font:600 clamp(13px,1.2vw,17px) Figtree,sans-serif;color:#2b3550}.ig-o b{color:#d7141a}.ig-o em{font:700 1.25em Caveat,cursive;color:#d7141a}
