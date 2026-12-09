@@ -441,7 +441,8 @@ export async function compteCommerces(env) { try { return (await env.DB.prepare(
 const SECT = [
   ["Boulangeries, pâtisseries", "🥖", /^(bakery|pastry)$/, /boulang|p[âa]tiss|fournil|pain/i, /^(10\.71|47\.24)/],
   ["Chocolatiers, confiseries", "🍫", /^(chocolate|confectionery)$/, /chocola|confis|macaron/i, /^10\.82/],
-  ["Restaurants", "🍽️", /^(restaurant|fast_food)$/, /restaurant|pizz|kebab|sushi|burger|cr[êe]per|brasserie|bistro|grill|traiteur/i, /^56\.10/],
+  ["Traiteurs", "🥘", /^(caterer)$/, /traiteur|plats? cuisin|plats? [àa] emporter/i, /^56\.21/],
+  ["Restaurants", "🍽️", /^(restaurant|fast_food)$/, /restaurant|pizz|kebab|sushi|burger|cr[êe]per|brasserie|bistro|grill/i, /^56\.10/],
   ["Cafés, bars", "☕", /^(cafe|bar|pub)$/, /caf[ée]|bar|pub|tabac/i, /^56\.30/],
   ["Glaciers", "🍦", /^ice_cream$/, /glac/i, null],
   ["Boucheries, charcuteries", "🥩", /^butcher$/, /boucher|charcut|volaill/i, /^47\.22/],
@@ -450,44 +451,48 @@ const SECT = [
   ["Supermarchés, épiceries", "🛒", /^(supermarket|convenience|general|frozen_food)$/, /super|carrefour|leclerc|intermarch|lidl|aldi|casino|[ée]picerie|u express|spar|franprix/i, /^47\.1/],
   ["Banques, assurances", "🏦", /^(bank|insurance)$/, /banque|cr[ée]dit|caisse d'[ée]pargne|bnp|soci[ée]t[ée] g[ée]n[ée]rale|lcl|la poste|assuran|mutuelle|maif|macif|axa|groupama/i, /^(64|65|66)/],
   ["Pharmacies", "💊", /^(pharmacy|chemist|medical_supply)$/, /pharmac/i, /^47\.73/],
-  ["Opticiens, audition", "👓", /^(optician|hearing_aids)$/, /optic|optique|audition|acousti/i, /^47\.78A/],
+  ["Opticiens, audition", "👓", /^(optician|hearing_aids)$/, /optic|optique|audition|acousti|\baudio|audipl/i, /^47\.78A/],
   ["Coiffeurs, barbiers", "💇", /^(hairdresser|barber)$/, /coiff|barb/i, /^96\.02A/],
   ["Beauté, bien-être", "💅", /^(beauty|cosmetics|massage|perfumery|tattoo|nails)$/, /beaut[ée]|esth[ée]ti|ongl|spa\b|massage|parfum/i, /^96\.0[24]/],
   ["Mode, chaussures", "👗", /^(clothes|shoes|fashion_accessories|bag|boutique)$/, /mode|v[êe]tement|chauss|pr[êe]t-[àa]-porter/i, /^47\.7[12]/],
   ["Bijouteries", "💍", /^(jewelry|watches)$/, /bijou|horlog|joaill/i, /^47\.77/],
   ["Fleuristes", "💐", /^(florist|garden_centre)$/, /fleur/i, /^47\.76/],
-  ["Tabac, presse, librairies", "📚", /^(tobacco|newsagent|books|stationery|e-cigarette)$/, /tabac|presse|librair|papeter/i, /^47\.6[12]/],
+  ["Librairies, papeteries", "📚", /^(books|stationery)$/, /librair|papeter|bureau vall[ée]e|fournitures de bureau|espace culturel/i, /^47\.61/],
+  ["Tabac, presse", "📰", /^(tobacco|newsagent|e-cigarette)$/, /tabac|presse|journaux|cigarette|vap|\bcbd\b/i, /^47\.(26|62)/],
   ["Maison, déco, bricolage", "🏡", /^(furniture|interior_decoration|doityourself|hardware|houseware|kitchen|bed|curtain|paint|carpet|lighting|antiques|second_hand|charity)$/, /meuble|d[ée]co|brico|quincaill|cuisine|literie|brocant/i, /^47\.5/],
   ["High-tech, téléphonie", "📱", /^(electronics|mobile_phone|computer|hifi|appliance)$/, /t[ée]l[ée]phon|informatique|[ée]lectrom|orange|sfr|bouygues|free/i, /^47\.4/],
-  ["Sport, loisirs, jouets", "⚽", /^(sports|outdoor|bicycle|toys|games|music|musical_instrument|art|craft|photo|video_games|pet|fishing)$/, /sport|v[ée]lo|cycle|jouet|jeux|musique|animal|photo/i, /^(47\.6[45]|74\.20|93\.13)/],
+  ["Sport, loisirs, jouets", "⚽", /^(sports|outdoor|bicycle|toys|games|music|musical_instrument|art|craft|photo|video_games|pet|fishing)$/, /sport|v[ée]lo|cycle|\bbike\b|jouet|jeux|musique|animal|photo|fitness|basic.?fit|laser ?time|festiland|kids|bowling|escape/i, /^(47\.6[45]|74\.20|93\.13)/],
   ["Bois de chauffage", "🪵", /^(firewood)$/, /bois de chauffage|b[ûu]ches?|granul[ée]s|\bbois\b/i, /^(02\.20|16\.10|46\.73|02\.40)/],
   ["Producteurs locaux", "🌾", /^(farm|winery|brewery|distillery|beekeeper)$/, /ferme|vigne|vignoble|domaine viticole|brasserie artisanale|mielle|apicult/i, /^01\./],
   ["Garages, auto, moto", "🚗", /^(car|car_repair|car_parts|motorcycle|tyres|agricultural_engines)$/, /garage|auto|moto|pneu|carross/i, /^45\./],
   ["Bâtiment, travaux", "🧱", /^(plumber|electrician|carpenter|roofer|painter|plasterer|tiler|stonemason|builder|hvac|heating_engineer|glaziery|joiner|cabinet_maker|floorer|insulation|metal_construction|window_construction|scaffolder|blacksmith|construction_company|chimney_sweeper|well_digger|parquet_layer)$/, /plomb|[ée]lectricit|[ée]lectricien|ma[çc]on|couvreur|couverture|charpent|menuis|peintre|peinture|carrel|chauffag|isolation|b[âa]timent|\bbtp\b|terrass|plaqu|r[ée]novation|ramon/i, /^(41|42|43)\./],
   ["Jardin, paysage", "🌳", /^(gardener|landscaper|tree_surgeon)$/, /paysag|jardin|[ée]lagag/i, /^81\.30/],
   ["Artisans, réparation", "🛠️", /^(electronics_repair|computer_repair|upholsterer|watchmaker|sculptor|pottery|printer|sign_maker|handicraft|saddler|bookbinder|glass|goldsmith|piano_tuner|clockmaker|signmaker)$/, /tapiss|[ée]b[ée]nist|ferronn|imprim|enseigne|d[ée]pannage|r[ée]paration/i, /^(33\.|95\.1|18\.)/],
+  ["Industrie, fabrication", "🏭", /^(factory|industrial)$/, /industri|usinage|m[ée]canique g[ée]n|recyclage|m[ée]taux|chaudronn|fonderie/i, /^(1[3-9]|2[0-9]|3[0-3])\./],
   ["Bureaux, conseil, services", "💼", /^(accountant|it|company|architect|consulting|employment_agency|advertising_agency|telecommunication|surveyor|engineer|tax_advisor|financial|logistics|cleaning|security|moving_company|graphic_design|coworking)$/, /comptab|architect|g[ée]om[èe]tre|conseil|informatique|expert|nettoyage|d[ée]m[ée]nag|int[ée]rim|communication|transport/i, /^(62|69\.2|71\.1|73|70\.2|78|81\.2|49\.4)/],
   ["Stations-service", "⛽", /^fuel$/, null, /^47\.30/],
   ["Agences immobilières", "🔑", /^estate_agent$/, /immobili/i, /^68\.31/],
-  ["Hôtels", "🛏️", /^hotel$/, /h[ôo]tel/i, /^55\.10/],
+  ["Hôtels, campings", "🛏️", /^(hotel|camp_site|guest_house)$/, /h[ôo]tel|camping|chambres? d.h[ôo]tes|g[îi]te/i, /^55\./],
+  ["Taxis, VTC", "🚕", /^taxi$/, /taxi|\bvtc\b/i, /^49\.32/],
+  ["Auto-écoles", "🚙", /^driving_school$/, /conduite|permis|auto.?[ée]cole/i, /^85\.53/],
   ["Pressing, cordonnerie, services", "🧺", /^(dry_cleaning|laundry|shoemaker|shoe_repair|copyshop|travel_agency|funeral_directors|locksmith|tailor)$/, /pressing|cordonn|cl[ée]s|retouche|voyage|pompes fun/i, /^(95\.2|96\.01|79\.11)/],
 ];
 // Cas vérifiés à la main (PNA = apiculture et lutte contre les nuisibles, pas un restaurant)
-const FORCE = [[/\borpi\b|century ?21|lafor[eê]t|guy hoquet|st[ée]phane plaza|square habitat|nestenn|\bera immo|immobili|\bimmo\b/i, "Agences immobilières"], [/\bpna\b|adn ?41|nuisib|d[ée]ratis|apicult/i, "Pressing, cordonnerie, services"], [/fitness|musculation|\bgym\b|crossfit|salle de sport/i, "Sport, loisirs, jouets"]];
+const FORCE = [[/^orange$/i, "High-tech, téléphonie"], [/intermarch|promocash|salp market/i, "Supermarchés, épiceries"], [/h[ôo]tel des ventes|inatec|cuisine centrale|valeurs culinaires|meddley/i, "Bureaux, conseil, services"], [/auto promo/i, "Garages, auto, moto"], [/boucherie/i, "Boucheries, charcuteries"], [/total access|relais du val/i, "Stations-service"], [/amalg.ame|troc.n|gifi|vaisselle|cash express|ressourcerie/i, "Maison, déco, bricolage"], [/restaurant|table portug|hotpot/i, "Restaurants"], [/imprimerie|ateliers vuitton|abattoirs/i, "Artisans, réparation"], [/orthop[ée]d/i, "Pharmacies"], [/maroquin|palais du b[ée]b[ée]/i, "Mode, chaussures"], [/frans bonhomme|4ac solar|abp solution/i, "Bâtiment, travaux"], [/\biad\b/i, "Agences immobilières"], [/terres de la bible/i, "Librairies, papeteries"], [/sodex|compass group|restalliance|api restauration|elior/i, "Bureaux, conseil, services"], [/meilhon/i, "Traiteurs"], [/bureau vall[ée]e|papeterie|librairie/i, "Librairies, papeteries"], [/\borpi\b|century ?21|lafor[eê]t|guy hoquet|st[ée]phane plaza|square habitat|nestenn|\bera immo|immobili|\bimmo\b/i, "Agences immobilières"], [/\bpna\b|adn ?41|nuisib|d[ée]ratis|apicult/i, "Pressing, cordonnerie, services"], [/fitness|musculation|\bgym\b|crossfit|salle de sport/i, "Sport, loisirs, jouets"]];
 // Domino's interdit sur tous les sites de Karl (concurrent de Speedy Pizz), Karl 04/12/2026
 export const INTERDIT = /domino/i;
 // Les deux rubriques de Kokoricool Vendôme (Karl, 08/12/2026) : « Les commerçants » (on y va acheter, manger, se faire plaisir)
 // et « Artisans & pros » (on les appelle pour des travaux, une réparation, un service)
-export const PRO_SECT = new Set(["Bois de chauffage", "Garages, auto, moto", "Bâtiment, travaux", "Jardin, paysage", "Artisans, réparation", "Bureaux, conseil, services", "Autres artisans et pros"]);
+export const PRO_SECT = new Set(["Industrie, fabrication", "Taxis, VTC", "Bois de chauffage", "Garages, auto, moto", "Bâtiment, travaux", "Jardin, paysage", "Artisans, réparation", "Bureaux, conseil, services", "Autres artisans et pros"]);
 export const genreDe = (r) => (PRO_SECT.has(r.secteur) ? "pro" : "commerce");
 export const secteur = (r) => {
   const t = r.osm_type || "", n = r.nomA || "", naf = r.naf || "";
+  for (const [re, nom] of FORCE) if (re.test(n)) return SECT.find((x) => x[0] === nom); // cas vérifiés à la main : passent avant tout
   if (r.sect_aq) { const x = SECT.find((x) => x[0] === r.sect_aq); if (x) return x; } // secteur donné par Acquisitor (09/12/2026)
   if (String(r.siret || "").startsWith("so:") && naf) { const x = SECT.find((x) => x[4] && x[4].test(naf)); if (x) return x; } // répertoire officiel : le métier déclaré avant le nom (« Samuel Lafleur » n'est pas fleuriste)
   if (t === "pro_entreprise") { const x = SECT.find((x) => PRO_SECT.has(x[0]) && x[4] && naf && x[4].test(naf)) || SECT.find((x) => PRO_SECT.has(x[0]) && x[3] && x[3].test(n + " " + (r.activite || ""))); return x || ["Autres artisans et pros", "🔧"]; }
-  for (const [re, nom] of FORCE) if (re.test(n)) return SECT.find((x) => x[0] === nom);
   // Le nom d'abord quand il est sans ambiguïté (« 12/10 Opticien » rangé en pharmacie par sa fiche…)
-  for (const x of SECT) if (/^(Opticiens|Chocolatiers|Banques|Boulangeries|Fleuristes|Bijouteries|Coiffeurs|Agences)/.test(x[0]) && x[3] && x[3].test(n)) return x;
+  for (const x of SECT) if (/^(Opticiens|Chocolatiers|Banques|Boulangeries|Fleuristes|Bijouteries|Coiffeurs|Agences|Traiteurs|Librairies)/.test(x[0]) && x[3] && x[3].test(n)) return x;
   for (const k of [2, 3, 4]) for (const x of SECT) { if (k === 2 && x[2] && x[2].test(t)) return x; if (k === 4 && x[4] && x[4].test(naf)) return x; }
   for (const x of SECT) if (x[3] && x[3].test(n + " " + (r.fcv_cat || ""))) return x;
   return ["Autres commerces", "🏪"];
@@ -516,6 +521,8 @@ export async function annuaireRows(env, extra) {
     for (let i = 0; i < rows.length; i++) { const r = rows[i]; if (!auto(r)) continue; const k = norm(r.nomA) + "|" + N0(r.commune); if (vu.has(k) || v2.has(k)) { rows.splice(i, 1); i--; } else v2.add(k); } }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   dedoublonne(tous); // Karl, 09/12/2026 : « plein de trucs doublés »
+  // Entrepreneur en nom propre sans enseigne ni métier reconnu : une carte vide n'aide personne (Karl, 09/12/2026 : « plein d'erreurs »)
+  for (let i = tous.length - 1; i >= 0; i--) { const r = tous[i]; if (/^(so|sp):/.test(String(r.siret)) && !r.gere && !String(r.enseigne || "").trim() && secteur(r)[0].startsWith("Autres")) tous.splice(i, 1); }
   for (const r of tous) if (r.tel) r.tel = telFr(r.tel); // numéros écrits « 02 54 77 03 73 » partout (Karl, 07/12/2026)
   tous.sort((a, b) => ((b.epingle || 0) - (a.epingle || 0)) || (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || String(b.gere || "").localeCompare(String(a.gere || "")) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
   return tous;
@@ -551,7 +558,7 @@ export const carteCommerce = (r, i) => {
     const it = r.lat && r.lon ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.nomA || r.nom || "", r.rue || r.adresse || "", r.commune || "Vendôme"].filter(Boolean).join(" "))}` : "";
     // Couverture paysage universelle (Karl, 04/12/2026 : « les logos c'est affreux, une couverture paysage rectangle ») :
     // photos du commerçant d'abord, sinon la photo du secteur (IA gratuite, sans texte ni logo), sinon un dégradé.
-    const fond = r.gere && r.photo ? `url('${esc(r.photo).replace(/'/g, "%27")}') center/cover,` : `url('/visuel/photo/sect-${slugSect(f)}.jpg?v=${COUV_V}') center/cover,`;
+    const fond = r.gere && r.photo ? `url('${esc(r.photo).replace(/'/g, "%27")}') center/cover,` : `url('/visuel/photo/sect-${slugSect(f)}.jpg?v=${COUV_V}b') center/cover,`;
     const vis = `<div class="an-fa an-cv" style="background:${fond}linear-gradient(135deg,#0b1a3f,${c})"><span class="an-sc">${r.emo || EMO[f] || "🏪"} ${esc(f)}</span><b>${esc(r.nomA)}</b></div>`;
     const promo0 = r.promo ? `<div class="an-pr">🔥 ${esc(r.promo)}${r.promo_fin ? ` <small>jusqu'au ${esc(r.promo_fin.slice(8, 10) + "/" + r.promo_fin.slice(5, 7))}</small>` : ""}</div>` : "";
     const cmd = r.commande === "oui" ? (r.commande_lien ? `<a class="an-cmd" href="${esc(r.commande_lien)}" target="_blank" rel="noopener">🛒 Commander en ligne</a>` : `<span class="an-cmd">🛒 Commande en ligne</span>`) : r.commande === "non" ? `<span class="an-cmd an-cmd0">🏪 Sur place uniquement</span>` : "";

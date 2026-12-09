@@ -512,8 +512,11 @@ export async function pageUne(env) {
   const fil = []; let nb = 0, ib = 0;
   // 1re carte du fil = le visuel du réveil du jour, le même que le post Facebook de 7 h (Karl, 07/12/2026)
   fil.push(`<a class="tc tc-a tc-rv" href="#agenda" onclick="var m=document.getElementById('rvm'),i=document.getElementById('rvm-i');if(m&&i){if(!i.getAttribute('src'))i.src=this.querySelector('img').src;m.hidden=false;return false}"><img src="/vendome/reveil-du-jour.png?j=${new Date().toISOString().slice(0, 10)}" alt="Le rendez-vous du matin de Kokoricool Vendôme" loading="lazy"></a><style>.tc.tc-rv{padding:0;background:#f6f1e7;position:relative}.tc-rv img{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover;object-position:center top;display:block}.tc-rv .tc-j{color:#d7141a}.tc-vi{background:#fff}.tc-vi img{object-position:center}</style>`);
+  // Météo du jour (Karl, 09/12/2026) : vraie prévision Open-Meteo, lien vers le radar en temps réel de Pleinchamp
+  try { const mj = await meteoJour(env); if (mj) fil.push(meteoCarte(mj, BASE + "/meteo-du-jour-a-vendome")); } catch (e) {}
   try { const dc = await env.DB.prepare("SELECT * FROM articles WHERE ville='vendome' AND statut='publie' AND origine='robot:decouverte' AND publie_le > datetime('now','-30 hours') ORDER BY publie_le DESC LIMIT 1").first(); if (dc) fil.push(`<a class="tc tc-a tc-dc" href="${BASE}/${esc(dc.slug)}">${dc.photo ? `<img src="${esc(photoPour(dc, {}).src)}" alt="" loading="lazy">` : ""}<span class="tc-j">🧭 La découverte du jour</span><b>${esc(dc.titre)}</b><i>On y va ? ›</i></a><style>.tc-dc img{width:calc(100% + 32px);margin:-16px -16px 8px!important;border-radius:0!important;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block}.tc-dc .tc-j{color:#d7141a}</style>`); } catch (e) {}
   for (const g of jours) for (const a of g.l) {
+    if (a.origine === "robot:meteo") continue;
     if (a.origine === "robot:visuel" && a.photo) { fil.push(`<a class="tc tc-a tc-rv tc-vi" href="${BASE}/${esc(a.slug)}"><img src="${esc(String(a.photo).replace(".webp", "-640.webp"))}?v=1" alt="${esc(a.titre)}" loading="lazy" draggable="false"></a>`); nb++; continue; }
     fil.push(`<a class="tc tc-a" href="${BASE}/${esc(a.slug)}">${phH(a, "tc-ph")}<span class="tc-j">${esc(nomJour(g.k))}</span><b>${esc(a.titre)}</b><p>${esc(coupe(a.chapo || a.texte, 230))}</p><i>Lire la suite ›</i></a>`);
     nb++; if (nb % 2 === 0 && ib < sts.length && sts[ib][0] === "FB") { const x = sts[ib]; const d0 = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); fil.push(`<a class="tc tc-b tc-fb" href="${esc(x[4])}" target="_blank" rel="noopener"><svg class="fbl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#1877F2"/><path fill="#fff" d="M26.6 38V26.2h4l.6-4.6h-4.6v-2.9c0-1.3.4-2.2 2.3-2.2h2.4v-4.1c-.4-.1-1.9-.2-3.5-.2-3.5 0-5.9 2.1-5.9 6v3.4h-4v4.6h4V38h4.7z"/></svg><span class="tc-k">Facebook</span><b>Suivez Kokoricool Vendôme sur Facebook</b><p>Chaque matin : la date, la fête du jour, la météo et le soleil. La bonne humeur dans votre fil !</p><i class="tc-c">Suivre la page ›</i></a>`); ib++; }
@@ -569,7 +572,7 @@ ${promoH}<style>.prm{display:flex;align-items:center;gap:12px;background:#0b1a3f
 <nav class="cats">${CATS.map(([k, l, h]) => `<a class="ct" href="${h}"><img src="/visuel/photo/gz2-${k}.webp?v=2" alt="" loading="lazy">${l}</a>`).join("")}</nav>
 
 </div><section class="sec" id="une"><h2>À la une</h2>
-${storiesH}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu</a></p>` : ""}
+${storiesH}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Proposer une actu (illimité et totalement gratuit)</a></p>` : ""}
 </section></div>
 ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier sur Kokoricool Vendôme."))}
 <style>/* Téléphone (Karl, 04/12/2026) : les actus d'abord, un seul menu (la barre du bas) */@media(max-width:700px){.haut{display:flex;flex-direction:column}.haut>#une{order:-1}.haut-a .cats{display:none}}</style>
@@ -756,7 +759,7 @@ export async function articleUne(env, slug) {
   const aussi = (a.origine === "robot:sortie" ? await aussiSur(env, a) : "") + plusActu;
   if (a.origine === "fiche") return tete(a.titre + " · Kokoricool Vendôme", coupe(a.chapo || a.texte, 155)) + ENTETE + (await ficheArticle(env, a, phA)) + (autres.length ? `<article class="art"><section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section></article>` : "") + PIED(date) + `</body></html>`;
   return tete(a.titre + " · Kokoricool Vendôme", coupe(a.chapo || a.texte, 155)) + ENTETE + `
-<article class="art"><span class="ki">${esc(rub(a.rubrique))}</span><h1>${esc(a.titre)}</h1><div class="meta">Publié le ${esc(dateFr(a.publie_le))} · Kokoricool Vendôme</div>${phA ? `<figure class="ph${a.origine === "robot:visuel" ? " ph-vi" : ""}"><img src="${esc(phA.src)}" alt="${esc(phA.commune ? "Photo de " + phA.commune : a.titre)}"><figcaption>${esc((phA.commune && !a.photo ? phA.commune + " · " : "") + (phA.credit || ""))}</figcaption></figure><style>.ph{margin:14px 0}.ph img{width:100%;max-height:520px;object-fit:cover;border-radius:14px;display:block}.ph-vi img{max-width:520px;max-height:none;height:auto;margin:0 auto}.ph-vi figcaption{display:none}.ph figcaption{font:500 12px Figtree,sans-serif;color:#7a8396;margin-top:5px}</style>` : ""}${a.chapo ? `<p class="ch">${esc(a.chapo)}</p>` : ""}${corpsArticle(a.rubrique === "parler" ? a.texte : sansQuestion(a.texte))}${src}${aussi}
+<style>.art p a,.art li a{color:#d7141a;font-weight:700;text-decoration:underline;text-underline-offset:3px}</style><article class="art"><span class="ki">${esc(rub(a.rubrique))}</span><h1>${esc(a.titre)}</h1><div class="meta">Publié le ${esc(dateFr(a.publie_le))} · Kokoricool Vendôme</div>${a.origine === "robot:meteo" ? await meteoBloc(env) : ""}${phA ? `<figure class="ph${a.origine === "robot:visuel" ? " ph-vi" : ""}"><img src="${esc(phA.src)}" alt="${esc(phA.commune ? "Photo de " + phA.commune : a.titre)}"><figcaption>${esc((phA.commune && !a.photo ? phA.commune + " · " : "") + (phA.credit || ""))}</figcaption></figure><style>.ph{margin:14px 0}.ph img{width:100%;max-height:520px;object-fit:cover;border-radius:14px;display:block}.ph-vi img{max-width:520px;max-height:none;height:auto;margin:0 auto}.ph-vi figcaption{display:none}.ph figcaption{font:500 12px Figtree,sans-serif;color:#7a8396;margin-top:5px}</style>` : ""}${a.chapo ? `<p class="ch">${esc(a.chapo)}</p>` : ""}${corpsArticle(a.rubrique === "parler" ? a.texte : sansQuestion(a.texte))}${src}${aussi}
 ${autres.length ? `<section class="sec"><h2>À lire aussi</h2>${autres.map((x) => `<a class="ar" href="${BASE}/${esc(x.slug)}"><span class="ki">${esc(rub(x.rubrique))}</span><h3>${esc(x.titre)}</h3></a>`).join("")}</section>` : ""}</article>
 ` + PIED(date) + `</body></html>`;
 }
@@ -1031,4 +1034,53 @@ async function aussiSur(env, a) {
   const seulPV = false;
   const fin = seulPV ? ` Retrouvez aussi l’agenda complet du Vendômois sur ${liste[0]}.` : ` Retrouvez aussi cette sortie sur ${liste.length > 1 ? liste.slice(0, -1).join(", ") + " et " + liste[liste.length - 1] : liste[0]}.`;
   return debut + fin + "</p></div>" + st;
+}
+
+// ===== Météo du jour (Karl, 09/12/2026) : carte du fil « L'actu », données Open-Meteo, lien radar Pleinchamp =====
+const RADAR = "https://www.pleinchamp.com/meteo/detail-radar/41100-vendome";
+async function meteoJour(env) {
+  const c = await cLire(env, "meteoj:vendome"); if (c) return c;
+  const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=47.7929&longitude=1.0656&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FParis&forecast_days=1");
+  if (!r.ok) return null; const d = await r.json(); const D = d.daily || {}, H = d.hourly || {};
+  if (!D.time) return null;
+  const h = (n) => { const i = (H.time || []).findIndex((t) => t.endsWith("T" + n + ":00")); return i < 0 ? null : { t: Math.round(H.temperature_2m[i]), c: H.weather_code[i] }; };
+  const o = { code: D.weather_code[0], max: Math.round(D.temperature_2m_max[0]), min: Math.round(D.temperature_2m_min[0]), pluie: D.precipitation_probability_max ? D.precipitation_probability_max[0] : null, vent: D.wind_speed_10m_max ? Math.round(D.wind_speed_10m_max[0]) : null, now: d.current ? Math.round(d.current.temperature_2m) : null, h: [["Matin", h("09")], ["Midi", h("13")], ["Soir", h("18")]] };
+  await cEcrire(env, "meteoj:vendome", o, 1); return o;
+}
+function meteoCarte(m, lien) {
+  const M = METEO[m.code] || ["🌤️", "Variable"]; const c = m.code;
+  const ciel = c <= 1 ? "soleil" : c <= 3 || c === 45 || c === 48 ? "gris" : c >= 71 && c <= 77 ? "neige" : c >= 95 ? "orage" : "pluie";
+  const gouttes = ciel === "pluie" || ciel === "orage" ? `<span class="mt-pl">${Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 7.3 + 3) % 100}%;animation-delay:${(i * 0.23) % 1.4}s"></i>`).join("")}</span>` : ciel === "neige" ? `<span class="mt-pl mt-ng">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 8.7 + 4) % 100}%;animation-delay:${(i * 0.37) % 3}s"></i>`).join("")}</span>` : "";
+  const hs = m.h.filter((x) => x[1]).map(([n, x]) => `<span><small>${n}</small><span class="mt-ji">${(METEO[x.c] || ["🌤️"])[0]}</span><em>${x.t}°</em></span>`).join("");
+  return `<a class="tc tc-mt mt-${ciel}" href="${lien || RADAR}"${lien ? "" : ' target="_blank" rel="noopener"'}>${gouttes}<span class="mt-k">La météo du jour · Vendôme</span><span class="mt-h"><span class="mt-e">${M[0]}</span><span class="mt-t"><strong>${m.min}°<span class="mt-sl">/</span>${m.max}°</strong><small>${esc(M[1])}${m.now != null ? ` · ${m.now}° en ce moment` : ""}</small></span></span>${hs ? `<span class="mt-j">${hs}</span>` : ""}<span class="mt-c">${m.pluie != null ? `<span>💧 Pluie ${m.pluie} %</span>` : ""}${m.vent != null ? `<span>🌬️ Vent ${m.vent} km/h</span>` : ""}</span><span class="mt-r"><u></u>${lien ? "La météo du jour et le radar ›" : "Voir le radar en temps réel ›"}</span></a>
+<style>.tc-mt{display:flex;flex-direction:column;border-radius:18px;padding:16px;text-decoration:none;box-sizing:border-box;overflow:hidden}.tc.tc-mt,.tc-mt{position:relative;color:#fff;border:0;background:linear-gradient(165deg,#1e5fbf,#5aa3e8 60%,#9fd0f5);gap:10px;justify-content:space-between}.mt-gris{background:linear-gradient(165deg,#3d4b63,#6f7f99 60%,#a9b6c9)!important}.mt-pluie{background:linear-gradient(165deg,#1c2b47,#3a5378 60%,#6886ad)!important}.mt-orage{background:linear-gradient(165deg,#15132b,#3a2f5c 60%,#655a8c)!important}.mt-neige{background:linear-gradient(165deg,#5d7ea6,#a9c3df 60%,#e6eff8)!important}
+.mt-k{font:900 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.5px;opacity:.95;position:relative}.mt-h{display:flex;align-items:center;gap:12px;position:relative}.mt-e{font-size:62px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:mtf 3.5s ease-in-out infinite}.mt-t strong{display:block;font:900 40px/1 Figtree,sans-serif}.mt-sl{opacity:.55;margin:0 4px;font-weight:400}.mt-t small{display:block;margin-top:5px;font:700 14px Figtree,sans-serif;opacity:.95}
+.mt-j{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:relative}.mt-j span{background:rgba(255,255,255,.16);border-radius:12px;padding:6px 4px;text-align:center;backdrop-filter:blur(2px)}.mt-j small{display:block;font:800 11px Figtree,sans-serif;text-transform:uppercase;opacity:.9}.mt-j .mt-ji{display:block;font-size:24px;line-height:1.3;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;backdrop-filter:none}.mt-j>span>small{background:none!important;padding:0!important}.mt-j em{font:900 15px Figtree,sans-serif;font-style:normal}
+.mt-c{display:flex;flex-wrap:wrap;gap:6px;position:relative}.mt-c span{font:800 12.5px Figtree,sans-serif;background:rgba(11,26,63,.28);border-radius:99px;padding:4px 10px}
+.mt-r{position:relative;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:#fff;color:#0b1a3f;border-radius:99px;padding:8px 14px;font:900 13.5px Figtree,sans-serif}.mt-r u{width:9px;height:9px;border-radius:50%;background:#d7141a;box-shadow:0 0 0 0 rgba(215,20,26,.6);animation:mtp 1.6s infinite}
+.mt-pl{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mt-pl i{position:absolute;top:-20px;width:2px;height:16px;background:linear-gradient(transparent,rgba(255,255,255,.7));animation:mtd 1.4s linear infinite}.mt-ng i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:mtn 3s linear infinite}
+@keyframes mtf{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes mtp{70%{box-shadow:0 0 0 9px rgba(215,20,26,0)}100%{box-shadow:0 0 0 0 rgba(215,20,26,0)}}@keyframes mtd{to{transform:translateY(520px)}}@keyframes mtn{to{transform:translate(18px,520px)}}
+@media(prefers-reduced-motion:reduce){.mt-e,.mt-r u,.mt-pl i{animation:none}.mt-pl{display:none}}</style>`;
+}
+
+// Article météo du jour (Karl, 09/12/2026) : un seul article, remis à jour chaque jour avec la vraie prévision, lien radar Pleinchamp
+export async function articleMeteo(env) {
+  const m = await meteoJour(env); if (!m) return "pas de météo";
+  const M = METEO[m.code] || ["🌤️", "Temps variable"]; const p = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  const date = `${JOURS[p.getDay()].toLowerCase()} ${p.getDate()} ${MOIS[p.getMonth()]}`;
+  const slug = "meteo-du-jour-a-vendome";
+  const titre = `La météo à Vendôme ce ${date} : ${M[1].toLowerCase()}, de ${m.min}° à ${m.max}°`;
+  const chapo = `Parapluie ou lunettes de soleil ? Voici la météo du jour à Vendôme et alentours, et le radar en temps réel pour suivre les nuages minute par minute.`;
+  const hs = m.h.filter((x) => x[1]).map(([n, x]) => `- ${n} : ${(METEO[x.c] || ["", "variable"])[1].toLowerCase()}, ${x.t}°`).join("\n");
+  const texte = `Bonjour Vendôme ! Avant de sortir, un petit coup d'œil au ciel : aujourd'hui, ${M[1].toLowerCase()}, avec des températures de ${m.min}° à ${m.max}°.\n\n## La journée heure par heure\n${hs}${m.pluie != null ? `\n- Risque de pluie : ${m.pluie} %` : ""}${m.vent != null ? `\n- Vent jusqu'à ${m.vent} km/h` : ""}\n\n## Le radar en temps réel\nUne averse arrive ? Le soleil revient ? Suivez les nuages en direct au-dessus de Vendôme : [Voir le radar en temps réel](${RADAR})\n\n## Et aujourd'hui, on fait quoi ?\nQu'il pleuve ou qu'il fasse beau, il y a toujours une bonne idée près de chez vous : retrouvez les [sorties du jour dans l'agenda](/vendome#agenda) et nos [commerçants](/vendome#commercants).\n\nBelle journée à tous !`;
+  const ex = await env.DB.prepare("SELECT id, substr(publie_le,1,10) j FROM articles WHERE ville='vendome' AND slug = ?").bind(slug).first();
+  if (!ex) { await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le) VALUES ('vendome', ?, 'pratique', ?, ?, ?, 'Open-Meteo', '🌦️', 'publie', 'robot:meteo', datetime('now'))").bind(slug, titre, chapo, texte).run(); return "créé"; }
+  const auj = new Date().toISOString().slice(0, 10);
+  await env.DB.prepare(`UPDATE articles SET titre = ?, chapo = ?, texte = ?${ex.j !== auj ? ", publie_le = datetime('now')" : ""} WHERE id = ?`).bind(titre, chapo, texte, ex.id).run();
+  return ex.j !== auj ? "nouveau jour" : "à jour";
+}
+
+async function meteoBloc(env) {
+  const m = await meteoJour(env).catch(() => null); if (!m) return `<p><a class="mt-gros" href="${RADAR}" target="_blank" rel="noopener">Voir le radar en temps réel ›</a></p>`;
+  return `<div class="mt-art">${meteoCarte(m)}</div><p class="mt-gb"><a href="${RADAR}" target="_blank" rel="noopener">🛰️ Voir le radar en temps réel</a></p><style>.mt-gb{text-align:center;margin:0 0 20px}.mt-gb a{display:inline-block;background:#d7141a;color:#fff!important;text-decoration:none;font:900 17px Figtree,sans-serif;padding:13px 24px;border-radius:99px;box-shadow:0 6px 16px rgba(215,20,26,.3)}</style><style>.mt-art{max-width:460px;margin:16px auto 22px}.mt-art .tc-mt{min-height:380px;box-shadow:0 10px 26px rgba(11,26,63,.18)}.mt-art .mt-e{font-size:72px}</style>`;
 }

@@ -121,6 +121,7 @@ export async function robotsKV(env) {
   try { const { robotArticlesSorties } = await import("./sorties.js"); r.sorties = await robotArticlesSorties(env, v); } catch (e) { r.sorties = String(e).slice(0, 80); }
   try { const { articleParkings } = await import("./pratique.js"); r.parkings = await articleParkings(env); } catch (e) { r.parkings = String(e).slice(0, 80); }
   try { const { articleAssos } = await import("./pratique.js"); r.assosAppel = await articleAssos(env); } catch (e) { r.assosAppel = String(e).slice(0, 80); }
+  try { const { articleMeteo } = await import("./une.js"); r.meteo = await articleMeteo(env); } catch (e) { r.meteo = String(e).slice(0, 80); }
   try { const { articleMarche } = await import("./marche.js"); r.marche = await articleMarche(env); } catch (e) { r.marche = String(e).slice(0, 80); }
   try { const { photosHistoires } = await import("./robots.js"); r.photosHist = (await photosHistoires(env, 6)).photos; } catch (e) {}
   try { r.decouverte = await robotDecouverte(env, v); } catch (e) { r.decouverte = String(e).slice(0, 80); }
