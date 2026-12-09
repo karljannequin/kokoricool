@@ -681,3 +681,4 @@ S'applique à TOUTES les familles, toutes les pages (accueil, rubriques, fil té
 - **Baseline (Karl, 09/12/2026) : « Le guide positif de votre ville »** remplace « Tout Vendôme, du bon côté » partout (en-tête, titre de l'onglet, visuels, mails, description).
 - **Carte carburant du fil (Karl, 09/12/2026)** : son lien mène à `#plein` (carte « Le plein le moins cher » de Vendôme pratique), qui s'ouvre toute seule (`PQ_JS`, pratique.js).
 - **Commerçants sur téléphone (Karl, 09/12/2026)** : 2 lignes de visuels l'une sous l'autre, chacune son propre slider (`lay()` dans `ANN_BLOC_JS` d'une.js répartit les cartes visibles une sur deux dans 2 `.ann-r` ; ordinateur inchangé : grille 2 × 4).
+- **Ordre (Karl, 09/12/2026)** : Commerçants & artisans avant l'agenda (page, icônes, barre du bas) ; sous-titre de la bannière : « Commerces, artisans et pros locaux ».

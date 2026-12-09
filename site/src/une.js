@@ -418,7 +418,7 @@ export async function pageUne(env) {
   const uneP = une ? coupe(une.chapo || une.texte, 220) : phare ? `${quand(phare)} à ${phare.commune || "Vendôme"} : le rendez-vous à ne pas manquer. Tout l'agenda est plus bas, mis à jour chaque jour.` : "Les premières bonnes nouvelles arrivent.";
   const uneL = une ? `${BASE}/${esc(une.slug)}` : phare ? esc(phare.url) : "#une";
   const uneK = une ? (une.rubrique === "actu" || !RUB[une.rubrique] ? "L'actu" : rub(une.rubrique)) : "L'agenda des sorties";
-  const CATS = [["actus", "Actus", "#une"], ["agenda", "Agenda", "#agenda"], ["commerces", "Commerces", "#commercants"], ["sorties", "Sorties", "#coin"], ["pratique", "Pratique", "#pratique"], ["assos", "Assos & sports", "#assos"]];
+  const CATS = [["actus", "Actus", "#une"], ["commerces", "Commerces", "#commercants"], ["agenda", "Agenda", "#agenda"], ["sorties", "Sorties", "#coin"], ["pratique", "Pratique", "#pratique"], ["assos", "Assos & sports", "#assos"]];
   const vl0 = (x) => (x || "").toLowerCase().replace(/(^|[\s-])\S/g, (y) => y.toUpperCase());
   const carbH = carb ? ["gazole", "e10", "sp98"].filter((k) => carb[k]).map((k) => `<div class="pq-l"><b>${carb[k].nom}</b><small>${(carb[k].top || [carb[k]]).map((x, i) => `${i ? "" : "🥇 "}<strong>${x.prix.toFixed(3).replace(".", ",")} €</strong> · ${x.station ? `<b>${esc(x.station)}</b>, ` : ""}${esc(vl0(x.adresse))}, ${esc(vl0(x.ville))}`).join("<br>")}</small></div>`).join("") : "";
   const prat = await pratData(env);
@@ -573,7 +573,13 @@ ${storiesH}${une ? `<p class="prop"><a href="${BASE}/proposer?type=actu">➕ Pro
 </section></div>
 ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent("Bonjour, je suis à la mairie d'une commune du Vendômois et je voudrais notre lien pour publier sur Kokoricool Vendôme."))}
 <style>/* Téléphone (Karl, 04/12/2026) : les actus d'abord, un seul menu (la barre du bas) */@media(max-width:700px){.haut{display:flex;flex-direction:column}.haut>#une{order:-1}.haut-a .cats{display:none}}</style>
-<nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#agenda">${ic.sorties}Agenda</a><a href="#commercants">${ic.com}Commerces</a><a href="#pratique">${ic.pra}Pratique</a></nav>
+<nav class="tab"><a class="on" href="#une">${ic.une}À la une</a><a href="#commercants">${ic.com}Commerces</a><a href="#agenda">${ic.sorties}Agenda</a><a href="#pratique">${ic.pra}Pratique</a></nav>
+
+<section class="sec" id="commercants"><span id="pros"></span>${banniere("commerces2", "Commerçants & artisans", "Commerces, artisans et pros locaux", "")}
+${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}</div>` : ""}
+${annBloc("tout", comR)}${ANN_JS}<script>document.addEventListener("click",function(e){var a=e.target.closest(".prm-t a");if(!a)return;var q=document.getElementById("cmq");if(q){q.value=a.dataset.n;q.dispatchEvent(new Event("input"))}});</script>
+<p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a> · <a href="${BASE}/proposer?type=entreprise">➕ Référencer mon entreprise (gratuit)</a></p></section>
+<style>${ANN_BLOC_CSS}</style><script>${ANN_BLOC_JS}</script>
 
 <section class="sec" id="agenda">${banniere("agenda", "L'agenda", "Les sorties et rendez-vous à ne pas manquer !", "")}${lignes ? `${lignes}<p class="src">D'après l'office de tourisme, les Territoires vendômois, brocabrac.fr et vide-greniers.org. Une affiche à nous envoyer ? <a href="https://wa.me/33610174626?text=${encodeURIComponent("Bonjour, voici une sortie pour Kokoricool Vendôme :")}" style="text-decoration:underline">Par WhatsApp</a></p>` : `<p class="vide">L'agenda se remplit, revenez vite !</p>`}<p class="prop"><a href="${BASE}/proposer?type=agenda">➕ Ajouter un événement à l'agenda (gratuit)</a></p><style>.ag2-ps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 2px 10px;scroll-snap-type:x proximity}.ag2-ps::-webkit-scrollbar{display:none}
 .ag2-p{flex:0 0 auto;scroll-snap-align:start;border:1.5px solid #dde1ea;background:#fff;border-radius:14px;padding:9px 14px;cursor:pointer;text-align:left;font-family:Figtree,sans-serif;color:#0b1a3f;transition:transform .2s,background .2s}.ag2-p:hover{transform:translateY(-2px)}
@@ -584,12 +590,6 @@ ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent(
 .ag2-c{grid-row:span 2;font:700 13px Figtree,sans-serif;color:#666}.ag2-e b{font:800 18px/1.2 'Roboto Condensed',sans-serif}.ag2-e small{grid-column:2;color:#666;font-size:13px}.ag2-e i{grid-row:1/span 2;grid-column:3;font-style:normal;font-weight:800;color:#d7141a}
 @media(max-width:700px){.ag2-e{grid-template-columns:1fr}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".ag2-p");if(!b)return;var r=b.closest(".ag2");r.querySelectorAll(".ag2-p").forEach(function(x){x.classList.toggle("on",x===b)});r.querySelectorAll(".ag2-l").forEach(function(l){l.hidden=l.dataset.j!==b.dataset.j})});</script></section>
-
-<section class="sec" id="commercants"><span id="pros"></span>${banniere("commerces2", "Commerçants & artisans", "Commerces, artisans et pros locaux", "")}
-${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}</div>` : ""}
-${annBloc("tout", comR)}${ANN_JS}<script>document.addEventListener("click",function(e){var a=e.target.closest(".prm-t a");if(!a)return;var q=document.getElementById("cmq");if(q){q.value=a.dataset.n;q.dispatchEvent(new Event("input"))}});</script>
-<p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a> · <a href="${BASE}/proposer?type=entreprise">➕ Référencer mon entreprise (gratuit)</a></p></section>
-<style>${ANN_BLOC_CSS}</style><script>${ANN_BLOC_JS}</script>
 
 ${coinHtml(coinD, await cineData(env))}<style>${COIN_CSS}</style>
 ${marcheHtml(mkS, coinD.marche)}<style>${MARCHE_CSS}</style>
