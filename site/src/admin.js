@@ -1,5 +1,6 @@
 import { RUBRIQUES, esc as escM, slugify, rediger, LOGO_DETAILS } from "./media.js";
 import { postsFacebook } from "./une.js";
+import { pageBof } from "./bof.js";
 // Back-office Kokoricool : connexion par lien envoyé par e-mail, tableau de bord par ville.
 // Adresses autorisées : variable Cloudflare ADMIN_EMAILS (séparées par des virgules). Jamais dans le code.
 // Signature des sessions : secret Cloudflare SESSION_SECRET.
@@ -170,7 +171,8 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
 
   // ===== Kokoricool Vendôme : listes pour Karl (commerçants, assos, marcheurs, propositions, archives) =====
   if (p === "/admin/gazette") {
-    const t = url.searchParams.get("t") || "commercants";
+    { const r = await pageBof(request, env, url); if (r) return r; }
+    const t0 = url.searchParams.get("t") || "commercants", t = t0 === "fiches" ? "commercants" : t0;
     const q = async (sql) => { try { return (await env.DB.prepare(sql).all()).results; } catch (e) { return []; } };
     const tab = (k, l) => `<a class="btn ${t === k ? "rouge" : "clair"}" href="/admin/gazette?t=${k}">${l}</a>`;
     const T = (cols, rows) => rows.length ? `<table><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((v) => `<td>${v ?? ""}</td>`).join("")}</tr>`).join("")}</table>` : `<p class="note">Rien pour l'instant.</p>`;
@@ -186,7 +188,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
         epingle: "UPDATE fiches SET epingle = CASE WHEN epingle = 1 THEN 0 ELSE 1 END WHERE jeton = ?",
         supprC: "UPDATE commerces SET masque = 1, maj = datetime('now') WHERE siret = ?", remettreC: "UPDATE commerces SET masque = 0, maj = datetime('now') WHERE siret = ?" }[act];
       if (sql) await env.DB.prepare(sql).bind(cle).run();
-      return Response.redirect(`${url.origin}/admin/gazette?t=${act.startsWith("remettre") ? "archives" : "commercants"}`, 302);
+      return Response.redirect(`${url.origin}/admin/gazette?t=${act.startsWith("remettre") ? "archives" : "fiches"}`, 302);
     }
     const dbl = (a, id, l, m) => `<a href="/admin/gazette?act=${a}&id=${encodeURIComponent(id)}" onclick="return confirm('${m}') && confirm('Vraiment ? (rien n’est effacé : elle part dans les archives)')" style="color:#d7141a;font-weight:700">${l}</a>`;
     if (t === "commercants") {
