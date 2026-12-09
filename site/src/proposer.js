@@ -17,7 +17,7 @@ const TYPES = {
   agenda: { t: "Ajouter un événement à l'agenda", e: "📅", titre: "Nom de l'événement", cat: "Type d'événement", lieu: "Lieu (salle, adresse…)", texte: "Décrivez l'événement (programme, prix, réservation…)" },
   asso: { t: "Ajouter ou revendiquer mon asso", e: "🤝", titre: "Nom de l'association", cat: "Activité (foot, théâtre, chorale, solidarité…)", lieu: "Ville ou lieu d'activité", texte: "Présentez votre asso en quelques lignes (activités, horaires, comment nous rejoindre) et dites-nous votre rôle (président, bénévole…)" },
   parking: { t: "Signaler un parking utile", e: "🅿️", titre: "Nom du parking (ou rue)", cat: "Gratuit, payant, zone bleue…", lieu: "Adresse", texte: "Infos utiles (horaires, accès, pour qui…)" },
-  actu: { t: "Proposer une actu", e: "📰", titre: "Titre de votre actu", cat: "C'est plutôt…", lieu: "Où ça se passe ?", texte: "Racontez-nous (les faits, qui, quand, où)" },
+  actu: { t: "Proposer une info", e: "📰", titre: "Titre de votre info", cat: "C'est plutôt…", lieu: "Où ça se passe ?", texte: "Racontez-nous (les faits, qui, quand, où)" },
 };
 const CATS_EV = ["Concert", "Spectacle / théâtre", "Expo", "Marché / brocante", "Fête / animation", "Sport", "Conférence / atelier", "Loto / soirée", "Autre"];
 const CATS_ACTU = ["Bonne nouvelle", "Asso", "Sport", "Commerce", "École", "Vie du quartier", "Autre"];

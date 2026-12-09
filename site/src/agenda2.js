@@ -130,7 +130,7 @@ export async function robotAgendaPlus(env, v) {
     }
   } catch (e) {}
   try { trouves.push(...(await intensite(env, lire, v))); } catch (e) {} // Radio Intensité (robots.txt : tout autorisé)
-  try { trouves.push(...(await petitVendomois(lire))); } catch (e) {} // jamais cité ni lié sur le site (sansPV d'une.js, Karl 07/12/2026)
+  // Le Petit Vendômois : calendrier plus lu (Karl, 09/12/2026 : on ne garde que les sorties annoncées ailleurs ; leurs anciennes sorties sont rangées en ville « archive-pv »)
   try { trouves.push(...(await hectare(lire))); } catch (e) {}
   try { trouves.push(...(await fest(lire))); } catch (e) {}
   // JDS (jds.fr, robots.txt autorise tout) : programme du Minotaure et des spectacles de Vendôme. Leurs heures sont souvent fausses : on garde la date seulement.
