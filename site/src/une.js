@@ -103,7 +103,7 @@ const JEU_LIEN = "";
 import { elusH } from "./elus.js";
 import { coinData, coinHtml, COIN_CSS, cineData } from "./coin.js";
 import { annuaireRows, secteursDe, carteCommerce, ANN_CSS, ANN_JS, telFr } from "./commerces.js";
-import { pratData, pratHtml, PRAT_CSS, marchesOT } from "./pratique.js";
+import { pratData, pratHtml, PRAT_CSS, marchesOT, cartePrat } from "./pratique.js";
 import { photosCommunes, photoPour, wm } from "./photos.js";
 import { marchesProchaines, marcheHtml, MARCHE_CSS, quandFr as quandFrU } from "./marche.js";
 import { assosListe, assosCompte, carteAsso, famillesAssos, ASSO_CSS } from "./assos.js";
@@ -259,8 +259,8 @@ export const ENTETE = `<header class="gh"><a class="gh-t" href="${BASE}">La Gaze
 const LIENS = [["🏛️", "Mairie de Vendôme", "https://www.vendome.eu/"], ["🗺️", "Territoires vendômois (agglo)", "https://www.territoiresvendomois.fr/"], ["🏰", "Office de tourisme", "https://www.vendome-tourisme.fr/"], ["🏥", "Centre hospitalier Vendôme-Montoire", "https://www.ch-vendome.fr/"], ["💊", "Pharmacie de garde (32 37)", "https://www.3237.fr/"], ["🤝", "Fédération du Commerce Vendômois", "https://achetezvendomois.fr/"], ["🎬", "Cinéma Majestic", "https://www.cinevendome.fr/"], ["🎭", "L'Hectare, scène conventionnée", "https://www.lhectare.fr/"], ["🇫🇷", "Préfecture de Loir-et-Cher", "https://www.loir-et-cher.gouv.fr/"], ["📰", "La Nouvelle République (Loir-et-Cher)", "https://www.lanouvellerepublique.fr/loir-et-cher"], ["📰", "Le Petit Vendômois", "https://lepetitvendomois.fr/"]];
 const LIENS_H = (extra = "") => `<section class="lu"><h2>Les liens utiles du Vendômois</h2><div class="lu-a">${LIENS.map(([e, n, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${e}</span>${n}</a>`).join("")}<a href="/vendome#assos"><span>⚽</span>Les associations de Vendôme</a><a href="/vendome/autour"><span>📍</span>Toutes les communes autour de Vendôme</a></div>${extra}</section>
 <style>.lu{margin:34px 0 10px;padding-top:22px;border-top:1px solid #e6e8ee}.lu h2{font:900 22px 'Playfair Display',serif;color:#0b1a3f;margin:0 0 12px}.lu .lu-a{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.lu a{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid #dde1ea;border-radius:12px;color:#0b1a3f;text-decoration:none;font:700 14.5px Figtree,sans-serif;transition:border-color .2s,transform .2s}.lu a:hover{border-color:#d7141a;transform:translateY(-2px)}.lu span{font-size:20px}</style>`;
-const QUI = `<section class="qs" id="qui-sommes-nous"><h2>Qui sommes-nous ?</h2><p>La Gazette vendômoise est offerte par <a href="/">Kokoricool, la boîte de kom atypique</a> de Vendôme. Chaque jour, nous faisons le maximum pour recenser les sorties et les bonnes nouvelles du Vendômois, à partir des sites locaux de qualité : office de tourisme, mairies, associations, organisateurs et agendas locaux.</p><p>Nous réécrivons tout avec nos mots et nous vous renvoyons vers la source. Les infos sont données sous réserve de changement : pensez à vérifier auprès de l’organisateur. Une erreur, un oubli ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p></section><style>.qs{margin:34px 0 0;padding:20px 22px;background:#f7f5ef;border-radius:16px}.qs h2{font:900 22px 'Playfair Display',serif;color:#0b1a3f;margin:0 0 8px}.qs p{font:500 15px/1.55 Figtree,sans-serif;color:#2b3550;margin:0 0 8px}.qs a{color:#d7141a;font-weight:700}</style>`;
-export const PIED = (date, extra) => QUI + LIENS_H(extra) + `<div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Un média offert par <a href="/">Kokoricool, la boîte de kom atypique</a> · <a href="/contact">Votre vitrine dans la gazette</a> · <a href="/admin" rel="nofollow">🔒 Admin</a></span></div></div>`;
+const QUI = `<section class="qs" id="qui-sommes-nous"><h2>Qui sommes-nous ?</h2><p>La Gazette vendômoise est offerte par <a href="/">Kokoricool, la boîte de kom atypique</a> de Vendôme. Chaque jour, nous mettons en avant les sorties, les commerçants, les associations et les bonnes nouvelles de Vendôme et de ses alentours, à partir d’informations publiques et officielles, et de ce que les organisateurs, les commerçants et les associations nous confient.</p><p>Les infos sont données sous réserve de changement : pensez à vérifier auprès de l’organisateur. Vous organisez une sortie ? <a href="/vendome/proposer?type=agenda">Publiez-la gratuitement</a>. Une erreur, un oubli ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p></section><style>.qs{margin:34px 0 0;padding:20px 22px;background:#f7f5ef;border-radius:16px}.qs h2{font:900 22px 'Playfair Display',serif;color:#0b1a3f;margin:0 0 8px}.qs p{font:500 15px/1.55 Figtree,sans-serif;color:#2b3550;margin:0 0 8px}.qs a{color:#d7141a;font-weight:700}</style>`;
+export const PIED = (date) => QUI + `<div class="pd"><span>La gazette vendômoise · ${esc(date)}</span><span>Un média offert par <a href="/">Kokoricool, la boîte de kom atypique</a> · <a href="/contact">Votre vitrine dans la gazette</a> · <a href="/admin" rel="nofollow">🔒 Admin</a></span></div></div>`;
 
 function jeuH() {
   return `<section class="jeu" id="jeu"><div><h2>Le jeu du jour : <em>le mot vendômois</em></h2><p>Un mot de 5 lettres à trouver en 6 essais. Le même pour tout Vendôme, un nouveau chaque jour à minuit. <b>Vert</b> = bonne lettre bien placée, <b>orange</b> = bonne lettre mal placée.</p><p style="opacity:.75;font-size:13.5px">Bientôt : un cadeau à gagner chez les commerçants de la ville.</p></div>
@@ -422,10 +422,9 @@ export async function pageUne(env) {
   const prat = await pratData(env);
   try { const mo = await marchesOT(env); if (mo.length) prat.marche = mo; } catch (e) {}
   try { const { results } = await env.DB.prepare("SELECT nom, adresse, info FROM lieux_lecteurs WHERE ville = 'vendome' AND type = 'parking' ORDER BY maj DESC").all(); if (results.length) prat.parking = [...results.map((x) => ({ nom: x.nom, rue: x.adresse, d: x.info ? [x.info] : [] })), ...(prat.parking || [])]; } catch (e) {}
-  const pratH = pratHtml(prat, carbH);
+  const pratH = pratHtml(prat, carbH, await liensPrat(env));
   // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
   let comR = []; try { comR = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" }))); } catch (e) {}
-  const comC = comR.filter((r) => r.genre !== "pro"), comP = comR.filter((r) => r.genre === "pro");
   const coinD = await coinData(env);
   const mkS = (await marchesProchaines(env).catch(() => [])) || [];
   // Bouton bien visible sous la bannière des parkings (Karl, 06/12/2026)
@@ -580,14 +579,10 @@ ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent(
 @media(max-width:700px){.ag2-e{grid-template-columns:1fr}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".ag2-p");if(!b)return;var r=b.closest(".ag2");r.querySelectorAll(".ag2-p").forEach(function(x){x.classList.toggle("on",x===b)});r.querySelectorAll(".ag2-l").forEach(function(l){l.hidden=l.dataset.j!==b.dataset.j})});</script></section>
 
-<section class="sec" id="commercants">${banniere("commerces2", "Les commerçants", "Chez qui il fait bon se rendre !", "")}
+<section class="sec" id="commercants"><span id="pros"></span>${banniere("commerces2", "Commerçants & artisans", "Commerces, artisans et pros de Vendôme et alentours", "")}
 ${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}</div>` : ""}
-${annBloc("commerce", comC)}${ANN_JS}<script>document.addEventListener("click",function(e){var a=e.target.closest(".prm-t a");if(!a)return;var q=document.getElementById("cmq");if(q){q.value=a.dataset.n;q.dispatchEvent(new Event("input"))}});</script>
-<p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a></p></section>
-
-<section class="sec" id="pros">${banniere("commerces2", "Artisans & pros", "Pour vos travaux, une réparation ou un service", "")}<p class="ann-i">Plombiers, électriciens, paysagistes, garages, comptables… ceux qu'on appelle quand on a besoin d'eux, à Vendôme et tout autour.</p>
-${annBloc("pro", comP)}
-<p class="prop"><a href="${BASE}/proposer?type=entreprise">➕ Référencer mon entreprise (gratuit)</a></p></section>
+${annBloc("tout", comR)}${ANN_JS}<script>document.addEventListener("click",function(e){var a=e.target.closest(".prm-t a");if(!a)return;var q=document.getElementById("cmq");if(q){q.value=a.dataset.n;q.dispatchEvent(new Event("input"))}});</script>
+<p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a> · <a href="${BASE}/proposer?type=entreprise">➕ Référencer mon entreprise (gratuit)</a></p></section>
 <style>${ANN_BLOC_CSS}</style><script>${ANN_BLOC_JS}</script>
 
 <section class="sec" id="pratique">${banniere("pratique", "Vendôme pratique", "Les infos utiles au quotidien", "")}${pkTop.replace(/<style>[\s\S]*?<\/style>/, "")}${pkBan}${pratH}</section>
@@ -667,7 +662,7 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 function prep(l){var n=0;l.querySelectorAll(".ag2-e").forEach(function(r){r.classList.remove("vu");r.classList.add("ar");r.style.transitionDelay=Math.min(n++,8)*60+"ms";io.observe(r)})}
 document.querySelectorAll(".ag2-l:not([hidden])").forEach(prep);
 document.addEventListener("click",function(e){if(!e.target.closest(".ag2-p"))return;setTimeout(function(){document.querySelectorAll(".ag2-l:not([hidden])").forEach(prep)},20)});})();</script>
-` + feteHtml(fete, auj.toISOString().slice(0, 10)) + PIED(date, await liensCoin(env)) + `</body></html>`;
+` + feteHtml(fete, auj.toISOString().slice(0, 10)) + PIED(date) + `</body></html>`;
 }
 
 // Une page par commune autour de Vendôme (Karl, 04/12/2026 : « toutes les communes une par une pour le référencement »)
@@ -679,9 +674,9 @@ export async function annFragment(env, sp) {
   let prat = {}; try { prat = (await pratData(env)) || {}; } catch (e) {}
   const rows = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" })));
   const s = sp.get("s");
-  if (s) { const r = rows.find((x) => x.siret === s); return r ? { g: r.genre === "pro" ? "pro" : "commerce", c: r.commune || "Vendôme" } : {}; }
+  if (s) { const r = rows.find((x) => x.siret === s); return r ? { g: "tout", c: r.commune || "Vendôme" } : {}; }
   const g = sp.get("g") === "pro" ? "pro" : "commerce", c = sp.get("c") || "Vendôme";
-  return annContenu(rows.filter((r) => (r.genre === "pro") === (g === "pro") && (r.commune || "Vendôme") === c));
+  return annContenu(rows.filter((r) => (g === "tout" || (r.genre === "pro") === (g === "pro")) && (r.commune || "Vendôme") === c));
 }
 export const annContenu = (rows) => {
   const secs = secteursDe(rows);
@@ -691,8 +686,8 @@ function annBloc(g, rows) {
   const cs = annCommunes(rows), sel = cs.length && cs[0][0] === "Vendôme" ? "Vendôme" : (cs[0] || [""])[0];
   const ici = rows.filter((r) => (r.commune || "Vendôme") === sel), x = annContenu(ici.length > 48 ? ici.slice(0, 24) : ici);
   if (ici.length > 48) x.p = annContenu(ici).p; // pastilles complètes, cartes chargées à la demande (page légère)
-  const pro = g === "pro", id = pro ? "pr" : "cm";
-  return `<div class="ann" data-g="${g}" data-full="${ici.length > 48 ? 0 : 1}"><div class="cmf"><label class="ann-cl">📍 <select class="ann-c" aria-label="Choisir la commune">${cs.map(([c, n]) => `<option value="${esc(c)}"${c === sel ? " selected" : ""}>${esc(c)} (${n})</option>`).join("")}</select></label><input type="search" class="ann-q" id="${id}q" placeholder="${pro ? "🔎 Un métier, un nom…" : "🔎 Un commerce, une rue…"}" aria-label="Rechercher"><div class="cmp ann-p">${x.p}</div></div>
+  const pro = g === "pro", id = pro ? "pr" : "cm", tout = g === "tout";
+  return `<div class="ann" data-g="${g}" data-full="${ici.length > 48 ? 0 : 1}"><div class="cmf"><label class="ann-cl">📍 <select class="ann-c" aria-label="Choisir la commune">${cs.map(([c, n]) => `<option value="${esc(c)}"${c === sel ? " selected" : ""}>${esc(c)} (${n})</option>`).join("")}</select></label><input type="search" class="ann-q" id="${id}q" placeholder="${tout ? "🔎 Un commerce, un métier, une rue…" : pro ? "🔎 Un métier, un nom…" : "🔎 Un commerce, une rue…"}" aria-label="Rechercher"><div class="cmp ann-p">${x.p}</div></div>
 <div class="sl sl-cm ann-g">${x.c}</div><button type="button" class="cm-plus ann-plus">Voir plus ›</button><p class="vide ann-v" style="display:none">Rien trouvé ici. Il manque ${pro ? "votre entreprise" : "votre commerce"} ? <a href="${BASE}/proposer?type=${pro ? "entreprise" : "commerce"}">Ajoutez-${pro ? "la" : "le"} gratuitement</a>.</p></div>`;
 }
 const ANN_BLOC_CSS = `${ANN_CSS}.cmf{margin:14px 0 6px}.ann-cl{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;font:800 14px Figtree,sans-serif;color:#0b1a3f}.ann-c{border:1.5px solid #0b1a3f;border-radius:99px;padding:8px 14px;font:700 15px Figtree,sans-serif;color:#0b1a3f;background:#fff;max-width:80vw}.ann-i{margin:6px 0 0;color:#5b6478;font:15px/1.5 Figtree,sans-serif}.cmf input{width:100%;box-sizing:border-box;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}.cmp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 6px}.cmp::-webkit-scrollbar{display:none}.cmp button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.cmp button em{font-style:normal;color:#8a93a8;font-weight:600;margin-left:2px}.cmp button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}.cmp button.on em{color:#cfd6e6}.cm-plus{display:block;margin:10px auto 0;border:1.5px solid #0b1a3f;background:#fff;color:#0b1a3f;border-radius:99px;padding:9px 18px;font:800 14px Figtree,sans-serif;cursor:pointer}.ann-g.charge{opacity:.4}
@@ -841,6 +836,16 @@ async function histoireH(env) {
 // Liens du coin (Karl, 04/12/2026) : pharmacies proches, médiathèques, mairies des alentours (ici, des liens : pas le choix)
 // Radios locales captées à Vendôme (émetteurs de Vendôme, liste FM mixture.fr, 2026)
 const RADIOS = [["ici Orléans", "105.2"], ["Sweet FM", "97.4"], ["Studio Zef", "91.7"], ["Forum", "95.2"], ["RCF Loir-et-Cher", "101.9"], ["Vibration", "93.4"], ["Fréquence 3", "89.9"]];
+// Liens utiles rangés dans Vendôme pratique, même présentation (Karl, 09/12/2026 : « les liens utiles ça dégage, tout dans Vendôme pratique »)
+const LIENS_I = { "Mairie de Vendôme": "Démarches et services de la ville", "Territoires vendômois (agglo)": "Communauté d'agglomération : déchets, transports, piscines…", "Office de tourisme": "Visites, balades et agenda du Vendômois", "Centre hospitalier Vendôme-Montoire": "Hôpital de Vendôme", "Pharmacie de garde (32 37)": "La pharmacie de garde la plus proche, nuit et week-end", "Fédération du Commerce Vendômois": "Clé vendômoise, chèques cadeaux, animations", "Cinéma Majestic": "Programme et séances", "L'Hectare, scène conventionnée": "Spectacles et saison culturelle", "Préfecture de Loir-et-Cher": "Papiers, permis, cartes grises", "La Nouvelle République (Loir-et-Cher)": "Journal régional", "Le Petit Vendômois": "Site d'infos locales" };
+async function liensPrat(env) {
+  let mairies = [];
+  try { const e = await cLire(env, "mairies:etat"); mairies = ((e && e.cs) || []).filter((c) => c.site && c.nom !== "Vendôme").sort((a, b) => (a.km ?? 99) - (b.km ?? 99)); } catch (e) {}
+  const ut = LIENS.map(([, n, u]) => ({ nom: n, d: LIENS_I[n] ? [LIENS_I[n]] : [], site: u, tel: n.startsWith("Pharmacie de garde") ? "3237" : "" }));
+  const ma = mairies.slice(0, 60).map((c) => ({ nom: "Mairie de " + c.nom, d: c.km != null ? [`À ${c.km} km de Vendôme`] : [], site: c.site }));
+  const ra = RADIOS.map(([n, f]) => ({ nom: n, d: [`${f} FM à Vendôme`] }));
+  return cartePrat("🔗", "Les sites utiles", "liens", ut) + cartePrat("🏛️", "Les mairies des alentours", "mairies", ma) + cartePrat("📻", "Les radios qu'on capte", "radios", ra);
+}
 async function liensCoin(env) {
   let d = {}, mairies = [];
   try { d = await pratData(env); } catch (e) {}

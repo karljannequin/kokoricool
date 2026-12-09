@@ -103,13 +103,15 @@ const telFr = (t) => { const n = t.replace(/[^+\d]/g, "").replace(/^\+33/, "0");
 // Pas de lien vers une carte (Karl, 05/12/2026 : « détailler mais pas mettre de GPS ») : nom, adresse, jours et horaires écrits
 const ligne = (o) => `<details class="pq-l pq-d"><summary><b>${esc(o.nom)}</b><small>${esc(o.rue || "")}</small><i>▾</i></summary><div class="pq-x">${o.rue ? `<p>📍 ${esc(o.rue)}</p>` : ""}${o.d.map((x) => `<p>${/\d\dh|\d h|lun|mar|mer|jeu|ven|sam|dim|Tous les/i.test(x) ? "🕒" : "ℹ️"} ${esc(x)}</p>`).join("")}${o.tel ? `<p><a href="tel:${esc(o.tel.replace(/[^+\d]/g, ""))}">📞 ${esc(telFr(o.tel))}</a></p>` : ""}${o.site ? `<p><a href="${esc(o.site)}" target="_blank" rel="noopener">🌐 Site internet</a></p>` : ""}</div></details>`;
 
-export function pratHtml(d, carb) {
+// Carte « à la façon de Vendôme pratique » pour d'autres listes (liens utiles, mairies, radios : Karl, 09/12/2026)
+export const cartePrat = (e, t, n, L) => L.length ? `<div class="pq-c"><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3>${L.slice(0, 4).map(ligne).join("")}${L.length > 4 ? `<details><summary>Voir les ${L.length - 4} autres</summary>${L.slice(4, 60).map(ligne).join("")}</details>` : ""}</div>` : "";
+export function pratHtml(d, carb, plus = "") {
   const cartes = CATS.filter(([k]) => d[k]?.length).map(([k, e, t, n]) => {
     const L = d[k];
     return `<div class="pq-c"${k === "parking" ? ' id="garer"' : ""}><h3><span>${e}</span>${t}${k === "parking" ? "" : `<em>${L.length} ${n}</em>`}</h3>${L.slice(0, 4).map(ligne).join("")}${L.length > 4 ? `<details><summary>Voir les ${L.length - 4} autres</summary>${L.slice(4, 40).map(ligne).join("")}</details>` : ""}${k === "parking" ? `<a class="pq-add" href="/vendome/proposer?type=parking">➕ Signaler un parking utile</a>` : ""}</div>`;
   }).join("");
   return `
-<div class="pq">${cartes}${carb ? `<div class="pq-c"><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3>${carb}</div>` : ""}</div>
+<div class="pq">${cartes}${carb ? `<div class="pq-c"><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3>${carb}</div>` : ""}${plus}</div>
 <p class="coin-src">Lieux : © les contributeurs OpenStreetMap. Une info manque ou a changé ? <a href="/vendome/proposer?type=actu">Dites-le-nous</a>.</p>`;
 }
 

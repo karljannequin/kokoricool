@@ -19,7 +19,7 @@ import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js
 import { introDouble } from "./double.js";
 import { pageKV, robotsKV } from "./kv.js";
 import { robotRattrapage } from "./rattrapage.js";
-import { robotCommerces, couvertures, pageCommercesEssai, pageAnnuaire, robotZone, robotSirenePros } from "./commerces.js";
+import { robotCommerces, couvertures, pageCommercesEssai, pageAnnuaire, robotZone, robotSirenePros, importAcquisitor } from "./commerces.js";
 import { pageAssos, pageAssosEssai } from "./assos.js";
 import { tete as gzTete, ENTETE as gzEntete, PIED as gzPied } from "./une.js";
 import { accueilConvertit } from "./conv.js";
@@ -342,6 +342,7 @@ export default {
     }
     // Annuaire par commune, chargé à la demande (commerçants / artisans & pros, Karl 08/12/2026)
     if (p === "/vendome/annuaire") { await ensureSchema(env.DB); return new Response(JSON.stringify(await annFragment(env, url.searchParams)), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600" } }); }
+    if (p === "/vendome/essai-import") { await ensureSchema(env.DB); let r; try { r = await importAcquisitor(env, url.searchParams.get("go") === "1"); } catch (x) { r = { erreur: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-sirene-pros") { await ensureSchema(env.DB); let r; try { r = await robotSirenePros(env, Number(url.searchParams.get("n")) || 20, url.searchParams.get("go") === "neuf"); } catch (x) { r = { err: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-zone-pros") { await ensureSchema(env.DB); let r; try { r = await robotZone(env, url.searchParams.get("go") === "1"); } catch (x) { r = { err: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-commerces") { await ensureSchema(env.DB); let dbg = ""; if (url.searchParams.get("go") === "couv") { try { dbg = JSON.stringify(await couvertures(env, 4)); } catch (x) { dbg = "ERR " + x; } } else if (url.searchParams.get("go")) { try { dbg = JSON.stringify(await robotCommerces(env)); } catch (x) { dbg = "ERR " + x; } } else ctx.waitUntil(robotCommerces(env).catch(() => {})); return new Response((await pageCommercesEssai(env)).replace("</h1>", "</h1><!--" + dbg.replace(/--/g, "") + "-->"), { headers: { ...H, "cache-control": "no-cache" } }); }

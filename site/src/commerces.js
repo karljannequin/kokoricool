@@ -18,6 +18,7 @@ const COLS = ["logo TEXT", "photo TEXT", "fb TEXT", "insta TEXT", "fcv INTEGER N
 async function schema(env) {
   await env.DB.prepare(DDL).run();
   if (!(await cLire(env, "comm:cols3"))) { try { await env.DB.prepare("ALTER TABLE commerces ADD COLUMN masque INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {} await cEcrire(env, "comm:cols3", 1, 24 * 365); }
+  if (!(await cLire(env, "comm:cols4"))) { try { await env.DB.prepare("ALTER TABLE commerces ADD COLUMN sect_aq TEXT").run(); } catch (e) {} await cEcrire(env, "comm:cols4", 1, 24 * 365); }
   if (await cLire(env, "comm:cols2")) return;
   for (const c of COLS) { try { await env.DB.prepare("ALTER TABLE commerces ADD COLUMN " + c).run(); } catch (e) {} }
   await cEcrire(env, "comm:cols2", 1, 24 * 365);
@@ -480,6 +481,7 @@ export const PRO_SECT = new Set(["Garages, auto, moto", "Bâtiment, travaux", "J
 export const genreDe = (r) => (PRO_SECT.has(r.secteur) ? "pro" : "commerce");
 export const secteur = (r) => {
   const t = r.osm_type || "", n = r.nomA || "", naf = r.naf || "";
+  if (r.sect_aq) { const x = SECT.find((x) => x[0] === r.sect_aq); if (x) return x; } // secteur donné par Acquisitor (09/12/2026)
   if (t === "pro_entreprise") { const x = SECT.find((x) => PRO_SECT.has(x[0]) && x[4] && naf && x[4].test(naf)) || SECT.find((x) => PRO_SECT.has(x[0]) && x[3] && x[3].test(n + " " + (r.activite || ""))); return x || ["Autres artisans et pros", "🔧"]; }
   for (const [re, nom] of FORCE) if (re.test(n)) return SECT.find((x) => x[0] === nom);
   // Le nom d'abord quand il est sans ambiguïté (« 12/10 Opticien » rangé en pharmacie par sa fiche…)
@@ -494,16 +496,19 @@ export const telFr = (t) => { t = String(t || ""); const n = t.replace(/[^+\d]/g
 
 export async function annuaireRows(env, extra) {
   await schema(env);
-  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%' OR siret LIKE 'sp:%')").all();
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%' OR siret LIKE 'sp:%' OR siret LIKE 'aq:%')").all();
   const joli = (n) => (n && n === n.toUpperCase() && /[A-Z]{2}/.test(n) ? n.toLowerCase().replace(/(^|[\s'\-\/(])(\p{L})/gu, (m, a, c) => a + c.toUpperCase()).replace(/\b(Et|De|Du|Des|La|Le|Les|En|Sur|Aux?)\b/g, (m, w, i) => (i ? w.toLowerCase() : w)).replace(/\b(Sarl|Sas|Sasu|Eurl|Sa|Snc|Btp|Bmw|Pvc|Vtc|Vl|Pl|Ht|Ce|Rge)\b/g, (m) => m.toUpperCase()) : n);
-  for (const r of rows) if (String(r.siret).startsWith("sp:")) { r.enseigne = joli(r.enseigne); r.nom = joli(r.nom); }
-  for (const r of rows) if (r.siret && ((r.siret.startsWith("prop:") && r.naf === "pro") || r.siret.startsWith("sp:"))) r.osm_type = "pro_entreprise";
+  const auto = (r) => /^(sp|aq):/.test(String(r.siret));
+  for (const r of rows) if (auto(r)) { r.enseigne = joli(r.enseigne); r.nom = joli(r.nom); }
+  for (const r of rows) if (r.siret && ((r.siret.startsWith("prop:") && r.naf === "pro") || r.siret.startsWith("sp:") || (r.siret.startsWith("aq:") && r.osm_type === "pro"))) r.osm_type = "pro_entreprise";
+  { const aqS = new Set(rows.filter((r) => String(r.siret).startsWith("aq:")).map((r) => r.siret.slice(3))); for (let i = rows.length - 1; i >= 0; i--) if (String(rows[i].siret).startsWith("sp:") && aqS.has(rows[i].siret.slice(3))) rows.splice(i, 1); }
   // Nom de commune toujours écrit pareil (ex. « SAINT OUEN » / « Saint Ouen » → « Saint-Ouen », 08/12/2026)
   const ofc = new Map(((await cLire(env, "communes20")) || []).map((c) => [N0(c.nom), c.nom])); ofc.set("vendome", "Vendôme");
   for (const r of rows.concat(extra || [])) { r.commune = ofc.get(N0(r.commune)) || (r.commune && r.commune === r.commune.toUpperCase() ? r.commune.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) => m.toUpperCase()) : r.commune); }
   for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; r.genre = genreDe(r); }
-  { const vu = new Set(rows.filter((r) => !String(r.siret).startsWith("sp:")).map((r) => norm(r.nomA) + "|" + N0(r.commune))); const v2 = new Set();
-    for (let i = rows.length - 1; i >= 0; i--) { const r = rows[i]; if (!String(r.siret).startsWith("sp:")) continue; const k = norm(r.nomA) + "|" + N0(r.commune); if (vu.has(k) || v2.has(k)) rows.splice(i, 1); else v2.add(k); } }
+  { const vu = new Set(rows.filter((r) => !auto(r)).map((r) => norm(r.nomA) + "|" + N0(r.commune))); const v2 = new Set();
+    rows.sort((a, b) => (String(a.siret).startsWith("sp:") - String(b.siret).startsWith("sp:")));
+    for (let i = 0; i < rows.length; i++) { const r = rows[i]; if (!auto(r)) continue; const k = norm(r.nomA) + "|" + N0(r.commune); if (vu.has(k) || v2.has(k)) { rows.splice(i, 1); i--; } else v2.add(k); } }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   for (const r of tous) if (r.tel) r.tel = telFr(r.tel); // numéros écrits « 02 54 77 03 73 » partout (Karl, 07/12/2026)
   tous.sort((a, b) => ((b.epingle || 0) - (a.epingle || 0)) || (!!b.promo - !!a.promo) || (!!b.gere - !!a.gere) || String(b.gere || "").localeCompare(String(a.gere || "")) || (!!b.logo - !!a.logo) || ((b.fcv || 0) - (a.fcv || 0)) || String(a.nomA).localeCompare(String(b.nomA), "fr"));
@@ -646,6 +651,11 @@ const COUV = {
   "Hôtels": "cozy hotel room with a neatly made bed and soft light",
   "Pressing, cordonnerie, services": "craftsman workbench with tools, neat professional workshop",
   "Autres commerces": "charming French small town shop window with goods on display",
+  "Bâtiment, travaux": "renovation work on a French stone house, scaffolding, bricks and builder tools, sunny day",
+  "Jardin, paysage": "beautiful landscaped garden with fresh lawn, trimmed hedges and a wheelbarrow",
+  "Artisans, réparation": "artisan workshop with wooden workbench and hand tools neatly hung on the wall",
+  "Bureaux, conseil, services": "bright modern office desk with laptop, notebook, coffee cup and green plants",
+  "Autres artisans et pros": "professional toolbox and work gloves on a wooden table, warm light",
 };
 export async function couvertures(env, max) {
   const faites = (await cLire(env, "couv:faites" + COUV_V)) || [];
@@ -690,4 +700,43 @@ export async function robotOuvertures(env, depuis = "2026-12-01") {
     art++;
   }
   return { lus: results.length, articles: art, fiches: fic };
+}
+
+// ===== Import des entreprises recensées par Acquisitor (Karl, 09/12/2026) =====
+// Acquisitor dépose R2 gazette/import/entreprises.json ; la Gazette l'intègre UNE FOIS PAR JOUR (Karl : « une fois par jour ça suffit »).
+// Lignes publiques `aq:<siret>` (jamais l'e-mail) ; e-mails et téléphones gardés à part dans la table privée `demarchage` (liste à démarcher du back-office).
+const AQ_EXCLU = /\b(sci|soci[ée]t[ée] civile|holding|gestion de patrimoine|notaire|avocat|huissier|commissaire de justice|m[ée]decin|infirmi|kin[ée]|ost[ée]opath|dentist|sage-femme|v[ée]t[ée]rinaire|pompes fun[èe]bres)\b/i;
+export async function importAcquisitor(env, force) {
+  await schema(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS demarchage (siret TEXT PRIMARY KEY, nom TEXT, genre TEXT, secteur TEXT, commune TEXT, tel TEXT, email TEXT, site TEXT, statut TEXT NOT NULL DEFAULT 'a_inviter', historique TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT NOT NULL DEFAULT (datetime('now')))").run();
+  const jour = new Date().toISOString().slice(0, 10);
+  if (!force && (await cLire(env, "aq:import")) === jour) return { deja: 1 };
+  await cEcrire(env, "aq:import", jour, 48);
+  const o = await env.IMAGES.get("gazette/import/entreprises.json");
+  if (!o) return { fichier: 0 };
+  let L; try { L = JSON.parse(await o.text()); } catch (e) { return { erreur: "fichier illisible" }; }
+  if (!Array.isArray(L)) L = (L && L.entreprises) || [];
+  const zone = new Map(((await cLire(env, "communes20")) || []).map((c) => [N0(c.nom), c.nom])); zone.set("vendome", "Vendôme");
+  const debut = new Date(Date.now() - 60000).toISOString().replace("T", " ").slice(0, 19);
+  let pub = 0, ecart = 0, mails = 0;
+  for (const x of L) {
+    const siret = String(x.siret || "").replace(/\D/g, ""), nom = String(x.nom || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const commune = zone.get(N0(x.commune || ""));
+    const naf = String(x.naf || "");
+    if (siret.length !== 14 || !nom || !commune || INTERDIT.test(nom) || AQ_EXCLU.test(nom + " " + (x.secteur || "")) || /^(86|69\.10|75|96\.03|64\.20|68\.20|65)/.test(naf)) { ecart++; continue; }
+    const ei = x.entrepreneur_individuel ? 1 : 0, pro = x.genre === "pro";
+    const site = /^https?:\/\//.test(x.site || "") ? String(x.site).slice(0, 300) : null, tel = String(x.telephone || "").slice(0, 30) || null;
+    await env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, rue, commune, site, tel, osm_type, sect_aq, vis, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'))
+      ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, enseigne=excluded.enseigne, ei=excluded.ei, naf=excluded.naf, rue=excluded.rue, commune=excluded.commune, site=excluded.site, tel=excluded.tel, osm_type=excluded.osm_type, sect_aq=excluded.sect_aq, maj=excluded.maj`)
+      .bind("aq:" + siret, "vendome", nom, nom, ei, naf || null, ei ? null : (String(x.adresse || "").slice(0, 200) || null), commune, site, tel, pro ? "pro" : null, x.secteur ? String(x.secteur).slice(0, 80) : null).run();
+    pub++;
+    const email = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x.email || "") ? String(x.email).toLowerCase() : null;
+    if (email) mails++;
+    await env.DB.prepare(`INSERT INTO demarchage (siret, nom, genre, secteur, commune, tel, email, site) VALUES (?,?,?,?,?,?,?,?)
+      ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, genre=excluded.genre, secteur=excluded.secteur, commune=excluded.commune, tel=COALESCE(excluded.tel, demarchage.tel), email=COALESCE(excluded.email, demarchage.email), site=COALESCE(excluded.site, demarchage.site), maj=datetime('now')`)
+      .bind("aq:" + siret, nom, pro ? "pro" : "commerce", x.secteur || null, commune, tel, email, site).run();
+  }
+  // Ce qui n'est plus dans le fichier sort de la Gazette (sauf fiche tenue par l'entreprise) ; la liste de démarchage garde son historique
+  if (pub > 20) await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'aq:%' AND maj < ? AND siret NOT IN (SELECT siret FROM fiches WHERE siret IS NOT NULL)").bind(debut).run();
+  return { lus: L.length, publies: pub, ecartes: ecart, avec_email: mails };
 }

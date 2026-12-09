@@ -9,7 +9,7 @@ import { LOGO } from "./agence.js";
 import { robotCarburant, robotSante, robotAssos, robotVeille, robotArticlesVeille, robotPatrimoineZone, robotHistoire, robotDecouverte } from "./robots.js";
 import { moderer } from "./communaute.js";
 import { coinData, cineData } from "./coin.js";
-import { robotCommerces, robotOuvertures, robotZone, robotSirenePros } from "./commerces.js";
+import { robotCommerces, robotOuvertures, robotZone, robotSirenePros, importAcquisitor } from "./commerces.js";
 import { robotAssosVille } from "./assos.js";
 import { robotBodacc } from "./media.js";
 
@@ -106,6 +106,7 @@ export async function robotsKV(env) {
   try { r.commerces = (await robotCommerces(env)).phase; } catch (e) {}
   try { const z = await robotZone(env); if (!z.deja) r.zone = z; } catch (e) {}
   try { const sp = await robotSirenePros(env, 4); if (!sp.deja) r.pros = sp; } catch (e) {}
+  try { const aq = await importAcquisitor(env); if (!aq.deja) r.acquisitor = aq; } catch (e) {} // une fois par jour (Karl, 09/12/2026)
   // L'actu en premier dans le quota IA gratuit (Karl, 05/12/2026 : « à la une il n'y a rien, fouille partout »)
   try { await robotVeille(env, v); } catch (e) {}
   // La rédaction Claude (3 fois par jour) : on publie ce qu'elle a déposé, puis on lui prépare les infos en attente
