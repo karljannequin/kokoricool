@@ -1,4 +1,4 @@
-// ===== « Les élus ont la parole » dans la Gazette (Karl, 04/12/2026 : « on doit leur donner vraiment la parole ») =====
+// ===== « Les élus ont la parole » sur Kokoricool Vendôme (Karl, 04/12/2026 : « on doit leur donner vraiment la parole ») =====
 // Chaque mairie / élu a son lien personnel (/elu/<jeton>, créé dans /admin/maires, envoyé par Karl).
 // Ce qu'il écrit arrive en brouillon ; Karl publie en un clic depuis le mail d'alerte (/vendome/elu-ok/<clé>).
 // Un événement daté va aussi dans l'agenda. Karl reste directeur de la publication.
@@ -19,10 +19,10 @@ export async function eluValider(env, request, cle) {
       if (d.type === "evenement" && d.date)
         await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail) VALUES (?,?,?,?,?,?,?,?,1)")
           .bind(`/${d.ville}/${d.slug}`, d.ville, String(a.titre).slice(0, 200), d.date, d.date, d.commune, "Annoncé par la mairie", "Mairie de " + d.commune).run();
-      msg = "✅ Publié dans la Gazette" + (d.type === "evenement" && d.date ? " et ajouté à l'agenda." : ".");
+      msg = "✅ Publié sur Kokoricool Vendôme" + (d.type === "evenement" && d.date ? " et ajouté à l'agenda." : ".");
     } else if (act === "retirer") {
       await env.DB.prepare("UPDATE articles SET statut = 'retire' WHERE id = ?").bind(a.id).run();
-      msg = "Texte retiré de la Gazette (gardé en archives).";
+      msg = "Texte retiré de Kokoricool Vendôme (gardé en archives).";
     } else if (act === "refuser") {
       await env.DB.prepare("UPDATE articles SET statut = 'refuse' WHERE id = ?").bind(a.id).run();
       msg = "Texte refusé (gardé en archives).";
@@ -38,7 +38,7 @@ ${st === "a_valider" ? `<form method="post" class="c"><p class="n">Vous êtes di
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
-// La rubrique sur la Gazette : « La mairie a la parole », aux couleurs de la République (bleu, blanc, rouge)
+// La rubrique sur Kokoricool Vendôme : « La mairie a la parole », aux couleurs de la République (bleu, blanc, rouge)
 export async function elusH(env, base, lien) {
   let arts = [];
   try { arts = (await env.DB.prepare("SELECT slug, titre, chapo, texte, source_nom, emoji, publie_le FROM articles WHERE ville = 'vendome' AND rubrique = 'maires' AND COALESCE(origine,'') NOT LIKE 'robot%' AND statut = 'publie' ORDER BY publie_le DESC LIMIT 12").all()).results; } catch (e) {}

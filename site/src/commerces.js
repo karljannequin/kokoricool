@@ -130,7 +130,7 @@ async function etapeOsm(env, e) {
   e.phase = "fcv";
 }
 
-// Les adhérents de la Fédération du Commerce Vendômois (achetezvendomois.fr, partenaire de la gazette) : logo, site, téléphone,
+// Les adhérents de la Fédération du Commerce Vendômois (achetezvendomois.fr, partenaire de Kokoricool Vendôme) : logo, site, téléphone,
 // réseaux, Clé Vendômoise et chèques cadeaux. Logos copiés dans notre stockage (une seule lecture par semaine, on ménage leur site).
 const FCV = "https://achetezvendomois.fr/";
 const FCV_CATS = { 1: "Mode, chaussures", 2: "Pharmacie, optique, santé", 3: "Restaurants, cafés", 4: "Maison, loisirs, culture", 5: "Services", 6: "Maison, loisirs, culture" };
@@ -221,7 +221,7 @@ async function etapeFcv(env, e) {
 // licence libre), sinon l'icône et l'image de partage de leur propre site. 12 commerces par passage.
 const absolu = (u, base) => { try { return new URL(u.replace(/&amp;/g, "&"), base).href; } catch (e) { return ""; } };
 export async function visuelsSite(site) {
-  const r = await fetch(siteOk(site), { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://lagazettevendomoise.fr)", accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
+  const r = await fetch(siteOk(site), { headers: { "user-agent": "Mozilla/5.0 (compatible; KokoricoolVendome/1.0; +https://vendome.kokoricool.fr)", accept: "text/html" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
   if (!r.ok) return {};
   const base = r.url, s = (await r.text()).slice(0, 200000);
   const meta = (k) => { const m = s.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*>`, "i")); return m ? (m[0].match(/content=["']([^"']+)/i) || [])[1] || "" : ""; };
@@ -476,7 +476,7 @@ const SECT = [
 const FORCE = [[/\borpi\b|century ?21|lafor[eê]t|guy hoquet|st[ée]phane plaza|square habitat|nestenn|\bera immo|immobili|\bimmo\b/i, "Agences immobilières"], [/\bpna\b|adn ?41|nuisib|d[ée]ratis|apicult/i, "Pressing, cordonnerie, services"], [/fitness|musculation|\bgym\b|crossfit|salle de sport/i, "Sport, loisirs, jouets"]];
 // Domino's interdit sur tous les sites de Karl (concurrent de Speedy Pizz), Karl 04/12/2026
 export const INTERDIT = /domino/i;
-// Les deux rubriques de la Gazette (Karl, 08/12/2026) : « Les commerçants » (on y va acheter, manger, se faire plaisir)
+// Les deux rubriques de Kokoricool Vendôme (Karl, 08/12/2026) : « Les commerçants » (on y va acheter, manger, se faire plaisir)
 // et « Artisans & pros » (on les appelle pour des travaux, une réparation, un service)
 export const PRO_SECT = new Set(["Bois de chauffage", "Garages, auto, moto", "Bâtiment, travaux", "Jardin, paysage", "Artisans, réparation", "Bureaux, conseil, services", "Autres artisans et pros"]);
 export const genreDe = (r) => (PRO_SECT.has(r.secteur) ? "pro" : "commerce");
@@ -586,7 +586,7 @@ export async function pageAnnuaire(env, tete, ENTETE, PIED) {
   const ordre = secteursDe(rows).map(([f, [e, n]]) => [f, n, e]);
   const carte = carteCommerce;
   const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
-  return tete(`Les ${rows.length} commerçants de Vendôme · La Gazette vendômoise`, `L'annuaire des commerces de Vendôme : restaurants, boulangeries, boutiques, coiffeurs… adresse, téléphone, horaires et site.`) + ENTETE + `
+  return tete(`Les ${rows.length} commerçants de Vendôme · Kokoricool Vendôme`, `L'annuaire des commerces de Vendôme : restaurants, boulangeries, boutiques, coiffeurs… adresse, téléphone, horaires et site.`) + ENTETE + `
 <style>${ANN_CSS}</style>
 <div class="an-h"><h1>Les commerçants de Vendôme</h1><p>${rows.length} commerces de Vendôme et alentours, avec leur adresse et, quand on les a, leur téléphone, leurs horaires et leur site. Allez les voir, ils font vivre la ville !</p></div>
 <div class="an-r"><input type="search" id="anq" placeholder="Rechercher : boulangerie, coiffeur, nom…" aria-label="Rechercher un commerce"></div>
@@ -705,7 +705,7 @@ export async function couvertures(env, max) {
 }
 
 // ===== « Ça ouvre à Vendôme » devient automatique (Karl, 05/12/2026) =====
-// Chaque création ou reprise publiée au BODACC (table entreprises, robotBodacc) = un article de la Gazette + une fiche dans les commerçants.
+// Chaque création ou reprise publiée au BODACC (table entreprises, robotBodacc) = un article de Kokoricool Vendôme + une fiche dans les commerçants.
 // Rien d'inventé : seulement le nom affichable (société ou enseigne, jamais un entrepreneur individuel), l'activité déclarée et la rue.
 const joli = (t) => String(t || "").replace(/\s+/g, " ").trim().toLowerCase().replace(/(^|[\s\-'’(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Sarl|Sas|Sasu|Eurl|Snc|Sa)\b/g, (m) => m.toUpperCase()).replace(/(?<=\S )(De|Du|Des|La|Le|Les|Et|Aux|Au|Sur|En)(?= )/g, (m) => m.toLowerCase()).replace(/(?<=\S )(D|L)'/g, (m) => m.toLowerCase() + "'").replace(/''/g, "'");
 export async function robotOuvertures(env, depuis = "2026-12-01") {
@@ -725,7 +725,7 @@ export async function robotOuvertures(env, depuis = "2026-12-01") {
     const rep = e.type === "reprise";
     const titre = rep ? `Nouveau départ pour « ${nom} » à Vendôme !` : `Ça ouvre à Vendôme : bienvenue à « ${nom} » !`;
     const chapo = rep ? `L'entreprise change de mains : la reprise a été publiée au registre officiel le ${dF}.` : `Une nouvelle entreprise s'installe à Vendôme : sa création a été publiée au registre officiel le ${dF}.`;
-    const texte = `${rep ? `« ${nom} » démarre un nouveau chapitre à Vendôme : sa reprise vient d'être publiée au Bulletin officiel des annonces civiles et commerciales (BODACC), le ${dF}.` : `Bonne nouvelle pour le commerce vendômois : « ${nom} » vient de voir le jour. Sa création a été publiée au Bulletin officiel des annonces civiles et commerciales (BODACC), le ${dF}.`}\n\n${act ? `## Ce qu'on y trouve\n\nActivité déclarée au registre officiel : « ${act} ».\n\n` : ""}${rue ? `## Où ?\n\n${rue}, à Vendôme.\n\n` : ""}## Bienvenue !\n\nToute la Gazette souhaite une belle réussite à cette ${rep ? "nouvelle équipe" : "nouvelle adresse"}. Chaque commerce qui ${rep ? "continue" : "ouvre"} fait vivre Vendôme : on n'hésite pas à aller leur dire bonjour !\n\nVous êtes le gérant ? Votre fiche est offerte dans les commerçants de la Gazette : photos, horaires, promos… Il suffit de cliquer sur « C'est mon commerce ».`;
+    const texte = `${rep ? `« ${nom} » démarre un nouveau chapitre à Vendôme : sa reprise vient d'être publiée au Bulletin officiel des annonces civiles et commerciales (BODACC), le ${dF}.` : `Bonne nouvelle pour le commerce vendômois : « ${nom} » vient de voir le jour. Sa création a été publiée au Bulletin officiel des annonces civiles et commerciales (BODACC), le ${dF}.`}\n\n${act ? `## Ce qu'on y trouve\n\nActivité déclarée au registre officiel : « ${act} ».\n\n` : ""}${rue ? `## Où ?\n\n${rue}, à Vendôme.\n\n` : ""}## Bienvenue !\n\nToute l'équipe de Kokoricool Vendôme souhaite une belle réussite à cette ${rep ? "nouvelle équipe" : "nouvelle adresse"}. Chaque commerce qui ${rep ? "continue" : "ouvre"} fait vivre Vendôme : on n'hésite pas à aller leur dire bonjour !\n\nVous êtes le gérant ? Votre fiche est offerte dans les commerçants de Kokoricool Vendôme : photos, horaires, promos… Il suffit de cliquer sur « C'est mon commerce ».`;
     if (deja) { if (deja.origine === "robot:ouvertures") await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville = 'vendome' AND slug = ?").bind(titre, chapo, texte, slug).run(); continue; }
     await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, MIN(datetime('now'), datetime(?)))")
       .bind("vendome", slug, "actu", titre, chapo, texte, "BODACC (registre officiel)", null, rep ? "🔄" : "🛍️", "publie", "robot:ouvertures", e.date_annonce + " 09:00:00").run();
@@ -751,7 +751,7 @@ export async function robotOuverturesZone(env, depuis = "2026-11-01", max = 8) {
     const rue = e.rue ? rueJolie(e.rue) : "";
     const titre = `Ça ouvre à ${commune} : bienvenue à « ${nom} » !`;
     const chapo = `Une nouvelle entreprise s'installe à ${commune} : elle est inscrite au répertoire officiel des entreprises depuis le ${dF}.`;
-    const texte = `Bonne nouvelle pour ${commune} : « ${nom} » vient de voir le jour. L'établissement est inscrit au répertoire officiel des entreprises (Sirene, Insee) depuis le ${dF}.\n\n${sec && sec !== "Autres commerces" ? `## Son domaine\n\n${sec}.\n\n` : ""}${rue ? `## Où le trouver ?\n\n${rue}, ${commune}.\n\n` : ""}## Bienvenue !\n\nToute la Gazette souhaite une belle réussite à cette nouvelle entreprise. Vous la connaissez, ou c'est la vôtre ? Elle peut compléter gratuitement sa fiche dans la Gazette (photos, horaires, présentation) avec « C'est mon commerce ».`;
+    const texte = `Bonne nouvelle pour ${commune} : « ${nom} » vient de voir le jour. L'établissement est inscrit au répertoire officiel des entreprises (Sirene, Insee) depuis le ${dF}.\n\n${sec && sec !== "Autres commerces" ? `## Son domaine\n\n${sec}.\n\n` : ""}${rue ? `## Où le trouver ?\n\n${rue}, ${commune}.\n\n` : ""}## Bienvenue !\n\nToute l'équipe de Kokoricool Vendôme souhaite une belle réussite à cette nouvelle entreprise. Vous la connaissez, ou c'est la vôtre ? Elle peut compléter gratuitement sa fiche sur Kokoricool Vendôme (photos, horaires, présentation) avec « C'est mon commerce ».`;
     await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES (?,?,?,?,?,?,?,?,?,?,?, datetime('now'))")
       .bind("vendome", slug, "actu", titre.slice(0, 140), chapo, texte, "Répertoire Sirene (Insee)", null, emo || "🛍️", "publie", "robot:ouvertures-zone").run();
     art++;
@@ -760,7 +760,7 @@ export async function robotOuverturesZone(env, depuis = "2026-11-01", max = 8) {
 }
 
 // ===== Import des entreprises recensées par Acquisitor (Karl, 09/12/2026) =====
-// Acquisitor dépose R2 gazette/import/entreprises.json ; la Gazette l'intègre UNE FOIS PAR JOUR (Karl : « une fois par jour ça suffit »).
+// Acquisitor dépose R2 gazette/import/entreprises.json ; Kokoricool Vendôme l'intègre UNE FOIS PAR JOUR (Karl : « une fois par jour ça suffit »).
 // Lignes publiques `aq:<siret>` (jamais l'e-mail) ; e-mails et téléphones gardés à part dans la table privée `demarchage` (liste à démarcher du back-office).
 const AQ_EXCLU = /\b(sci|soci[ée]t[ée] civile|holding|gestion de patrimoine|notaire|avocat|huissier|commissaire de justice|m[ée]decin|infirmi|kin[ée]|ost[ée]opath|dentist|sage-femme|v[ée]t[ée]rinaire|pompes fun[èe]bres)\b/i;
 export async function importAcquisitor(env, force) {
@@ -796,7 +796,7 @@ export async function importAcquisitor(env, force) {
       ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, genre=excluded.genre, secteur=excluded.secteur, commune=excluded.commune, tel=COALESCE(excluded.tel, demarchage.tel), email=COALESCE(excluded.email, demarchage.email), site=COALESCE(excluded.site, demarchage.site), maj=datetime('now')`)
       .bind("aq:" + siret, nom, pro ? "pro" : "commerce", x.secteur || null, commune, tel, email, site).run();
   }
-  // Ce qui n'est plus dans le fichier sort de la Gazette (sauf fiche tenue par l'entreprise) ; la liste de démarchage garde son historique
+  // Ce qui n'est plus dans le fichier sort de Kokoricool Vendôme (sauf fiche tenue par l'entreprise) ; la liste de démarchage garde son historique
   if (pub > 20) await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'aq:%' AND maj < ? AND siret NOT IN (SELECT siret FROM fiches WHERE siret IS NOT NULL)").bind(debut).run();
   return { lus: L.length, publies: pub, ecartes: ecart, avec_email: mails };
 }

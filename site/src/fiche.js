@@ -1,4 +1,4 @@
-// La Gazette : chaque commerçant gère sa fiche (Karl, 04/12/2026) : photos, lien avis Google, Instagram, Facebook, promo du moment,
+// Kokoricool Vendôme : chaque commerçant gère sa fiche (Karl, 04/12/2026) : photos, lien avis Google, Instagram, Facebook, promo du moment,
 // commande en ligne oui / non, et suppression de sa fiche. Accès par un lien privé, créé quand Karl valide « C'est mon commerce ».
 import { tete, ENTETE, PIED, esc, JOURS, MOIS } from "./une.js";
 
@@ -25,7 +25,7 @@ const net = (v, n = 300) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0,
 const lien = (v) => { v = net(v, 400); if (!v) return ""; if (!/^https?:\/\//i.test(v)) v = "https://" + v; try { return new URL(v).href; } catch (e) { return ""; } };
 const auj = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
 const isoJ = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-// Garde la photo de l'article « Bienvenue dans la Gazette » identique à la couverture de la fiche (Karl, 07/12/2026)
+// Garde la photo de l'article « Bienvenue sur Kokoricool Vendôme » identique à la couverture de la fiche (Karl, 07/12/2026)
 async function photoArticle(env, f, phs) {
   try {
     const c = await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("artfiche:" + f.jeton).first();
@@ -92,22 +92,22 @@ export async function pageMaFiche(env, jeton, msg) {
   await schemaFiche(env);
   const f = await env.DB.prepare("SELECT * FROM fiches WHERE jeton = ?").bind(jeton).first();
   const d = auj(), date = `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
-  const page = (corps) => tete("Ma fiche · La Gazette vendômoise") + `<meta name="robots" content="noindex">` + ENTETE + `<style>${CSS}</style><div class="mf">${corps}</div>` + PIED(date) + `</body></html>`;
-  if (!f) return page(`<h1>Lien inconnu</h1><p class="sous">Ce lien ne correspond à aucune fiche. Pour gérer votre commerce, cliquez sur « C'est mon commerce » sur sa fiche dans la Gazette.</p>`);
+  const page = (corps) => tete("Ma fiche · Kokoricool Vendôme") + `<meta name="robots" content="noindex">` + ENTETE + `<style>${CSS}</style><div class="mf">${corps}</div>` + PIED(date) + `</body></html>`;
+  if (!f) return page(`<h1>Lien inconnu</h1><p class="sous">Ce lien ne correspond à aucune fiche. Pour gérer votre commerce, cliquez sur « C'est mon commerce » sur sa fiche sur Kokoricool Vendôme.</p>`);
   const c = await env.DB.prepare("SELECT * FROM commerces WHERE siret = ?").bind(f.siret).first().catch(() => null);
   const nomC = f.enseigne || (c && (c.osm_nom || c.fcv_nom || c.enseigne || c.nom)) || "votre commerce";
   const v = (k) => esc(f[k] || "");
   const phs = photosDe(f);
-  const info = msg === "ok" ? `<p class="ok">✓ C'est enregistré. Votre fiche est à jour dans la Gazette (quelques minutes pour tout le monde).</p>` : msg === "retire" ? `<p class="ok">Votre fiche est retirée de la Gazette. Vous pouvez la remettre quand vous voulez.</p>` : msg ? `<p class="err">${esc(msg)}</p>` : "";
-  if (f.masque === 2) return page(`<h1>${esc(nomC)}</h1><p class="sous">Cette fiche a été retirée de la Gazette. Pour la remettre, contactez-nous : <a href="https://wa.me/33610174626">WhatsApp</a>.</p>`);
-  if (f.masque) return page(`<h1>${esc(nomC)}</h1>${info}<p class="sous">Votre fiche n'apparaît plus dans la Gazette.</p><form method="post" action="/api/gazette/fiche/${esc(jeton)}"><input type="hidden" name="action" value="remettre"><button class="go">Remettre ma fiche dans la Gazette</button></form>`);
-  return page(`<h1>${esc(nomC)}</h1><p class="sous">Votre fiche dans la Gazette vendômoise, gratuite. Gardez ce lien pour vous : il permet de modifier votre fiche.</p>${info}
+  const info = msg === "ok" ? `<p class="ok">✓ C'est enregistré. Votre fiche est à jour sur Kokoricool Vendôme (quelques minutes pour tout le monde).</p>` : msg === "retire" ? `<p class="ok">Votre fiche est retirée de Kokoricool Vendôme. Vous pouvez la remettre quand vous voulez.</p>` : msg ? `<p class="err">${esc(msg)}</p>` : "";
+  if (f.masque === 2) return page(`<h1>${esc(nomC)}</h1><p class="sous">Cette fiche a été retirée de Kokoricool Vendôme. Pour la remettre, contactez-nous : <a href="https://wa.me/33610174626">WhatsApp</a>.</p>`);
+  if (f.masque) return page(`<h1>${esc(nomC)}</h1>${info}<p class="sous">Votre fiche n'apparaît plus sur Kokoricool Vendôme.</p><form method="post" action="/api/gazette/fiche/${esc(jeton)}"><input type="hidden" name="action" value="remettre"><button class="go">Remettre ma fiche sur Kokoricool Vendôme</button></form>`);
+  return page(`<h1>${esc(nomC)}</h1><p class="sous">Votre fiche sur Kokoricool Vendôme, gratuite. Gardez ce lien pour vous : il permet de modifier votre fiche.</p>${info}
 <form method="post" action="/api/gazette/fiche/${esc(jeton)}" enctype="multipart/form-data">
 <fieldset><legend>📷 Vos photos</legend>${phs.length ? `<div class="phs">${phs.map((k, i) => `<div class="ph">${i === 0 ? `<b style="display:block;font:800 12px Figtree;color:#d7141a;margin-bottom:4px">📷 Photo de couverture</b>` : ""}<img src="/visuel/${esc(k)}" alt=""><label><input type="checkbox" name="suppr" value="${i}"> Supprimer</label></div>`).join("")}</div>` : ""}
 <label>Ajouter des photos <small>(5 photos maximum : votre photo de couverture + 4 supplémentaires ; jpg / png / webp, 6 Mo chacune ; vous devez en avoir les droits)</small><input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label></fieldset>
-<fieldset><legend>🏷️ Nom de votre commerce</legend><label>Le nom affiché dans la Gazette<input name="enseigne" maxlength="120" value="${v("enseigne")}" placeholder="ex. Bijouterie Gelin Ag'Or"></label><label>Adresse<input name="adresse" maxlength="200" value="${v("adresse")}" placeholder="ex. 21 place de la République"></label></fieldset>
-<fieldset><legend>✍️ Présentation de votre commerce</legend><label>Votre texte <small>(320 caractères maximum ; il s'affiche quand on touche votre carte dans la Gazette)</small><textarea name="texte" maxlength="320" rows="5" style="width:100%;border:1.5px solid #cfd5e2;border-radius:10px;padding:10px;font:15px Figtree,sans-serif">${esc(texteNet(f.texte))}</textarea></label></fieldset>
-<fieldset><legend>✨ Faire clignoter mon commerce</legend><p style="margin:0;font-size:14px;color:#555">Votre carte clignote dans la Gazette avec « Voir la promo du moment » (ou « Voir l'info du moment ») ; le détail s'affiche quand on la touche.</p>
+<fieldset><legend>🏷️ Nom de votre commerce</legend><label>Le nom affiché sur Kokoricool Vendôme<input name="enseigne" maxlength="120" value="${v("enseigne")}" placeholder="ex. Bijouterie Gelin Ag'Or"></label><label>Adresse<input name="adresse" maxlength="200" value="${v("adresse")}" placeholder="ex. 21 place de la République"></label></fieldset>
+<fieldset><legend>✍️ Présentation de votre commerce</legend><label>Votre texte <small>(320 caractères maximum ; il s'affiche quand on touche votre carte sur Kokoricool Vendôme)</small><textarea name="texte" maxlength="320" rows="5" style="width:100%;border:1.5px solid #cfd5e2;border-radius:10px;padding:10px;font:15px Figtree,sans-serif">${esc(texteNet(f.texte))}</textarea></label></fieldset>
+<fieldset><legend>✨ Faire clignoter mon commerce</legend><p style="margin:0;font-size:14px;color:#555">Votre carte clignote sur Kokoricool Vendôme avec « Voir la promo du moment » (ou « Voir l'info du moment ») ; le détail s'affiche quand on la touche.</p>
 <div class="rad"><label><input type="radio" name="clignote" value="non"${!f.promo || f.clignote === "non" ? " checked" : ""}> Non</label><label><input type="radio" name="clignote" value="promo"${f.promo && f.clignote !== "non" && f.clignote !== "autre" ? " checked" : ""}> Oui : une offre en cours</label><label><input type="radio" name="clignote" value="autre"${f.promo && f.clignote === "autre" ? " checked" : ""}> Oui : une autre info</label></div>
 <label>Votre offre ou votre info <small>(obligatoire si vous faites clignoter ; ex. « -20 % sur les galettes », « Nouvelle collection arrivée »)</small><input name="promo" maxlength="140" value="${v("promo")}"></label>
 <label>Jusqu'au <small>(elle s'arrête toute seule après cette date)</small><input type="date" name="promo_fin" value="${v("promo_fin")}"></label></fieldset>
@@ -133,7 +133,7 @@ box.querySelectorAll(".ph label").forEach(function(l){l.remove()});box.querySele
 function reduire(f){return new Promise(function(ok){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var m=1600,w=im.naturalWidth,h=im.naturalHeight,r=Math.min(1,m/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);ok(b||f)},"image/jpeg",.86)};im.onerror=function(){ok(f)};im.src=u})}
 var fi=F.querySelector("input[type=file]");fi.addEventListener("change",async function(){var l=[].slice.call(fi.files);fi.value="";for(var n=0;n<l.length;n++){msg("Envoi de la photo "+(n+1)+"/"+l.length+"…");var b=await reduire(l[n]),fd=new FormData();fd.append("action","photo");fd.append("photo",b,"photo.jpg");
 try{var j=await post(fd);if(!j.ok){msg("⚠️ "+j.m,1);break}phs(j.photos);msg("✓ Photo enregistrée")}catch(e){msg("⚠️ Pas de connexion : réessayez",1);break}}})})()</script>
-<form method="post" action="/api/gazette/fiche/${esc(jeton)}" class="sup" onsubmit="return confirm('Retirer votre fiche de la Gazette ?') && confirm('Vraiment ? Elle ne sera plus visible (vous pourrez la remettre avec ce lien).')"><input type="hidden" name="action" value="retirer"><button>Supprimer ma fiche de la Gazette</button></form>`);
+<form method="post" action="/api/gazette/fiche/${esc(jeton)}" class="sup" onsubmit="return confirm('Retirer votre fiche de Kokoricool Vendôme ?') && confirm('Vraiment ? Elle ne sera plus visible (vous pourrez la remettre avec ce lien).')"><input type="hidden" name="action" value="retirer"><button>Supprimer ma fiche de Kokoricool Vendôme</button></form>`);
 }
 
 export async function apiMaFiche(env, request, jeton, o, alerter) {
@@ -141,7 +141,7 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
   const f = await env.DB.prepare("SELECT * FROM fiches WHERE jeton = ?").bind(jeton).first();
   const retour = (m) => Response.redirect(`${o}${BASE}/ma-fiche/${jeton}?m=${encodeURIComponent(m)}`, 303);
   if (!f) return Response.redirect(`${o}${BASE}/ma-fiche/${jeton}`, 303);
-  if (f.masque === 2) return retour("Fiche retirée par la Gazette.");
+  if (f.masque === 2) return retour("Fiche retirée par Kokoricool Vendôme.");
   const fd = await request.formData().catch(() => null);
   if (!fd) return retour("Formulaire illisible, réessayez.");
   const action = fd.get("action");

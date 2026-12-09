@@ -157,7 +157,7 @@ export async function pageAssos(env, tete, ENTETE, PIED) {
   const ordre = Object.entries(fams).sort((a, b) => b[1] - a[1]);
   const emoF = (f) => (DOM.find((x) => x[0] === f) || [, "🤝"])[1];
   const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
-  return tete(`Les ${rows.length} associations de Vendôme · La Gazette vendômoise`, `L'annuaire des associations de Vendôme : sport, culture, solidarité, loisirs… ce qu'elles font, leur site et comment les rejoindre.`) + ENTETE + `
+  return tete(`Les ${rows.length} associations de Vendôme · Kokoricool Vendôme`, `L'annuaire des associations de Vendôme : sport, culture, solidarité, loisirs… ce qu'elles font, leur site et comment les rejoindre.`) + ENTETE + `
 <style>${ASSO_CSS}.an-h{margin:22px 0 6px}.an-h h1{font:900 clamp(26px,5vw,40px) 'Playfair Display',serif;margin:0;color:#0b1a3f}.an-h p{color:#444;margin:6px 0 0}
 .an-r{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}.an-r input{flex:1 1 260px;border:1.5px solid #dde1ea;border-radius:99px;padding:11px 18px;font:16px Figtree,sans-serif}
 .an-f{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:12px}.an-f button{flex:0 0 auto;border:1.5px solid #dde1ea;background:#fff;border-radius:99px;padding:8px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;color:#0b1a3f}.an-f button.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}

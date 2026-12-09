@@ -1,4 +1,4 @@
-// ===== Les petits messages positifs glissés entre les actus de la Gazette (Karl, 04/12/2026) =====
+// ===== Les petits messages positifs glissés entre les actus de Kokoricool Vendôme (Karl, 04/12/2026) =====
 // Règle : uniquement des faits vérifiés, chacun avec sa source officielle. Jamais de chiffre inventé.
 // Pour en ajouter : une ligne [emoji, type, texte, nom de la source, lien de la source].
 export const BONS_MOTS = [
@@ -39,8 +39,8 @@ export const BONS_MOTS = [
   ["🌳", "Le saviez-vous ?", "Les espaces verts et la nature près de chez soi sont associés à une meilleure santé physique et mentale.", "Organisation mondiale de la santé (Europe)", "https://www.who.int/europe/fr"],
   ["🚲", "Le défi du jour", "Un petit trajet ? On le fait à pied ou à vélo : c'est bon pour la santé, le porte-monnaie et l'air de la ville.", "Manger Bouger (Santé publique France)", "https://www.mangerbouger.fr/bouger-plus"],
   ["🍳", "Le défi du jour", "Ce soir, on cuisine maison avec des produits de saison du marché ? Fait maison, c'est meilleur et souvent moins cher.", "Manger Bouger (Santé publique France)", "https://www.mangerbouger.fr/manger-mieux"],
-  ["🤝", "Le défi du jour", "Un petit bonjour au voisin, un merci au commerçant : ça ne coûte rien et ça fait la journée de quelqu'un.", "La Gazette vendômoise", ""],
-  ["📞", "Le défi du jour", "Et si on appelait aujourd'hui quelqu'un qu'on n'a pas eu au téléphone depuis longtemps ?", "La Gazette vendômoise", ""],
+  ["🤝", "Le défi du jour", "Un petit bonjour au voisin, un merci au commerçant : ça ne coûte rien et ça fait la journée de quelqu'un.", "Kokoricool Vendôme", ""],
+  ["📞", "Le défi du jour", "Et si on appelait aujourd'hui quelqu'un qu'on n'a pas eu au téléphone depuis longtemps ?", "Kokoricool Vendôme", ""],
   ["🛍️", "Le défi du jour", "Acheter chez un commerçant du coin, c'est faire vivre sa ville. La Fédération du Commerce Vendômois propose même des chèques cadeaux locaux.", "Fédération du Commerce Vendômois", "https://achetezvendomois.fr/"],
   ["🏰", "Fierté vendômoise", "Le maréchal de Rochambeau, héros de l'indépendance américaine aux côtés de George Washington, est né à Vendôme en 1725. Sa statue veille place Saint-Martin.", "Ville de Vendôme", "https://www.vendome.eu/"],
   ["📚", "Fierté vendômoise", "Honoré de Balzac a été élève au collège des Oratoriens de Vendôme de 1807 à 1813. Il en a tiré son roman Louis Lambert.", "Office de tourisme de Vendôme", "https://www.vendome-tourisme.fr/"],
@@ -53,8 +53,8 @@ export const BONS_MOTS = [
   ["🥕", "De saison", "En hiver, les légumes racines (carottes, navets, panais, betteraves) sont à leur meilleur prix et pleins de saveur.", "Manger Bouger (Santé publique France)", "https://www.mangerbouger.fr/manger-mieux/la-fabrique-a-menus/calendrier-des-fruits-et-legumes-de-saison"],
   ["📖", "Bon plan", "L'inscription dans les médiathèques des Territoires vendômois permet d'emprunter livres, BD et films près de chez vous.", "Territoires vendômois", "https://www.territoiresvendomois.fr/"],
   ["🎶", "Le saviez-vous ?", "Vendôme a sa scène conventionnée, L'Hectare, qui programme théâtre, danse, cirque et musique toute l'année.", "L'Hectare", "https://www.lhectare.fr/"],
-  ["🫶", "Le saviez-vous ?", "Le Vendômois compte des dizaines d'associations actives : sport, culture, solidarité… Il y en a forcément une pour vous dans la Gazette.", "Journal officiel des associations", "https://www.journal-officiel.gouv.fr/pages/associations-recherche/"],
-  ["🌅", "Le défi du jour", "Ce week-end, on va voir le coucher du soleil depuis les hauteurs du château ? L'heure exacte est dans les petits bonheurs du jour.", "La Gazette vendômoise", ""],
+  ["🫶", "Le saviez-vous ?", "Le Vendômois compte des dizaines d'associations actives : sport, culture, solidarité… Il y en a forcément une pour vous sur Kokoricool Vendôme.", "Journal officiel des associations", "https://www.journal-officiel.gouv.fr/pages/associations-recherche/"],
+  ["🌅", "Le défi du jour", "Ce week-end, on va voir le coucher du soleil depuis les hauteurs du château ? L'heure exacte est dans les petits bonheurs du jour.", "Kokoricool Vendôme", ""],
   // Ajouts du 06/12/2026 (Karl : « des tonnes », conseils simples mélangés) ; 6e case facultative = mois où le message s'affiche
   ["🍲", "Le conseil du jour", "Un couvercle sur la casserole, et l'eau bout plus vite : moins d'énergie dépensée, même résultat dans l'assiette.", "ADEME (Agence de la transition écologique)", "https://agirpourlatransition.ademe.fr/particuliers"],
   ["🧊", "Le conseil du jour", "Une couche de givre dans le congélateur le fait consommer davantage : on le dégivre régulièrement.", "ADEME (Agence de la transition écologique)", "https://agirpourlatransition.ademe.fr/particuliers"],
@@ -82,11 +82,11 @@ export const BONS_MOTS = [
   ["🩸", "Le saviez-vous ?", "Donner son sang, c'est possible de 18 à 70 ans. Un geste simple qui peut sauver des vies.", "Établissement français du sang", "https://dondesang.efs.sante.fr/"],
   ["🤝", "Le saviez-vous ?", "Envie de donner un coup de main près de chez vous ? La plateforme publique JeVeuxAider.gouv.fr recense des missions de bénévolat.", "JeVeuxAider.gouv.fr", "https://www.jeveuxaider.gouv.fr/"],
   ["📱", "Le saviez-vous ?", "Les personnes sourdes ou malentendantes peuvent joindre les secours par SMS ou visio en composant le 114.", "Service-Public.fr", "https://www.service-public.fr/"],
-  ["💌", "Le défi du jour", "Et si on envoyait une vraie carte postale à quelqu'un ? Ça fait toujours plaisir de trouver autre chose que des factures dans sa boîte.", "La Gazette vendômoise", ""],
-  ["📚", "Le défi du jour", "Un livre déjà lu ? On le prête, on l'offre ou on le dépose dans une boîte à livres : il aura une deuxième vie.", "La Gazette vendômoise", ""],
-  ["🌻", "Le défi du jour", "Aujourd'hui, on fait un compliment sincère à quelqu'un. Effet garanti sur deux sourires.", "La Gazette vendômoise", ""],
-  ["🧺", "Le défi du jour", "Un tiroir, une étagère : on range un petit coin aujourd'hui. Le plaisir du « c'est fait ! ».", "La Gazette vendômoise", ""],
-  ["☕", "Le défi du jour", "Et si on prenait le café en terrasse ou au comptoir d'un commerçant du coin aujourd'hui ?", "La Gazette vendômoise", ""],
+  ["💌", "Le défi du jour", "Et si on envoyait une vraie carte postale à quelqu'un ? Ça fait toujours plaisir de trouver autre chose que des factures dans sa boîte.", "Kokoricool Vendôme", ""],
+  ["📚", "Le défi du jour", "Un livre déjà lu ? On le prête, on l'offre ou on le dépose dans une boîte à livres : il aura une deuxième vie.", "Kokoricool Vendôme", ""],
+  ["🌻", "Le défi du jour", "Aujourd'hui, on fait un compliment sincère à quelqu'un. Effet garanti sur deux sourires.", "Kokoricool Vendôme", ""],
+  ["🧺", "Le défi du jour", "Un tiroir, une étagère : on range un petit coin aujourd'hui. Le plaisir du « c'est fait ! ».", "Kokoricool Vendôme", ""],
+  ["☕", "Le défi du jour", "Et si on prenait le café en terrasse ou au comptoir d'un commerçant du coin aujourd'hui ?", "Kokoricool Vendôme", ""],
   ["🚶‍♀️", "Le défi du jour", "Une petite balade digestive après le déjeuner, même un quart d'heure : le corps et la tête disent merci.", "Manger Bouger (Santé publique France)", "https://www.mangerbouger.fr/"],
   ["🐝", "Le conseil du jour", "Laisser un coin du jardin un peu sauvage, c'est offrir un refuge aux insectes et aux petits animaux.", "Office français de la biodiversité", "https://www.ofb.gouv.fr/"],
   ["🐦", "Le conseil du jour", "On nourrit les oiseaux du jardin seulement pendant la saison froide, et on pense à l'eau fraîche quand il gèle.", "LPO (Ligue pour la protection des oiseaux)", "https://www.lpo.fr/", [11, 12, 1, 2, 3]],

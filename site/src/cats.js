@@ -1,4 +1,4 @@
-// Essai des visuels des catégories de la Gazette, « à l'ancienne » (Karl, 03/12/2026) : un objet rétro par catégorie,
+// Essai des visuels des catégories de Kokoricool Vendôme, « à l'ancienne » (Karl, 03/12/2026) : un objet rétro par catégorie,
 // dessiné en code aux couleurs Kokoricool (bleu, rouge, crème). Aucune marque réelle (pompe sans logo de constructeur).
 // La partie agence (« la com ») n'est pas touchée.
 const B = "#0b2a8a", R = "#d7141a", C = "#f6f0e1", N = "#14213d";
@@ -36,7 +36,7 @@ const OBJ = {
     <path d="M100 92 L100 28 A64 64 0 0 1 155 60z" fill="${R}"/><path d="M100 92 L155 124 A64 64 0 0 1 100 156z" fill="${R}"/><path d="M100 92 L45 124 A64 64 0 0 1 45 60z" fill="${R}"/>
     <path d="M100 92 L155 60 A64 64 0 0 1 155 124z" fill="${B}"/><path d="M100 92 L100 156 A64 64 0 0 1 45 124z" fill="${B}"/><path d="M100 92 L45 60 A64 64 0 0 1 100 28z" fill="${B}"/>
     <circle cx="100" cy="92" r="64"/><circle cx="100" cy="92" r="10" fill="${C}"/><path d="M100 14 l-10 16 h20z" fill="${N}"/><path d="M78 156 l-14 30 M122 156 l14 30 M58 186 h84"/>`) },
-  actus: { nom: "Les actus positives", dit: "Le petit crieur de journaux : « Demandez la gazette ! »", svg: S(`
+  actus: { nom: "Les actus positives", dit: "Le petit crieur de journaux : « Demandez Kokoricool Vendôme ! »", svg: S(`
     <path d="M40 54 l90 -10 l14 112 l-90 10z" fill="${C}"/><path d="M52 66 l62 -7 M54 80 l64 -7" stroke="${N}" stroke-width="6"/>
     <path d="M56 98 l30 -3 l4 30 l-30 3z" fill="${R}"/><path d="M98 94 l26 -3 M100 106 l26 -3 M101 118 l26 -3 M60 140 l66 -7 M62 152 l50 -5" stroke-width="3"/>
     <path d="M144 70 l26 -8 l6 18 l-26 8" fill="${B}"/><text x="160" y="80" font-family="Figtree" font-weight="900" font-size="9" fill="${C}" stroke="none" text-anchor="middle" transform="rotate(-17 160 76)">EXTRA</text>`) },
@@ -45,7 +45,7 @@ const ORDRE = ["actus", "agenda", "jeu", "commerces", "assos", "mairie", "medeci
 
 export function pageCats() {
   const tuiles = ORDRE.map((k) => { const o = OBJ[k]; return `<figure class="t"><div class="v">${o.svg}</div><figcaption><b>${o.nom}</b><span>${o.dit}</span></figcaption></figure>`; }).join("");
-  const T = (cls, nom, note) => `<div class="ti ${cls}"><div class="tt"><span class="l1">La gazette</span><span class="l2">vendômoise</span></div><p>${note}</p></div>`;
+  const T = (cls, nom, note) => `<div class="ti ${cls}"><div class="tt"><span class="l1">Kokoricool</span><span class="l2">Vendôme</span></div><p>${note}</p></div>`;
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Visuels des catégories (essai)</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800;900&family=Roboto+Condensed:wght@700;900&family=Abril+Fatface&family=Rye&family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#ecebe6;font-family:Figtree,sans-serif;color:${N}}
@@ -67,11 +67,11 @@ h1{font:900 30px "Roboto Condensed";text-transform:uppercase;margin:0 0 4px}h2{f
 .ok{margin-top:26px;background:#f5f5f2;padding:12px 14px;font-size:14px;line-height:1.5}
 @media(max-width:860px){.pg{margin:0;padding:18px 16px}.gr{grid-template-columns:1fr 1fr;gap:12px}.v{width:110px;height:110px}.tis{grid-template-columns:1fr}.a .l1,.b .l1,.d .l1{font-size:48px}.c .l1{font-size:56px}}
 </style></head><body><div class="pg">
-<h1>La gazette vendômoise · les visuels à l'ancienne</h1><p class="int">Essai : un objet rétro par catégorie, dessiné aux couleurs Kokoricool. La partie agence n'est pas touchée.</p>
+<h1>Kokoricool Vendôme · les visuels à l'ancienne</h1><p class="int">Essai : un objet rétro par catégorie, dessiné aux couleurs Kokoricool. La partie agence n'est pas touchée.</p>
 <h2>Le titre du journal, 4 écritures rétro</h2><div class="tis">
 ${T("a", "", "A · « Journal de 1900 » : grandes lettres contrastées")}${T("b", "", "B · « Western / foire » : lettres à empattements épais")}
 ${T("c", "", "C · « Gothique », comme les vieux quotidiens")}${T("d", "", "D · Italique élégante + bandeau rouge")}</div>
 <h2>Les catégories</h2><div class="gr">${tuiles}</div>
-<div class="ok">Chaque nouvelle écriture du titre est une police de plus : elle ne servirait qu'à la gazette, et seulement si tu la choisis. Les objets sont dessinés en code : ils restent nets en petit comme en grand. Si tu préfères de vrais visuels (comme la pompe ou le Minitel en photo), envoie-les et je les mets à la place.</div>
+<div class="ok">Chaque nouvelle écriture du titre est une police de plus : elle ne servirait qu'à Kokoricool Vendôme, et seulement si tu la choisis. Les objets sont dessinés en code : ils restent nets en petit comme en grand. Si tu préfères de vrais visuels (comme la pompe ou le Minitel en photo), envoie-les et je les mets à la place.</div>
 </div></body></html>`;
 }

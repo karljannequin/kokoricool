@@ -1,4 +1,4 @@
-// Essai « identité de La Gazette de Vendôme » (Karl, 03/12/2026 : « il lui faut une identité forte »).
+// Essai « identité de Kokoricool Vendôme » (Karl, 03/12/2026 : « il lui faut une identité forte »).
 // 3 pistes côte à côte : bandeau du site, avatar Facebook, carte d'article. Page de test, non indexée.
 import { LOGO } from "./agence.js";
 
@@ -11,19 +11,19 @@ export function pageIdentite() {
       mast: `<div class="a-m"><div class="a-top"><span>Jeudi 3 décembre</span><span>Vendôme et alentours</span><span>Gratuit</span></div><div class="a-t"><small>La</small>Gazette<em>de Vendôme</em></div><div class="a-s"><span class="a-tamp">100 % positif ✓</span>Offerte par ${kk}</div></div>`,
       av: `<div class="av a-av"><b>G</b><i>Vendôme</i></div>`,
       carte: `<div class="cd a-cd"><span class="a-rub">Sorties</span><h3>Le marché de Noël s'installe place Saint-Martin</h3><p>Samedi et dimanche · Vendôme</p></div>` },
-    { id: "B", nom: "La Gazette Kokoricool", dit: "Dans la famille Kokoricool : même écriture que le logo (Figtree très gras), bleu et rouge, « Vendôme » dans l'étiquette rouge penchée. Moderne, tout de suite reconnu comme « de chez nous ».",
-      mast: `<div class="b-m"><div class="b-t">La Gazette<span class="b-v">de Vendôme</span></div><div class="b-s">L'actu positive de ta ville · offerte par ${kk}</div></div>`,
+    { id: "B", nom: "Kokoricool Vendôme Kokoricool", dit: "Dans la famille Kokoricool : même écriture que le logo (Figtree très gras), bleu et rouge, « Vendôme » dans l'étiquette rouge penchée. Moderne, tout de suite reconnu comme « de chez nous ».",
+      mast: `<div class="b-m"><div class="b-t">Kokoricool Vendôme<span class="b-v">de Vendôme</span></div><div class="b-s">L'actu positive de ta ville · offerte par ${kk}</div></div>`,
       av: `<div class="av b-av"><b>La<br>Gazette</b><span>Vendôme</span></div>`,
       carte: `<div class="cd b-cd"><span class="b-rub">Sorties</span><h3>Le marché de Noël s'installe place Saint-Martin</h3><p>Samedi et dimanche · Vendôme</p></div>` },
     { id: "C", nom: "L'affiche du kiosque", dit: "Comme l'enseigne d'un marchand de journaux : bandeau bleu nuit, grand titre crème, clocher de la ville en emblème, étoiles tricolores. Rétro, très visuel, ressort bien en petit sur Facebook.",
-      mast: `<div class="c-m"><div class="c-ic">${ICON_CLOCHER}</div><div><div class="c-t">La Gazette <em>de Vendôme</em></div><div class="c-s">★ L'actu positive, offerte par ${kk} ★</div></div></div>`,
+      mast: `<div class="c-m"><div class="c-ic">${ICON_CLOCHER}</div><div><div class="c-t">Kokoricool Vendôme</div><div class="c-s">★ L'actu positive, offerte par ${kk} ★</div></div></div>`,
       av: `<div class="av c-av">${ICON_CLOCHER}<b>Gazette</b><i>de Vendôme</i></div>`,
       carte: `<div class="cd c-cd"><span class="c-rub">★ Sorties</span><h3>Le marché de Noël s'installe place Saint-Martin</h3><p>Samedi et dimanche · Vendôme</p></div>` },
   ];
   const blocs = pistes.map((p) => `<section class="pi"><div class="pi-h"><span class="pi-n">${p.id}</span><div><h2>${p.nom}</h2><p>${p.dit}</p></div></div>
 <p class="lb">Le haut du site</p>${p.mast}
 <div class="pi-b"><div><p class="lb">Photo de la page Facebook</p>${p.av}</div><div class="pi-c"><p class="lb">Une info (exemple)</p>${p.carte}</div></div></section>`).join("");
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Identité · La Gazette de Vendôme (essai)</title>
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Identité · Kokoricool Vendôme (essai)</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800;900&family=Playfair+Display:ital,wght@0,900;1,700&family=Abril+Fatface&display=swap" rel="stylesheet"><style>
 :root{--bleu:#0b2a8a;--rouge:#d7141a;--nuit:#0b1a3f;--creme:#f6efe0}
 *{box-sizing:border-box}body{margin:0;background:#f3f4f7;font-family:Figtree,system-ui,sans-serif;color:#1b1b1b}
@@ -60,5 +60,5 @@ h1{font:900 34px/1.1 Figtree;margin:0 0 6px;color:var(--nuit)}.intro{color:#555;
 .c-av{background:var(--nuit);color:var(--creme);box-shadow:inset 0 0 0 5px var(--nuit),inset 0 0 0 8px var(--creme)}.c-av svg{width:42px;color:var(--rouge)}.c-av b{font:400 32px/1 "Abril Fatface";margin-top:4px}.c-av i{font:700 14px Figtree;font-style:normal;color:#ff8a8e}
 .c-cd{background:#fff;border-left:6px solid var(--nuit);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.06)}.c-rub{font:800 12px Figtree;color:var(--rouge);text-transform:uppercase}.c-cd h3{font-family:"Abril Fatface",serif;font-weight:400;color:var(--nuit)}
 @media (max-width:640px){.pi{padding:16px}.pi-b{grid-template-columns:1fr}.av{width:130px;height:130px}.a-av b{font-size:70px}.c-m{flex-direction:column;text-align:center}.c-s{justify-content:center}}
-</style></head><body><div class="w"><h1>La Gazette de Vendôme : 3 identités</h1><p class="intro">Le logo Kokoricool ne change pas, il signe chaque piste. Choisissez A, B ou C, ou un mélange.</p>${blocs}</div></body></html>`;
+</style></head><body><div class="w"><h1>Kokoricool Vendôme : 3 identités</h1><p class="intro">Le logo Kokoricool ne change pas, il signe chaque piste. Choisissez A, B ou C, ou un mélange.</p>${blocs}</div></body></html>`;
 }

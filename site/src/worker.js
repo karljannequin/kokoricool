@@ -48,7 +48,7 @@ import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotPatrimoineZone, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
 import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
-import { SCHEMA_MEDIA, blocUne, blocAccueilV2, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique } from "./media.js";
+import { SCHEMA_MEDIA, blocUne, blocAccueilV2, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique, passeTropTot } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
 import LOGO_MEDIA from "./img/logo-media.webp";
@@ -139,7 +139,7 @@ async function alerter(env, sujet, lignes) {
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({
-        sender: { name: /Gazette/.test(sujet) ? "La Gazette vendômoise" : "Site Kokoricool", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL },
+        sender: { name: /Gazette|Kokoricool Vendôme/.test(sujet) ? "Kokoricool Vendôme" : "Site Kokoricool", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL },
         to: [{ email: env.ALERTE_EMAIL }],
         subject: sujet,
         htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#003087">${sujet}</h2><table>${corps}</table><p style="color:#5f6b88;font-size:12px">Message automatique du site Kokoricool.</p></div>`,
@@ -197,9 +197,9 @@ async function lire(request) {
   try { return await request.json(); } catch { return null; }
 }
 
-// ===== Domaine propre de la Gazette : lagazettevendomoise.fr (Karl, 08/12/2026) =====
-// Même site, mêmes données : lagazettevendomoise.fr/<x> = kokoricool.fr/vendome/<x>.
-const GZ_DOM = "lagazettevendomoise.fr";
+// ===== Domaine propre de Kokoricool Vendôme : vendome.kokoricool.fr (Karl, 08/12/2026) =====
+// Même site, mêmes données : vendome.kokoricool.fr/<x> = kokoricool.fr/vendome/<x>.
+const GZ_DOM = "vendome.kokoricool.fr";
 const GZ_LIVE = true; // passe à true quand le domaine répond : kokoricool.fr/vendome redirige alors vers lui
 const GZ_RACINE = /^\/(visuel|api|elu|admin|img|robots\.txt$|llms\.txt$|e6c710d74702ebf047a91dfeec49f5f8\.txt$)/;
 const GZ_GARDE = /^\/vendome\/(fb-|reveil-du-jour|wm$|essai-)/; // appels techniques (Make, images) : pas de redirection
@@ -234,6 +234,8 @@ async function gzDomaine(request, env, ctx, site) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Ancien domaine (Karl, 09/12/2026) : toutes les pages de lagazettevendomoise.fr renvoient (301) vers la même page sur vendome.kokoricool.fr
+    if (/^(www\.)?lagazettevendomoise\.fr$/.test(url.hostname)) return Response.redirect("https://" + GZ_DOM + url.pathname + url.search, 301);
     if (url.hostname === GZ_DOM || url.hostname === "www." + GZ_DOM || request.headers.get("x-gazette-test") === "1") return gzDomaine(request, env, ctx, this);
     if (GZ_LIVE && (request.method === "GET" || request.method === "HEAD") && /^(www\.)?kokoricool\.fr$/.test(url.hostname) && (url.pathname === "/vendome" || url.pathname.startsWith("/vendome/")) && !GZ_GARDE.test(url.pathname)) return Response.redirect("https://" + GZ_DOM + (url.pathname.slice(8) || "/") + url.search, 301);
     return this.fetchSite(request, env, ctx);
@@ -292,7 +294,7 @@ export default {
     if (p === "/vendome/fb-direct") { if (!env.FB_CLE || url.searchParams.get("k") !== env.FB_CLE) return new Response("non", { status: 403 }); const { publierDirect } = await import("./fbauto.js"); return Response.json(await publierDirect(env, url), { headers: { "cache-control": "no-cache" } }); }
     if (p === "/vendome/fb-a-publier") { if (!env.FB_CLE || url.searchParams.get("k") !== env.FB_CLE) return new Response("non", { status: 403 }); const { aPublier } = await import("./fbauto.js"); return Response.json(await aPublier(env, url), { headers: { "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-sorties") { const v = await env.DB.prepare("SELECT * FROM villes WHERE slug = 'vendome'").first(); const { robotArticlesSorties } = await import("./sorties.js"); return Response.json(await robotArticlesSorties(env, v)); }
-    if (p === "/vendome/essai-commons") { const q = url.searchParams.get("q") || "Vendôme"; const H = { "user-agent": "KokoricoolGazette/1.0 (https://kokoricool.fr/vendome)" }; const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1200`, { headers: H }); const d = await r.json().catch(() => ({})); const out = Object.values((d.query || {}).pages || {}).map((x) => { const i = x.imageinfo[0], m = i.extmetadata || {}; return { titre: x.title, auteur: String(m.Artist?.value || "").replace(/<[^>]+>/g, "").trim().slice(0, 60), licence: m.LicenseShortName?.value, date: String(m.DateTimeOriginal?.value || "").slice(0, 10), l: i.width, src: i.thumburl, page: i.descriptionurl }; }); return new Response(JSON.stringify(out, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } }); }
+    if (p === "/vendome/essai-commons") { const q = url.searchParams.get("q") || "Vendôme"; const H = { "user-agent": "KokoricoolVendome/1.0 (https://kokoricool.fr/vendome)" }; const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1200`, { headers: H }); const d = await r.json().catch(() => ({})); const out = Object.values((d.query || {}).pages || {}).map((x) => { const i = x.imageinfo[0], m = i.extmetadata || {}; return { titre: x.title, auteur: String(m.Artist?.value || "").replace(/<[^>]+>/g, "").trim().slice(0, 60), licence: m.LicenseShortName?.value, date: String(m.DateTimeOriginal?.value || "").slice(0, 10), l: i.width, src: i.thumburl, page: i.descriptionurl }; }); return new Response(JSON.stringify(out, null, 1), { headers: { "content-type": "application/json; charset=utf-8" } }); }
     if (p === "/vendome/essai-lieux") { const r = (await env.DB.prepare("SELECT nom, commune, statut, merimee, wiki, date_protection, utilise FROM patrimoine WHERE ville = 'vendome' ORDER BY commune, nom").all()).results; return Response.json(r, { headers: { "x-robots-tag": "noindex" } }); }
     // Mail de test à Karl seul (Karl, 07/12/2026 : « teste-la ») : 1 envoi par 10 min max, uniquement vers ALERTE_EMAIL
     // Article d'une fiche déjà publiée avant la règle « une fiche = un article » (Karl, 07/12/2026)
@@ -305,8 +307,8 @@ export default {
       if (await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind(k).first()) return Response.json({ ok: false, raison: "déjà envoyé il y a moins de 10 min" });
       await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur) VALUES (?, '1')").bind(k).run();
       const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL }, to: [{ email: env.ALERTE_EMAIL }], subject: "Test : envoi depuis contact@kokoricool.fr",
-          htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px"><p>Bonjour Karl,</p><p>Ceci est un mail de test : il part bien de <b>${env.EXPEDITEUR_EMAIL}</b>, au nom de « La Gazette vendômoise ». Plus de ZeBooster !</p><p>Claudio, le super assistant du Boss 😎</p></div>` }) });
+        body: JSON.stringify({ sender: { name: "Kokoricool Vendôme", email: env.EXPEDITEUR_EMAIL }, to: [{ email: env.ALERTE_EMAIL }], subject: "Test : envoi depuis contact@kokoricool.fr",
+          htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px"><p>Bonjour Karl,</p><p>Ceci est un mail de test : il part bien de <b>${env.EXPEDITEUR_EMAIL}</b>, au nom de « Kokoricool Vendôme ». Plus de ZeBooster !</p><p>Claudio, le super assistant du Boss 😎</p></div>` }) });
       return Response.json({ ok: r.ok, statut: r.status, expediteur: env.EXPEDITEUR_EMAIL, reponse: (await r.text()).slice(0, 200) });
     }
     if (p === "/vendome/essai-etat") { const ia = await env.DB.prepare("SELECT cle, valeur FROM cache WHERE cle LIKE 'ia:%' ORDER BY cle DESC LIMIT 3").all(); let fb = null; const ve = await env.DB.prepare("SELECT statut, media, local, COUNT(*) n, MAX(cree_le) d FROM veille WHERE ville = 'vendome' AND cree_le > datetime('now','-1 days') GROUP BY statut, media, local").all(); const ad = await env.DB.prepare("SELECT date(publie_le) j, rubrique, COUNT(*) n FROM articles WHERE ville='vendome' AND statut='publie' AND publie_le > date('now','-8 days') GROUP BY j, rubrique ORDER BY j DESC").all(); const vu = await env.DB.prepare("SELECT ville, jour, n FROM vues WHERE jour > date('now','-15 days') ORDER BY jour DESC").all(); return Response.json({ articles: ad.results, vues: vu.results, ia: ia.results, fb, veille: ve.results, ai: !!env.AI }); }
@@ -344,6 +346,21 @@ export default {
     if (p === "/vendome/annuaire") { await ensureSchema(env.DB); return new Response(JSON.stringify(await annFragment(env, url.searchParams)), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/essai-page") { try { const { pageUne } = await import("./une.js"); const h = await pageUne(env); return new Response("OK " + h.length); } catch (x) { return new Response("ERR " + (x.stack || x)); } }
     if (p === "/vendome/essai-sante") { try { const { santeData, santeHtml } = await import("./pratique.js"); const d = await santeData(env, url.searchParams.get("go") === "1"); const h = santeHtml(d); return new Response(JSON.stringify({ pros: d.pros.length, etabs: d.etabs.length, html: h.length, ex: d.pros.slice(0, 3), et: d.etabs.slice(0, 3) }), { headers: { "content-type": "application/json; charset=utf-8" } }); } catch (x) { return new Response("ERR " + (x.stack || x)); } }
+    if (p === "/vendome/essai-renomme") { // « La Gazette vendômoise » → « Kokoricool Vendôme » dans les articles déjà publiés (Karl, 09/12/2026)
+      const V = "Kokoricool Vendôme";
+      const R = [[/Toute la Gazette souhaite/g, "Toute l'équipe de " + V + " souhaite"], [/(soutiennent|offre) (votre|cette) Gazette/g, "$1 " + V], [/\bdans (l|L)a [Gg]azette( vend[ôo]moise)?/g, "sur " + V], [/\bDans (l|L)a [Gg]azette( vend[ôo]moise)?/g, "Sur " + V], [/\b(l|L)a [Gg]azette( vend[ôo]moise)?/g, V], [/\bGazette vend[ôo]moise/g, V], [/lagazettevendomoise\.fr/g, "vendome.kokoricool.fr"]];
+      const f = (t) => { let x = String(t ?? ""); for (const [a, b] of R) x = x.replace(a, b); return x; };
+      const rows = (await env.DB.prepare("SELECT id, titre, chapo, texte FROM articles WHERE ville = 'vendome' AND (titre LIKE '%azette%' OR chapo LIKE '%azette%' OR texte LIKE '%azette%')").all()).results;
+      const ch = rows.filter((r) => f(r.titre) !== r.titre || f(r.chapo) !== (r.chapo ?? "") || f(r.texte) !== (r.texte ?? ""));
+      if (url.searchParams.get("go") === "1") for (const r of ch) await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE id = ?").bind(f(r.titre), r.chapo == null ? null : f(r.chapo), r.texte == null ? null : f(r.texte), r.id).run();
+      return new Response(JSON.stringify({ trouves: rows.length, a_changer: ch.length, fait: url.searchParams.get("go") === "1", exemples: ch.slice(0, 8).map((r) => f(r.titre)) }), { headers: { "content-type": "application/json; charset=utf-8" } });
+    }
+    if (p === "/vendome/essai-passe") { // articles qui font le bilan d'un événement pas encore passé à leur date de publication
+      const rows = (await env.DB.prepare("SELECT id, slug, titre, chapo, texte, publie_le, origine, statut FROM articles WHERE ville = 'vendome' AND statut = 'publie'").all()).results;
+      const mauvais = rows.filter((r) => passeTropTot(r, String(r.publie_le || "").slice(0, 10)));
+      if (url.searchParams.get("go") === "1") for (const r of mauvais) await env.DB.prepare("UPDATE articles SET statut = 'retire-passe' WHERE id = ?").bind(r.id).run();
+      return new Response(JSON.stringify({ lus: rows.length, trouves: mauvais.length, retires: url.searchParams.get("go") === "1", liste: mauvais.map((r) => ({ id: r.id, publie: r.publie_le, origine: r.origine, titre: r.titre })) }), { headers: { "content-type": "application/json; charset=utf-8" } });
+    }
     if (p === "/vendome/essai-ouv-zone") { await ensureSchema(env.DB); let r; try { if (url.searchParams.get("go") === "1") r = await robotOuverturesZone(env, url.searchParams.get("depuis") || "2026-12-01", 8); else r = (await env.DB.prepare("SELECT nom, commune, creation, naf, ei FROM commerces WHERE siret LIKE 'so:%' AND creation >= ? ORDER BY creation DESC LIMIT 60").bind(url.searchParams.get("depuis") || "2026-12-01").all()).results; } catch (x) { r = { erreur: String(x.stack || x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8" } }); }
     if (p === "/vendome/essai-sirene") { await ensureSchema(env.DB); let r; try { r = await robotSireneODS(env, url.searchParams.get("go") === "1"); } catch (x) { r = { erreur: String(x.stack || x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-import") { await ensureSchema(env.DB); let r; try { r = await importAcquisitor(env, url.searchParams.get("go") === "1"); } catch (x) { r = { erreur: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }

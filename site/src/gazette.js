@@ -1,5 +1,5 @@
 // Essai « couverture + Gazette » (Karl, 03/12/2026) : le chien en plein écran (la boîte de kom),
-// et dans un coin la une de « La Gazette de Vendôme », le média positif offert par Kokoricool.
+// et dans un coin la une de « Kokoricool Vendôme », le média positif offert par Kokoricool.
 // Les titres de la une sont les vraies sorties du week-end (agenda de l'office de tourisme).
 import { LOGO } from "./agence.js";
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -21,12 +21,12 @@ export async function uneGazette(env) {
 
 export function introGazette(html, une, lien = "/vendome") {
   const lignes = une.lignes.length ? une.lignes.map((l) => `<li><b>${esc(l.j)} · ${esc(l.c)}</b>${esc(l.t)}</li>`).join("") : `<li><b>Ce week-end</b>Les sorties, les marchés, les nouveaux commerces…</li>`;
-  const carte = `<a class="gzc" href="${lien}" title="Lire La Gazette de Vendôme">
+  const carte = `<a class="gzc" href="${lien}" title="Lire Kokoricool Vendôme">
 <div class="gzc-top"><span>${esc(une.date)}</span><span>Gratuit</span></div>
 <div class="gzc-t"><small>La</small>Gazette<em>de Vendôme</em></div>
 <div class="gzc-s">Le média positif, offert par <span class="gzc-lk">${LOGO}</span></div>
 <p class="gzc-r">À la une ce week-end</p><ul>${lignes}</ul>
-<span class="gzc-tamp">100 % positif ✓</span><span class="gzc-go"><i class="gzc-l">Lire la Gazette</i> →</span></a>`;
+<span class="gzc-tamp">100 % positif ✓</span><span class="gzc-go"><i class="gzc-l">Lire Kokoricool Vendôme</i> →</span></a>`;
   const css = `<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,700&display=swap" rel="stylesheet"><style>
 .gzc{position:absolute;right:3.5vw;bottom:5vh;width:330px;z-index:5;background:#f7f1e3;color:#1b1b1b;text-decoration:none;padding:14px 18px 16px;border:1px solid #d9cfb8;box-shadow:0 18px 40px rgba(11,26,63,.18),0 2px 0 #e9e0cb;transform:rotate(2deg);transition:transform .35s cubic-bezier(.2,.9,.3,1.3);animation:gzin .9s 1.2s both cubic-bezier(.2,.9,.3,1.2)}
 .gzc:hover{transform:rotate(0) translateY(-6px) scale(1.03)}

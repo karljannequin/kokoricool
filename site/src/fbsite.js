@@ -1,5 +1,5 @@
 // Visuels Facebook pris sur le site (Karl, 07/12/2026 : « on doit se caler au site, on n'invente pas de visuel »).
-// Seuls le réveil, les infos utiles, l'histoire et le week-end gardent le visuel « journal » de la Gazette.
+// Seuls le réveil, les infos utiles, l'histoire et le week-end gardent le visuel « journal » de Kokoricool Vendôme.
 // Les autres posts : la bannière de la rubrique telle qu'elle est sur le site (+ la liste du post),
 // la carte du fil telle qu'elle est sur le site (le saviez-vous, conseil, soleil), ou la vraie photo de l'article.
 // Une actu sans photo part sans image (juste le texte et le lien).
@@ -30,11 +30,11 @@ export async function pageFbSite(env, cle) {
     corps = `<div id="shot" class="ph"><img src="${esc(p.photo)}" alt="">${p.credit ? `<small>${esc(p.credit)}</small>` : ""}</div>`;
   } else if (CARTE.has(p.cle)) {
     const bg = { savoir: "#fff1d6", conseil: "#e6f6ea", soleil: "#e3f1ff" }[p.cle];
-    corps = `<div id="shot" class="cw"><div class="tc tc-b" style="background:${bg}"><span class="tc-e2">${p.emoji}</span><span class="tc-k">${esc(p.kicker)}</span><b>${esc(p.titre)}</b>${p.lignes.length ? `<p>${esc(p.lignes.join(" · "))}</p>` : ""}<em class="sig">La Gazette vendômoise · lagazettevendomoise.fr</em></div></div>`;
+    corps = `<div id="shot" class="cw"><div class="tc tc-b" style="background:${bg}"><span class="tc-e2">${p.emoji}</span><span class="tc-k">${esc(p.kicker)}</span><b>${esc(p.titre)}</b>${p.lignes.length ? `<p>${esc(p.lignes.join(" · "))}</p>` : ""}<em class="sig">Kokoricool Vendôme · vendome.kokoricool.fr</em></div></div>`;
   } else {
     const k = BAN[p.cle];
     const haut = p.cle === "parking" ? `<img class="pk" src="https://kokoricool.fr/visuel/photo/pk-banniere3.webp?v=1" alt="">` : k ? banniere(k, ...BAN_T[k], "").replace('src="/', 'src="https://kokoricool.fr/') : "";
-    corps = `<div id="shot" class="sc">${haut}<h3>${esc(sE(p.titre))}</h3><ul>${p.lignes.filter(Boolean).map((t) => `<li>${esc(sE(t))}</li>`).join("")}</ul><em class="sig">La Gazette vendômoise · lagazettevendomoise.fr</em></div>`;
+    corps = `<div id="shot" class="sc">${haut}<h3>${esc(sE(p.titre))}</h3><ul>${p.lignes.filter(Boolean).map((t) => `<li>${esc(sE(t))}</li>`).join("")}</ul><em class="sig">Kokoricool Vendôme · vendome.kokoricool.fr</em></div>`;
   }
   return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Figtree:wght@500;700;800;900&family=Playfair+Display:wght@800&family=Roboto+Condensed:wght@800&display=swap" rel="stylesheet">

@@ -1,4 +1,4 @@
-// « Les trucs du coin » de la Gazette (Karl, 03/12/2026) : On va au ciné ? · On va marcher ? · On s'fait un barbec ?
+// « Les trucs du coin » de Kokoricool Vendôme (Karl, 03/12/2026) : On va au ciné ? · On va marcher ? · On s'fait un barbec ?
 // Données libres OpenStreetMap (ODbL, crédit affiché), relues une fois par semaine, gratuites.
 import { cLire, cEcrire } from "./kv.js";
 const LAT = 47.7929, LON = 1.0656, R = 15000;
@@ -52,7 +52,7 @@ export async function cineData(env) {
   if (c) return c;
   const films = [];
   try {
-    const r = await fetch(CINE_URL, { headers: { "user-agent": "Mozilla/5.0 (compatible; GazetteVendomoise/1.0; +https://lagazettevendomoise.fr)" }, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(CINE_URL, { headers: { "user-agent": "Mozilla/5.0 (compatible; KokoricoolVendome/1.0; +https://vendome.kokoricool.fr)" }, signal: AbortSignal.timeout(15000) });
     const s = await r.text();
     const vus = new Set();
     for (const b of s.split('class="mini-aff"').slice(1)) {

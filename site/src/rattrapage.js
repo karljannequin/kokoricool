@@ -2,7 +2,7 @@
 // 1) les communes à moins de 20 km de Vendôme rejoignent les recherches (réglage « alentours ») ;
 // 2) toutes les tranches de recherche sont passées (Bing Actualités par thème et par commune, fils de la NR et des mairies) ;
 // 3) chaque info locale devient un article complet, daté du jour de l'info d'origine (sources toujours citées).
-// Le tri « 100 % positif » de la Gazette reste appliqué (pas de drames, pas de faits divers).
+// Le tri « 100 % positif » de Kokoricool Vendôme reste appliqué (pas de drames, pas de faits divers).
 import { cLire, cEcrire } from "./kv.js";
 import { robotVeille, robotArticlesVeille } from "./robots.js";
 import { moderer } from "./communaute.js";

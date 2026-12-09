@@ -1,4 +1,4 @@
-// Publication automatique sur la Page Facebook de la Gazette (Karl, 05/12/2026 : « fais-le »).
+// Publication automatique sur la Page Facebook de Kokoricool Vendôme (Karl, 05/12/2026 : « fais-le »).
 // Make appelle /vendome/fb-a-publier chaque heure (7 h - 19 h) ; on lui donne les posts de l'heure (texte + image PNG).
 // Les images sont dessinées par la même page que /admin/facebook, photographiées par le navigateur de Cloudflare
 // (Browser Rendering, offre gratuite) puis gardées dans R2 (fb/<date>-<cle>.png).

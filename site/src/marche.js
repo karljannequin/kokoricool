@@ -37,13 +37,13 @@ export const quandFr = (q) => { const d = new Date(q + ":00"); if (isNaN(d)) ret
 async function mail(env, to, sujet, html) {
   if (!env.BREVO_API_KEY) return false;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: to }], subject: sujet,
-      htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px;line-height:1.5;max-width:560px">${html}<p style="font-size:12px;color:#888;margin-top:24px">La Gazette vendômoise, votre ville du bon côté, offerte par Kokoricool.</p></div>` }) }).catch(() => null);
+    body: JSON.stringify({ sender: { name: "Kokoricool Vendôme", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: to }], subject: sujet,
+      htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px;line-height:1.5;max-width:560px">${html}<p style="font-size:12px;color:#888;margin-top:24px">Kokoricool Vendôme, votre ville du bon côté, offerte par Kokoricool.</p></div>` }) }).catch(() => null);
   return !!(r && r.ok);
 }
 const bouton = (u, t) => `<p><a href="${u}" style="display:inline-block;background:#0b1a3f;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:bold">${t}</a></p>`;
 
-// ---------- Le bloc de la gazette ----------
+// ---------- Le bloc de Kokoricool Vendôme ----------
 export async function marchesProchaines(env) {
   try {
     await schemaMarche(env);
@@ -67,7 +67,7 @@ ${ms.length ? `<div class="sl mk-l">${cartes}</div>` : `<p class="mk-v">Pas enco
 <label>Rendez-vous où ?<input name="lieu" required maxlength="120" placeholder="ex. parking du Quartier Rochambeau"></label>
 <div class="mk-2"><label>Durée approximative<select name="duree">${DUREES.map((d, i) => `<option${i === 1 ? " selected" : ""}>${d}</option>`).join("")}</select></label><label>Niveau<select name="niveau"><option>Tranquille, tout le monde peut venir</option><option>Bonne marche (8-12 km)</option><option>Sportif</option></select></label></div>
 <label>Un petit mot pour donner envie <small>(facultatif)</small><textarea name="message" maxlength="500" rows="5" placeholder="Bonjour à tous ! Je propose une petite marche de quelques kilomètres, tranquille, pour papoter et prendre l'air. Café après pour ceux qui veulent. Qui vient ?"></textarea></label><div class="mk-2"><label>Votre prénom<input name="prenom" required maxlength="40"></label><label>Votre e-mail <small>(jamais affiché)</small><input type="email" name="email" required maxlength="120"></label></div>
-<input class="hp" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="mk-b">Proposer ma marche</button><p class="mk-n">On vous envoie un e-mail pour confirmer, puis votre marche paraît dans la Gazette et les marcheurs inscrits sont prévenus. Votre e-mail n'est jamais affiché. Dans l'e-mail, un lien pour ajouter votre photo et quelques mots sur vous, si vous le souhaitez.</p></form></details>
+<input class="hp" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="mk-b">Proposer ma marche</button><p class="mk-n">On vous envoie un e-mail pour confirmer, puis votre marche paraît sur Kokoricool Vendôme et les marcheurs inscrits sont prévenus. Votre e-mail n'est jamais affiché. Dans l'e-mail, un lien pour ajouter votre photo et quelques mots sur vous, si vous le souhaitez.</p></form></details>
 <details class="mk-d"><summary>🔔 Prévenez-moi des prochaines marches</summary><form id="mka"><div class="mk-2"><label>Votre prénom<input name="prenom" required maxlength="40"></label><label>Votre e-mail<input type="email" name="email" required maxlength="120"></label></div><input class="hp" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="mk-b">Je veux être prévenu</button><p class="mk-n">Un e-mail à chaque nouvelle marche près de Vendôme, rien d'autre. Désinscription en un clic dans chaque e-mail.</p></form></details>
 <details class="mk-d"><summary>👤 Mon profil de marcheur</summary><form id="mkx"><p class="mk-n" style="font-size:14px">Prénom, âge, photo, votre caractère : les autres marcheurs savent qui ils vont retrouver. Tout est facultatif. Pas de mot de passe : on vous envoie votre lien personnel par e-mail.</p><label>Votre e-mail<input type="email" name="email" required maxlength="120"></label><input class="hp" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="mk-b">Recevoir mon lien</button></form></details></div></section>
 <script>(function(){function env(f,u,ok){f.addEventListener("submit",function(e){e.preventDefault();var b=f.querySelector("button");b.disabled=true;fetch(u,{method:"POST",body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){if(j.ok){f.innerHTML='<p class="mk-ok">'+(j.msg||ok)+'</p>'}else{alert(j.erreur||"Oups, réessayez.");b.disabled=false}}).catch(function(){alert("La connexion a coupé, réessayez.");b.disabled=false})})}
@@ -115,7 +115,7 @@ export async function apiMarche(env, request, action, o, alerter) {
     const j = jetonNeuf();
     await env.DB.prepare("INSERT INTO marches (jeton, prenom, email, quand, lieu, duree, niveau, message) VALUES (?,?,?,?,?,?,?,?)").bind(j, prenom, email, quand, lieu, DUREES.includes(net(fd.get("duree"), 40)) ? net(fd.get("duree"), 40) : null, net(fd.get("niveau"), 60), String(fd.get("message") || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 500)).run();
     const w = await marcheur(env, email, prenom);
-    const ok = await mail(env, email, "Confirmez votre marche dans la Gazette vendômoise", `<p>Bonjour ${esc(prenom)},</p><p>Vous proposez une marche <b>${esc(quandFr(quand))}</b>, rendez-vous <b>${esc(lieu)}</b>.</p><p>Un clic pour la confirmer : elle paraît dans la Gazette et les marcheurs inscrits sont prévenus.</p>${bouton(`${o}${BASE}/marche/ok/${j}`, "Je confirme ma marche")}${lienProfil(o, w.jeton)}<p style="font-size:13px;color:#666">Ce n'est pas vous ? Ignorez ce message, rien ne sera publié.</p>`);
+    const ok = await mail(env, email, "Confirmez votre marche sur Kokoricool Vendôme", `<p>Bonjour ${esc(prenom)},</p><p>Vous proposez une marche <b>${esc(quandFr(quand))}</b>, rendez-vous <b>${esc(lieu)}</b>.</p><p>Un clic pour la confirmer : elle paraît sur Kokoricool Vendôme et les marcheurs inscrits sont prévenus.</p>${bouton(`${o}${BASE}/marche/ok/${j}`, "Je confirme ma marche")}${lienProfil(o, w.jeton)}<p style="font-size:13px;color:#666">Ce n'est pas vous ? Ignorez ce message, rien ne sera publié.</p>`);
     return ok ? Response.json({ ok: true }) : Response.json({ erreur: "L'e-mail de confirmation n'a pas pu partir. Réessayez plus tard." });
   }
   if (action === "alerte") {
@@ -144,7 +144,7 @@ export async function apiMarche(env, request, action, o, alerter) {
 export async function pageMarcheLien(env, type, jeton, o, alerter) {
   await schemaMarche(env);
   const d = pa(), date = `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
-  const page = (t, p) => tete("On marche ensemble ? · La Gazette vendômoise") + `<meta name="robots" content="noindex">` + ENTETE + `<div style="max-width:640px;margin:30px auto;text-align:center"><h1 style="font:800 30px 'Playfair Display';color:#0b1a3f">${t}</h1><p style="font-size:17px">${p}</p><p><a href="${BASE}#marcher" style="text-decoration:underline">Retour à la Gazette</a></p></div>` + PIED(date) + `</body></html>`;
+  const page = (t, p) => tete("On marche ensemble ? · Kokoricool Vendôme") + `<meta name="robots" content="noindex">` + ENTETE + `<div style="max-width:640px;margin:30px auto;text-align:center"><h1 style="font:800 30px 'Playfair Display';color:#0b1a3f">${t}</h1><p style="font-size:17px">${p}</p><p><a href="${BASE}#marcher" style="text-decoration:underline">Retour à Kokoricool Vendôme</a></p></div>` + PIED(date) + `</body></html>`;
   if (type === "ok") {
     const m = await env.DB.prepare("SELECT * FROM marches WHERE jeton = ?").bind(jeton).first();
     if (!m) return page("Lien inconnu", "Cette marche n'existe pas.");
@@ -157,7 +157,7 @@ export async function pageMarcheLien(env, type, jeton, o, alerter) {
       const { results } = await env.DB.prepare("SELECT email, prenom, jeton FROM marcheurs WHERE actif = 1 AND ville = 'vendome' AND email <> ? LIMIT 250").bind(m.email).all();
       for (const x of results) await mail(env, x.email, `On marche ensemble ? ${quandFr(m.quand)}, ${m.lieu}`, `<p>Bonjour ${esc(x.prenom)},</p><p><b>${esc(m.prenom)}</b> propose une marche <b>${esc(quandFr(m.quand))}</b>, rendez-vous <b>${esc(m.lieu)}</b>${m.parcours ? ` (${esc(m.parcours)})` : ""}.${m.duree ? ` Durée : ${esc(m.duree.toLowerCase())}.` : ""}${m.niveau ? ` Niveau : ${esc(m.niveau)}.` : ""}</p>${m.message ? `<p><i>« ${esc(m.message)} »</i></p>` : ""}${bouton(`${o}${BASE}#marcher`, "Je viens !")}<p style="font-size:12px;color:#888"><a href="${o}${BASE}/marche/stop/${x.jeton}" style="color:#888">Ne plus recevoir ces e-mails</a></p>`);
     }
-    return page("C'est en ligne ! 🎉", `Votre marche ${esc(quandFr(m.quand))} est dans la Gazette. On vous prévient par e-mail à chaque nouveau partant.`);
+    return page("C'est en ligne ! 🎉", `Votre marche ${esc(quandFr(m.quand))} est sur Kokoricool Vendôme. On vous prévient par e-mail à chaque nouveau partant.`);
   }
   const x = await env.DB.prepare("SELECT * FROM marcheurs WHERE jeton = ?").bind(jeton).first();
   if (!x) return page("Lien inconnu", "Cette inscription n'existe pas.");
@@ -172,9 +172,9 @@ export async function articleMarche(env) {
   const titre = "Social walk : on va marcher à Vendôme et alentours, qui vient ?";
   const chapo = "On en entend parler partout : la « social walk », c'est marcher à plusieurs pour bouger, papoter et rencontrer du monde. Avec les marches Kokoricool, on la fait à la vendômoise. Proposez une marche, les voisins disent « Je viens ! ».";
   const liste = ms.length ? ms.slice(0, 8).map((m) => `- ${quandFr(m.quand)} · rendez-vous ${m.lieu}${m.duree ? " · " + m.duree.toLowerCase() : ""} · ${m.n + 1} partant${m.n ? "s" : ""}`).join("\n") : "- Pas encore de marche prévue : la première, c'est peut-être la vôtre !";
-  const texte = `La « social walk », c'est tout simple : on se donne rendez-vous, on marche ensemble à son rythme, on discute, et on rentre avec le sourire. Pas de chrono, pas de compétition, pas besoin d'être sportif. Juste l'envie de prendre l'air et de croiser d'autres têtes que celles du bureau.\n\nÀ Vendôme et autour, on a tout ce qu'il faut pour ça : les bords du Loir, les chemins de campagne, les bois et les petits villages du Vendômois. Il ne manquait plus que les marcheurs !\n\n## Les marches Kokoricool, comment ça marche ?\n- Vous proposez une marche en une minute : le jour, l'heure de départ, le lieu du rendez-vous, la durée approximative et un petit mot pour donner envie.\n- Si vous le souhaitez, votre profil de marcheur : prénom, âge, photo et quelques mots sur votre caractère, pour que les autres sachent qui ils vont retrouver.\n- Votre marche paraît dans la Gazette et les marcheurs inscrits sont prévenus par e-mail.\n- Les voisins cliquent sur « Je viens ! » : les prénoms des partants s'affichent sur la marche.\n- Seul le prénom est affiché, jamais l'e-mail ni le téléphone. C'est gratuit.\n\n## Les prochaines marches\n${liste}\n\n## En pratique\n- [Proposer une marche ou dire « Je viens ! »](${BASE}#marcher)\n- Chaque marcheur reste responsable de lui-même : bonnes chaussures, de l'eau, et prudence au bord des routes.\n\nAlors, on y va ? Qui vient ?`;
+  const texte = `La « social walk », c'est tout simple : on se donne rendez-vous, on marche ensemble à son rythme, on discute, et on rentre avec le sourire. Pas de chrono, pas de compétition, pas besoin d'être sportif. Juste l'envie de prendre l'air et de croiser d'autres têtes que celles du bureau.\n\nÀ Vendôme et autour, on a tout ce qu'il faut pour ça : les bords du Loir, les chemins de campagne, les bois et les petits villages du Vendômois. Il ne manquait plus que les marcheurs !\n\n## Les marches Kokoricool, comment ça marche ?\n- Vous proposez une marche en une minute : le jour, l'heure de départ, le lieu du rendez-vous, la durée approximative et un petit mot pour donner envie.\n- Si vous le souhaitez, votre profil de marcheur : prénom, âge, photo et quelques mots sur votre caractère, pour que les autres sachent qui ils vont retrouver.\n- Votre marche paraît sur Kokoricool Vendôme et les marcheurs inscrits sont prévenus par e-mail.\n- Les voisins cliquent sur « Je viens ! » : les prénoms des partants s'affichent sur la marche.\n- Seul le prénom est affiché, jamais l'e-mail ni le téléphone. C'est gratuit.\n\n## Les prochaines marches\n${liste}\n\n## En pratique\n- [Proposer une marche ou dire « Je viens ! »](${BASE}#marcher)\n- Chaque marcheur reste responsable de lui-même : bonnes chaussures, de l'eau, et prudence au bord des routes.\n\nAlors, on y va ? Qui vient ?`;
   if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville='vendome' AND slug = ?").bind(slug).first()) { await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ? WHERE ville='vendome' AND slug = ?").bind(titre, chapo, texte, slug).run(); return 0; }
-  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES ('vendome',?, 'sorties', ?,?,?, 'La Gazette vendômoise', NULL, '🚶', 'publie', 'robot:marche', datetime('now'))").bind(slug, titre, chapo, texte).run();
+  await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, source_url, emoji, statut, origine, publie_le) VALUES ('vendome',?, 'sorties', ?,?,?, 'Kokoricool Vendôme', NULL, '🚶', 'publie', 'robot:marche', datetime('now'))").bind(slug, titre, chapo, texte).run();
   return 1;
 }
 
@@ -183,8 +183,8 @@ export async function pageProfil(env, jeton) {
   await schemaMarche(env);
   const d = pa(), date = `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`;
   const w = await env.DB.prepare("SELECT * FROM marcheurs WHERE jeton = ?").bind(jeton).first();
-  const haut = tete("Mon profil de marcheur · La Gazette vendômoise") + `<meta name="robots" content="noindex">` + ENTETE;
-  if (!w) return haut + `<div style="max-width:640px;margin:30px auto;text-align:center"><h1 style="font:800 30px 'Playfair Display';color:#0b1a3f">Lien inconnu</h1><p><a href="${BASE}#marcher">Retour à la Gazette</a></p></div>` + PIED(date) + `</body></html>`;
+  const haut = tete("Mon profil de marcheur · Kokoricool Vendôme") + `<meta name="robots" content="noindex">` + ENTETE;
+  if (!w) return haut + `<div style="max-width:640px;margin:30px auto;text-align:center"><h1 style="font:800 30px 'Playfair Display';color:#0b1a3f">Lien inconnu</h1><p><a href="${BASE}#marcher">Retour à Kokoricool Vendôme</a></p></div>` + PIED(date) + `</body></html>`;
   if (!w.compte) await env.DB.prepare("UPDATE marcheurs SET compte = 1 WHERE jeton = ?").bind(jeton).run();
   const tr = String(w.traits || "").split("|").filter(Boolean);
   return haut + `<style>.pf{max-width:620px;margin:24px auto;padding:0 16px}.pf h1{font:800 30px "Playfair Display",serif;color:#0b1a3f;margin:0 0 4px}.pf form{display:grid;gap:14px;background:#f3f8f2;border-radius:18px;padding:18px}.pf label{display:grid;gap:5px;font:700 14px Figtree,sans-serif;color:#0b1a3f}.pf small{font-weight:500;color:#777}
@@ -221,6 +221,6 @@ async function profilEnregistrer(env, fd, jeton, alerter, o) {
   await env.DB.prepare("UPDATE marcheurs SET prenom = ?, age = ?, traits = ?, photo = ?, actif = ?, compte = 1, profil_le = datetime('now') WHERE jeton = ?").bind(prenom, age, traits, photo, fd.get("alertes") ? 1 : 0, jeton).run();
   await env.DB.prepare("UPDATE marche_inscrits SET prenom = ? WHERE email = ?").bind(prenom, w.email).run();
   await env.DB.prepare("UPDATE marches SET prenom = ? WHERE email = ?").bind(prenom, w.email).run();
-  if (nouvelle && alerter) await alerter(env, "Gazette : nouvelle photo de marcheur", [["Prénom", prenom], ["Photo", `${o}/visuel/${photo}`], ["À retirer ?", `${o}/admin/gazette?t=marcheurs`]]);
+  if (nouvelle && alerter) await alerter(env, "Kokoricool Vendôme : nouvelle photo de marcheur", [["Prénom", prenom], ["Photo", `${o}/visuel/${photo}`], ["À retirer ?", `${o}/admin/gazette?t=marcheurs`]]);
   return Response.json({ ok: true, photo: nouvelle || photo !== w.photo });
 }

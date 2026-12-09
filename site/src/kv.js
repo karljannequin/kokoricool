@@ -128,7 +128,7 @@ export async function robotsKV(env) {
   try { r.assos = (await robotAssosVille(env)).phase; } catch (e) {}
   try { r.mairies = (await robotMairies(env)).phase; } catch (e) {}
   try { const { surveillerGazette } = await import("./redaction.js"); r.alertes = await surveillerGazette(env, v, r); } catch (e) {}
-  // La Gazette (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
+  // Kokoricool Vendôme (Karl, 03/12/2026 : « de l'article à fond ») : veille locale + 2 articles réécrits par passage (IA gratuite, dans le quota)
   return r;
 }
 
@@ -211,7 +211,7 @@ ${gaz ? `<header class="gz-h"><div class="kv-w"><div class="gz-top"><span>${esc(
 <footer class="kv-f"><div class="kv-w">Kokoricool Vendôme · par <a href="/">Kokoricool, la boîte de kom… mais pas que !</a> · Votre commerce ici ? <a href="/contact?message=Je%20veux%20%C3%AAtre%20mis%20en%20avant%20sur%20Kokoricool%20Vend%C3%B4me">Parlons-en</a></div></footer>`;
 
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${essai ? '<meta name="robots" content="noindex">' : '<link rel="canonical" href="https://kokoricool.fr/vendome"><meta name="description" content="Sorties du week-end, météo, carburant le moins cher, nouveaux commerces, se soigner : l’actu positive de Vendôme et alentours, offerte par Kokoricool.">'}
-<title>${gaz ? "La Gazette de Vendôme · le média positif offert par Kokoricool" : "L'actu positive de Vendôme · by Kokoricool"}</title><link rel="icon" href="/img/pin.webp">
+<title>${gaz ? "Kokoricool Vendôme · le média positif offert par Kokoricool" : "L'actu positive de Vendôme · by Kokoricool"}</title><link rel="icon" href="/img/pin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bleu:#0b2a8a;--rouge:#d7141a;--nuit:#0b1c3d;--encre:#16203a;--gris:#6b7280;--fond:#f4f6fb;--ligne:#e5e8f0}

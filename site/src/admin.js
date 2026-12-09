@@ -147,7 +147,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
           if (!garder.has(i) || !e.titre || !/^\d{4}-\d\d-\d\d$/.test(e.debut || "")) continue;
           const u = "https://kokoricool.fr/vendome#ajout-" + Date.now().toString(36) + i;
           const r = await env.DB.prepare("INSERT OR IGNORE INTO evenements (url, ville, titre, date_debut, date_fin, commune, horaires, source, detail, organisateur) VALUES (?,?,?,?,?,?,?,?,1,?)")
-            .bind(u, "vendome", String(e.titre).slice(0, 200), e.debut, e.fin || e.debut, e.commune || "Vendôme", e.lieu || null, "Ajout Gazette", f.get("org") ? String(f.get("org")).slice(0, 90) : null).run();
+            .bind(u, "vendome", String(e.titre).slice(0, 200), e.debut, e.fin || e.debut, e.commune || "Vendôme", e.lieu || null, "Ajout Kokoricool Vendôme", f.get("org") ? String(f.get("org")).slice(0, 90) : null).run();
           if (r.meta && r.meta.changes) n++;
         }
         res = `<p class="carte" style="background:#e9f8ee">✅ ${n} sortie(s) ajoutée(s) à l'agenda.</p>`;
@@ -168,7 +168,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   // ===== Posts Facebook prêts à copier (Karl, 04/12/2026) =====
   if (p === "/admin/facebook") return pageFacebook(env);
 
-  // ===== La Gazette vendômoise : listes pour Karl (commerçants, assos, marcheurs, propositions, archives) =====
+  // ===== Kokoricool Vendôme : listes pour Karl (commerçants, assos, marcheurs, propositions, archives) =====
   if (p === "/admin/gazette") {
     const t = url.searchParams.get("t") || "commercants";
     const q = async (sql) => { try { return (await env.DB.prepare(sql).all()).results; } catch (e) { return []; } };
@@ -193,7 +193,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
       const f = await q("SELECT f.*, COALESCE(c.osm_nom, c.fcv_nom, c.enseigne, c.nom) n FROM fiches f LEFT JOIN commerces c ON c.siret = f.siret WHERE f.masque = 0 ORDER BY f.epingle DESC, f.maj DESC");
       const tous = await q("SELECT COALESCE(NULLIF(osm_nom,''), NULLIF(fcv_nom,''), NULLIF(enseigne,''), nom) n, activite, rue, tel, site, (logo IS NOT NULL) lg, siret FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR (COALESCE(enseigne,'') <> '' AND lat IS NOT NULL) OR siret LIKE 'prop:%') ORDER BY n");
       c = `<div class="carte"><h2>Fiches tenues par leur commerçant (${f.length})</h2>${T(["Commerce", "Gérant", "Contact", "Promo", "Commande", "Photos", "Son lien privé", ""], f.map((x) => [`<b>${x.epingle ? "📌 " : ""}${e(x.enseigne || x.n || x.siret)}</b>`, e(x.nom), `${e(x.tel)}<br>${e(x.email)}`, x.promo ? `${e(x.promo)}<br><span class="note">jusqu'au ${e(x.promo_fin || "—")}</span>` : "", e(x.commande), String((JSON.parse(x.photos || "[]")).length), lienF(x.jeton), `<a href="/admin/gazette?act=epingle&id=${encodeURIComponent(x.jeton)}">${x.epingle ? "Désépingler" : "📌 Épingler en haut"}</a><br>${dbl("supprF", x.jeton, "🗑️ Supprimer", "Supprimer la fiche de " + e(x.enseigne || x.n || "").replace(/'/g, " ") + " ?")}`]))}</div>
-<div class="carte"><h2>Tous les commerces publiés (${tous.length})</h2>${T(["Nom", "Activité", "Rue", "Téléphone", "Logo", ""], tous.map((x) => [e(x.n), e(x.activite), e(x.rue), e(x.tel), x.lg ? "✓" : "", dbl("supprC", x.siret, "🗑️ Supprimer", "Retirer " + e(x.n || "").replace(/'/g, " ") + " de la Gazette ?")]))}</div>`;
+<div class="carte"><h2>Tous les commerces publiés (${tous.length})</h2>${T(["Nom", "Activité", "Rue", "Téléphone", "Logo", ""], tous.map((x) => [e(x.n), e(x.activite), e(x.rue), e(x.tel), x.lg ? "✓" : "", dbl("supprC", x.siret, "🗑️ Supprimer", "Retirer " + e(x.n || "").replace(/'/g, " ") + " de Kokoricool Vendôme ?")]))}</div>`;
     } else if (t === "demarcher") {
       // Liste à démarcher (Karl, 09/12/2026) : entreprises recensées par Acquisitor, avec e-mail privé et suivi
       const st = url.searchParams.get("s") || "";
@@ -221,13 +221,13 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
       const f = await q("SELECT f.*, COALESCE(c.osm_nom, c.fcv_nom, c.enseigne, c.nom) n FROM fiches f LEFT JOIN commerces c ON c.siret = f.siret WHERE f.masque = 1 ORDER BY f.maj DESC");
       const fk = await q("SELECT f.*, COALESCE(c.osm_nom, c.fcv_nom, c.enseigne, c.nom) n FROM fiches f LEFT JOIN commerces c ON c.siret = f.siret WHERE f.masque = 2 ORDER BY f.maj DESC");
       const ck = await q("SELECT siret, COALESCE(NULLIF(osm_nom,''), NULLIF(fcv_nom,''), NULLIF(enseigne,''), nom) n, activite, rue, maj FROM commerces WHERE COALESCE(masque, 0) = 1 ORDER BY maj DESC");
-      c = `<div class="carte"><h2>Fiches supprimées par Kokoricool (${fk.length})</h2><p class="note">Rien n'est effacé. Le commerçant ne peut pas la remettre lui-même.</p>${T(["Commerce", "Gérant", "Contact", "Supprimée le", ""], fk.map((x) => [`<b>${e(x.enseigne || x.n || x.siret)}</b>`, e(x.nom), `${e(x.tel)}<br>${e(x.email)}`, e((x.maj || "").slice(0, 16)), `<a href="/admin/gazette?act=remettreF&id=${encodeURIComponent(x.jeton)}" onclick="return confirm('Remettre cette fiche dans la Gazette ?')">↩️ Remettre</a>`]))}</div>
-<div class="carte"><h2>Commerces retirés par Kokoricool (${ck.length})</h2>${T(["Nom", "Activité", "Rue", "Retiré le", ""], ck.map((x) => [`<b>${e(x.n)}</b>`, e(x.activite), e(x.rue), e((x.maj || "").slice(0, 16)), `<a href="/admin/gazette?act=remettreC&id=${encodeURIComponent(x.siret)}" onclick="return confirm('Remettre ce commerce dans la Gazette ?')">↩️ Remettre</a>`]))}</div>`;
+      c = `<div class="carte"><h2>Fiches supprimées par Kokoricool (${fk.length})</h2><p class="note">Rien n'est effacé. Le commerçant ne peut pas la remettre lui-même.</p>${T(["Commerce", "Gérant", "Contact", "Supprimée le", ""], fk.map((x) => [`<b>${e(x.enseigne || x.n || x.siret)}</b>`, e(x.nom), `${e(x.tel)}<br>${e(x.email)}`, e((x.maj || "").slice(0, 16)), `<a href="/admin/gazette?act=remettreF&id=${encodeURIComponent(x.jeton)}" onclick="return confirm('Remettre cette fiche sur Kokoricool Vendôme ?')">↩️ Remettre</a>`]))}</div>
+<div class="carte"><h2>Commerces retirés par Kokoricool (${ck.length})</h2>${T(["Nom", "Activité", "Rue", "Retiré le", ""], ck.map((x) => [`<b>${e(x.n)}</b>`, e(x.activite), e(x.rue), e((x.maj || "").slice(0, 16)), `<a href="/admin/gazette?act=remettreC&id=${encodeURIComponent(x.siret)}" onclick="return confirm('Remettre ce commerce sur Kokoricool Vendôme ?')">↩️ Remettre</a>`]))}</div>`;
       const pr = await q("SELECT * FROM propositions WHERE statut = 'refuse' ORDER BY traite_le DESC LIMIT 200");
       c += `<div class="carte"><h2>Fiches retirées par leur commerçant (${f.length})</h2><p class="note">Rien n'est effacé : le commerçant peut la remettre avec son lien.</p>${T(["Commerce", "Gérant", "Contact", "Retirée le", "Son lien"], f.map((x) => [`<b>${e(x.n || x.siret)}</b>`, e(x.nom), `${e(x.tel)}<br>${e(x.email)}`, e((x.maj || "").slice(0, 16)), lienF(x.jeton)]))}</div>
 <div class="carte"><h2>Propositions refusées (${pr.length})</h2>${T(["Refusée le", "Type", "Titre", "De"], pr.map((x) => [e((x.traite_le || "").slice(0, 16)), e(x.type), e(x.titre), `${e(x.nom)} · ${e(x.email)}`]))}</div>`;
     }
-    return html(PAGE("Gazette", `<p><a href="/admin">← Tableau de bord</a></p><h1>📰 La Gazette vendômoise</h1><p>${tab("commercants", "🏪 Commerçants")} ${tab("demarcher", "📇 À démarcher")} ${tab("assos", "🤝 Assos")} ${tab("marcheurs", "🚶 Marcheurs")} ${tab("propositions", "✉️ Propositions")} ${tab("archives", "🗄️ Archives")}</p>${c}`));
+    return html(PAGE("Gazette", `<p><a href="/admin">← Tableau de bord</a></p><h1>📰 Kokoricool Vendôme</h1><p>${tab("commercants", "🏪 Commerçants")} ${tab("demarcher", "📇 À démarcher")} ${tab("assos", "🤝 Assos")} ${tab("marcheurs", "🚶 Marcheurs")} ${tab("propositions", "✉️ Propositions")} ${tab("archives", "🗄️ Archives")}</p>${c}`));
   }
 
   // ===== Les élus ont la parole : un lien personnel par maire (Karl l'envoie lui-même) =====
@@ -415,7 +415,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   let corps = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Tableau de bord</h1><span class="note">${esc(email)} · <a href="/admin/sortir">Se déconnecter</a></span></div>`;
   corps += `<p><a class="btn rouge" href="/admin/agenda-coller">📋 Coller une annonce dans l'agenda (Facebook d'une asso, affiche…)</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/facebook">📣 Facebook : les posts du jour, prêts à copier</a></p>`;
-  corps += `<p><a class="btn rouge" href="/admin/gazette">📰 Gazette : commerçants, assos, marcheurs, archives</a></p>`;
+  corps += `<p><a class="btn rouge" href="/admin/gazette">📰 Kokoricool Vendôme : commerçants, assos, marcheurs, archives</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🏛️ La mairie a la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a> <a class="btn clair" href="/admin/communaute">🗣️ Le média des gens</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
   corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 
@@ -477,7 +477,7 @@ export async function pageFacebook(env, seul = "") {
 textarea{width:100%;box-sizing:border-box;min-height:230px;font:15px/1.45 system-ui;border:1.5px solid #dfe5f0;border-radius:12px;padding:10px}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 button,.bt{border:0;border-radius:999px;padding:10px 16px;font:800 14px Figtree;cursor:pointer;background:#0b1a3f;color:#fff;text-decoration:none}.bt.cl,button.cl{background:#eef1f7;color:#0b1a3f}.ok{background:#1f8a4c!important}
 @media(max-width:760px){.c{grid-template-columns:1fr}}${seul ? "body{background:#fff}.w>a,.w>h1,.w>p,.c>div:last-child,.c .b{display:none!important}.w{max-width:none;padding:0}.c{display:block;border:0;padding:0;margin:0}.c canvas{width:auto;border-radius:0}" : ""}</style></head><body><div class="w"><a class="r" href="/admin">← Tableau de bord</a>
-<h1>📣 Facebook : les posts du jour</h1><p class="n">${date}. Tout vient des vraies données de la Gazette. Pour publier : <b>Copier le texte</b>, <b>Télécharger l'image</b>, puis colle les deux sur la Page « Kokoricool Vendôme ». Le cadre rouge = à publier aujourd'hui. Plusieurs posts par jour : en gros 3 à 4 (matin, midi, fin d'après-midi, soir).</p>
+<h1>📣 Facebook : les posts du jour</h1><p class="n">${date}. Tout vient des vraies données de Kokoricool Vendôme. Pour publier : <b>Copier le texte</b>, <b>Télécharger l'image</b>, puis colle les deux sur la Page « Kokoricool Vendôme ». Le cadre rouge = à publier aujourd'hui. Plusieurs posts par jour : en gros 3 à 4 (matin, midi, fin d'après-midi, soir).</p>
 <div id="L"></div></div>
 <script>const P=${J},DUJ=${JSON.stringify(duJ)},HP=${JSON.stringify(LOGO_DETAILS.hautparleur.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/</g, "\\u003c")};
 const L=document.getElementById("L");
@@ -491,7 +491,7 @@ const ligne=(y,a,b)=>{x.fillStyle="#3a4258";x.fillRect(a,y,b-a,1.6)},rouge=(a,y,
 const fit=(t,st,max,fs)=>{x.font=st.replace("#",fs);while(x.measureText(t).width>max&&fs>12){fs-=1;x.font=st.replace("#",fs)}return fs};
 const wr=(t,max)=>{const w=String(t).split(" "),l=[];let c="";for(const m of w){const e=c?c+" "+m:m;if(x.measureText(e).width>max&&c){l.push(c);c=m}else c=e}if(c)l.push(c);return l};
 /* En-tête */
-x.textAlign="center";x.fillStyle=N;fit("La Gazette vendômoise","900 #px "+PF,Rr-HL,84);x.fillText("La Gazette vendômoise",hcx,Y0+108);
+x.textAlign="center";x.fillStyle=N;fit("Kokoricool Vendôme","900 #px "+PF,Rr-HL,84);x.fillText("Kokoricool Vendôme",hcx,Y0+108);
 fit("100 % positif · 100 % gratuit","italic 400 #px "+PF,Rr-HL-60,36);const s1="100 % positif · 100 % gratuit",w1=x.measureText(s1).width;x.fillText(s1,hcx,Y0+160);rouge(HL,Y0+150,hcx-w1/2-24-HL);rouge(hcx+w1/2+24,Y0+150,Rr-(hcx+w1/2+24));
 x.font="italic 400 28px "+PF;const o="Offert par la boîte de kom",wo=x.measureText(o).width;x.font="900 42px Figtree";const wk=x.measureText("Kokor").width,wi=x.measureText("ı").width,wc=x.measureText("cool").width,gx=hcx-(wo+20+wk+wi+wc)/2;
 x.textAlign="left";x.fillStyle=N;x.font="italic 400 28px "+PF;x.fillText(o,gx,Y0+214);let lx=gx+wo+20;x.font="900 42px Figtree";x.fillStyle="#0b2a8a";x.fillText("Kokor",lx,Y0+216);lx+=wk;x.fillStyle=R;x.fillText("ı",lx,Y0+216);const ix=lx+wi/2;lx+=wi;x.fillText("cool",lx,Y0+216);
@@ -513,8 +513,8 @@ for(const t of it.slice(0,6)){const ls=wr(t,PW-170).slice(0,2);if(y+ls.length*fz
 if(srcL){x.textAlign="center";x.fillStyle="#5f6b88";x.font="italic 400 26px "+PF;x.fillText(srcL,cx,1086)}
 /* Pied */
 x.textAlign="center";ligne(1110,L,Rr);x.fillStyle=N;fit("Il fait bon vivre dans le Vendômois","900 #px "+PF,PW-110,54);x.fillText("Il fait bon vivre dans le Vendômois",cx,1180);
-x.fillStyle=R;x.font="italic 800 44px "+PF;const bj="Tout est dans la Gazette !",wb=x.measureText(bj).width;x.fillText(bj,cx,1240);rouge(L+30,1226,cx-wb/2-28-L-30);rouge(cx+wb/2+28,1226,Rr-30-(cx+wb/2+28));
-x.fillStyle=N;x.font="800 26px Figtree";const u="lagazettevendomoise.fr",wu=x.measureText(u).width;x.fillText(u,cx,1286);ligne(1277,L+30,cx-wu/2-20);ligne(1277,cx+wu/2+20,Rr-30);
+x.fillStyle=R;x.font="italic 800 44px "+PF;const bj="Tout est sur Kokoricool Vendôme !",wb=x.measureText(bj).width;x.fillText(bj,cx,1240);rouge(L+30,1226,cx-wb/2-28-L-30);rouge(cx+wb/2+28,1226,Rr-30-(cx+wb/2+28));
+x.fillStyle=N;x.font="800 26px Figtree";const u="vendome.kokoricool.fr",wu=x.measureText(u).width;x.fillText(u,cx,1286);ligne(1277,L+30,cx-wu/2-20);ligne(1277,cx+wu/2+20,Rr-30);
 /* Gros symbole en haut à gauche (Karl, 05/12/2026) */
 if(st){x.save();x.translate(X0+118,Y0+128);x.rotate(-.1);const RB=st==="P"?"#1d5fbf":R;
 x.fillStyle="rgba(11,26,63,.22)";x.beginPath();x.arc(7,9,112,0,7);x.fill();x.fillStyle=RB;x.beginPath();x.arc(0,0,112,0,7);x.fill();x.strokeStyle="#f7f0e1";x.lineWidth=6;x.beginPath();x.arc(0,0,96,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,87,0,7);x.stroke();
@@ -541,7 +541,7 @@ const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.
 x.save();x.shadowColor="rgba(11,26,63,.18)";x.shadowBlur=40;x.shadowOffsetY=14;x.fillStyle="#fffdf8";rr(70,70,W-140,H-140,48);x.fill();x.restore();
 const cx=W/2,L=130,Rr=W-130;
 /* En-tête */
-x.textAlign="left";x.fillStyle=N;x.font="900 46px "+PF;x.fillText("La Gazette vendômoise",L,170);x.font="italic 400 26px "+PF;x.fillStyle="#3a4258";x.fillText("Votre ville, du bon côté.",L,208);x.fillStyle=R;x.fillRect(L,228,90,5);
+x.textAlign="left";x.fillStyle=N;x.font="900 46px "+PF;x.fillText("Kokoricool Vendôme",L,170);x.font="italic 400 26px "+PF;x.fillStyle="#3a4258";x.fillText("Tout Vendôme, du bon côté.",L,208);x.fillStyle=R;x.fillRect(L,228,90,5);
 /* Gros symbole */
 const sy=st==="ici"?0:400;
 const sym={
@@ -572,7 +572,7 @@ x.textAlign=st==="ici"?"left":"center";x.fillStyle=N;y+=40;const tx=st==="ici"?L
 if(autres.length){y+=26;x.textAlign="left";x.font="700 36px Figtree";for(const a of autres.slice(0,4)){const ls=wr(a,Rr-L-70);y+=56;x.fillStyle=R;x.beginPath();x.arc(L+16,y-12,9,0,7);x.fill();x.fillStyle=N;x.fillText(ls[0]+(ls.length>1?"…":""),L+46,y)}}
 if(src){x.textAlign="center";x.fillStyle="#5f6b88";x.font="italic 400 26px "+PF;x.fillText(src,cx,1150)}
 /* Pied */
-x.fillStyle=R;x.fillRect(cx-60,1192,120,4);x.textAlign="center";x.fillStyle=R;x.font="italic 800 40px "+PF;x.fillText("Tout est dans la Gazette !",cx,1244);x.fillStyle=N;x.font="800 28px Figtree";x.fillText("lagazettevendomoise.fr",cx,1286)}
+x.fillStyle=R;x.fillRect(cx-60,1192,120,4);x.textAlign="center";x.fillStyle=R;x.font="italic 800 40px "+PF;x.fillText("Tout est sur Kokoricool Vendôme !",cx,1244);x.fillStyle=N;x.font="800 28px Figtree";x.fillText("vendome.kokoricool.fr",cx,1286)}
 function ellip(x,t,max){t=String(t);if(x.measureText(t).width<=max)return t;while(t.length>3&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t.trim()+"…"}
 function tick(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,1);x.strokeStyle="#d7141a";x.lineWidth=4;x.lineCap="round";x.beginPath();x.moveTo(-8,-12);x.lineTo(0,-4);x.moveTo(-12,4);x.lineTo(0,4);x.moveTo(-8,20);x.lineTo(0,12);x.stroke();x.restore()}
 function kick(x,t,cx,y){x.font="800 22px Figtree";x.fillStyle="#0b1a3f";x.textAlign="center";const s=t.toUpperCase().split("").join(String.fromCharCode(8202,8202));x.fillText(s,cx,y);const w=x.measureText(s).width;tick(x,cx-w/2-22,y-8,1);tick(x,cx+w/2+22,y-8,-1)}
@@ -608,12 +608,12 @@ const z=(t)=>String(t||"").replace(/^0(\d)/,"$1");
 x.fillStyle="#f1ebdf";x.fillRect(0,0,W,H);
 const feuille=(px,py,pw,ph,rot)=>{x.save();x.translate(px+pw/2,py+ph/2);x.rotate(rot);x.shadowColor="rgba(60,40,10,.28)";x.shadowBlur=26;x.shadowOffsetY=10;x.fillStyle="#efe6d3";x.fillRect(-pw/2-6,-ph/2+6,pw,ph);x.fillStyle="#f7f0e1";x.fillRect(-pw/2,-ph/2,pw,ph);x.shadowColor="transparent";for(let k=0;k<5000;k++){x.fillStyle="rgba(110,85,40,"+(Math.random()*.05)+")";x.fillRect(-pw/2+Math.random()*pw,-ph/2+Math.random()*ph,1.5,1.5)}x.restore()};
 /* Journal du dessous */
-feuille(52,40,900,1250,-.035);x.save();x.translate(502,665);x.rotate(-.035);x.fillStyle="rgba(11,26,63,.55)";x.textAlign="center";x.font="900 74px "+PF;x.fillText("La Gazette vendômoise",10,-548);x.restore();
+feuille(52,40,900,1250,-.035);x.save();x.translate(502,665);x.rotate(-.035);x.fillStyle="rgba(11,26,63,.55)";x.textAlign="center";x.font="900 74px "+PF;x.fillText("Kokoricool Vendôme",10,-548);x.restore();
 /* Journal du dessus */
 const X0=88,Y0=112,PW=940,PH=1222,cx=X0+PW/2,L=X0+42,Rr=X0+PW-42;feuille(X0-16,Y0+14,PW,PH,-.012);feuille(X0-8,Y0+7,PW,PH,-.006);x.save();x.translate(cx,Y0+PH/2);x.rotate(-.01);x.translate(-cx,-(Y0+PH/2));feuille(X0,Y0,PW,PH,0);
 const ligne=(y,a,b,c)=>{x.fillStyle=c||"#3a4258";x.fillRect(a,y,b-a,1.6)},rouge=(a,y,w)=>{x.fillStyle=R;x.fillRect(a,y,w,3)};
 const fit=(t,st,max,fs)=>{x.font=st.replace("#",fs);while(x.measureText(t).width>max&&fs>12){fs-=1;x.font=st.replace("#",fs)}return x.measureText(t).width};
-x.textAlign="center";x.fillStyle=N;fit("La Gazette vendômoise","900 #px "+PF,PW-90,86);x.fillText("La Gazette vendômoise",cx,218);
+x.textAlign="center";x.fillStyle=N;fit("Kokoricool Vendôme","900 #px "+PF,PW-90,86);x.fillText("Kokoricool Vendôme",cx,218);
 x.font="italic 400 38px "+PF;const s1="100 % positif · 100 % gratuit",w1=x.measureText(s1).width;x.fillText(s1,cx,272);rouge(L,262,cx-w1/2-24-L);rouge(cx+w1/2+24,262,Rr-(cx+w1/2+24));
 /* Offert par + logo Kokoricool */
 x.font="italic 400 30px "+PF;const o="Offert par la boîte de kom",wo=x.measureText(o).width;x.font="900 46px Figtree";const wk=x.measureText("Kokor").width,wi=x.measureText("ı").width,wc=x.measureText("cool").width,wl=wk+wi+wc,gx=cx-(wo+22+wl)/2;
@@ -646,7 +646,7 @@ ligne(1150,L,Rr);
 /* Fin */
 x.textAlign="center";x.fillStyle=N;if(D.mot){x.font="italic 700 30px "+PF;const mots=D.mot.split(" "),ls=[""];for(const w of mots){const t=(ls[ls.length-1]+" "+w).trim();if(x.measureText(t).width>PW-110&&ls[ls.length-1])ls.push(w);else ls[ls.length-1]=t}const L2=ls.slice(0,2);if(ls.length>2)L2[1]+="…";L2.forEach((t,i)=>x.fillText(t,cx,L2.length===1?1206:1186+i*36))}else{fit("Il fait bon vivre dans le Vendômois","900 #px "+PF,PW-90,58);x.fillText("Il fait bon vivre dans le Vendômois",cx,1218)}
 x.fillStyle=R;x.font="italic 800 48px "+PF;const bj="Belle journée à tous !",wb=x.measureText(bj).width;x.fillText(bj,cx,1276);rouge(L+40,1262,cx-wb/2-30-L-40);rouge(cx+wb/2+30,1262,Rr-40-(cx+wb/2+30));
-x.fillStyle=N;x.font="800 26px Figtree";const u="lagazettevendomoise.fr",wu=x.measureText(u).width;x.fillText(u,cx,1316);ligne(1306,L+40,cx-wu/2-20);ligne(1306,cx+wu/2+20,Rr-40);x.restore()}
+x.fillStyle=N;x.font="800 26px Figtree";const u="vendome.kokoricool.fr",wu=x.measureText(u).width;x.fillText(u,cx,1316);ligne(1306,L+40,cx-wu/2-20);ligne(1306,cx+wu/2+20,Rr-40);x.restore()}
 document.fonts.load("italic 800 64px 'Playfair Display'").then(()=>document.fonts.load("italic 400 30px 'Playfair Display'")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("900 50px Figtree")).then(()=>document.fonts.load("900 64px 'Playfair Display'")).then(()=>document.fonts.load("800 58px 'Roboto Condensed'")).then(()=>document.fonts.load("600 34px Figtree")).finally(()=>{
 P.forEach((p,i)=>{const d=document.createElement("div");d.className="c"+(p.cle===DUJ||p.cle==="marchejour"||p.cle==="reveil"?" auj":"");d.innerHTML='<div><canvas></canvas><div class="b"><button class="cl" data-a="img">⬇️ Télécharger l\\'image</button></div></div><div><span class="k">'+p.jour+(p.cle===DUJ?" · aujourd\\'hui":"")+'</span><h2>'+p.emoji+" "+p.kicker+'</h2><textarea></textarea><div class="b"><button data-a="txt">📋 Copier le texte</button><a class="bt cl" target="_blank" href="https://www.facebook.com/">Ouvrir Facebook ↗</a></div></div>';
 d.querySelector("textarea").value=p.texte;L.appendChild(d);const cv=d.querySelector("canvas");(p.data?dessineReveil:dessine)(cv,p);

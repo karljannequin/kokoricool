@@ -1,4 +1,4 @@
-// ===== La rédaction Claude de la Gazette (Karl, 05/12/2026 : « pourquoi on fait pas tout par toi pour koko ? ») =====
+// ===== La rédaction Claude de Kokoricool Vendôme (Karl, 05/12/2026 : « pourquoi on fait pas tout par toi pour koko ? ») =====
 // 3 fois par jour, une tâche planifiée Claude lit R2 gazette/a-rediger.json (les infos locales en attente),
 // rédige les actus et les dépose en JSON dans R2 gazette/inbox/. À chaque passage horaire, le site publie
 // ce qui a été déposé (contrôles : zone 15 km, sujets interdits, homonymes, doublons) et range le fichier
@@ -6,7 +6,7 @@
 // les infos restées en attente plus de 12 h (relais). Aucune clé secrète : tout passe par R2.
 import { NEGATIF, exclureVille, CLICHES, CLICHE_DOUX, OFFICIEL } from "./robots.js";
 import { testeZone } from "./kv.js";
-import { slugify } from "./media.js";
+import { slugify, passeTropTot } from "./media.js";
 
 const RUBS = ["actu", "sorties", "commerces", "assos", "sport", "pratique", "emploi", "culture", "savoir", "positif"];
 
@@ -44,6 +44,7 @@ export async function importerRedaction(env, v) {
     else if (NEGATIF.test(tout)) raison = "sujet interdit (drame, fait divers, justice, politique partisane, décès…)";
     else if (ex && ex.test(tout)) raison = "homonyme (pas Vendôme du Loir-et-Cher)";
     else if (!zone(titre + " " + chapo + " " + texte.slice(0, 2500))) raison = "hors zone (Vendôme et 20 km)";
+    else if (passeTropTot(tout)) raison = "bilan au passé d'un événement pas encore passé (avant la date : toujours au futur)";
     else if (await env.DB.prepare("SELECT 1 FROM articles WHERE ville = ? AND titre = ?").bind(v.slug, titre).first()) raison = "doublon (même titre déjà publié)";
     if (raison) { await ranger(env, o.key, "refus", d, raison); refus++; continue; }
     const ids = (Array.isArray(d.veille_ids) ? d.veille_ids : []).map(Number).filter((x) => x > 0);
@@ -79,8 +80,8 @@ export async function alerteKarl(env, sujet, lignes) {
   const corps = lignes.map((l) => `<li style="margin:4px 0">${e(l)}</li>`).join("");
   try {
     await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "La Gazette vendômoise", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: env.ALERTE_EMAIL }], subject: "🚨 " + sujet,
-        htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#d7141a">🚨 ${e(sujet)}</h2><ul>${corps}</ul><p>Claudio, le super assistant du Boss 😎</p><p style="color:#5f6b88;font-size:12px">Message automatique de la Gazette (lagazettevendomoise.fr), envoyé seulement en cas de problème.</p></div>` }) });
+      body: JSON.stringify({ sender: { name: "Kokoricool Vendôme", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: env.ALERTE_EMAIL }], subject: "🚨 " + sujet,
+        htmlContent: `<div style="font-family:Arial,sans-serif;color:#1d2742"><h2 style="color:#d7141a">🚨 ${e(sujet)}</h2><ul>${corps}</ul><p>Claudio, le super assistant du Boss 😎</p><p style="color:#5f6b88;font-size:12px">Message automatique de Kokoricool Vendôme (vendome.kokoricool.fr), envoyé seulement en cas de problème.</p></div>` }) });
   } catch (x) {}
 }
 
@@ -97,11 +98,11 @@ export async function surveillerGazette(env, v, r) {
     const c = (await env.DB.prepare("SELECT COUNT(*) n FROM articles WHERE ville = ? AND origine = 'claude:redaction' AND cree_le > datetime('now','-24 hours')").bind(v.slug).first()).n;
     const rv = await env.DB.prepare("SELECT 1 FROM cache WHERE cle = ?").bind(`fbpub:${jour}:reveil`).first();
     const fb = (await env.DB.prepare("SELECT COUNT(*) n FROM cache WHERE cle LIKE ?").bind(`fbpub:${jour}:%`).first()).n;
-    if (!n) pb.push("Aucun article publié sur la Gazette depuis 24 h.");
+    if (!n) pb.push("Aucun article publié sur Kokoricool Vendôme depuis 24 h.");
     // (07/12/2026) sources officielles seulement : un jour sans actu de la rédaction est normal, pas d alerte
     if (!rv) pb.push("Le réveil du matin n'est pas parti sur Facebook aujourd'hui (scénario Make 8994186 à vérifier).");
     if (fb < 5) pb.push(`Seulement ${fb} publication(s) Facebook préparée(s) aujourd'hui (une douzaine attendues).`);
   }
-  if (pb.length) await alerteKarl(env, "Gazette vendômoise : problème", pb);
+  if (pb.length) await alerteKarl(env, "Kokoricool Vendôme : problème", pb);
   return pb.length;
 }

@@ -26,7 +26,7 @@ export async function robotNational(env, v, forcer = false) {
     if (texte.length < 300) texte = i.resume;
     const vu = async () => { faits.push(i.lien); await cEcrire(env, "sp:faits2", faits.slice(-400), 24 * 365); };
     if (texte.length < 120) { await vu(); pourquoi.push('court'); continue; }
-    const ia = await rediger(env, `Tu écris pour la Gazette vendômoise (Kokoricool), média local bienveillant, clair et utile. Rubrique « Ce qui change pour vous » : une mesure nationale expliquée simplement aux habitants de ${v.nom} et des alentours.
+    const ia = await rediger(env, `Tu écris pour Kokoricool Vendôme (Kokoricool), média local bienveillant, clair et utile. Rubrique « Ce qui change pour vous » : une mesure nationale expliquée simplement aux habitants de ${v.nom} et des alentours.
 Règles : uniquement les faits de la source ci-dessous (Service Public, site officiel de l'administration) ; n'invente AUCUNE info locale (pas d'adresse, d'horaire, de nom de service ni de chiffre local) ; si une démarche se fait en mairie, écris simplement « auprès de votre mairie ». Titre affirmatif et clair qui contient « ${v.nom} » ou « Vendômois » (ex. : « Virements bancaires pendant les fêtes : ce qui change pour les Vendômois »), jamais de question provocatrice. Texte : ce qui change, qui est concerné, à partir de quand, ce qu'il faut faire, avec une partie « En pratique ». Cite dans le texte que l'info vient de Service Public. Ne termine pas par une question aux lecteurs.
 Titre d'origine : ${i.titre}
 Texte de la source : ${texte.slice(0, 6000)}`, { long: true });
