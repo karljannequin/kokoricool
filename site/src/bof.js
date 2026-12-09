@@ -119,8 +119,12 @@ export async function pageBof(request, env, url) {
     const att = (await env.DB.prepare("SELECT COUNT(*) n FROM propositions WHERE statut = 'attente'").first().catch(() => null))?.n || 0;
     const tenues = rows.filter((r) => r.gere).length;
     const invites = [...crm.values()].filter((x) => x.statut !== "a_inviter").length;
+    const vis = async (j) => (await env.DB.prepare("SELECT COUNT(*) n FROM visiteurs WHERE ville = 'vendome' AND jour = date('now', ?)").bind(j).first().catch(() => null))?.n || 0;
+    const v7 = (await env.DB.prepare("SELECT COUNT(*) n FROM visiteurs WHERE ville = 'vendome' AND jour > date('now','-7 days')").first().catch(() => null))?.n || 0;
+    const [vA, vH] = [await vis("+0 days"), await vis("-1 days")];
     return shell("", "Accueil", `<h1>Bonjour Karl 👋<small>Le back-office de Kokoricool Vendôme.</small></h1>
 ${att ? `<div class="alerte">✉️ ${att} proposition${att > 1 ? "s" : ""} de lecteur à valider <a class="btn r s" href="/admin/gazette?t=propositions">Voir</a></div>` : ""}
+<div class="carte" style="display:flex;gap:28px;flex-wrap:wrap;align-items:center"><h2 style="margin-right:auto">👀 Visiteurs du guide</h2><div><b style="font:900 28px Figtree;color:#d7141a">${vA}</b> <span class="note">aujourd'hui</span></div><div><b style="font:900 22px Figtree">${vH}</b> <span class="note">hier</span></div><div><b style="font:900 22px Figtree">${v7}</b> <span class="note">visites sur 7 jours</span></div><p class="note" style="flex-basis:100%">Personnes différentes par jour, sans compter vos propres visites. Compteur lancé le 09/12/2026.</p></div>
 <div class="tuiles">
 <a class="tu" href="/admin/gazette?t=commercants"><span class="e">🏪</span><b>Commerçants recensés</b><span class="n">${rows.length}</span><span>dont ${tenues} page${tenues > 1 ? "s" : ""} remplie${tenues > 1 ? "s" : ""} par le commerçant</span></a>
 <a class="tu" href="/admin/gazette?t=assos"><span class="e">🤝</span><b>Associations</b><span class="n">${assos.length}</span><span>associations actives recensées</span></a>

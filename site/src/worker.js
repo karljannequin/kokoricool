@@ -47,7 +47,7 @@ import { gabarit as agGabarit, SERVICES as AG_SERVICES, SERVICES_RETIRES as AG_R
 import KARL from "./img/karl.webp";
 import { SCHEMA_ROBOTS, robotFils, robotCarburant, robotRappels, robotImmo, robotSante, robotVeille, robotPatrimoine, robotPatrimoineZone, robotHistoire, robotAssos, robotMarches, robotStockPhotos, robotPhotos, robotArticlesVeille, robotDonnees, robotIllustrations, robotAgenda, blocPratique } from "./robots.js";
 import { SCHEMA_COMMU, moderer, routeCommu, pageJeux, pageBarbecs, pageSignalements, pageEntraide, pageMonAnnonce, blocCommentaires } from "./communaute.js";
-import { SCHEMA_ADMIN, compterVue, routeAdmin } from "./admin.js";
+import { SCHEMA_ADMIN, compterVue, compterVisiteur, estAdmin, routeAdmin } from "./admin.js";
 import { SCHEMA_MEDIA, blocUne, blocAccueilV2, pageArticle, meteo, robotBodacc, blocOuvertures, pageEntreprises, blocPartenaires, blocMaires, pageMaire, recevoirMaire, logoDetail, pageRubrique, passeTropTot } from "./media.js";
 import PHOTO from "./img/photo.webp";
 import LOGO from "./img/logo.webp";
@@ -244,7 +244,7 @@ export default {
     const url = new URL(request.url);
 
     // Le média est l'accueil ; l'aide à domicile est sur /maison
-    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return routeAdmin(request, env, url, ensureSchema, () => lancerRobots(env, ctx));
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) { let r = await routeAdmin(request, env, url, ensureSchema, () => lancerRobots(env, ctx)); if (await estAdmin(request, env)) { r = new Response(r.body, r); r.headers.append("set-cookie", "kk_moi=1; Domain=kokoricool.fr; Path=/; Max-Age=31536000; Secure; SameSite=Lax"); } return r; }
 
     // ===== Tableau de contrôle des robots (lien secret, lecture seule) =====
     if (url.pathname === "/etat") {
@@ -375,9 +375,9 @@ export default {
     if (p === "/vendome/essai-sirene-pros") { await ensureSchema(env.DB); let r; try { r = await robotSirenePros(env, Number(url.searchParams.get("n")) || 20, url.searchParams.get("go") === "neuf"); } catch (x) { r = { err: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-zone-pros") { await ensureSchema(env.DB); let r; try { r = await robotZone(env, url.searchParams.get("go") === "1"); } catch (x) { r = { err: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-commerces") { await ensureSchema(env.DB); let dbg = ""; if (url.searchParams.get("go") === "couv") { try { dbg = JSON.stringify(await couvertures(env, 4)); } catch (x) { dbg = "ERR " + x; } } else if (url.searchParams.get("go")) { try { dbg = JSON.stringify(await robotCommerces(env)); } catch (x) { dbg = "ERR " + x; } } else ctx.waitUntil(robotCommerces(env).catch(() => {})); return new Response((await pageCommercesEssai(env)).replace("</h1>", "</h1><!--" + dbg.replace(/--/g, "") + "-->"), { headers: { ...H, "cache-control": "no-cache" } }); }
-    if (p === "/vendome") { await ensureSchema(env.DB); if (!/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVue(env, "vendome")); return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
+    if (p === "/vendome") { await ensureSchema(env.DB); if (!/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(request.headers.get("user-agent") || "")) { ctx.waitUntil(compterVue(env, "vendome")); ctx.waitUntil(compterVisiteur(request, env, "vendome")); } return new Response(await pageUne(env), { headers: { ...H, "cache-control": "public, max-age=300" } }); }
     if (p === "/vendome/recherche") { await ensureSchema(env.DB); const { rechercheUne } = await import("./une.js"); return new Response(await rechercheUne(env, url.searchParams.get("q")), { headers: { ...H, "cache-control": "no-store" } }); }
-    if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=60" } }) : Response.redirect(o + "/vendome", 302); }
+    if (p.startsWith("/vendome/") && p.length > 9) { await ensureSchema(env.DB); const h = await articleUne(env, decodeURIComponent(p.slice(9))); if (h && !/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(request.headers.get("user-agent") || "")) ctx.waitUntil(compterVisiteur(request, env, "vendome")); return h ? new Response(h, { headers: { ...H, "cache-control": "public, max-age=60" } }) : Response.redirect(o + "/vendome", 302); }
     if (p === "/essai-identite") return new Response(pageIdentite(), { headers: { ...H, "cache-control": "no-cache" } });
     if (p === "/essai-couv") { await ensureSchema(env.DB); return new Response(introGazette(accueilConvertit(await agAccueil(env, o, 3), true), await uneGazette(env), "/essai-gazette"), { headers: { ...H, "cache-control": "no-cache" } }); }
     if (p === "/essai-double") { await ensureSchema(env.DB); return new Response(introDouble(accueilConvertit(await agAccueil(env, o, 3), true)), { headers: { ...H, "cache-control": "no-cache" } }); }

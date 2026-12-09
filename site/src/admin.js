@@ -35,6 +35,21 @@ export async function compterVue(env, ville) {
   } catch (e) { /* le compteur ne doit jamais bloquer la page */ }
 }
 
+// Visiteurs différents par jour (Karl, 09/12/2026) : empreinte anonyme du jour (adresse + navigateur + secret, changée chaque jour),
+// rien de personnel n'est gardé ; les visites de Karl (cookie kk_moi posé quand il est connecté à l'admin) ne comptent pas.
+export async function compterVisiteur(request, env, ville) {
+  try {
+    if (/(?:^|;\s*)kk_moi=1/.test(request.headers.get("cookie") || "")) return;
+    const jour = new Date().toISOString().slice(0, 10);
+    const brut = jour + "|" + (env.SESSION_SECRET || "") + "|" + (request.headers.get("cf-connecting-ip") || "") + "|" + (request.headers.get("user-agent") || "");
+    const id = b64(await crypto.subtle.digest("SHA-256", enc.encode(brut))).slice(0, 18);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS visiteurs (ville TEXT NOT NULL, jour TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (ville, jour, id))").run();
+    await env.DB.prepare("INSERT OR IGNORE INTO visiteurs (ville, jour, id) VALUES (?, ?, ?)").bind(ville, jour, id).run();
+    if (Math.random() < 0.01) await env.DB.prepare("DELETE FROM visiteurs WHERE jour < date('now','-40 days')").run();
+  } catch (e) { /* jamais bloquant */ }
+}
+export async function estAdmin(request, env) { return !!(await session(request, env)); }
+
 async function session(request, env) {
   const c = (request.headers.get("cookie") || "").match(/(?:^|;\s*)kk_admin=([^;]+)/);
   if (!c) return null;
