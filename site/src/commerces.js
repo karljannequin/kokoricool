@@ -735,10 +735,10 @@ export async function robotOuvertures(env, depuis = "2026-12-01") {
 }
 
 // « Ça ouvre près de chez vous » (Karl, 09/12/2026) : chaque établissement créé dans les 20 km (répertoire officiel Sirene, lignes so:)
-// devient un court article sans IA. Jamais pour un entrepreneur en nom propre (son nom = une personne), jamais de rue inventée.
-export async function robotOuverturesZone(env, depuis = "2026-12-01", max = 8) {
+// devient un court article sans IA. Entrepreneur individuel seulement avec une enseigne (jamais son nom de personne), et jamais sa rue.
+export async function robotOuverturesZone(env, depuis = "2026-11-01", max = 8) {
   await schema(env);
-  const { results } = await env.DB.prepare("SELECT * FROM commerces WHERE siret LIKE 'so:%' AND ei = 0 AND creation >= ? AND COALESCE(masque,0) = 0 ORDER BY creation LIMIT 200").bind(depuis).all();
+  const { results } = await env.DB.prepare("SELECT * FROM commerces WHERE siret LIKE 'so:%' AND (ei = 0 OR enseigne IS NOT NULL) AND creation >= ? AND COALESCE(masque,0) = 0 ORDER BY creation LIMIT 200").bind(depuis).all();
   let art = 0;
   for (const e of results) {
     if (art >= max) break;
@@ -833,7 +833,7 @@ export async function robotSireneODS(env, force) {
       const g = x.geolocetablissement || {};
       st.push(env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, rue, commune, lat, lon, creation, vis, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'))
         ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, enseigne=excluded.enseigne, ei=excluded.ei, naf=excluded.naf, rue=excluded.rue, commune=excluded.commune, lat=excluded.lat, lon=excluded.lon, maj=excluded.maj`)
-        .bind("so:" + x.siret, "vendome", nom, nom, ei ? 1 : 0, naf, ei ? null : (x.adresseetablissement || null), commune, ei ? null : (g.lat ?? null), ei ? null : (g.lon ?? null), x.datecreationetablissement || null));
+        .bind("so:" + x.siret, "vendome", nom, (ei && nom === pers) ? null : nom, ei ? 1 : 0, naf, ei ? null : (x.adresseetablissement || null), commune, ei ? null : (g.lat ?? null), ei ? null : (g.lon ?? null), x.datecreationetablissement || null));
       gardes++;
     }
     for (let k = 0; k < st.length; k += 50) await env.DB.batch(st.slice(k, k + 50));
