@@ -541,7 +541,7 @@ const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.
 x.save();x.shadowColor="rgba(11,26,63,.18)";x.shadowBlur=40;x.shadowOffsetY=14;x.fillStyle="#fffdf8";rr(70,70,W-140,H-140,48);x.fill();x.restore();
 const cx=W/2,L=130,Rr=W-130;
 /* En-tête */
-x.textAlign="left";x.fillStyle=N;x.font="900 46px "+PF;x.fillText("Kokoricool Vendôme",L,170);x.font="italic 400 26px "+PF;x.fillStyle="#3a4258";x.fillText("Tout Vendôme, du bon côté.",L,208);x.fillStyle=R;x.fillRect(L,228,90,5);
+x.textAlign="left";x.fillStyle=N;x.font="900 46px "+PF;x.fillText("Kokoricool Vendôme",L,170);x.font="italic 400 26px "+PF;x.fillStyle="#3a4258";x.fillText("Le guide positif de votre ville",L,208);x.fillStyle=R;x.fillRect(L,228,90,5);
 /* Gros symbole */
 const sy=st==="ici"?0:400;
 const sym={

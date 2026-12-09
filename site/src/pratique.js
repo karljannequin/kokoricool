@@ -191,21 +191,35 @@ export async function articleParkings(env) {
   return 1;
 }
 
-// Article régulier « Votre asso sur Kokoricool Vendôme » (Karl, 07/12/2026) : sans IA, remonté en tête des actus chaque lundi
-export async function articleAssos(env) {
-  const slug = "votre-asso-dans-la-gazette-vendomoise";
-  const titre = "Associations de Vendôme et alentours : votre actu sur Kokoricool Vendôme, c'est gratuit !";
-  const chapo = "Un événement, un appel à bénévoles, une belle réussite ? Envoyez-nous votre affiche : on en parle gratuitement sur Kokoricool Vendôme.";
-  const texte = `Loto, concert, repas, vide-greniers, tournoi, exposition, nouvelle activité, recherche de bénévoles… Les associations font vivre Vendôme et ses alentours, et Kokoricool Vendôme leur ouvre ses pages.\n\n## Comment ça marche ?\n\n- Remplissez le formulaire de Kokoricool Vendôme : [Envoyer mon affiche ou mon actu](/vendome/proposer?type=actu)\n- Ajoutez votre affiche ou une photo, la date et le lieu\n- Après une rapide vérification, votre info est publiée sur Kokoricool Vendôme (et dans l'agenda si c'est une sortie)\n\n## C'est gratuit\n\nAucun frais, aucun abonnement : Kokoricool Vendôme est offerte par Kokoricool, la boîte de kom atypique de Vendôme.\n\n## Votre asso n'est pas encore dans la liste ?\n\nAjoutez-la ou mettez sa fiche à jour (logo, site, présentation) : [Ajouter ou revendiquer mon asso](/vendome/proposer?type=asso)\n\nÀ très vite sur Kokoricool Vendôme !`;
-  const ph = "/visuel/photo/asso-actu.webp";
-  const ex = await env.DB.prepare("SELECT id, publie_le FROM articles WHERE ville='vendome' AND slug = ?").bind(slug).first();
-  if (!ex) { await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le, photo, photo_credit) VALUES ('vendome', ?, 'actu', ?, ?, ?, 'Kokoricool Vendôme', '📣', 'publie', 'robot:assos-appel', datetime('now'), ?, 'Visuel : Kokoricool Vendôme')").bind(slug, titre, chapo, texte, ph).run(); return "créé"; }
-  await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ?, photo = ? WHERE id = ?").bind(titre, chapo, texte, ph, ex.id).run();
-  // Chaque lundi, l'article remonte en tête des actus
-  const lundi = new Date().getUTCDay() === 1, vieux = Date.now() - Date.parse(String(ex.publie_le).replace(" ", "T") + "Z") > 5 * 864e5;
-  if (lundi && vieux) { await env.DB.prepare("UPDATE articles SET publie_le = datetime('now') WHERE id = ?").bind(ex.id).run(); return "remonté"; }
-  return "à jour";
+// 3 articles réguliers avec les visuels de Karl (09/12/2026 : « je veux les voir régulièrement ») : sans IA.
+// Chacun remonte en tête des actus une fois par semaine (asso le lundi, parking le mercredi, Fédération le vendredi),
+// et s'affiche dans le fil comme une grande carte image (origine 'robot:visuel').
+const VISUELS = [
+  { slug: "votre-asso-dans-la-gazette-vendomoise", jour: 1, emoji: "📣", rub: "actu", ph: "/visuel/photo/vis-asso.webp",
+    titre: "Amis des associations : votre asso sur Kokoricool Vendôme, publiez en illimité et gratuitement !",
+    chapo: "Loto, concert, repas, tournoi, appel à bénévoles, belle réussite… Inscrivez votre association et publiez toutes vos infos sur Kokoricool Vendôme : c'est illimité et totalement gratuit.",
+    texte: `Les associations font vivre Vendôme et ses alentours : le sport, la culture, la solidarité, les fêtes de village… Derrière chaque événement, il y a des bénévoles qui donnent de leur temps. Kokoricool Vendôme leur ouvre ses pages, sans limite.\n\n## Publiez tout, quand vous voulez\n\n- Vos événements : loto, concert, repas, vide-greniers, tournoi, exposition, porte ouverte\n- Vos actus : nouvelle activité, belle réussite, résultats, projet\n- Vos appels : recherche de bénévoles, de nouveaux adhérents\n\nChaque sortie datée rejoint aussi l'agenda de Kokoricool Vendôme.\n\n## Comment faire ?\n\n- [Envoyer mon affiche ou mon actu](/vendome/proposer?type=actu) : une photo, la date, le lieu, quelques mots\n- [Ajouter ou mettre à jour la fiche de mon asso](/vendome/proposer?type=asso) : présentation, logo, site\n\nAprès une rapide vérification, c'est en ligne.\n\n## C'est gratuit, et illimité\n\nAucun frais, aucun abonnement, aucune limite : Kokoricool Vendôme est offert par Kokoricool, la boîte de kom atypique de Vendôme.\n\nÀ très vite sur Kokoricool Vendôme !` },
+  { slug: "vendome-1500-places-de-parking-gratuites", jour: 3, emoji: "🅿️", rub: "pratique", ph: "/visuel/photo/vis-parking.webp",
+    titre: "Le saviez-vous ? Vendôme possède 1 500 places de parking, et elles sont gratuites !",
+    chapo: "Pour se garer à deux pas de ses commerces, Vendôme met à disposition 1 500 places de parking, complètement gratuites. Une volonté des élus pour profiter du centre-ville en toute simplicité.",
+    texte: `Le saviez-vous ? Vendôme possède 1 500 places de parking pour vous permettre de vous garer à proximité de vos commerces. Et en plus, elles sont complètement gratuites !\n\n## Une volonté des élus\n\nC'est un choix de la ville : permettre à chacun de profiter de nos commerces en toute simplicité. Pas besoin de chercher de la monnaie ni de surveiller l'heure à l'horodateur : on se gare, et on profite du centre-ville, du marché et des balades.\n\n## Où se garer ?\n\nRetrouvez les parkings, avec leurs adresses, dans la rubrique [Vendôme pratique · Se garer](/vendome#garer) de Kokoricool Vendôme.\n\n## En pratique\n\n- Les règles affichées sur place (zone bleue, durée limitée, jours de marché) s'appliquent toujours.\n- Profitez-en pour faire un tour chez nos [commerçants](/vendome#commercants) !\n\nMerci Vendôme !` },
+  { slug: "federation-du-commerce-vendomois-cle-vendomoise-cheques-cadeaux", jour: 5, emoji: "🛍️", rub: "commerces", ph: "/visuel/photo/vis-fede.webp",
+    titre: "Fédération du Commerce Vendômois : la Clé vendômoise, les chèques cadeaux et de nombreux avantages",
+    chapo: "Amis commerçants, rejoignez la Fédération du Commerce Vendômois et profitez de nombreux avantages. Amis Vendômois, profitez de la Clé vendômoise et des chèques cadeaux mis à disposition par la Fédération.",
+    texte: `La Fédération du Commerce Vendômois rassemble les commerçants de Vendôme et des alentours. Elle anime le centre-ville tout au long de l'année et fait vivre le commerce local.\n\n## Amis commerçants : rejoignez la Fédération\n\nRejoignez la Fédération du Commerce Vendômois et profitez de nombreux avantages : animations, braderies, mise en avant de votre commerce, Clé vendômoise et chèques cadeaux acceptés chez vous… Toutes les infos sont sur leur site : [achetezvendomois.fr](https://achetezvendomois.fr/)\n\n## Amis Vendômois : la Clé vendômoise\n\nLa Clé vendômoise, c'est la carte de fidélité du commerce local, mise à disposition par la Fédération. Pour la découvrir et voir les commerces qui l'acceptent : [achetezvendomois.fr](https://achetezvendomois.fr/)\n\n## Les chèques cadeaux « Le Vendômois en cadeau »\n\nUne idée cadeau qui fait plaisir et qui reste chez nous : les chèques cadeaux de la Fédération, à dépenser chez les commerçants adhérents. Où les acheter, où les utiliser : [achetezvendomois.fr](https://achetezvendomois.fr/)\n\n## Consommez local\n\nChaque achat chez nos commerçants fait vivre Vendôme. Retrouvez-les tous dans la rubrique [Commerçants & artisans](/vendome#commercants) de Kokoricool Vendôme.` },
+];
+export async function articlesVisuels(env) {
+  const r = {}; const jour = new Date().getUTCDay();
+  for (const v of VISUELS) {
+    const ex = await env.DB.prepare("SELECT id, publie_le, origine FROM articles WHERE ville='vendome' AND slug = ?").bind(v.slug).first();
+    if (!ex) { await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le, photo, photo_credit) VALUES ('vendome', ?, ?, ?, ?, ?, 'Kokoricool Vendôme', ?, 'publie', 'robot:visuel', datetime('now'), ?, 'Visuel : Kokoricool Vendôme')").bind(v.slug, v.rub, v.titre, v.chapo, v.texte, v.emoji, v.ph).run(); r[v.slug] = "créé"; continue; }
+    await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ?, photo = ?, rubrique = ?, emoji = ?, origine = 'robot:visuel', statut = 'publie' WHERE id = ?").bind(v.titre, v.chapo, v.texte, v.ph, v.rub, v.emoji, ex.id).run();
+    const vieux = Date.now() - Date.parse(String(ex.publie_le).replace(" ", "T") + "Z") > 5 * 864e5;
+    if ((jour === v.jour && vieux) || ex.origine !== 'robot:visuel') { await env.DB.prepare("UPDATE articles SET publie_le = datetime('now') WHERE id = ?").bind(ex.id).run(); r[v.slug] = "remonté"; } else r[v.slug] = "à jour";
+  }
+  return r;
 }
+export const articleAssos = articlesVisuels;
 
 // ===== Médecins et santé : TOUS, sans exception (Karl, 09/12/2026) =====
 // Sources officielles en Licence Ouverte : annuaire des professionnels de santé de l'Assurance Maladie (ameli) et fichier FINESS

@@ -38,7 +38,7 @@ async function mail(env, to, sujet, html) {
   if (!env.BREVO_API_KEY) return false;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ sender: { name: "Kokoricool Vendôme", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, to: [{ email: to }], subject: sujet,
-      htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px;line-height:1.5;max-width:560px">${html}<p style="font-size:12px;color:#888;margin-top:24px">Kokoricool Vendôme, votre ville du bon côté, offerte par Kokoricool.</p></div>` }) }).catch(() => null);
+      htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b1a3f;font-size:16px;line-height:1.5;max-width:560px">${html}<p style="font-size:12px;color:#888;margin-top:24px">Kokoricool Vendôme, le guide positif de votre ville, offert par Kokoricool.</p></div>` }) }).catch(() => null);
   return !!(r && r.ok);
 }
 const bouton = (u, t) => `<p><a href="${u}" style="display:inline-block;background:#0b1a3f;color:#fff;padding:12px 20px;border-radius:99px;text-decoration:none;font-weight:bold">${t}</a></p>`;
