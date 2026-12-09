@@ -585,7 +585,7 @@ ${await elusH(env, BASE, "https://wa.me/33610174626?text=" + encodeURIComponent(
 @media(max-width:700px){.ag2-e{grid-template-columns:1fr}.ag2-c{grid-row:auto;grid-column:1}.ag2-e b,.ag2-e small{grid-column:1}.ag2-e i{grid-column:2;grid-row:1/span 3}}</style>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".ag2-p");if(!b)return;var r=b.closest(".ag2");r.querySelectorAll(".ag2-p").forEach(function(x){x.classList.toggle("on",x===b)});r.querySelectorAll(".ag2-l").forEach(function(l){l.hidden=l.dataset.j!==b.dataset.j})});</script></section>
 
-<section class="sec" id="commercants"><span id="pros"></span>${banniere("commerces2", "Commerçants & artisans", "Commerces, artisans et pros de Vendôme et alentours", "")}
+<section class="sec" id="commercants"><span id="pros"></span>${banniere("commerces2", "Commerçants & artisans", "Commerces, artisans et pros locaux", "")}
 ${coms.length ? `<div class="sl sl-vt">${coms.map((c) => `<a class="vt cm" href="${BASE}/p/${c.jeton}">${c.photo ? `<img src="/visuel/${esc(c.photo)}" alt="" loading="lazy">` : ""}<small>${esc(c.categorie || "Commerçant")}</small><b>${esc(c.titre)}</b><span>${esc(c.lieu)}</span></a>`).join("")}</div>` : ""}
 ${annBloc("tout", comR)}${ANN_JS}<script>document.addEventListener("click",function(e){var a=e.target.closest(".prm-t a");if(!a)return;var q=document.getElementById("cmq");if(q){q.value=a.dataset.n;q.dispatchEvent(new Event("input"))}});</script>
 <p class="prop"><a href="${BASE}/proposer?type=commerce">➕ Ajouter ou revendiquer mon commerce (gratuit)</a> · <a href="${BASE}/proposer?type=entreprise">➕ Référencer mon entreprise (gratuit)</a></p></section>
