@@ -74,7 +74,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
   // et, sous lui, « Kokoricool Vendôme · Le guide positif de Vendôme · Offert par Kokoricool, la boîte de kom atypique ».
   void gz; void pile; void b;
   const LOGO_K = (html.match(/<div class="i2-logo">([\s\S]*?)<\/div><p class="i2-base">/) || [])[1] || "Kokoricool";
-  const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}</span><b class="ig-t">Tout Vendôme, du bon côté</b><span class="ig-s">Commerçants, promos, assos, agenda et infos pratiques.</span></a>`;
+  const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}</span><b class="ig-t">Le guide positif de votre ville</b></a>`;
   html = html.replace(/<div class="i2-logo">[\s\S]*?<\/span>&nbsp;!<\/p>/, guide)
     // Animation d'origine gardée (Karl : « l'animation d'avant était top ») : chiens détourés (-t) pour voir le grand panneau derrière ;
     // à l'arrêt, le chien tient le petit panneau « VENDÔME » ; de dos et pour le pipi, chien sans panneau (le texte serait à l'envers / cacherait le jet).

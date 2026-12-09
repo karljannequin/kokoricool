@@ -273,7 +273,14 @@ export default {
       { const ek = p.match(/^\/[a-z0-9-]+\/elu-ok\/([0-9a-f]{32})$/); if (ek) { const { eluValider } = await import("./elus.js"); return eluValider(env, request, ek[1]); } }
       if (p.startsWith("/vendome/valider/")) { const j = p.slice(17).replace(/[^0-9a-f]/g, ""); if (request.method === "POST") return apiValider(env, request, j, o); if (url.searchParams.get("apercu")) { const { apercuBonneNouvelle } = await import("./proposer.js"); const h = await apercuBonneNouvelle(env, j, o); return new Response(h || "Introuvable", { status: h ? 200 : 404, headers: { ...H, "cache-control": "no-store" } }); } return new Response(await pageValider(env, j), { headers: { ...H, "cache-control": "no-store" } }); }
       if (request.method === "GET") {
-        if (p === "/") { await ensureSchema(env.DB); return new Response(bandeauGazette(accueilConvertit(await agAccueil(env, o, 3)), "/vendome", true, await titresUne(env)), { headers: { ...H, "cache-control": "no-cache" } }); }
+        if (p === "/") { await ensureSchema(env.DB);
+          // Karl, 09/12/2026 : les visiteurs du coin de Vendôme (≈ 40 km, position approximative donnée par Cloudflare) arrivent sur l'écran du guide ;
+          // les autres (et les robots de Google) voient directement la boîte de kom. Forçable pour tester : ?guide=1 / ?kom=1.
+          const cf = request.cf || {}; const la = Number(cf.latitude), lo = Number(cf.longitude);
+          const km = isFinite(la) && isFinite(lo) && (la || lo) ? Math.hypot((la - 47.7929) * 111.2, (lo - 1.0656) * 74.6) : 9999;
+          const local = url.searchParams.has("guide") ? true : url.searchParams.has("kom") ? false : km <= 40;
+          const page = accueilConvertit(await agAccueil(env, o, 3));
+          return new Response(local ? bandeauGazette(page, "/vendome", true, await titresUne(env)) : page, { headers: { ...H, "cache-control": "private, no-cache", "vary": "*" } }); }
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
         if (p === "/essai-savoir2") return Response.redirect(o + "/", 301);
         if (p === "/essai-accueil3") return Response.redirect(new URL("/", request.url).toString(), 301);
