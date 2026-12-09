@@ -74,7 +74,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
   // et, sous lui, « Kokoricool Vendôme · Le guide positif de Vendôme · Offert par Kokoricool, la boîte de kom atypique ».
   void gz; void pile; void b;
   const LOGO_K = (html.match(/<div class="i2-logo">([\s\S]*?)<\/div><p class="i2-base">/) || [])[1] || "Kokoricool";
-  const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}</span><b class="ig-t">Tout Vendôme, du bon côté</b><span class="ig-s">Commerçants, promos, assos, agenda et infos pratiques.</span><span class="ig-o">Offert par Kokoricool, la boîte de <b>kom</b> <em>atypique</em></span></a>`;
+  const guide = `<a class="ig-g" href="https://vendome.kokoricool.fr/" aria-label="Ouvrir Kokoricool Vendôme, le guide positif de Vendôme"><span class="ig-l">${LOGO_K}</span><b class="ig-t">Tout Vendôme, du bon côté</b><span class="ig-s">Commerçants, promos, assos, agenda et infos pratiques.</span></a>`;
   html = html.replace(/<div class="i2-logo">[\s\S]*?<\/span>&nbsp;!<\/p>/, guide)
     // Animation d'origine gardée (Karl : « l'animation d'avant était top ») : chiens détourés (-t) pour voir le grand panneau derrière ;
     // à l'arrêt, le chien tient le petit panneau « VENDÔME » ; de dos et pour le pipi, chien sans panneau (le texte serait à l'envers / cacherait le jet).
@@ -82,7 +82,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
     .replace("['chien-doigts','arrete pose','Tadaaa !'],", "['chien-doigts','arrete pose','Tadaaa !'],['chien-panneau-t2','arrete secoue','Bienvenue à Vendôme\\u00a0!'],")
     .replace(/chien-debout(?!-t)/g, "chien-debout-t").replace(/chien-danse/g, "chien-danse-t").replace(/chien-doigts/g, "chien-doigts-t")
     .replace('alt=""><span class="i2-bul"', 'alt=""><img class="ig-pan" src="/visuel/photo/panneau-vendome.webp" alt="" aria-hidden="true"><span class="i2-bul"')
-    .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" type="button">Accéder au site <i>→</i></button>');
+    .replace('<button id="intro-passer" type="button">Accéder au site <i>→</i></button>', '<a class="ig-b" href="https://vendome.kokoricool.fr/">Découvrir le guide <i>→</i></a><button id="intro-passer" class="ig-o" type="button">Offert par Kokoricool, la boîte de <b>kom</b> <em>atypique</em> <i>→</i></button>');
   const css2 = `<style>
 #intro .i2-chien{width:min(40vh,64vw)!important;margin-top:19vh!important}
 #intro .i2-chien img{position:relative;z-index:1;mix-blend-mode:normal;-webkit-mask:none;mask:none}
@@ -96,7 +96,7 @@ export function bandeauGazette(html, lien = "/vendome", enLigne = false, titres 
 .ig-t{font:800 clamp(18px,2.2vw,28px)/1.15 Figtree,sans-serif;color:#0b1a3f;margin-top:.6vh}
 .ig-s{font:600 clamp(15px,1.4vw,19px) Figtree,sans-serif;color:#2b3550}.ig-o{margin-top:.4vh;font:600 clamp(13px,1.2vw,17px) Figtree,sans-serif;color:#2b3550}.ig-o b{color:#d7141a}.ig-o em{font:700 1.25em Caveat,cursive;color:#d7141a}
 .ig-b{display:inline-block;margin-top:1.4vh;background:#d7141a;color:#fff;text-decoration:none;font:800 clamp(16px,1.4vw,20px) Figtree,sans-serif;padding:.7em 1.9em;border-radius:999px;box-shadow:0 10px 22px rgba(215,20,26,.28)}.ig-b i{font-style:normal}
-#intro #intro-passer{background:none!important;color:#0b1a3f!important;box-shadow:none!important;font-size:15px!important;text-decoration:underline;padding:.5em 1em!important;margin-top:.6vh!important}
+#intro #intro-passer{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;background:none!important;color:#2b3550!important;box-shadow:none!important;font:600 13px Figtree,sans-serif!important;padding:.4em .8em!important;margin:0!important;border:0;cursor:pointer;animation:none!important}#intro #intro-passer:hover{text-decoration:underline}#intro #intro-passer i{font-style:normal}#intro .i2{padding-bottom:44px}
 @media(prefers-reduced-motion:reduce){#intro .i2-chien img{animation:none}}
 </style>`;
   return html.replace("</head>", css2 + "</head>").replace("<head>", enLigne ? "<head>" : '<head><meta name="robots" content="noindex,nofollow">');
