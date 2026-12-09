@@ -357,7 +357,7 @@ export default {
     }
     if (p === "/vendome/essai-passe") { // articles qui font le bilan d'un événement pas encore passé à leur date de publication
       const rows = (await env.DB.prepare("SELECT id, slug, titre, chapo, texte, publie_le, origine, statut FROM articles WHERE ville = 'vendome' AND statut = 'publie'").all()).results;
-      const mauvais = rows.filter((r) => passeTropTot(r, String(r.publie_le || "").slice(0, 10)));
+      const mauvais = rows.filter((r) => passeTropTot(r, String(r.publie_le || "").slice(0, 10))).filter((r) => !url.searchParams.get("id") || String(r.id) === url.searchParams.get("id"));
       if (url.searchParams.get("go") === "1") for (const r of mauvais) await env.DB.prepare("UPDATE articles SET statut = 'retire-passe' WHERE id = ?").bind(r.id).run();
       return new Response(JSON.stringify({ lus: rows.length, trouves: mauvais.length, retires: url.searchParams.get("go") === "1", liste: mauvais.map((r) => ({ id: r.id, publie: r.publie_le, origine: r.origine, titre: r.titre })) }), { headers: { "content-type": "application/json; charset=utf-8" } });
     }
