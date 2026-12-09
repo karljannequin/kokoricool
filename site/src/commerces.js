@@ -460,6 +460,7 @@ const SECT = [
   ["Maison, déco, bricolage", "🏡", /^(furniture|interior_decoration|doityourself|hardware|houseware|kitchen|bed|curtain|paint|carpet|lighting|antiques|second_hand|charity)$/, /meuble|d[ée]co|brico|quincaill|cuisine|literie|brocant/i, /^47\.5/],
   ["High-tech, téléphonie", "📱", /^(electronics|mobile_phone|computer|hifi|appliance)$/, /t[ée]l[ée]phon|informatique|[ée]lectrom|orange|sfr|bouygues|free/i, /^47\.4/],
   ["Sport, loisirs, jouets", "⚽", /^(sports|outdoor|bicycle|toys|games|music|musical_instrument|art|craft|photo|video_games|pet|fishing)$/, /sport|v[ée]lo|cycle|jouet|jeux|musique|animal|photo/i, /^(47\.6[45]|74\.20|93\.13)/],
+  ["Bois de chauffage", "🪵", /^(firewood)$/, /bois de chauffage|b[ûu]ches?|granul[ée]s|\bbois\b/i, /^(02\.20|16\.10|46\.73|02\.40)/],
   ["Producteurs locaux", "🌾", /^(farm|winery|brewery|distillery|beekeeper)$/, /ferme|vigne|vignoble|domaine viticole|brasserie artisanale|mielle|apicult/i, /^01\./],
   ["Garages, auto, moto", "🚗", /^(car|car_repair|car_parts|motorcycle|tyres|agricultural_engines)$/, /garage|auto|moto|pneu|carross/i, /^45\./],
   ["Bâtiment, travaux", "🧱", /^(plumber|electrician|carpenter|roofer|painter|plasterer|tiler|stonemason|builder|hvac|heating_engineer|glaziery|joiner|cabinet_maker|floorer|insulation|metal_construction|window_construction|scaffolder|blacksmith|construction_company|chimney_sweeper|well_digger|parquet_layer)$/, /plomb|[ée]lectricit|[ée]lectricien|ma[çc]on|couvreur|couverture|charpent|menuis|peintre|peinture|carrel|chauffag|isolation|b[âa]timent|\bbtp\b|terrass|plaqu|r[ée]novation|ramon/i, /^(41|42|43)\./],
@@ -477,11 +478,12 @@ const FORCE = [[/\borpi\b|century ?21|lafor[eê]t|guy hoquet|st[ée]phane plaza|
 export const INTERDIT = /domino/i;
 // Les deux rubriques de la Gazette (Karl, 08/12/2026) : « Les commerçants » (on y va acheter, manger, se faire plaisir)
 // et « Artisans & pros » (on les appelle pour des travaux, une réparation, un service)
-export const PRO_SECT = new Set(["Garages, auto, moto", "Bâtiment, travaux", "Jardin, paysage", "Artisans, réparation", "Bureaux, conseil, services", "Autres artisans et pros"]);
+export const PRO_SECT = new Set(["Bois de chauffage", "Garages, auto, moto", "Bâtiment, travaux", "Jardin, paysage", "Artisans, réparation", "Bureaux, conseil, services", "Autres artisans et pros"]);
 export const genreDe = (r) => (PRO_SECT.has(r.secteur) ? "pro" : "commerce");
 export const secteur = (r) => {
   const t = r.osm_type || "", n = r.nomA || "", naf = r.naf || "";
   if (r.sect_aq) { const x = SECT.find((x) => x[0] === r.sect_aq); if (x) return x; } // secteur donné par Acquisitor (09/12/2026)
+  if (String(r.siret || "").startsWith("so:") && naf) { const x = SECT.find((x) => x[4] && x[4].test(naf)); if (x) return x; } // répertoire officiel : le métier déclaré avant le nom (« Samuel Lafleur » n'est pas fleuriste)
   if (t === "pro_entreprise") { const x = SECT.find((x) => PRO_SECT.has(x[0]) && x[4] && naf && x[4].test(naf)) || SECT.find((x) => PRO_SECT.has(x[0]) && x[3] && x[3].test(n + " " + (r.activite || ""))); return x || ["Autres artisans et pros", "🔧"]; }
   for (const [re, nom] of FORCE) if (re.test(n)) return SECT.find((x) => x[0] === nom);
   // Le nom d'abord quand il est sans ambiguïté (« 12/10 Opticien » rangé en pharmacie par sa fiche…)
@@ -496,20 +498,21 @@ export const telFr = (t) => { t = String(t || ""); const n = t.replace(/[^+\d]/g
 
 export async function annuaireRows(env, extra) {
   await schema(env);
-  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%' OR siret LIKE 'sp:%' OR siret LIKE 'aq:%')").all();
+  const { results: rows } = await env.DB.prepare("SELECT * FROM commerces WHERE ville = 'vendome' AND COALESCE(masque, 0) = 0 AND (osm_id IS NOT NULL OR fcv = 1 OR siret LIKE 'prop:%' OR siret LIKE 'bodacc:%' OR siret LIKE 'sp:%' OR siret LIKE 'aq:%' OR siret LIKE 'so:%')").all();
   const joli = (n) => (n && n === n.toUpperCase() && /[A-Z]{2}/.test(n) ? n.toLowerCase().replace(/(^|[\s'\-\/(])(\p{L})/gu, (m, a, c) => a + c.toUpperCase()).replace(/\b(Et|De|Du|Des|La|Le|Les|En|Sur|Aux?)\b/g, (m, w, i) => (i ? w.toLowerCase() : w)).replace(/\b(Sarl|Sas|Sasu|Eurl|Sa|Snc|Btp|Bmw|Pvc|Vtc|Vl|Pl|Ht|Ce|Rge)\b/g, (m) => m.toUpperCase()) : n);
-  const auto = (r) => /^(sp|aq):/.test(String(r.siret));
+  const auto = (r) => /^(sp|aq|so):/.test(String(r.siret));
   for (const r of rows) if (auto(r)) { r.enseigne = joli(r.enseigne); r.nom = joli(r.nom); }
   for (const r of rows) if (r.siret && ((r.siret.startsWith("prop:") && r.naf === "pro") || r.siret.startsWith("sp:") || (r.siret.startsWith("aq:") && r.osm_type === "pro"))) r.osm_type = "pro_entreprise";
   // Acquisitor « artisan » : on cherche d'abord le vrai métier par le nom (esthéticienne → Beauté, coiffeur…), sinon secteur artisans (Karl, 09/12/2026)
   for (const r of rows) if (String(r.siret).startsWith("aq:") && !r.sect_aq) { const x = secteur({ ...r, osm_type: "", nomA: r.enseigne || r.nom }); if (x && x[0] !== "Autres commerces") r.sect_aq = x[0]; }
-  { const aqS = new Set(rows.filter((r) => String(r.siret).startsWith("aq:")).map((r) => r.siret.slice(3))); for (let i = rows.length - 1; i >= 0; i--) if (String(rows[i].siret).startsWith("sp:") && aqS.has(rows[i].siret.slice(3))) rows.splice(i, 1); }
+  { const aqS = new Set(rows.filter((r) => String(r.siret).startsWith("aq:")).map((r) => r.siret.slice(3))); for (let i = rows.length - 1; i >= 0; i--) if (/^(sp|so):/.test(String(rows[i].siret)) && aqS.has(rows[i].siret.slice(3))) rows.splice(i, 1);
+    const soS = new Set(rows.filter((r) => String(r.siret).startsWith("so:")).map((r) => r.siret.slice(3))); for (let i = rows.length - 1; i >= 0; i--) if (String(rows[i].siret).startsWith("sp:") && soS.has(rows[i].siret.slice(3))) rows.splice(i, 1); }
   // Nom de commune toujours écrit pareil (ex. « SAINT OUEN » / « Saint Ouen » → « Saint-Ouen », 08/12/2026)
   const ofc = new Map(((await cLire(env, "communes20")) || []).map((c) => [N0(c.nom), c.nom])); ofc.set("vendome", "Vendôme");
   for (const r of rows.concat(extra || [])) { r.commune = ofc.get(N0(r.commune)) || (r.commune && r.commune === r.commune.toUpperCase() ? r.commune.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) => m.toUpperCase()) : r.commune); }
   for (const r of rows.concat(extra || [])) { r.activite = r.activite || (r.osm_type ? famOsm(r) : (r.fcv_cat || famOsm(r))); r.rue = rueJolie(r.rue); r.nomA = r.nomA || r.osm_nom || r.fcv_nom || r.enseigne || r.nom; r.commune = r.commune || "Vendôme"; const x = secteur(r); r.secteur = x[0]; r.emo = x[1]; r.genre = genreDe(r); }
   { const vu = new Set(rows.filter((r) => !auto(r)).map((r) => norm(r.nomA) + "|" + N0(r.commune))); const v2 = new Set();
-    rows.sort((a, b) => (String(a.siret).startsWith("sp:") - String(b.siret).startsWith("sp:")));
+    const rg = (r) => ({ aq: 1, so: 2, sp: 3 })[String(r.siret).slice(0, 2)] || 0; rows.sort((a, b) => rg(a) - rg(b));
     for (let i = 0; i < rows.length; i++) { const r = rows[i]; if (!auto(r)) continue; const k = norm(r.nomA) + "|" + N0(r.commune); if (vu.has(k) || v2.has(k)) { rows.splice(i, 1); i--; } else v2.add(k); } }
   const tous = (await fichesAppliquer(env, rows.concat(extra || []))).filter((r) => !INTERDIT.test([r.nomA, r.nom, r.enseigne, r.osm_nom, r.fcv_nom, r.site].join(" ")));
   for (const r of tous) if (r.tel) r.tel = telFr(r.tel); // numéros écrits « 02 54 77 03 73 » partout (Karl, 07/12/2026)
@@ -657,6 +660,7 @@ const COUV = {
   "Jardin, paysage": "beautiful landscaped garden with fresh lawn, trimmed hedges and a wheelbarrow",
   "Artisans, réparation": "artisan workshop with wooden workbench and hand tools neatly hung on the wall",
   "Bureaux, conseil, services": "bright modern office desk with laptop, notebook, coffee cup and green plants",
+  "Bois de chauffage": "neatly stacked split firewood logs under a wooden shelter in the French countryside",
   "Autres artisans et pros": "professional toolbox and work gloves on a wooden table, warm light",
 };
 export async function couvertures(env, max) {
@@ -744,4 +748,46 @@ export async function importAcquisitor(env, force) {
   // Ce qui n'est plus dans le fichier sort de la Gazette (sauf fiche tenue par l'entreprise) ; la liste de démarchage garde son historique
   if (pub > 20) await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'aq:%' AND maj < ? AND siret NOT IN (SELECT siret FROM fiches WHERE siret IS NOT NULL)").bind(debut).run();
   return { lus: L.length, publies: pub, ecartes: ecart, avec_email: mails };
+}
+
+// ===== Répertoire officiel Sirene, par public.opendatasoft.com (Karl, 09/12/2026 : « il y a fleuriste, garagiste, coiffeur, vendeur de bois, esthéticienne à Pezou, pourquoi ça n'apparaît pas ? ») =====
+// L'API recherche-entreprises refuse Cloudflare : on lit la copie publique du même répertoire (Licence Ouverte). Une fois par semaine.
+// Commerces, artisans et services de proximité des communes à 20 km, établissements actifs et diffusibles seulement.
+// Entrepreneur en nom propre accepté (Karl : « ils en ont besoin pour leur notoriété ») : son nom commercial, sinon prénom + nom, et la commune seule (jamais la rue).
+const NAF_OK = /^(10\.1[13]|10\.7[12]|10\.82|11\.0[12]|47\.|56\.|96\.0[124]|95\.|45\.|43\.|41\.20|81\.2[129]|81\.30|02\.20|02\.40|16\.10|46\.73|49\.32|55\.|74\.20|77\.|79\.11|68\.31|93\.1[23]|85\.53|69\.20|71\.11|73\.11|62\.0|80\.10|25\.|31\.0|33\.1|18\.1|01\.13|01\.21|01\.47|01\.49)/;
+export async function robotSireneODS(env, force) {
+  await schema(env);
+  const etat = (await cLire(env, "sod:etat")) || {};
+  if (!force && etat.fait && Date.now() - etat.fait < 7 * 864e5) return { deja: 1 };
+  const cs = (await cLire(env, "communes20")) || []; const codes = [...new Set(cs.map((c) => c.insee || c.code).filter(Boolean).concat("41269"))];
+  if (codes.length < 10) return { erreur: "communes20 sans codes" };
+  const sel = "siret,denominationusuelleetablissement,enseigne1etablissement,denominationunitelegale,prenomusuelunitelegale,prenom1unitelegale,nomusageunitelegale,nomunitelegale,categoriejuridiqueunitelegale,activiteprincipaleetablissement,adresseetablissement,codecommuneetablissement,libellecommuneetablissement,geolocetablissement,datecreationetablissement";
+  const ofc = new Map(cs.map((c) => [c.insee || c.code, c.nom])); ofc.set("41269", "Vendôme");
+  const debut = new Date(Date.now() - 60000).toISOString().replace("T", " ").slice(0, 19);
+  let lus = 0, gardes = 0, err = "";
+  for (let i = 0; i < codes.length; i += 20) {
+    const where = `codecommuneetablissement in (${codes.slice(i, i + 20).map((c) => `"${c}"`).join(",")}) and etatadministratifetablissement="Actif" and statutdiffusionetablissement="O"`;
+    let L = [];
+    try { const r = await fetch(`https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/economicref-france-sirene-v3/exports/json?select=${sel}&where=${encodeURIComponent(where)}`); if (!r.ok) { err = "HTTP " + r.status; continue; } L = await r.json(); } catch (e) { err = String(e).slice(0, 80); continue; }
+    const st = [];
+    for (const x of L) {
+      lus++;
+      const naf = x.activiteprincipaleetablissement || "", cj = String(x.categoriejuridiqueunitelegale || "");
+      if (!NAF_OK.test(naf) || /^(65|7|9|8)/.test(cj)) continue; // pas de SCI, de public, d'associations
+      const ei = cj === "1000";
+      const pers = [x.prenomusuelunitelegale || x.prenom1unitelegale, x.nomusageunitelegale || x.nomunitelegale].filter(Boolean).join(" ");
+      const nom = x.denominationusuelleetablissement || x.enseigne1etablissement || (ei ? pers : x.denominationunitelegale);
+      if (!nom || /\[ND\]/.test(nom) || /holding|patrimoine|\bsci\b|invest/i.test(nom) || INTERDIT.test(nom)) continue;
+      const commune = ofc.get(x.codecommuneetablissement); if (!commune) continue;
+      const g = x.geolocetablissement || {};
+      st.push(env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, rue, commune, lat, lon, creation, vis, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'))
+        ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, enseigne=excluded.enseigne, ei=excluded.ei, naf=excluded.naf, rue=excluded.rue, commune=excluded.commune, lat=excluded.lat, lon=excluded.lon, maj=excluded.maj`)
+        .bind("so:" + x.siret, "vendome", nom, nom, ei ? 1 : 0, naf, ei ? null : (x.adresseetablissement || null), commune, ei ? null : (g.lat ?? null), ei ? null : (g.lon ?? null), x.datecreationetablissement || null));
+      gardes++;
+    }
+    for (let k = 0; k < st.length; k += 50) await env.DB.batch(st.slice(k, k + 50));
+  }
+  if (gardes > 200 && !err) await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'so:%' AND maj < ? AND siret NOT IN (SELECT siret FROM fiches WHERE siret IS NOT NULL)").bind(debut).run();
+  if (!err) await cEcrire(env, "sod:etat", { fait: Date.now(), lus, gardes }, 24 * 30);
+  return { lus, gardes, err };
 }

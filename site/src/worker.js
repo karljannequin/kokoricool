@@ -19,7 +19,7 @@ import { boutiqueCorps, pageOffre, pagePanier, pagePanier2 } from "./boutique.js
 import { introDouble } from "./double.js";
 import { pageKV, robotsKV } from "./kv.js";
 import { robotRattrapage } from "./rattrapage.js";
-import { robotCommerces, couvertures, pageCommercesEssai, pageAnnuaire, robotZone, robotSirenePros, importAcquisitor } from "./commerces.js";
+import { robotCommerces, couvertures, pageCommercesEssai, pageAnnuaire, robotZone, robotSirenePros, importAcquisitor, robotSireneODS } from "./commerces.js";
 import { pageAssos, pageAssosEssai } from "./assos.js";
 import { tete as gzTete, ENTETE as gzEntete, PIED as gzPied } from "./une.js";
 import { accueilConvertit } from "./conv.js";
@@ -344,6 +344,7 @@ export default {
     if (p === "/vendome/annuaire") { await ensureSchema(env.DB); return new Response(JSON.stringify(await annFragment(env, url.searchParams)), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/essai-page") { try { const { pageUne } = await import("./une.js"); const h = await pageUne(env); return new Response("OK " + h.length); } catch (x) { return new Response("ERR " + (x.stack || x)); } }
     if (p === "/vendome/essai-sante") { try { const { santeData, santeHtml } = await import("./pratique.js"); const d = await santeData(env, url.searchParams.get("go") === "1"); const h = santeHtml(d); return new Response(JSON.stringify({ pros: d.pros.length, etabs: d.etabs.length, html: h.length, ex: d.pros.slice(0, 3), et: d.etabs.slice(0, 3) }), { headers: { "content-type": "application/json; charset=utf-8" } }); } catch (x) { return new Response("ERR " + (x.stack || x)); } }
+    if (p === "/vendome/essai-sirene") { await ensureSchema(env.DB); let r; try { r = await robotSireneODS(env, url.searchParams.get("go") === "1"); } catch (x) { r = { erreur: String(x.stack || x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-import") { await ensureSchema(env.DB); let r; try { r = await importAcquisitor(env, url.searchParams.get("go") === "1"); } catch (x) { r = { erreur: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-sirene-pros") { await ensureSchema(env.DB); let r; try { r = await robotSirenePros(env, Number(url.searchParams.get("n")) || 20, url.searchParams.get("go") === "neuf"); } catch (x) { r = { err: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
     if (p === "/vendome/essai-zone-pros") { await ensureSchema(env.DB); let r; try { r = await robotZone(env, url.searchParams.get("go") === "1"); } catch (x) { r = { err: String(x) }; } return new Response(JSON.stringify(r), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } }); }
@@ -700,7 +701,7 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
   // Tâche planifiée (chaque jour) : les robots du média
   async scheduled(event, env, ctx) {
     // Mails « Bonne nouvelle » programmés par Karl (toutes les 10 min, rien d'autre ne tourne à ce rythme)
-    if (event.cron === "*/10 5-21 * * *") { try { const { envoisProgrammes } = await import("./proposer.js"); const f = await envoisProgrammes(env); if (f.length) console.log("mails programmés : " + f.join(", ")); } catch (e) { console.log("mailprog : " + e); } try { await ensureSchema(env.DB); await robotSirenePros(env, 4); } catch (e) {} return; }
+    if (event.cron === "*/10 5-21 * * *") { try { const { envoisProgrammes } = await import("./proposer.js"); const f = await envoisProgrammes(env); if (f.length) console.log("mails programmés : " + f.join(", ")); } catch (e) { console.log("mailprog : " + e); } return; }
     // Média arrêté (Karl, 27/11/2026) : seul le blog de l'agence tourne (2 articles par jour, quota gratuit)
     await ensureSchema(env.DB);
     try { const r = await robotBlog(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('blog','agence',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("blog : " + e); }
