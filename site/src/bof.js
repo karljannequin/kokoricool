@@ -17,7 +17,7 @@ a{color:inherit}.top{background:#fff;border-bottom:1px solid #e3e7f0;position:st
 .top nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.top nav a{text-decoration:none;font:700 14px Figtree;padding:8px 14px;border-radius:99px;color:#0b1a3f}.top nav a.on{background:#0b1a3f;color:#fff}.top nav a:hover:not(.on){background:#eef1f7}
 .w{max-width:1180px;margin:0 auto;padding:22px 18px 60px;display:grid;gap:18px}h1{font:900 30px Figtree}h1 small{display:block;font:500 15px Figtree;color:#5b6784;margin-top:4px}
 h2{font:800 19px Figtree}.note{color:#5b6784;font-size:14px}
-.tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.tu{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e3e7f0;border-radius:20px;padding:20px;text-decoration:none;transition:.15s}.tu:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(11,26,63,.1);border-color:#0b1a3f}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.tu{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e3e7f0;border-radius:20px;padding:20px;text-decoration:none;transition:.15s}.tu:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(11,26,63,.1);border-color:#0b1a3f}
 .tu .e{font-size:34px}.tu b{font:900 20px Figtree}.tu .n{font:900 34px Figtree;color:#d7141a;font-variant-numeric:tabular-nums}.tu span{color:#5b6784;font-size:14px}
 .carte{background:#fff;border:1px solid #e3e7f0;border-radius:20px;padding:20px;display:grid;gap:12px}
 .alerte{background:#fff4f4;border:1.5px solid #d7141a;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}.alerte a{margin-left:auto}
@@ -120,6 +120,10 @@ export async function pageBof(request, env, url) {
   if (t === "") {
     const att = (await env.DB.prepare("SELECT COUNT(*) n FROM propositions WHERE statut = 'attente'").first().catch(() => null))?.n || 0;
     const tenues = rows.filter((r) => r.gere).length;
+    const cm = new Map(); for (const r of rows) if (r.commune) cm.set(r.commune, (cm.get(r.commune) || 0) + 1);
+    const communes = [...cm].sort((a, b) => (/^vend[oô]me$/i.test(a[0]) ? -1 : /^vend[oô]me$/i.test(b[0]) ? 1 : a[0].localeCompare(b[0], "fr")));
+    const cP = url.searchParams.get("c"), cSel = cP === null ? (communes.find(([c]) => /^vend[oô]me$/i.test(c)) || [""])[0] : cP;
+    const ici = rows.filter((r) => !cSel || r.commune === cSel), nPro = ici.filter((r) => r.genre === "pro").length, nCom = ici.length - nPro, tenC = ici.filter((r) => r.gere && r.genre !== "pro").length;
     const invites = [...crm.values()].filter((x) => x.statut !== "a_inviter").length;
     const vis = async (j) => (await env.DB.prepare("SELECT COUNT(*) n FROM visiteurs WHERE ville = 'vendome' AND jour = date('now', ?)").bind(j).first().catch(() => null))?.n || 0;
     const v7 = (await env.DB.prepare("SELECT COUNT(*) n FROM visiteurs WHERE ville = 'vendome' AND jour > date('now','-7 days')").first().catch(() => null))?.n || 0;
@@ -127,9 +131,11 @@ export async function pageBof(request, env, url) {
     return shell("", "Accueil", `<h1>Bonjour Karl 👋<small>Le back-office de Kokoricool Vendôme.</small></h1>
 ${att ? `<div class="alerte">✉️ ${att} proposition${att > 1 ? "s" : ""} de lecteur à valider <a class="btn r s" href="/admin/gazette?t=propositions">Voir</a></div>` : ""}
 <div class="carte" style="display:flex;gap:28px;flex-wrap:wrap;align-items:center"><h2 style="margin-right:auto">👀 Visiteurs du guide</h2><div><b style="font:900 28px Figtree;color:#d7141a">${vA}</b> <span class="note">aujourd'hui</span></div><div><b style="font:900 22px Figtree">${vH}</b> <span class="note">hier</span></div><div><b style="font:900 22px Figtree">${v7}</b> <span class="note">visites sur 7 jours</span></div><p class="note" style="flex-basis:100%">Personnes différentes par jour, sans compter vos propres visites. Compteur lancé le 09/12/2026.</p></div>
+<form class="carte" method="get" action="/admin/gazette" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">📍 Commune</h2><select name="c" onchange="this.form.submit()" style="font:700 15px Figtree;border:1px solid #d9deea;border-radius:10px;padding:9px 12px"><option value="">Toutes les communes (${rows.length})</option>${communes.map(([c, n]) => `<option value="${esc(c)}"${c === cSel ? " selected" : ""}>${esc(c)} (${n})</option>`).join("")}</select></form>
 <div class="tuiles">
-<a class="tu" href="/admin/gazette?t=commercants"><span class="e">🏪</span><b>Commerçants recensés</b><span class="n">${rows.length}</span><span>dont ${tenues} page${tenues > 1 ? "s" : ""} remplie${tenues > 1 ? "s" : ""} par le commerçant</span></a>
-<a class="tu" href="/admin/gazette?t=assos"><span class="e">🤝</span><b>Associations</b><span class="n">${assos.length}</span><span>associations actives recensées</span></a>
+<a class="tu" href="/admin/gazette?t=commercants&c=${encodeURIComponent(cSel)}&g=commerce"><span class="e">🏪</span><b>Commerçants</b><span class="n">${nCom}</span><span>à ${esc(cSel || "toutes communes")}${tenC ? ` · ${tenC} page${tenC > 1 ? "s" : ""} remplie${tenC > 1 ? "s" : ""}` : ""}</span></a>
+<a class="tu" href="/admin/gazette?t=commercants&c=${encodeURIComponent(cSel)}&g=pro"><span class="e">🔧</span><b>Artisans & pros</b><span class="n">${nPro}</span><span>à ${esc(cSel || "toutes communes")}</span></a>
+<a class="tu" href="/admin/gazette?t=assos"><span class="e">🤝</span><b>Associations</b><span class="n">${/^vend[oô]me$/i.test(cSel) || !cSel ? assos.length : "—"}</span><span>${/^vend[oô]me$/i.test(cSel) || !cSel ? "associations actives de Vendôme" : "recensées pour Vendôme seulement"}</span></a>
 <a class="tu" href="/admin/gazette?t=publier"><span class="e">✍️</span><b>Publier une info</b><span class="n">+</span><span>en ligne tout de suite dans « À la une »</span></a>
 <a class="tu" href="/admin/gazette?t=commercants"><span class="e">✉️</span><b>Démarchage</b><span class="n">${invites}</span><span>invités par mail à remplir leur page</span></a>
 </div>
