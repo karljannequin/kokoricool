@@ -51,7 +51,7 @@ const message = (r) => `Bonjour,
 
 ${r.type === "asso" ? `L'association « ${r.nom} »` : `« ${r.nom} »`} figure sur Kokoricool Vendôme, le guide positif de Vendôme et alentours (vendome.kokoricool.fr), où l'on met en avant nos commerçants, nos artisans et nos assos.
 
-En 2 minutes, vous pouvez compléter votre page gratuitement : photos, présentation, horaires, ${r.type === "asso" ? "vos prochains événements" : "votre promo du moment"}, liens…
+En 2 minutes, vous pouvez compléter votre page gratuitement : photos, présentation, horaires, ${r.type === "asso" ? "vos prochains événements, " : ""}liens…
 
 👉 ${lienInscr(r)}
 

@@ -17,21 +17,19 @@ const lienInscr = (r) => r.type === "asso" ? `${GUIDE}/proposer?type=asso&nom=${
 
 // ===== La campagne (2 mails) =====
 export function leMail(r, quoi, jeton) {
-  const asso = r.type === "asso", nom = r.nom;
-  const sujet = quoi === "relance" ? `Petit rappel : la page de « ${nom} » vous attend sur Kokoricool Vendôme` : `« ${nom} » est sur Kokoricool Vendôme : complétez votre page (gratuit)`;
-  const intro = quoi === "relance"
-    ? `<p>Je me permets de revenir vers vous : ${asso ? "votre association" : "votre commerce"} <b>« ${esc(nom)} »</b> a sa page sur Kokoricool Vendôme, mais elle est encore vide.</p><p>Avec vos photos et quelques mots, les habitants ${asso ? "découvrent votre association" : "vous découvrent"} sous votre meilleur jour. Ça prend 2 minutes :</p>`
-    : `<p>${asso ? "Votre association" : "Votre commerce"} <b>« ${esc(nom)} »</b> figure déjà sur <b>Kokoricool Vendôme</b>, le guide positif de Vendôme et alentours, qui met en avant nos commerçants, nos artisans et nos associations.</p><p>En 2 minutes, vous pouvez compléter votre page, gratuitement :</p>`;
-  const pts = asso ? ["vos photos et la présentation de votre association", "vos prochains événements, publiés dans l'agenda", "vos liens (site, Facebook, Instagram)"] : ["vos photos et votre présentation", "vos horaires et vos liens (site, Facebook, Instagram)", "votre promo ou votre info du moment"];
+  // Mail tout simple, jamais signé d'un prénom (Karl, 10/12/2026)
+  const asso = r.type === "asso", nom = r.nom, qui = asso ? "votre association" : "votre commerce";
+  const sujet = quoi === "relance" ? `Petit rappel : « ${nom} » sur Kokoricool Vendôme (gratuit)` : `« ${nom} » sur Kokoricool Vendôme, c'est gratuit`;
+  const corps = quoi === "relance"
+    ? `<p>Petit rappel : ${qui} <b>« ${esc(nom)} »</b> peut avoir sa page sur <b>Kokoricool Vendôme</b>, le guide positif de Vendôme et alentours.</p><p>L'inscription prend 2 minutes et c'est gratuit.</p>`
+    : `<p><b>Kokoricool Vendôme</b> est le guide positif de Vendôme et alentours : on y met en avant ${asso ? "les associations" : "les commerçants et artisans"} du coin.</p><p>Nous serions ravis d'y présenter ${qui} <b>« ${esc(nom)} »</b> : vos photos, quelques mots, vos horaires et vos liens.</p><p>C'est <b>gratuit</b>, sans engagement, et l'inscription prend 2 minutes.</p>`;
   const stop = `${GUIDE}/stop/${jeton}`;
   const html = `<div style="background:#f6f7fb;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#0b1a3f"><div style="max-width:560px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e3e7f0">
 <div style="background:#fff;padding:18px 24px;border-bottom:3px solid #d7141a"><span style="font:900 26px Arial;color:#0b2a8a;letter-spacing:-1px">Kokori<span style="color:#d7141a">cool</span></span> <span style="display:inline-block;background:#d7141a;color:#fff;font:900 13px Arial;padding:3px 9px;border-radius:6px;transform:rotate(-4deg)">Vendôme</span><div style="color:#0b1a3f;font-size:12px;font-weight:bold;letter-spacing:.12em;margin-top:6px">LE GUIDE POSITIF DE VOTRE VILLE</div></div>
-<div style="padding:24px;font-size:16px;line-height:1.55"><p>Bonjour,</p>${intro}
-<ul style="padding-left:20px;margin:10px 0 18px">${pts.map((p) => `<li style="margin:4px 0">${p}</li>`).join("")}</ul>
-<p style="text-align:center;margin:22px 0"><a href="${lienInscr(r)}" style="display:inline-block;background:#d7141a;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 26px;border-radius:99px">Je complète ma page →</a></p>
-<p>C'est <b>100 % gratuit</b>, sans engagement, et c'est vous qui gardez la main sur votre page.</p>
-<p>Belle journée,<br><b>Karl</b><br><span style="color:#5b6784">Kokoricool, la boîte de kom atypique de Vendôme</span></p></div>
-<div style="background:#f6f7fb;padding:14px 24px;font-size:12px;color:#5b6784;line-height:1.5">Vous recevez ce message car ${asso ? "votre association" : "votre établissement"} figure sur ${GUIDE.replace("https://", "")} (informations publiques). <a href="${stop}" style="color:#5b6784">Ne plus recevoir de message</a>.</div></div></div>`;
+<div style="padding:24px;font-size:16px;line-height:1.55"><p>Bonjour,</p>${corps}
+<p style="text-align:center;margin:22px 0"><a href="${lienInscr(r)}" style="display:inline-block;background:#d7141a;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 26px;border-radius:99px">Je m'inscris gratuitement →</a></p>
+<p>Belle journée,<br><b>L'équipe Kokoricool Vendôme</b></p></div>
+<div style="background:#f6f7fb;padding:14px 24px;font-size:12px;color:#5b6784;line-height:1.5">Vous recevez ce message car ${asso ? "votre association" : "votre établissement"} est recensé dans les informations publiques de Vendôme et alentours. <a href="${stop}" style="color:#5b6784">Ne plus recevoir de message</a>.</div></div></div>`;
   return { sujet, html };
 }
 
@@ -90,7 +88,7 @@ async function action(request, env) {
     let jeton = x && x.jeton; if (!jeton) { jeton = crypto.randomUUID().replace(/-/g, ""); }
     const m = leMail(r, d.a, jeton);
     const rep = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "Karl · Kokoricool Vendôme", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, replyTo: env.ALERTE_EMAIL ? { email: env.ALERTE_EMAIL } : undefined, to: [{ email }], subject: m.sujet, htmlContent: m.html, tags: ["demarchage-vendome"] }) });
+      body: JSON.stringify({ sender: { name: "Kokoricool Vendôme", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, replyTo: env.ALERTE_EMAIL ? { email: env.ALERTE_EMAIL } : undefined, to: [{ email }], subject: m.sujet, htmlContent: m.html, tags: ["demarchage-vendome"] }) });
     if (!rep.ok) return Response.json({ ok: false, err: "Brevo a refusé l'envoi (" + rep.status + ")" });
     await maj(`email = ?, jeton = ?, nb = COALESCE(nb,0) + 1, statut = ?, ${d.a === "mail1" ? "mail1_le" : "relance_le"} = datetime('now')`, [email, jeton, d.a === "mail1" ? "invite" : "relance"], (d.a === "mail1" ? "1er mail envoyé à " : "Relance envoyée à ") + email);
     return Response.json({ ok: true });

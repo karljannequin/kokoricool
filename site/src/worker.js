@@ -1,7 +1,7 @@
 // Site public Kokoricool : page d'accueil + enregistrement des demandes clients et des candidatures licenciés.
 import { titresUne, pageUne, articleUne, communesAutour, slugC, positif as gzPositif, annFragment } from "./une.js";
 import { pageCats } from "./cats.js";
-import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp } from "./proposer.js";
+import { pagePropose, apiCorriger, apiPropose, pageValider, apiValider, pageProp, apiMesCommerces } from "./proposer.js";
 import { pageMaFiche, apiMaFiche } from "./fiche.js";
 import { apiMarche, pageMarcheLien, pageProfil } from "./marche.js";
 import { robotMairies } from "./mairies.js";
@@ -266,6 +266,7 @@ export default {
       const o = url.origin, p = url.pathname.replace(/\/+$/, "") || "/";
       if (request.method === "POST" && p === "/api/gazette/corriger") return apiCorriger(env, request);
       if (request.method === "POST" && p === "/api/gazette/proposer") return apiPropose(env, request, o, alerter);
+      if (p === "/api/gazette/mes-commerces") return apiMesCommerces(env, url.searchParams.get("email"));
       if (request.method === "POST" && p.startsWith("/api/gazette/fiche/")) return apiMaFiche(env, request, p.slice(19).replace(/[^0-9a-f]/g, ""), o, alerter);
       if (request.method === "POST" && p.startsWith("/api/gazette/marche/")) return apiMarche(env, request, p.slice(20), o, alerter);
       { const mp = p.match(/^\/vendome\/marcheur\/([0-9a-f]{32})$/); if (mp) return new Response(await pageProfil(env, mp[1]), { headers: { ...H, "cache-control": "no-store" } }); }
