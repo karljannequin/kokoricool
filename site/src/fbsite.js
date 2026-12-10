@@ -13,6 +13,7 @@ const CARTE = new Set(["savoir", "conseil", "soleil"]);
 // "gazette" | "site" | "photo" | "aucun"
 export function genre(p) {
   const c = p.cle;
+  if (p.mat) return "matin"; // visuels du matin (fbmatin.js, Karl 10/12/2026)
   if (GAZETTE.has(c) || c.startsWith("h-") || p.fiche) return "gazette";
   if (c.startsWith("a-")) return p.photo ? "photo" : "aucun";
   return "site";

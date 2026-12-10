@@ -202,7 +202,7 @@ async function lire(request) {
 const GZ_DOM = "vendome.kokoricool.fr";
 const GZ_LIVE = true; // passe à true quand le domaine répond : kokoricool.fr/vendome redirige alors vers lui
 const GZ_RACINE = /^\/(visuel|api|elu|admin|img|robots\.txt$|llms\.txt$|e6c710d74702ebf047a91dfeec49f5f8\.txt$)/;
-const GZ_GARDE = /^\/vendome\/(fb-|reveil-du-jour|wm$|essai-)/; // appels techniques (Make, images) : pas de redirection
+const GZ_GARDE = /^\/vendome\/(fb-|reveil-du-jour|matin\/|wm$|essai-)/; // appels techniques (Make, images) : pas de redirection
 function gzReecrire(t) {
   return t
     .replace(/(href|action)=(["'])\/(?=["'#?]|contact|panier|realisations|blog|cgv|mentions-legales|offre)/g, "$1=$2https://kokoricool.fr/")
@@ -294,6 +294,9 @@ export default {
     if (p === "/vendome/associations") { await ensureSchema(env.DB); return new Response(await pageAssos(env, gzTete, gzEntete, gzPied), { headers: { ...H, "cache-control": "public, max-age=600" } }); }
     if (p === "/vendome/essai-assos") { await ensureSchema(env.DB); return new Response(await pageAssosEssai(env, !!url.searchParams.get("go")), { headers: H }); }
     if (p === "/vendome/essai-liste") { const r = await env.DB.prepare("SELECT v.titre, v.media, v.date, v.statut, (SELECT slug FROM articles a WHERE a.ville = 'vendome' AND a.source_url = v.lien LIMIT 1) art FROM veille v WHERE v.ville = 'vendome' AND v.local = 1 AND v.cree_le > datetime('now','-2 days') ORDER BY v.date DESC").all(); return Response.json(r.results); }
+    if (p.startsWith("/vendome/fb-matin/")) { const { pageFbMatin } = await import("./fbmatin.js"); return pageFbMatin(env, p.split("/").pop()); }
+    if (/^\/vendome\/matin\/[a-z]+\.png$/.test(p)) { const c = p.split("/").pop().replace(".png", ""), { MATIN } = await import("./fbmatin.js"); if (!MATIN.includes(c)) return new Response("inconnu", { status: 404 }); const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); const j = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; const o = await env.IMAGES.get(`fb/${j}-${c}.png`); if (o) return new Response(o.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=1800" } }); try { const { imageFb } = await import("./fbauto.js"); const b = await imageFb(env, c, j, false, "matin"); return new Response(b, { headers: { "content-type": "image/png", "cache-control": "public, max-age=1800" } }); } catch (e) { return new Response("indisponible", { status: 503, headers: { "cache-control": "no-store" } }); } }
+    if (p === "/vendome/essai-matin") { const { visuelsMatin } = await import("./fbmatin.js"); const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); const j = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; return Response.json(await visuelsMatin(env, j)); }
     if (p.startsWith("/vendome/fb-site/")) { const { pageFbSite } = await import("./fbsite.js"); return pageFbSite(env, p.split("/").pop()); }
     if (p.startsWith("/vendome/fb-visuel/")) { const { pageFacebook } = await import("./admin.js"); const r = await pageFacebook(env, p.split("/").pop()); r.headers.set("x-robots-tag", "noindex"); return r; }
     if (p === "/vendome/reveil-du-jour.png") { const { imageFb } = await import("./fbauto.js"); const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); const j = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; try { const b = await imageFb(env, "reveil", j); return new Response(b, { headers: { "content-type": "image/png", "cache-control": "public, max-age=1800" } }); } catch (e) { return new Response("indisponible", { status: 503, headers: { "cache-control": "no-store" } }); } }
@@ -734,6 +737,8 @@ Speedy Pizz & Co (site et commande en ligne), Hébergements insolites à Vendôm
     // Essai « Kokoricool Vendôme » (01/12/2026) : agenda de l'office de tourisme, commerces, carburant
     try { const { publierDirect } = await import("./fbauto.js"); const f = await publierDirect(env); if (!f.off) console.log("fb : " + JSON.stringify(f)); } catch (e) { console.log("fb : " + e); }
     try { const r = await robotsKV(env); await env.DB.prepare("INSERT OR REPLACE INTO robot_journal (robot, ville, ok, detail) VALUES ('kv','vendome',1,?)").bind(JSON.stringify(r)).run(); } catch (e) { console.log("kv : " + e); }
+    // Visuels du matin (Karl, 10/12/2026) : fabriqués dès 6 h pour le fil du site (puis réutilisés par Facebook)
+    try { const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); if (n.getHours() >= 6 && n.getHours() <= 12) { const { visuelsMatin } = await import("./fbmatin.js"); console.log("matin : " + JSON.stringify(await visuelsMatin(env, `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`))); } } catch (e) { console.log("matin : " + e); }
     return;
   },
 };

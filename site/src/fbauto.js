@@ -18,8 +18,8 @@ export function planHeure(h, dj, jn = 0) {
   const pr = { 1: "pratique", 5: "pratique" }[dj] || ""; // infos utiles 2 fois par semaine seulement (Karl, 07/12/2026)
   const tous3 = ["assos", "commerces", "parking"][jn % 3];
   const soir = jn % 4 === 3 ? (jn % 8 === 3 ? "atable" : "soiree") : jn % 2 ? "conseil" : "soleil|conseil"; // le soir à Vendôme, un jour sur 4 (Karl, 05/12/2026) // soleil seulement quand il y a une bonne nouvelle, sinon le conseil
-  const p = { 7: ["reveil"], 8: ["actu"], 9: ["marchejour", dj === 0 ? "dimanche" : "actu"], 10: ["histoire"], 11: ["sorties"], 12: [pr], 13: ["savoir"], 14: [tous3, { 2: "ouvre" }[dj]],
-    15: ["actu"], 16: ["histoire"], 17: [{ 3: "cine", 5: "weekend" }[dj] || "actu"], 18: [soir], 19: [{ 0: "plein" }[dj] || "actu"], 20: ["actu"] }[h];
+  const p = { 7: ["reveil"], 8: ["plein", "actu"], 9: ["marchejour", dj === 0 ? "dimanche" : "actu"], 10: ["sorties"], 11: ["cdj"], 12: [pr, "histoire"], 13: ["savoir"], 14: [tous3, { 2: "ouvre" }[dj]],
+    15: ["actu"], 16: ["histoire"], 17: [{ 3: "cine", 5: "weekend" }[dj] || "actu"], 18: [soir], 19: ["actu"], 20: ["actu"] }[h];
   return (p || []).filter(Boolean);
 }
 
@@ -30,6 +30,15 @@ export async function imageFb(env, cle, jour, refaire = false, g = "gazette") {
   const b = await puppeteer.launch(env.BROWSER);
   try {
     const pg = await b.newPage();
+    if (g === "matin") { // visuels du matin (Karl, 10/12/2026) : plein, sorties, marché, commerçant du jour
+      await pg.setViewport({ width: 1080, height: 1350, deviceScaleFactor: 1 });
+      await pg.goto(`https://kokoricool.fr/vendome/fb-matin/${cle}?t=${Date.now()}`, { waitUntil: "networkidle0", timeout: 30000 });
+      await pg.waitForFunction(() => document.title === "PRET", { timeout: 20000 });
+      const el = await pg.$("#shot"); if (!el) throw new Error("pas de visuel pour " + cle);
+      const bin = await el.screenshot({ type: "png" });
+      await env.IMAGES.put(k, bin, { httpMetadata: { contentType: "image/png" } });
+      return bin;
+    }
     if (g !== "gazette") { // visuel pris sur le site (bannière, carte du fil ou photo de l'article)
       await pg.setViewport({ width: 900, height: 900, deviceScaleFactor: 1.2 });
       await pg.goto(`https://kokoricool.fr/vendome/fb-site/${cle}?t=${Date.now()}`, { waitUntil: "networkidle0", timeout: 30000 });

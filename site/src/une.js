@@ -475,11 +475,13 @@ export async function pageUne(env) {
   const ST_C = ["#fff1d6", "#e3f1ff", "#ffe4e6", "#e6f6ea", "#efe7ff", "#fdf0e3", "#e0f7f6", "#fbe9f6"];
   const story = (e, k, t, x, h, i) => `<${h ? `a href="${h}"` : "div"} class="st" style="background:${ST_C[i % ST_C.length]}"><span class="st-e">${e}</span><span class="st-k">${esc(k)}</span><b class="st-t">${esc(t)}</b>${x ? `<span class="st-x">${esc(x)}</span>` : ""}</${h ? "a" : "div"}>`;
   const sts = [];
-  const plein = bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", "#plein", [], "Voir tous les prix et les stations"]);
+  const jourM = (() => { const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; })();
+  const matinL = (await cLire(env, "matin:" + jourM).catch(() => null)) || {};
+  const plein = !matinL.plein && bhC.find((b) => b[0] === "⛽"); if (plein) sts.push(["⛽", "Le plein le moins cher", plein[2], "", "#plein", [], "Voir tous les prix et les stations"]);
   // « Suivez Kokoricool Vendôme sur Facebook » (Karl, 04/12/2026), seulement si l'adresse de la Page est réglée (villes.fb_page_url)
   let fbUrl = ""; try { const v = await env.DB.prepare("SELECT fb_page_url FROM villes WHERE slug='vendome'").first(); fbUrl = v && /^https:\/\/(www\.|m\.)?facebook\.com\//.test(v.fb_page_url || "") ? v.fb_page_url : ""; } catch (e) {}
   if (fbUrl) sts.push(["FB", "", "", "", fbUrl]);
-  if (evTous.length) { const l = (evAuj.length ? evAuj : evTous); sts.push(["🎉", "Aujourd'hui", evTous.length + " sortie" + (evTous.length > 1 ? "s" : "") + " près de chez vous", "", "#agenda", l.slice(0, 4).map((e) => titre(e) + (e.commune ? " · " + e.commune : "")), "Découvrir toutes les sorties de l'agenda"]); }
+  if (evTous.length && !matinL.sorties) { const l = (evAuj.length ? evAuj : evTous); sts.push(["🎉", "Aujourd'hui", evTous.length + " sortie" + (evTous.length > 1 ? "s" : "") + " près de chez vous", "", "#agenda", l.slice(0, 4).map((e) => titre(e) + (e.commune ? " · " + e.commune : "")), "Découvrir toutes les sorties de l'agenda"]); }
   if (derMairie) sts.push(["🏛️", "La mairie a la parole", derMairie.titre, "", `${BASE}/${esc(derMairie.slug)}`, [], "Lire le message de la mairie"]);
   const pr = comR.find((r) => r.promo); const pick = comR.filter((r) => r.nomA).sort((a, b) => ((a.nomA.length * 7 + jourN) % 13) - ((b.nomA.length * 7 + jourN) % 13)).slice(0, 4).map((r) => r.nomA);
   sts.push(pr ? ["🔥", "Promo du moment", pr.nomA, pr.promo, "#commercants", [], "Voir toutes les promos et les commerçants"] : ["🛍️", "Consommez local", comR.length + " commerces près de chez vous", "", "#commercants", pick, "Découvrir tous les commerçants"]);
@@ -514,6 +516,8 @@ export async function pageUne(env) {
   fil.push(`<a class="tc tc-a tc-rv" href="#agenda" onclick="var m=document.getElementById('rvm'),i=document.getElementById('rvm-i');if(m&&i){if(!i.getAttribute('src'))i.src=this.querySelector('img').src;m.hidden=false;return false}"><img src="/vendome/reveil-du-jour.png?j=${new Date().toISOString().slice(0, 10)}" alt="Le rendez-vous du matin de Kokoricool Vendôme" loading="lazy"></a><style>.tc.tc-rv{padding:0;background:#f6f1e7;position:relative}.tc-rv img{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover;object-position:center top;display:block}.tc-rv .tc-j{color:#d7141a}.tc-vi{background:#fff}.tc-vi img{object-position:center}</style>`);
   // Météo du jour (Karl, 09/12/2026) : vraie prévision Open-Meteo, lien vers le radar en temps réel de Pleinchamp
   try { const mj = await meteoJour(env); if (mj) fil.push(meteoCarte(mj, BASE + "/meteo-du-jour-a-vendome")); } catch (e) {}
+  // Le rendez-vous du matin (Karl, 10/12/2026) : le plein, les sorties, le marché, le commerçant du jour, avec les mêmes visuels que sur Facebook
+  for (const c of ["plein", "sorties", "marchejour", "cdj"]) { const x = matinL[c]; if (x) fil.push(`<a class="tc tc-a tc-rv tc-mat" href="${esc(x.lien)}"><img src="/vendome/matin/${c}.png?j=${jourM}" alt="${esc(x.alt)}" loading="lazy" draggable="false"></a>`); }
   try { const dc = await env.DB.prepare("SELECT * FROM articles WHERE ville='vendome' AND statut='publie' AND origine='robot:decouverte' AND publie_le > datetime('now','-30 hours') ORDER BY publie_le DESC LIMIT 1").first(); if (dc) fil.push(`<a class="tc tc-a tc-dc" href="${BASE}/${esc(dc.slug)}">${dc.photo ? `<img src="${esc(photoPour(dc, {}).src)}" alt="" loading="lazy">` : ""}<span class="tc-j">🧭 La découverte du jour</span><b>${esc(dc.titre)}</b><i>On y va ? ›</i></a><style>.tc-dc img{width:calc(100% + 32px);margin:-16px -16px 8px!important;border-radius:0!important;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block}.tc-dc .tc-j{color:#d7141a}</style>`); } catch (e) {}
   for (const g of jours) for (const a of g.l) {
     if (a.origine === "robot:meteo") continue;
@@ -944,8 +948,11 @@ export async function postsFacebook(env) {
   const carb = await cLire(env, "carb:vendome").catch(() => null), nat = (await q("SELECT slug, titre FROM articles WHERE ville='vendome' AND statut='publie' AND rubrique='national' AND publie_le >= ? ORDER BY publie_le DESC LIMIT 4", iso(new Date(auj.getTime() - 7 * 864e5))));
   const vl = (s) => String(s || "").toLowerCase().replace(/(^|[\s-])\S/g, (x) => x.toUpperCase());
   const pl = carb ? [carb.gazole && `Gazole ${carb.gazole.prix.toFixed(3).replace(".", ",")} € · ${carb.gazole.station ? carb.gazole.station + ", " : ""}${vl(carb.gazole.adresse)}, ${vl(carb.gazole.ville)}`, carb.e10 && `SP95-E10 ${carb.e10.prix.toFixed(3).replace(".", ",")} € · ${carb.e10.station ? carb.e10.station + ", " : ""}${vl(carb.e10.adresse)}, ${vl(carb.e10.ville)}`].filter(Boolean) : [];
-  if (pl.length || nat.length) ajoute("plein", "Dimanche soir", "⛽", "Pour bien commencer la semaine", "Le plein le moins cher", [...pl, ...nat.map((a) => a.titre)],
-    `⛽ Le plein le moins cher autour de Vendôme cette semaine :\n${pl.map((x) => "• " + x).join("\n")}${nat.length ? `\n\n🇫🇷 Ce qui change pour vous :\n${nat.map((a) => "• " + net(a.titre)).join("\n")}` : ""}\n\n(Prix officiels relevés par l'État.) Toutes les infos pratiques sont sur Kokoricool Vendôme.`, U + "#pratique");
+  // Le plein chaque matin à 8 h (Karl, 10/12/2026) : gazole, SP95-E10 et SP98, prix officiels du jour, station et adresse
+  const plC = carb ? [["gazole", "Gazole"], ["e10", "SP95-E10"], ["sp98", "SP98"]].filter(([k]) => carb[k]).map(([k, n]) => ({ k, n, prix: carb[k].prix.toFixed(3).replace(".", ",") + " €", station: carb[k].station || "Station", adresse: vl(carb[k].adresse), ville: vl(carb[k].ville) })) : [];
+  if (plC.length) { ajoute("plein", "Chaque matin vers 8 h", "⛽", "Le bon plan du matin", "Le plein le moins cher", pl,
+    `⛽ Le plein le moins cher autour de Vendôme aujourd'hui (${jf(A)}) :\n\n${plC.map((c) => `• ${c.n} : ${c.prix} chez ${c.station}, ${c.adresse}, ${c.ville}`).join("\n")}${dj === 0 && nat.length ? `\n\n🇫🇷 Ce qui change pour vous :\n${nat.map((a) => "• " + net(a.titre)).join("\n")}` : ""}\n\n(Prix officiels relevés par l'État, à 25 km autour de Vendôme.) Bonne route à tous ! Tous les prix sont sur Kokoricool Vendôme.`, U + "#plein");
+    P[P.length - 1].mat = { t: "plein", date: jf(A), carb: plC }; }
 
 
   // 9-12. Les infos pratiques (Karl, 04/12/2026) : chiffres OpenStreetMap, jamais inventés
@@ -963,12 +970,21 @@ export async function postsFacebook(env) {
     // Marché du jour : seulement si les horaires disent qu'il y a marché aujourd'hui
     const CJ = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"], ix = (c) => CJ.indexOf(c);
     const ouvert = (h) => { for (const p of String(h || "").split(";")) { const m = p.trim().match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?,?)+)\s/); if (!m) continue; for (const r of m[1].split(",")) { const [a, b] = r.split("-"); if (b ? (ix(a) <= ix(b) ? dj >= ix(a) && dj <= ix(b) : dj >= ix(a) || dj <= ix(b)) : ix(a) === dj) return true; } } return false; };
-    const mj = ma.filter((o) => ouvert(o.h));
+    const nomJ = JR[dj] + "s", mOT = ((await marchesOT(env).catch(() => [])) || []).filter((o) => o.d[0] && new RegExp("\\b" + nomJ + "\\b").test(o.d[0]));
+    const mj = mOT.length ? mOT : ma.filter((o) => ouvert(o.h));
     if (mj.length) ajoute("marchejour", "Aujourd'hui, jour de marché", "🧺", "N'oubliez pas", "Aujourd'hui, c'est jour de marché !", mj.slice(0, 5).map((o) => `${o.nom}${o.rue ? " · " + o.rue : ""}${o.d[0] ? " · " + o.d[0] : ""}`),
-      `🧺 N'oubliez pas, aujourd'hui c'est jour de marché !\n\n${mj.slice(0, 6).map((o) => `• ${o.nom}${o.rue ? " (" + o.rue + ")" : ""}${o.d[0] ? " : " + o.d[0] : ""}`).join("\n")}\n\nProduits frais, producteurs du coin et bonne humeur : on consomme local ! Tous les marchés sont sur Kokoricool Vendôme.`, U + "#pratique");
+      `🧺 Aujourd'hui, c'est marché ! (${jf(A)})\n\n${mj.slice(0, 6).map((o) => `• ${o.nom}${o.rue ? " (" + o.rue + ")" : ""}${o.d[0] ? " : " + o.d[0].replace(/^Tous les \S+(?: et \S+)? ?/, "") : ""}`.replace(/ : $/, "")).join("\n")}\n\nBon marché à tous ! Tous les marchés sont sur Kokoricool Vendôme.`, U + "#pratique");
+    if (mj.length && mOT.length) P[P.length - 1].mat = { t: "marche", date: jf(A), l: mj.slice(0, 4).map((o) => { const h = (o.d[0].match(/de (\d+ h(?: \d+)?) à (\d+ h(?: \d+)?)/) || []); const nc = o.nom.replace(/^Marché (hebdomadaire )?(de |d')/i, "") || o.nom; return { nom: nc.charAt(0).toUpperCase() + nc.slice(1), rue: String(o.rue || "").replace(/, ([^,]+)$/, (x, c) => nc.includes(c) ? "" : x), h1: h[1] || "", h2: h[2] || "" }; }) };
   }
   // Karl, 05/12/2026 : sorties du jour, assos, consommez local, chaque actu et chaque histoire publiées sur Facebook
-  if (lA.length) ajoute("sorties", "Chaque jour vers 11 h", "🎉", "Que faire aujourd'hui ?", `${lA.length} sortie${lA.length > 1 ? "s" : ""} près de chez vous`, lA.slice(0, 5).map((e) => `${tit(e)} · ${lieu(e)}`),
+  const lS = (await q("SELECT * FROM evenements WHERE ville = 'vendome' AND date_debut <= ? AND date_fin >= ? AND (categorie IS NULL OR categorie != 'annule') ORDER BY date_debut DESC, titre", A, A))
+    .filter((e) => (new Date(e.date_fin) - new Date(e.date_debut)) / 864e5 <= 60 && !/t[ée]l[ée]proc[ée]dure|permanence|^march[ée]/i.test(e.titre))
+    .sort((a, b) => ((new Date(a.date_fin) - new Date(a.date_debut)) > 6 * 864e5) - ((new Date(b.date_fin) - new Date(b.date_debut)) > 6 * 864e5) || (lieu(b) === "Vendôme") - (lieu(a) === "Vendôme"))
+    .filter(((vu) => (e) => { const k = sansA(tit(e)).slice(0, 40); if (vu.has(k)) return false; vu.add(k); return true; })(new Set()));
+  if (lS.length) { ajoute("sorties", "Chaque jour vers 10 h", "🎉", "Aujourd'hui près de chez vous", `${lS.length} sortie${lS.length > 1 ? "s" : ""} près de chez vous`, lS.slice(0, 5).map((e) => `${tit(e)} · ${lieu(e)}`),
+    `🎉 On sort aujourd'hui ? ${lS.length} sortie${lS.length > 1 ? "s" : ""} à Vendôme et alentours, ${jf(A)} :\n\n${lS.slice(0, 8).map((e) => `• ${tit(e)} (${lieu(e)})`).join("\n")}${lS.length > 8 ? `\n… et ${lS.length - 8} autres` : ""}\n\nTout l'agenda du jour est sur Kokoricool Vendôme. Belle sortie à tous !`, U + "#agenda");
+    P[P.length - 1].mat = { t: "sorties", date: jf(A), jour: JR[dj], n: lS.length, l: lS.slice(0, 5).map((e) => ({ t: tit(e), c: lieu(e) })) }; }
+  if (false) ajoute("sorties", "Chaque jour vers 11 h", "🎉", "Que faire aujourd'hui ?", `${lA.length} sortie${lA.length > 1 ? "s" : ""} près de chez vous`, lA.slice(0, 5).map((e) => `${tit(e)} · ${lieu(e)}`),
     `🎉 Que faire aujourd'hui à Vendôme et alentours ? ${lA.length} sortie${lA.length > 1 ? "s" : ""} ${jf(A)} :\n\n${lA.slice(0, 8).map((e) => `• ${tit(e)} (${lieu(e)})`).join("\n")}${lA.length > 8 ? `\n… et ${lA.length - 8} autres` : ""}\n\nTout l'agenda du jour est sur Kokoricool Vendôme. Belle journée !`, U + "#agenda");
   const nbA = await assosCompte(env).catch(() => 0), asL = (await assosListe(env, 30).catch(() => [])) || [];
   if (nbA) ajoute("assos", "Tous les 3 jours", "🤝", "Elles font vivre la ville", "Retrouvez les associations de Vendôme", (asL.length > 5 ? Array.from({ length: 5 }, (_, i) => asL[(Math.floor(auj.getTime() / 864e5) * 5 + i) % asL.length]) : asL).map((a) => net(a.titre)),
@@ -976,6 +992,12 @@ export async function postsFacebook(env) {
   let comL = []; try { comL = await annuaireRows(env); } catch (e) {}
   if (comL.length) { const jn0 = Math.floor(auj.getTime() / 864e5), ok0 = comL.filter((r) => r.nomA && r.secteur && !/^Autres/.test(r.secteur)), ex = ok0.length ? Array.from({ length: Math.min(5, ok0.length) }, (_, i) => ok0[(jn0 * 7 + i * Math.floor(ok0.length / 5 || 1)) % ok0.length]) : []; ajoute("commerces", "Tous les 3 jours", "🛍️", "Consommez local !", "Découvrez les commerçants de Vendôme", ex.map((r) => net(r.nomA)),
     `🛍️ Consommez local ! Découvrez la liste des commerçants de Vendôme et alentours sur Kokoricool Vendôme : adresses, horaires, promos du moment.\n\nChaque achat chez un commerçant du coin, c'est notre ville qui garde son cœur qui bat 💛\n\nVous êtes commerçant ? Votre fiche est offerte.`, U + "#commercants"); }
+  { const cg = comL.filter((r) => r.gere && r.photo && r.nomA), jn2 = Math.floor(auj.getTime() / 864e5);
+    if (cg.length) { const r = cg[jn2 % cg.length], phr = String(r.texte || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/)[0] || "", mot = phr.length > 170 ? coupe(phr, 165) : phr;
+      const adr = [r.rue, r.commune && !/vend[oô]me/i.test(r.commune) ? r.commune : "Vendôme"].filter(Boolean).join(", "), lienC = `${U}/?c=${encodeURIComponent(r.siret)}#commercants`;
+      ajoute("cdj", "Chaque jour vers 11 h", "🏪", "Le commerçant du jour", `On passe le bonjour à « ${net(r.nomA)} » !`, [adr, r.horaires || ""].filter(Boolean),
+        `🏪 Le commerçant du jour : on passe le bonjour à « ${net(r.nomA)} » !\n\n${mot ? `« ${mot} »\n\n` : ""}📍 ${adr}${r.horaires ? `\n🕐 ${net(r.horaires)}` : ""}${r.tel ? `\n📞 ${telFr(r.tel)}` : ""}\n\nAllez lui faire coucou ! Sa page est sur Kokoricool Vendôme.`, lienC);
+      P[P.length - 1].mat = { t: "cdj", nom: net(r.nomA), photo: "https://vendome.kokoricool.fr" + r.photo, mot, adr, hor: r.horaires ? net(r.horaires) : "", siret: r.siret }; } }
   if (dj === 0) ajoute("dimanche", "Le dimanche vers 9 h", "🎨", "Bon dimanche !", "Nos idées pour ne pas s'ennuyer ce dimanche", ["Les sorties du jour près de chez vous", "Des balades gratuites au bord du Loir", "Des bricolages et activités pas chers", "Une recette à faire ensemble"],
     `☀️ Bon dimanche à tous !\n\nDimanche, on fait quoi ? Sorties du jour dans le Vendômois, balades gratuites, bricolages pas chers pour les petits et les grands, recette à faire ensemble… On vous a tout préparé sur Kokoricool Vendôme.`, `${U}/dimanche-a-vendome-${A}`);
   // Le soir à Vendôme, une fois de temps en temps à 18 h (Karl, 05/12/2026)
