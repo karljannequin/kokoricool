@@ -78,6 +78,7 @@ async function action(request, env) {
   const maj = async (set, vals, h) => env.DB.prepare(`INSERT INTO crm (cle, hist) VALUES (?, ?) ON CONFLICT(cle) DO NOTHING`).bind(cle, "").run()
     .then(() => env.DB.prepare(`UPDATE crm SET ${set}, maj = datetime('now'), hist = COALESCE(hist,'') || ? WHERE cle = ?`).bind(...vals, h ? j + " " + h + "\n" : "", cle).run());
   if (d.a === "email") { const m = String(d.email || "").trim().toLowerCase(); if (m && !okMail(m)) return Response.json({ ok: false, err: "Adresse e-mail pas valide" }); const av = await env.DB.prepare("SELECT email FROM crm WHERE cle = ?").bind(cle).first().catch(() => null); const ch = !!m && (!av || av.email !== m); await maj("email = ?", [m || null], ch ? "E-mail ajouté : " + m : ""); return Response.json({ ok: true, ch }); }
+  if (d.a === "sms") { await maj("mail1_le = COALESCE(mail1_le, datetime('now')), nb = COALESCE(nb,0) + 1", [], "📱 Invitation par SMS (envoyée depuis ton téléphone)"); return Response.json({ ok: true }); }
   if (d.a === "note") { await maj("note = ?", [String(d.note || "").slice(0, 800)], ""); return Response.json({ ok: true }); }
   if (d.a === "refus") { await maj("statut = 'refus'", [], "Marqué « ne veut pas »"); return Response.json({ ok: true }); }
   if (d.a === "reprendre") { await maj("statut = 'a_inviter', stop = 0", [], "Remis dans la liste"); return Response.json({ ok: true }); }
@@ -153,8 +154,12 @@ function N(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0
 function v(id){var x=document.getElementById(id);return x?(x.type==="checkbox"?x.checked:x.value):""}
 function dt(s){if(!s)return"";var d=s.slice(0,10).split("-");return d[2]+"/"+d[1]}
 function st(r){var t=LB[r.etat];if(r.etat==="invite")t+=" le "+dt(r.mail1);if(r.etat==="relance")t+=" le "+dt(r.relance);return'<span class="st '+r.etat+'">'+e(t)+"</span>"}
+function mob(t){t=String(t||"").replace(/[^0-9+]/g,"").replace(/^\\+33/,"0").replace(/^0033/,"0");return /^0[67][0-9]{8}$/.test(t)?t:""}
+function lienI(r){return r.type==="asso"?G+"/proposer?type=asso&nom="+encodeURIComponent(r.nom):G+"/proposer?type=revendiquer&nom="+encodeURIComponent(r.nom)+"&adresse="+encodeURIComponent(r.rue||"")+"&siret="+encodeURIComponent(r.cle)}
+function smsTxt(r){return"Bonjour, un nouveau guide local gratuit débarque : Kokoricool Vendôme. Il met en avant "+(r.type==="asso"?"les associations":"les commerçants et artisans")+" de Vendôme et alentours. Inscrivez « "+r.nom+" » gratuitement en 2 minutes : "+lienI(r)+" — L'équipe Kokoricool Vendôme"}
+function smsA(r,i){var m=mob(r.tel);return m?'<a class="b go" data-sms="'+i+'" href="sms:'+m+'?&body='+encodeURIComponent(smsTxt(r))+'">📱 Inviter par SMS</a>':""}
 function voir(r){return r.type==="asso"?G+"/#assos":G+"/?c="+encodeURIComponent(r.cle)+"#commercants"}
-function bouton(r,i){if(r.etat==="valide")return'<a class="b" href="'+voir(r)+'" target="_blank">Voir sa page ↗</a>';if(r.etat==="attente")return'<a class="b nv" href="'+G+"/valider/"+r.att+'" target="_blank">Valider la fiche</a>';if(r.etat==="refus"||r.etat==="stop")return"";if(!r.email)return'<button class="b" data-o="'+i+'">+ Ajouter l\\'e-mail</button>';if(r.etat==="neuf")return'<button class="b go" data-m="mail1" data-i="'+i+'">✉️ Envoyer le 1er mail</button>';return'<button class="b go" data-m="relance" data-i="'+i+'">🔁 Relancer</button>'}
+function bouton(r,i){if(r.etat==="valide")return'<a class="b" href="'+voir(r)+'" target="_blank">Voir sa page ↗</a>';if(r.etat==="attente")return'<a class="b nv" href="'+G+"/valider/"+r.att+'" target="_blank">Valider la fiche</a>';if(r.etat==="refus"||r.etat==="stop")return"";if(!r.email)return smsA(r,i)||(r.tel?'<a class="b" href="tel:'+e(r.tel.replace(/\\s/g,""))+'">📞 Appeler</a>':'<button class="b" data-o="'+i+'">+ Ajouter l\\'e-mail</button>');if(r.etat==="neuf")return'<button class="b go" data-m="mail1" data-i="'+i+'">✉️ Envoyer le 1er mail</button>';return'<button class="b go" data-m="relance" data-i="'+i+'">🔁 Relancer</button>'}
 function kpi(){var c={valide:0,attente:0,invite:0,relance:0,neuf:0,refus:0};D.forEach(function(r){if(v("fc")&&r.commune!==v("fc"))return;if(v("ft")&&r.type!==v("ft"))return;c[r.etat==="stop"?"refus":r.etat]++});var it=[["valide","k-ok","Fiches validées"],["attente","k-at","Fiches à valider"],["invite","k-in","Mail envoyé"],["relance","k-re","Relancés"],["neuf","k-ne","Pas encore contactés"],["refus","k-no","Ne veulent pas"]];document.getElementById("kp").innerHTML=it.map(function(x){return'<button type="button" data-k="'+x[0]+'" class="'+x[1]+(K===x[0]?" on":"")+'"><b>'+c[x[0]]+"</b><span>"+x[2]+"</span></button>"}).join("")}
 var ORD={attente:0,neuf:1,invite:2,relance:3,valide:4,refus:5,stop:6};
 function filtre(){var q=N(v("q")).split(/\\s+/).filter(Boolean);F=D.map(function(r,i){r.i=i;return r}).filter(function(r){var h=N(r.nom+" "+r.sect+" "+r.commune+" "+r.rue+" "+r.email);return q.every(function(w){return h.indexOf(w)>=0})&&(!v("fc")||r.commune===v("fc"))&&(!v("ft")||r.type===v("ft"))&&(!v("fs")||r.sect===v("fs"))&&(!v("fm")||r.email)&&(!K||r.etat===K||(K==="refus"&&r.etat==="stop"))});F.sort(function(a,b){return(ORD[a.etat]-ORD[b.etat])||((b.email?1:0)-(a.email?1:0))||(a.commune==="Vendôme"?0:1)-(b.commune==="Vendôme"?0:1)||a.nom.localeCompare(b.nom,"fr")});P=1;dessine()}
@@ -165,6 +170,7 @@ function envoyer(i,m,btn){var r=D[i];if(!confirm((m==="mail1"?"Envoyer le 1er ma
 function ouvrir(i){var r=D[i],typ=r.type==="asso"?"asso":"commerce";var h="<h2>"+e(r.nom)+"</h2><div>"+st(r)+"</div><dl>"+(r.sect?"<dt>"+(r.type==="asso"?"Famille":"Métier")+"</dt><dd>"+e(r.sect)+"</dd>":"")+"<dt>Adresse</dt><dd>"+e([r.rue,r.commune].filter(Boolean).join(", ")||"—")+"</dd>"+(r.tel?'<dt>Téléphone</dt><dd><a href="tel:'+e(r.tel.replace(/\\s/g,""))+'">'+e(r.tel)+"</a></dd>":"")+(r.site?'<dt>Site</dt><dd><a href="'+e(r.site)+'" target="_blank">'+e(r.site.replace(/^https?:\\/\\//,""))+"</a></dd>":"")+"</dl>";
 h+='<div class="bloc"><b style="font:800 15px Figtree">E-mail</b><div class="row"><input id="dem" type="email" value="'+e(r.email)+'" placeholder="adresse@exemple.fr" style="flex:1"><button class="b" type="button" id="dems">Enregistrer</button></div></div>';
 var act="";if(r.etat==="valide")act='<a class="b nv" href="'+voir(r)+'" target="_blank">Voir sa page ↗</a>'+(r.fiche?'<a class="b" href="'+G+"/ma-fiche/"+r.fiche+'" target="_blank">🔑 Sa fiche privée</a>':"");else if(r.etat==="attente")act='<a class="b nv" href="'+G+"/valider/"+r.att+'" target="_blank">Valider la fiche</a>';else if(r.etat==="refus"||r.etat==="stop")act='<button class="b" type="button" data-a="reprendre">Remettre dans la liste</button>';else act=(r.etat==="neuf"?'<button class="b go" type="button" data-dm="mail1">✉️ Envoyer le 1er mail</button>':'<button class="b go" type="button" data-dm="relance">🔁 Relancer</button>')+'<button class="b" type="button" data-a="refus">Ne veut pas</button>';
+if(r.etat!=="valide"&&r.etat!=="attente"&&r.etat!=="refus"&&r.etat!=="stop")act+=smsA(r,i);
 h+='<div class="bloc"><b style="font:800 15px Figtree">Actions</b><div class="row">'+act+'</div><div class="row"><button class="b" type="button" data-ap="'+(r.etat==="invite"||r.etat==="relance"?"relance":"mail1")+'">👁️ Voir le mail</button><a class="b" href="'+voir(r)+'" target="_blank">Sur le site ↗</a></div></div>';
 h+='<div class="bloc"><b style="font:800 15px Figtree">Note</b><textarea id="dno" placeholder="Ex. : rappeler mardi, gérante = Sophie…">'+e(r.note)+'</textarea><div class="row"><button class="b" type="button" id="dnos">Enregistrer la note</button></div></div>';
 h+='<div class="bloc"><b style="font:800 15px Figtree">Suivi</b><div class="hist">'+(e(r.hist.trim())||"Aucune action pour l\\'instant.")+"</div></div>";
@@ -172,6 +178,7 @@ var c=document.getElementById("drc");c.innerHTML=h;c.dataset.i=i;document.getEle
 document.getElementById("dems").onclick=function(){var m=v("dem").trim();api({a:"email",cle:r.cle,email:m}).then(function(x){if(!x.ok)return toast(x.err,1);r.email=m.toLowerCase();if(x.ch)r.hist+=new Date().toISOString().slice(0,16).replace("T"," ")+" E-mail ajouté : "+r.email+"\\n";toast("✓ E-mail enregistré");dessine();ouvrir(i)})};
 document.getElementById("dnos").onclick=function(){var n=v("dno");api({a:"note",cle:r.cle,note:n}).then(function(x){if(!x.ok)return toast(x.err,1);r.note=n;toast("✓ Note enregistrée")})}}
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-k]");if(b&&b.closest("#kp")){K=K===b.dataset.k?"":b.dataset.k;kpi();filtre();return}
+b=ev.target.closest("[data-sms]");if(b){var rs=D[+b.dataset.sms];api({a:"sms",cle:rs.cle}).then(function(x){if(!x.ok)return;var n=new Date().toISOString().slice(0,16).replace("T"," ");if(!rs.mail1){rs.mail1=n;rs.etat="invite"}rs.hist+=n+" 📱 Invitation par SMS (envoyée depuis ton téléphone)\\n";kpi();dessine()});return}
 b=ev.target.closest("[data-o]");if(b)return ouvrir(+b.dataset.o);b=ev.target.closest("[data-m]");if(b)return envoyer(+b.dataset.i,b.dataset.m,b);b=ev.target.closest("[data-p]");if(b&&!b.disabled){P=+b.dataset.p;dessine();scrollTo(0,0);return}
 var i=+document.getElementById("drc").dataset.i,r=D[i];b=ev.target.closest("[data-dm]");if(b)return envoyer(i,b.dataset.dm,b);
 b=ev.target.closest("[data-ap]");if(b){document.getElementById("api").src="/admin/gazette?t="+T+"&apercu="+b.dataset.ap+"&type="+(r.type==="asso"?"asso":"commerce")+"&nom="+encodeURIComponent(r.nom)+"&cle="+encodeURIComponent(r.cle);document.getElementById("apm").hidden=false;return}
@@ -230,4 +237,59 @@ export async function brancherBrevo(env, base) {
   if (deja) return { ok: true, deja: true, id: deja.id, events: deja.events };
   const r = await fetch("https://api.brevo.com/v3/webhooks", { method: "POST", headers: H, body: JSON.stringify({ url: urlH, description: "Kokoricool Vendôme : suivi du démarchage", type: "transactional", events: ["opened", "uniqueOpened", "click", "hardBounce", "softBounce", "invalid", "blocked", "spam", "unsubscribed"] }) });
   return { ok: r.ok, status: r.status, rep: await r.text() };
+}
+
+// ===== E-mails publiés sur le site de l'entreprise (Karl, 10/12/2026 : « solutionne ça ») =====
+// Pour chaque commerce / artisan qui a un site et pas d'e-mail : on lit sa page d'accueil puis sa page contact ou mentions légales,
+// et on garde l'adresse de contact qu'il publie lui-même (de préférence sur son propre nom de domaine). 12 sites par passage.
+const MAIL_RE = /[a-z0-9][a-z0-9._%+-]{0,60}@[a-z0-9.-]{2,80}\.[a-z]{2,10}/gi;
+const MAIL_NON = /(^adresse@|^prenom|^nom\.|@mail\.fr$|@email\.|@domaine|@votre|@site\.|noreply|no-reply|ne-pas-repondre|example|exemple|domain|votre|email@|nom@|wix|sentry|wordpress|godaddy|squarespace|jimdo|ovh\.|o2switch|ionos|png|jpe?g|gif|webp|svg|\.js$|\.css$|cnil|dpo@|rgpd@|privacy|abuse@|webmaster@(?:ovh|ionos))/i;
+async function lirePage(u) {
+  try {
+    const r = await fetch(u, { headers: { "user-agent": "Mozilla/5.0 (compatible; KokoricoolVendome/1.0; +https://vendome.kokoricool.fr)" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
+    if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) return "";
+    return (await r.text()).slice(0, 400000);
+  } catch (e) { return ""; }
+}
+function mailsDe(html) {
+  const t = html.replace(/&#64;|&#x40;|\[at\]|\(at\)| arobase /gi, "@").replace(/&#46;|\[dot\]|\(dot\)/gi, ".");
+  return [...new Set((t.match(MAIL_RE) || []).map((m) => m.toLowerCase().replace(/^mailto:/, "").replace(/\.+$/, "")))].filter((m) => !MAIL_NON.test(m));
+}
+export async function robotMailsSites(env, n = 12) {
+  await schema(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS demarchage (siret TEXT PRIMARY KEY, nom TEXT, genre TEXT, secteur TEXT, commune TEXT, tel TEXT, email TEXT, site TEXT, statut TEXT NOT NULL DEFAULT 'a_inviter', historique TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT NOT NULL DEFAULT (datetime('now')))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS mails_sites (siret TEXT PRIMARY KEY, essai TEXT, trouve TEXT)").run();
+  const L = (await env.DB.prepare(`SELECT c.siret, c.nom, c.commune, c.site FROM commerces c
+    WHERE c.site LIKE 'http%' AND COALESCE(c.masque,0) = 0 AND c.ville = 'vendome'
+      AND c.siret NOT IN (SELECT siret FROM mails_sites WHERE essai > datetime('now','-30 days'))
+      AND c.siret NOT IN (SELECT siret FROM demarchage WHERE email LIKE '%@%')
+      AND c.site NOT LIKE '%facebook.%' AND c.site NOT LIKE '%instagram.%' AND c.site NOT LIKE '%pagesjaunes%' AND c.site NOT LIKE '%google.%'
+    ORDER BY (c.commune LIKE 'Vend%me') DESC, c.siret LIMIT ?`).bind(n).all()).results || [];
+  let trouves = 0;
+  for (const c of L) {
+    let dom = ""; try { dom = new URL(c.site).hostname.replace(/^www\./, ""); } catch (e) {}
+    const acc = await lirePage(c.site);
+    let M = mailsDe(acc);
+    if (!M.length && acc) {
+      const liens = [...acc.matchAll(/href=["']([^"'#]+)["']/gi)].map((m) => m[1]).filter((h) => /contact|mentions|legal|a-propos|qui-sommes/i.test(h)).slice(0, 2);
+      for (const h of liens) { let u; try { u = new URL(h, c.site).href; } catch (e) { continue; } M = mailsDe(await lirePage(u)); if (M.length) break; }
+    }
+    // Seulement l'adresse au nom du site, ou une boîte classique publiée sur le site du commerce (jamais l'adresse d'un autre magasin de la chaîne)
+    const lab = (h) => { const p = String(h).split("."); return p.length > 1 ? p[p.length - 2] : h; };
+    const GEN = /@(orange|wanadoo|gmail|laposte|free|sfr|neuf|hotmail|outlook|live|yahoo|mailo|icloud|aol|bbox|numericable)\./;
+    const chaine = /magasins?[./]|\/(opticien|agence|magasin|store|boutique)s?\//i.test(c.site); // page d'un magasin sur le site national : l'adresse trouvée est souvent celle d'un autre magasin
+    const okM = chaine ? [] : M.filter((m) => (dom && lab(m.split("@")[1]) === lab(dom)) || GEN.test(m));
+    const best = okM.find((m) => /^(contact|info|bonjour|hello|accueil)@/.test(m)) || okM[0] || "";
+    await env.DB.prepare("INSERT INTO mails_sites (siret, essai, trouve) VALUES (?, datetime('now'), ?) ON CONFLICT(siret) DO UPDATE SET essai = excluded.essai, trouve = excluded.trouve").bind(c.siret, best || null).run();
+    if (best) {
+      trouves++;
+      await env.DB.prepare(`INSERT INTO demarchage (siret, nom, commune, email, site, historique) VALUES (?,?,?,?,?,?)
+        ON CONFLICT(siret) DO UPDATE SET email = COALESCE(demarchage.email, excluded.email), site = COALESCE(demarchage.site, excluded.site), maj = datetime('now')`)
+        .bind(c.siret, c.nom, c.commune, best, c.site, "E-mail publié sur son site").run();
+      await env.DB.prepare("INSERT INTO crm (cle, hist) VALUES (?, '') ON CONFLICT(cle) DO NOTHING").bind(c.siret).run();
+      await env.DB.prepare("UPDATE crm SET hist = COALESCE(hist,'') || ? WHERE cle = ?").bind(new Date().toISOString().slice(0, 16).replace("T", " ") + " 🔎 E-mail trouvé sur son site : " + best + "\n", c.siret).run();
+    }
+  }
+  const reste = (await env.DB.prepare(`SELECT COUNT(*) n FROM commerces c WHERE c.site LIKE 'http%' AND COALESCE(c.masque,0)=0 AND c.ville='vendome' AND c.siret NOT IN (SELECT siret FROM mails_sites) AND c.siret NOT IN (SELECT siret FROM demarchage WHERE email LIKE '%@%')`).first()).n;
+  return { lus: L.length, trouves, reste };
 }

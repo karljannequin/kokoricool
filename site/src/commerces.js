@@ -788,7 +788,7 @@ export async function importAcquisitor(env, force) {
   if (!Array.isArray(L)) L = (L && L.entreprises) || [];
   const zone = new Map(((await cLire(env, "communes20")) || []).map((c) => [N0(c.nom), c.nom])); zone.set("vendome", "Vendôme");
   const debut = new Date(Date.now() - 60000).toISOString().replace("T", " ").slice(0, 19);
-  let pub = 0, ecart = 0, mails = 0;
+  let pub = 0, ecart = 0, mails = 0, lot = [];
   for (const x of L) {
     const nom = String(x.nom || "").replace(/\s+/g, " ").trim().slice(0, 120);
     let siret = String(x.siret || "").replace(/\D/g, ""); if (siret.length !== 14 && nom) siret = "n" + slugify(nom + "-" + (x.commune || "")).slice(0, 60); // sans SIRET : clé nom + commune
@@ -797,16 +797,18 @@ export async function importAcquisitor(env, force) {
     if (!siret || !nom || !commune || INTERDIT.test(nom) || AQ_EXCLU.test(nom + " " + (x.secteur || "")) || /^(86|69\.10|75|96\.03|64\.20|68\.20|65)/.test(naf)) { ecart++; continue; }
     const ei = x.entrepreneur_individuel ? 1 : 0, pro = x.genre === "pro";
     const site = /^https?:\/\//.test(x.site || "") ? String(x.site).slice(0, 300) : null, tel = String(x.telephone || "").slice(0, 30) || null;
-    await env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, rue, commune, site, tel, osm_type, sect_aq, vis, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'))
+    lot.push(env.DB.prepare(`INSERT INTO commerces (siret, ville, nom, enseigne, ei, naf, rue, commune, site, tel, osm_type, sect_aq, vis, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,datetime('now'))
       ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, enseigne=excluded.enseigne, ei=excluded.ei, naf=excluded.naf, rue=excluded.rue, commune=excluded.commune, site=excluded.site, tel=excluded.tel, osm_type=excluded.osm_type, sect_aq=excluded.sect_aq, maj=excluded.maj`)
-      .bind("aq:" + siret, "vendome", nom, nom, ei, naf || null, ei ? null : (String(x.adresse || "").slice(0, 200) || null), commune, site, tel, pro ? "pro" : null, x.secteur ? String(x.secteur).slice(0, 80) : null).run();
+      .bind("aq:" + siret, "vendome", nom, nom, ei, naf || null, ei ? null : (String(x.adresse || "").slice(0, 200) || null), commune, site, tel, pro ? "pro" : null, x.secteur ? String(x.secteur).slice(0, 80) : null));
     pub++;
     const email = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x.email || "") ? String(x.email).toLowerCase() : null;
     if (email) mails++;
-    await env.DB.prepare(`INSERT INTO demarchage (siret, nom, genre, secteur, commune, tel, email, site) VALUES (?,?,?,?,?,?,?,?)
+    lot.push(env.DB.prepare(`INSERT INTO demarchage (siret, nom, genre, secteur, commune, tel, email, site) VALUES (?,?,?,?,?,?,?,?)
       ON CONFLICT(siret) DO UPDATE SET nom=excluded.nom, genre=excluded.genre, secteur=excluded.secteur, commune=excluded.commune, tel=COALESCE(excluded.tel, demarchage.tel), email=COALESCE(excluded.email, demarchage.email), site=COALESCE(excluded.site, demarchage.site), maj=datetime('now')`)
-      .bind("aq:" + siret, nom, pro ? "pro" : "commerce", x.secteur || null, commune, tel, email, site).run();
+      .bind("aq:" + siret, nom, pro ? "pro" : "commerce", x.secteur || null, commune, tel, email, site));
+    if (lot.length >= 80) { await env.DB.batch(lot); lot = []; } // par paquets : une ligne à la fois dépassait les limites de Cloudflare
   }
+  if (lot.length) await env.DB.batch(lot);
   // Ce qui n'est plus dans le fichier sort de Kokoricool Vendôme (sauf fiche tenue par l'entreprise) ; la liste de démarchage garde son historique
   if (pub > 20) await env.DB.prepare("DELETE FROM commerces WHERE siret LIKE 'aq:%' AND maj < ? AND siret NOT IN (SELECT siret FROM fiches WHERE siret IS NOT NULL)").bind(debut).run();
   return { lus: L.length, publies: pub, ecartes: ecart, avec_email: mails };
