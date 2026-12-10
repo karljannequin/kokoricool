@@ -133,7 +133,7 @@ ${att ? `<div class="alerte">✉️ ${att} proposition${att > 1 ? "s" : ""} de l
 <a class="tu" href="/admin/gazette?t=publier"><span class="e">✍️</span><b>Publier une info</b><span class="n">+</span><span>en ligne tout de suite dans « À la une »</span></a>
 <a class="tu" href="/admin/gazette?t=commercants"><span class="e">✉️</span><b>Démarchage</b><span class="n">${invites}</span><span>invités par mail à remplir leur page</span></a>
 </div>
-<div class="carte"><h2>Aussi</h2><p class="filtres"><a class="btn c s" href="/admin/gazette?t=propositions">✉️ Propositions des lecteurs</a><a class="btn c s" href="/admin/gazette?t=fiches">🔑 Fiches tenues et liens privés</a><a class="btn c s" href="/admin/facebook">📣 Posts Facebook</a><a class="btn c s" href="/admin/agenda-coller">📋 Coller une annonce dans l'agenda</a><a class="btn c s" href="/admin/gazette?t=marcheurs">🚶 Marcheurs</a><a class="btn c s" href="/admin/gazette?t=archives">🗄️ Archives</a><a class="btn c s" href="/admin">⚙️ Ancien tableau de bord</a></p></div>`);
+<div class="carte"><h2>Aussi</h2><p class="filtres"><a class="btn c s" href="/admin/gazette?t=propositions">✉️ Propositions des lecteurs</a><a class="btn c s" href="/admin/gazette?t=fiches">🔑 Fiches tenues et liens privés</a><a class="btn c s" href="/admin/facebook">📣 Posts Facebook</a><a class="btn c s" href="/admin/agenda-coller">📋 Coller une annonce dans l'agenda</a><a class="btn c s" href="/admin/gazette?t=marcheurs">🚶 Marcheurs</a><a class="btn c s" href="/admin/gazette?t=archives">🗄️ Archives</a><a class="btn c s" href="/admin?ancien=1">⚙️ Ancien tableau de bord</a></p></div>`);
   }
 
   const ct = await contacts(env);

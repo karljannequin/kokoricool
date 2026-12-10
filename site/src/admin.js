@@ -150,6 +150,9 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   }
 
 
+  // Le back-office, c'est /admin/gazette (Karl, 10/12/2026 : « j'ai ça comme bof ») ; l'ancien tableau de bord reste sur /admin?ancien=1
+  if ((p === "/admin" || p === "/admin/") && !url.searchParams.has("ancien")) return new Response(null, { status: 302, headers: { location: "/admin/gazette" } });
+
   // ===== Coller une annonce (Facebook d'une asso, affiche, message…) : on lit, on ne garde que les faits, on met dans l'agenda (Karl, 07/12/2026) =====
   if (p === "/admin/agenda-coller") {
     const e2 = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -175,7 +178,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
           : request.method === "POST" ? `<p class="carte" style="background:#fdeaea">Je n'ai trouvé aucune sortie avec un jour et un mois écrits dans le texte (ou l'IA gratuite du jour est épuisée). Vérifiez que la date est bien dans le texte collé.</p>` : "";
       }
     }
-    return html(PAGE("Coller une annonce", `<p><a href="/admin">← Tableau de bord</a></p><h1>📋 Coller une annonce dans l'agenda</h1><p class="note">Vous voyez une sortie sur la page Facebook d'une asso, une affiche, un message ? Copiez le texte, collez-le ici : on garde seulement les faits (quoi, où, quand, qui). Rien n'est recopié ni lié.</p>${res}
+    return html(PAGE("Coller une annonce", `<p><a href="/admin/gazette">← Back-office</a></p><h1>📋 Coller une annonce dans l'agenda</h1><p class="note">Vous voyez une sortie sur la page Facebook d'une asso, une affiche, un message ? Copiez le texte, collez-le ici : on garde seulement les faits (quoi, où, quand, qui). Rien n'est recopié ni lié.</p>${res}
       <form method="post" class="carte" style="display:grid;gap:10px"><label class="note" for="tx">Texte de l'annonce</label><textarea id="tx" name="texte" rows="9" required placeholder="Ex. : Grand loto du comité des fêtes samedi 20 décembre à 20 h, salle des fêtes de Naveil…"></textarea>
       <label class="note" for="og">Qui organise ? (facultatif)</label><input id="og" name="org" placeholder="Ex. : Comité des fêtes de Naveil">
       <label class="note" for="cm">Commune (si elle n'est pas écrite)</label><input id="cm" name="commune" value="Vendôme"><button class="btn rouge">Lire l'annonce</button></form>`));
@@ -244,7 +247,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
       c += `<div class="carte"><h2>Fiches retirées par leur commerçant (${f.length})</h2><p class="note">Rien n'est effacé : le commerçant peut la remettre avec son lien.</p>${T(["Commerce", "Gérant", "Contact", "Retirée le", "Son lien"], f.map((x) => [`<b>${e(x.n || x.siret)}</b>`, e(x.nom), `${e(x.tel)}<br>${e(x.email)}`, e((x.maj || "").slice(0, 16)), lienF(x.jeton)]))}</div>
 <div class="carte"><h2>Propositions refusées (${pr.length})</h2>${T(["Refusée le", "Type", "Titre", "De"], pr.map((x) => [e((x.traite_le || "").slice(0, 16)), e(x.type), e(x.titre), `${e(x.nom)} · ${e(x.email)}`]))}</div>`;
     }
-    return html(PAGE("Gazette", `<p><a href="/admin">← Tableau de bord</a></p><h1>📰 Kokoricool Vendôme</h1><p>${tab("commercants", "🏪 Commerçants")} ${tab("demarcher", "📇 À démarcher")} ${tab("assos", "🤝 Assos")} ${tab("marcheurs", "🚶 Marcheurs")} ${tab("propositions", "✉️ Propositions")} ${tab("archives", "🗄️ Archives")}</p>${c}`));
+    return html(PAGE("Gazette", `<p><a href="/admin/gazette">← Back-office</a></p><h1>📰 Kokoricool Vendôme</h1><p>${tab("commercants", "🏪 Commerçants")} ${tab("demarcher", "📇 À démarcher")} ${tab("assos", "🤝 Assos")} ${tab("marcheurs", "🚶 Marcheurs")} ${tab("propositions", "✉️ Propositions")} ${tab("archives", "🗄️ Archives")}</p>${c}`));
   }
 
   // ===== Les élus ont la parole : un lien personnel par maire (Karl l'envoie lui-même) =====
@@ -252,7 +255,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
     const ville = (url.searchParams.get("ville") || villes[0]?.slug || "").replace(/[^a-z0-9-]/g, "");
     const r = (await env.DB.prepare("SELECT * FROM maires WHERE ville = ? ORDER BY actif DESC, commune").bind(ville).all()).results;
-    return html(PAGE("La mairie a la parole", `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>🏛️ La mairie a la parole</h1>
+    return html(PAGE("La mairie a la parole", `<p><a href="/admin?ancien=1&ville=${ville}">← Tableau de bord</a></p><h1>🏛️ La mairie a la parole</h1>
       <p class="note">Chaque élu (maire, adjoint, opposition, conseiller départemental, député…) reçoit un lien personnel (à lui envoyer vous-même). Il écrit quand il veut ; son texte arrive dans « Articles » en brouillon, vous le publiez d'un clic.</p>
       <p>${villes.map((v) => `<a class="btn ${v.slug === ville ? "rouge" : "clair"}" href="/admin/maires?ville=${v.slug}">${escM(v.nom)}</a>`).join(" ")}</p>
       <div class="carte"><h2>Les mairies de ce secteur</h2>${r.length ? `<table><tr><th>Commune</th><th>Élu</th><th>Son lien personnel</th><th></th></tr>${r.map((m) => `<tr><td><b>${escM(m.commune)}</b></td><td>${escM(m.nom)}<br><span class="note">${escM(m.fonction)}</span></td><td>${m.actif ? `<input readonly value="${url.origin}/elu/${m.jeton}" onclick="this.select()" style="width:100%">` : '<span class="pastille attente">Désactivé</span>'}</td><td><form method="post" action="/admin/maires/etat"><input type="hidden" name="id" value="${m.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${m.actif ? 0 : 1}">${m.actif ? "Désactiver" : "Réactiver"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucun élu pour l'instant.</p>`}</div>
@@ -289,7 +292,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results);
     const [sig, ent, com] = await Promise.all([q("SELECT id, ville, lieu, texte, statut, raison, cree_le FROM signalements ORDER BY id DESC LIMIT 40"), q("SELECT id, ville, type, texte, statut, raison, cree_le FROM entraide ORDER BY id DESC LIMIT 40"), q("SELECT id, ville, article, pseudo, texte, statut, raison, alertes, cree_le FROM commentaires ORDER BY id DESC LIMIT 60")]);
     const ligne = (t, x, txt) => `<tr><td>${escM(x.cree_le)}<br><span class="note">${escM(x.ville)}</span></td><td>${txt}${x.raison && x.statut !== "publie" ? `<br><span class="note">IA : ${escM(x.raison)}</span>` : ""}</td><td>${x.statut === "publie" ? '<span class="pastille ok">En ligne</span>' : `<span class="pastille attente">${escM(x.statut)}</span>`}</td><td><form method="post" action="/admin/communaute/etat"><input type="hidden" name="t" value="${t}"><input type="hidden" name="id" value="${x.id}"><button class="btn clair" name="statut" value="${x.statut === "publie" ? "retire" : "publie"}">${x.statut === "publie" ? "Retirer" : "Remettre"}</button></form></td></tr>`;
-    return html(PAGE("Le média des gens", `<p><a href="/admin">← Tableau de bord</a></p><h1>🗣️ Le média des gens</h1><p class="note">Tout est vérifié par l'IA avant publication. Vous pouvez retirer ou remettre n'importe quoi en un clic. Un avis signalé 3 fois est masqué automatiquement.</p>
+    return html(PAGE("Le média des gens", `<p><a href="/admin/gazette">← Back-office</a></p><h1>🗣️ Le média des gens</h1><p class="note">Tout est vérifié par l'IA avant publication. Vous pouvez retirer ou remettre n'importe quoi en un clic. Un avis signalé 3 fois est masqué automatiquement.</p>
       <div class="carte"><h2>💬 Avis des lecteurs</h2><table>${com.map((x) => ligne("commentaires", x, `<b>${escM(x.pseudo)}</b> sur ${escM(x.article)} ${x.alertes ? `(⚠️ ${x.alertes} signalement(s))` : ""}<br>${escM(x.texte)}`)).join("") || "<tr><td>Aucun avis.</td></tr>"}</table></div>
       <div class="carte"><h2>📣 Signalements</h2><table>${sig.map((x) => ligne("signalements", x, `<b>${escM(x.lieu || "")}</b><br>${escM(x.texte)}`)).join("") || "<tr><td>Aucun signalement.</td></tr>"}</table></div>
       <div class="carte"><h2>🤝 Entraide</h2><table>${ent.map((x) => ligne("entraide", x, `<b>${x.type === "besoin" ? "Cherche" : "Propose"}</b><br>${escM(x.texte)}`)).join("") || "<tr><td>Aucune annonce.</td></tr>"}</table></div>`));
@@ -304,7 +307,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     const villes = (await env.DB.prepare("SELECT slug, nom FROM villes ORDER BY nom").all()).results;
     const ville = (url.searchParams.get("ville") || villes[0]?.slug || "").replace(/[^a-z0-9-]/g, "");
     const r = (await env.DB.prepare("SELECT * FROM sources WHERE ville = ? ORDER BY actif DESC, nom").bind(ville).all()).results;
-    return html(PAGE("Sources", `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>📡 Les sources lues chaque matin</h1>
+    return html(PAGE("Sources", `<p><a href="/admin?ancien=1&ville=${ville}">← Tableau de bord</a></p><h1>📡 Les sources lues chaque matin</h1>
       <p class="note">Chaque nouvel article de ces sites officiels devient un brouillon rédigé par l'IA, à publier d'un clic dans « Articles ». Les journaux (NR, Écho…) ne s'ajoutent jamais ici.</p>
       <p>${villes.map((v) => `<a class="btn ${v.slug === ville ? "rouge" : "clair"}" href="/admin/sources?ville=${v.slug}">${escM(v.nom)}</a>`).join(" ")}</p>
       <div class="carte">${r.length ? `<table><tr><th>Source</th><th>Adresse du fil</th><th></th></tr>${r.map((x) => `<tr><td><b>${escM(x.nom)}</b><br><span class="note">${x.type === "veille" ? "👀 veille confrère" : "📡 source officielle"}</span></td><td class="note">${escM(x.url)}</td><td><form method="post" action="/admin/sources/etat"><input type="hidden" name="id" value="${x.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${x.actif ? 0 : 1}">${x.actif ? "Couper" : "Remettre"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucune source.</p>`}</div>
@@ -334,7 +337,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
     const arts = (await env.DB.prepare("SELECT id, titre, statut, rubrique, cree_le, publie_le, slug FROM articles WHERE ville = ? ORDER BY COALESCE(publie_le, cree_le) DESC LIMIT 40").bind(ville).all()).results;
     const veille = (await env.DB.prepare("SELECT * FROM veille WHERE ville = ? AND statut = 'nouveau' ORDER BY local DESC, COALESCE(date, cree_le) DESC LIMIT 15").bind(ville).all()).results;
     const opts = Object.entries(RUBRIQUES).map(([k, v]) => `<option value="${k}"${pre.rubrique === k ? " selected" : ""}>${v}</option>`).join("");
-    let c = `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>Articles · ${escM(ville)}</h1>`;
+    let c = `<p><a href="/admin?ancien=1&ville=${ville}">← Tableau de bord</a></p><h1>Articles · ${escM(ville)}</h1>`;
     c += `<div class="carte"><h2>Écrire une brève</h2>
       <form method="get" action="/admin/articles" style="display:grid;gap:8px"><input type="hidden" name="ville" value="${ville}"><input type="hidden" name="ia" value="1">
       <label class="note" for="a-brut">Collez l'info brute (communiqué de la mairie, message d'une asso…) : l'IA gratuite propose une brève, vous corrigez avant de publier.</label>
@@ -358,7 +361,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   if (p === "/admin/partenaires") {
     const ville = (url.searchParams.get("ville") || "vendome").replace(/[^a-z0-9-]/g, "");
     const r = (await env.DB.prepare("SELECT * FROM partenaires WHERE ville = ? ORDER BY actif DESC, ordre, id").bind(ville).all()).results;
-    let c = `<p><a href="/admin?ville=${ville}">← Tableau de bord</a></p><h1>Bandeau « Ils nous aident à vous informer » · ${escM(ville)}</h1>
+    let c = `<p><a href="/admin?ancien=1&ville=${ville}">← Tableau de bord</a></p><h1>Bandeau « Ils nous aident à vous informer » · ${escM(ville)}</h1>
       <div class="carte"><p class="note">6 places par ville, en haut de la page. Plus tard : paiement en ligne par Stripe et retrait automatique à la fin de la période.</p>
       ${r.length ? `<table><tr><th>Partenaire</th><th>Jusqu'au</th><th>État</th><th></th></tr>${r.map((x) => `<tr><td>${escM(x.emoji || "🏪")} <b>${escM(x.nom)}</b><br><span class="note">${escM(x.activite || "")} ${x.url ? "· " + escM(x.url) : ""}</span></td><td>${escM(x.jusqu_au || "—")}</td><td>${x.actif ? '<span class="pastille ok">Affiché</span>' : '<span class="pastille attente">Masqué</span>'}</td><td><form method="post" action="/admin/partenaires/etat"><input type="hidden" name="id" value="${x.id}"><input type="hidden" name="ville" value="${ville}"><button class="btn clair" name="actif" value="${x.actif ? 0 : 1}">${x.actif ? "Masquer" : "Afficher"}</button></form></td></tr>`).join("")}</table>` : `<p class="note">Aucun partenaire : le bandeau affiche « Votre commerce ici ».</p>`}</div>
       <div class="carte"><h2>Ajouter un partenaire</h2><form method="post" action="/admin/partenaires/ajouter" style="display:grid;gap:8px;grid-template-columns:1fr 1fr"><input type="hidden" name="ville" value="${ville}">
@@ -434,7 +437,7 @@ export async function routeAdmin(request, env, url, ensureSchema, lancer) {
   corps += `<p><a class="btn rouge" href="/admin/facebook">📣 Facebook : les posts du jour, prêts à copier</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/gazette">📰 Kokoricool Vendôme : commerçants, assos, marcheurs, archives</a></p>`;
   corps += `<p><a class="btn rouge" href="/admin/articles?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">📝 Articles et infos à valider</a> <a class="btn clair" href="/admin/partenaires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || "vendome"}">🤝 Partenaires du bandeau</a> <a class="btn clair" href="/admin/maires?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">🏛️ La mairie a la parole</a> <a class="btn clair" href="/admin/sources?ville=${(villes.find((v) => v.slug === url.searchParams.get("ville")) || villes[0] || {}).slug || ""}">📡 Sources des robots</a> <a class="btn clair" href="/admin/communaute">🗣️ Le média des gens</a></p><form method="post" action="/admin/robots"><button class="btn clair">🤖 Lancer les robots maintenant</button></form>`;
-  corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
+  corps += `<div class="villes">${villes.map((v) => `<a class="${choix && v.slug === choix.slug ? "on" : ""}" href="/admin?ancien=1&ville=${v.slug}">${esc(v.nom)}</a>`).join("")}</div>`;
 
   if (!choix) {
     corps += `<div class="carte"><h2>Aucune ville pour l'instant</h2><p class="note">Ajoutez votre première ville ci-dessous (par exemple Vendôme, adresse « vendome »).</p></div>`;
