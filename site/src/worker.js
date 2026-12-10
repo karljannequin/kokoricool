@@ -284,11 +284,9 @@ export default {
       if (p.startsWith("/vendome/valider/")) { const j = p.slice(17).replace(/[^0-9a-f]/g, ""); if (request.method === "POST") return apiValider(env, request, j, o); if (url.searchParams.get("apercu")) { const { apercuBonneNouvelle } = await import("./proposer.js"); const h = await apercuBonneNouvelle(env, j, o); return new Response(h || "Introuvable", { status: h ? 200 : 404, headers: { ...H, "cache-control": "no-store" } }); } return new Response(await pageValider(env, j), { headers: { ...H, "cache-control": "no-store" } }); }
       if (request.method === "GET") {
         if (p === "/") { await ensureSchema(env.DB);
-          // Karl, 09/12/2026 : les visiteurs du coin de Vendôme (≈ 40 km, position approximative donnée par Cloudflare) arrivent sur l'écran du guide ;
-          // les autres (et les robots de Google) voient directement la boîte de kom. Forçable pour tester : ?guide=1 / ?kom=1.
-          const cf = request.cf || {}; const la = Number(cf.latitude), lo = Number(cf.longitude);
-          const km = isFinite(la) && isFinite(lo) && (la || lo) ? Math.hypot((la - 47.7929) * 111.2, (lo - 1.0656) * 74.6) : 9999;
-          const local = url.searchParams.has("guide") ? true : url.searchParams.has("kom") ? false : km <= 40;
+          // Karl, 10/12/2026 : plus de tri selon l'endroit (la position des téléphones est souvent fausse) : tout le monde voit l'écran du guide
+          // (chien + panneau VENDÔME), avec « Découvrir le guide positif de Vendôme » et le lien vers la boîte de kom. ?kom=1 = boîte de kom directe.
+          const local = !url.searchParams.has("kom");
           const page = accueilConvertit(await agAccueil(env, o, 3));
           return new Response(local ? bandeauGazette(page, "/vendome", true, await titresUne(env)) : page, { headers: { ...H, "cache-control": "private, no-cache", "vary": "*" } }); }
         if (p === "/essai-accueil2") return Response.redirect(o + "/", 301);
