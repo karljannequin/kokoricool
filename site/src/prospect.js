@@ -20,13 +20,13 @@ export function leMail(r, quoi, jeton) {
   // Mail tout simple, jamais signé d'un prénom (Karl, 10/12/2026)
   const asso = r.type === "asso", nom = r.nom, qui = asso ? "votre association" : "votre commerce";
   const sujet = quoi === "relance" ? `Petit rappel : un nouveau guide local à Vendôme, gratuit pour « ${nom} »` : `Un nouveau guide local débarque à Vendôme : une belle occasion pour « ${nom} »`;
-  const corps = `<p>${quoi === "relance" ? "Petit rappel : un" : "Un"} <b>nouveau guide local</b> débarque sur Vendôme et ses alentours : <b>Kokoricool Vendôme</b>, offert par la boîte de kom Kokoricool. Il met en avant les commerçants, les associations et les infos pratiques de Vendôme.</p><p>N'hésitez pas à vous inscrire : <b>c'est gratuit</b>, et ça permet de mettre en avant ${asso ? "la vie associative locale" : "les commerces locaux"}.</p>`;
+  const corps = `<p>${quoi === "relance" ? "Petit rappel : un" : "Un"} <b>nouveau guide local</b> débarque sur Vendôme et ses alentours : <b>Kokoricool Vendôme</b>. Il met en avant les commerçants, les associations et les infos pratiques de Vendôme.</p><p>N'hésitez pas à vous inscrire : <b>c'est gratuit</b>, et ça permet de mettre en avant ${asso ? "la vie associative locale" : "les commerces locaux"}.</p>`;
   const stop = `${GUIDE}/stop/${jeton}`;
   const html = `<div style="background:#f6f7fb;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#0b1a3f"><div style="max-width:560px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e3e7f0">
 <div style="background:#fff;padding:18px 24px;border-bottom:3px solid #d7141a"><span style="font:900 26px Arial;color:#0b2a8a;letter-spacing:-1px">Kokori<span style="color:#d7141a">cool</span></span> <span style="display:inline-block;background:#d7141a;color:#fff;font:900 13px Arial;padding:3px 9px;border-radius:6px;transform:rotate(-4deg)">Vendôme</span><div style="color:#0b1a3f;font-size:12px;font-weight:bold;letter-spacing:.12em;margin-top:6px">LE GUIDE POSITIF DE VOTRE VILLE</div></div>
 <div style="padding:24px;font-size:16px;line-height:1.55"><p>Bonjour,</p>${corps}
 <p style="text-align:center;margin:22px 0"><a href="${lienInscr(r)}" style="display:inline-block;background:#d7141a;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 26px;border-radius:99px">Je m'inscris →</a></p>
-<p>Belle journée,<br><b>L'équipe Kokoricool Vendôme</b></p></div>
+<p>Belle journée,<br><b>L'équipe Kokoricool Vendôme</b></p><p style="margin:18px 0 0;font-size:14px;color:#5b6784">Un guide offert par la boîte de kom Kokoricool.</p></div>
 <div style="background:#f6f7fb;padding:14px 24px;font-size:12px;color:#5b6784;line-height:1.5">Vous recevez ce message car ${asso ? "votre association" : "votre établissement"} est recensé dans les informations publiques de Vendôme et alentours. <a href="${stop}" style="color:#5b6784">Ne plus recevoir de message</a>.</div></div></div>`;
   return { sujet, html };
 }
