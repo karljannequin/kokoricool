@@ -36,6 +36,34 @@ async function photoArticle(env, f, phs) {
     await env.DB.prepare("UPDATE articles SET photo = ?, photo_credit = ? WHERE ville = 'vendome' AND slug = ? AND origine = 'fiche'").bind(k ? "/visuel/" + k : null, k ? "Photo : " + (f.enseigne || f.nom || "le commerce") : null, c.valeur).run();
   } catch (e) {}
 }
+// Chaque nouvelle offre du moment publie automatiquement un article (Karl, 10/12/2026 : « il modifie sa page avec une nouvelle offre et ça publie l'article »)
+export async function articleOffre(env, f, ty, tx, img, fin) {
+  if ((f.ville || 'vendome') !== 'vendome') return ""; // fiches de test : jamais d'article public
+  try {
+    const sig = ty + "|" + (tx || "") + "|" + (img || "");
+    const c = await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("artoffre:" + f.jeton).first().catch(() => null);
+    let prev = null; try { prev = c ? JSON.parse(c.valeur) : null; } catch (e) {}
+    let com = "Vendôme"; try { const cx = await env.DB.prepare("SELECT commune FROM commerces WHERE siret = ?").bind(f.siret).first(); if (cx && cx.commune) com = cx.commune; } catch (e) {}
+    const nom = f.enseigne || f.nom || "Un commerçant";
+    const d = new Date(fin + "T12:00:00"), finTxt = `${d.getDate() === 1 ? "1er" : d.getDate()} ${MOIS[d.getMonth()]}`;
+    const lib = OFFRES[ty][1];
+    const titre = tx ? `${lib} chez « ${nom} » à ${com} : ${tx.replace(/[.!\s]+$/, "")} !` : `${lib} chez « ${nom} » à ${com} !`;
+    const chapo = `« ${nom} » à ${com} vous propose ${ty === "nouveau" ? "une nouveauté" : ty === "flyer" ? "son flyer du moment" : "une offre"}, jusqu'au ${finTxt}.`;
+    const texte = `## L'offre du moment\n\n${tx ? "« " + tx + " »" : "Toutes les infos sont sur le flyer ci-dessus."}\n\nValable jusqu'au ${finTxt} inclus.\n\n## En pratique\n\n${f.adresse ? "- Adresse : " + f.adresse + ", " + com + "\n" : ""}${f.horaires ? "- Horaires : " + String(f.horaires).replace(/\s*\n\s*/g, " · ") + "\n" : ""}- [Entrer dans sa boutique sur Kokoricool Vendôme](/vendome?c=${encodeURIComponent(f.siret)}#commercants)`;
+    let ph = img; if (!ph) { try { ph = JSON.parse(f.photos || "[]")[0] || ""; } catch (e) { ph = ""; } }
+    const phU = ph ? "/visuel/" + String(ph).replace(/^\/?visuel\//, "") : null, phC = ph ? "Photo : " + nom : null;
+    // Même offre déjà annoncée : on met juste l'article à jour (pas de doublon)
+    if (prev && prev.sig === sig) { await env.DB.prepare("UPDATE articles SET titre = ?, chapo = ?, texte = ?, photo = ?, photo_credit = ? WHERE ville = 'vendome' AND slug = ?").bind(titre, chapo, texte, phU, phC, prev.slug).run(); return prev.slug; }
+    const base = ("offre-" + nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
+    const slug = base + "-" + f.jeton.slice(0, 4) + "-" + Date.now().toString(36);
+    await env.DB.prepare("INSERT INTO articles (ville, slug, rubrique, titre, chapo, texte, source_nom, emoji, statut, origine, publie_le, photo, photo_credit) VALUES ('vendome', ?, 'actu', ?, ?, ?, ?, ?, 'publie', 'offre', datetime('now'), ?, ?)")
+      .bind(slug, titre, chapo, texte, `« ${nom} »`, OFFRES[ty][0], phU, phC).run();
+    // L'ancienne annonce d'offre de ce commerçant est retirée (gardée en archives)
+    if (prev && prev.slug) await env.DB.prepare("UPDATE articles SET statut = 'retire-offre' WHERE ville = 'vendome' AND slug = ? AND origine = 'offre'").bind(prev.slug).run().catch(() => {});
+    await env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur) VALUES (?, ?)").bind("artoffre:" + f.jeton, JSON.stringify({ slug, sig })).run();
+    return slug;
+  } catch (e) { return ""; }
+}
 const photosDe = (f) => { try { return JSON.parse(f.photos || "[]"); } catch (e) { return []; } };
 
 // Crée (ou retrouve) la fiche d'un commerce et renvoie son jeton
@@ -251,6 +279,7 @@ export async function apiMaFiche(env, request, jeton, o, alerter) {
       if (!tx && !img) return J({ ok: false, m: "Écrivez votre offre en une phrase (ou ajoutez l'image de votre flyer)." });
       if (f.offre_img && f.offre_img !== img) { try { await env.IMAGES.delete(f.offre_img); } catch (e) {} }
       await env.DB.prepare("UPDATE fiches SET offre_type = ?, offre_txt = ?, offre_img = ?, offre_fin = ?, maj = datetime('now') WHERE jeton = ?").bind(ty, tx || null, img, fin, jeton).run();
+      await articleOffre(env, f, ty, tx, img, fin);
       await prevenir("offre : " + OFFRES[ty][1] + " · " + (tx || "image") + " · jusqu'au " + fin);
       return J({ ok: true });
     }
