@@ -85,6 +85,7 @@ import Q_demenagement from "./img/photo-demenagement.webp";
 import Q_repas from "./img/photo-repas.webp";
 import Q_vitres from "./img/photo-vitres.webp";
 import Q_menage from "./img/photo-menage.webp";
+import { stopMail } from "./prospect.js";
 const IMAGES = { "/img/karl.webp": KARL, "/img/photo-demenagement.webp": Q_demenagement, "/img/photo-repas.webp": Q_repas, "/img/photo-vitres.webp": Q_vitres, "/img/photo-menage.webp": Q_menage, "/img/photo-chien.webp": P_chien, "/img/photo-repassage.webp": P_repassage, "/img/photo-jardin.webp": P_jardin, "/img/photo-bricolage.webp": P_bricolage, "/img/icones/grand.webp": N_grand, "/img/icones/vitres.webp": N_vitres, "/img/icones/maison.webp": N_maison, "/img/icones/informatique.webp": N_informatique, "/img/icones/enfants.webp": N_enfants, "/img/logo-toit.webp": L_toit, "/img/logo-mot.webp": L_mot, "/img/logo-sourire.webp": L_sourire, "/img/icones/abacus.webp": X_abacus, "/img/icones/envelope_with_arrow.webp": X_envelope_with_arrow, "/img/icones/rocket.webp": X_rocket, "/img/icones/round_pushpin.webp": X_round_pushpin, "/img/icones/money_bag.webp": X_money_bag, "/img/icones/alarm_clock.webp": X_alarm_clock, "/img/icones/menage.webp": I_menage, "/img/icones/repassage.webp": I_repassage, "/img/icones/courses.webp": I_courses, "/img/icones/animaux.webp": I_animaux, "/img/icones/jardin.webp": I_jardin, "/img/icones/travaux.webp": I_travaux, "/img/icones/moments.webp": I_moments, "/img/photo.webp": PHOTO, "/img/logo.webp": LOGO, "/img/logo-media.webp": LOGO_MEDIA, "/img/logo-media-complet.webp": LOGO_MEDIA_C, "/img/pin.webp": PIN, "/img/badge.webp": BADGE, "/img/intervenante.webp": INTERVENANTE };
 
 const SCHEMA_BASE = [
@@ -271,6 +272,7 @@ export default {
       { const mm = p.match(/^\/vendome\/marche\/(ok|abo|stop)\/([0-9a-f]{32})$/); if (mm) return new Response(await pageMarcheLien(env, mm[1], mm[2], o, alerter), { headers: { ...H, "cache-control": "no-store" } }); }
       if (p.startsWith("/vendome/ma-fiche/")) return new Response(await pageMaFiche(env, p.slice(18).replace(/[^0-9a-f]/g, ""), url.searchParams.get("m")), { headers: { ...H, "cache-control": "no-store" } });
       { const ek = p.match(/^\/[a-z0-9-]+\/elu-ok\/([0-9a-f]{32})$/); if (ek) { const { eluValider } = await import("./elus.js"); return eluValider(env, request, ek[1]); } }
+      if (p.startsWith("/vendome/stop/")) return stopMail(env, p.slice(14));
       if (p.startsWith("/vendome/valider/")) { const j = p.slice(17).replace(/[^0-9a-f]/g, ""); if (request.method === "POST") return apiValider(env, request, j, o); if (url.searchParams.get("apercu")) { const { apercuBonneNouvelle } = await import("./proposer.js"); const h = await apercuBonneNouvelle(env, j, o); return new Response(h || "Introuvable", { status: h ? 200 : 404, headers: { ...H, "cache-control": "no-store" } }); } return new Response(await pageValider(env, j), { headers: { ...H, "cache-control": "no-store" } }); }
       if (request.method === "GET") {
         if (p === "/") { await ensureSchema(env.DB);

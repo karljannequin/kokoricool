@@ -1,0 +1,182 @@
+// Démarchage des commerçants et des assos (Karl, 10/12/2026 : « je clique sur un bouton, ça envoie le mail, j'ai le suivi, je peux relancer,
+// campagne déjà prête, même style que le back-office de La Maison des Marques, en un coup d'œil qui a validé sa fiche, qui est en attente »).
+// Le mail part UNIQUEMENT quand Karl clique sur le bouton (jamais automatiquement). Lien de désinscription dans chaque mail.
+import { annuaireRows } from "./commerces.js";
+import { assosListe, familleAsso } from "./assos.js";
+import { esc } from "./media.js";
+
+const GUIDE = "https://vendome.kokoricool.fr";
+const DDL = "CREATE TABLE IF NOT EXISTS crm (cle TEXT PRIMARY KEY, statut TEXT NOT NULL DEFAULT 'a_inviter', note TEXT, maj TEXT NOT NULL DEFAULT (datetime('now')), hist TEXT)";
+async function schema(env) {
+  await env.DB.prepare(DDL).run();
+  for (const c of ["email TEXT", "mail1_le TEXT", "relance_le TEXT", "nb INTEGER DEFAULT 0", "jeton TEXT", "stop INTEGER DEFAULT 0"]) try { await env.DB.prepare("ALTER TABLE crm ADD COLUMN " + c).run(); } catch (e) {}
+}
+const N0 = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+const okMail = (m) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(m || "").trim());
+const lienInscr = (r) => r.type === "asso" ? `${GUIDE}/proposer?type=asso&nom=${encodeURIComponent(r.nom)}` : `${GUIDE}/proposer?type=revendiquer&nom=${encodeURIComponent(r.nom)}&adresse=${encodeURIComponent(r.rue || "")}&siret=${encodeURIComponent(r.cle)}`;
+
+// ===== La campagne (2 mails) =====
+export function leMail(r, quoi, jeton) {
+  const asso = r.type === "asso", nom = r.nom;
+  const sujet = quoi === "relance" ? `Petit rappel : la page de « ${nom} » vous attend sur Kokoricool Vendôme` : `« ${nom} » est sur Kokoricool Vendôme : complétez votre page (gratuit)`;
+  const intro = quoi === "relance"
+    ? `<p>Je me permets de revenir vers vous : ${asso ? "votre association" : "votre commerce"} <b>« ${esc(nom)} »</b> a sa page sur Kokoricool Vendôme, mais elle est encore vide.</p><p>Avec vos photos et quelques mots, les habitants ${asso ? "découvrent votre association" : "vous découvrent"} sous votre meilleur jour. Ça prend 2 minutes :</p>`
+    : `<p>${asso ? "Votre association" : "Votre commerce"} <b>« ${esc(nom)} »</b> figure déjà sur <b>Kokoricool Vendôme</b>, le guide positif de Vendôme et alentours, qui met en avant nos commerçants, nos artisans et nos associations.</p><p>En 2 minutes, vous pouvez compléter votre page, gratuitement :</p>`;
+  const pts = asso ? ["vos photos et la présentation de votre association", "vos prochains événements, publiés dans l'agenda", "vos liens (site, Facebook, Instagram)"] : ["vos photos et votre présentation", "vos horaires et vos liens (site, Facebook, Instagram)", "votre promo ou votre info du moment"];
+  const stop = `${GUIDE}/stop/${jeton}`;
+  const html = `<div style="background:#f6f7fb;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#0b1a3f"><div style="max-width:560px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e3e7f0">
+<div style="background:#fff;padding:18px 24px;border-bottom:3px solid #d7141a"><span style="font:900 26px Arial;color:#0b2a8a;letter-spacing:-1px">Kokori<span style="color:#d7141a">cool</span></span> <span style="display:inline-block;background:#d7141a;color:#fff;font:900 13px Arial;padding:3px 9px;border-radius:6px;transform:rotate(-4deg)">Vendôme</span><div style="color:#0b1a3f;font-size:12px;font-weight:bold;letter-spacing:.12em;margin-top:6px">LE GUIDE POSITIF DE VOTRE VILLE</div></div>
+<div style="padding:24px;font-size:16px;line-height:1.55"><p>Bonjour,</p>${intro}
+<ul style="padding-left:20px;margin:10px 0 18px">${pts.map((p) => `<li style="margin:4px 0">${p}</li>`).join("")}</ul>
+<p style="text-align:center;margin:22px 0"><a href="${lienInscr(r)}" style="display:inline-block;background:#d7141a;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 26px;border-radius:99px">Je complète ma page →</a></p>
+<p>C'est <b>100 % gratuit</b>, sans engagement, et c'est vous qui gardez la main sur votre page.</p>
+<p>Belle journée,<br><b>Karl</b><br><span style="color:#5b6784">Kokoricool, la boîte de kom atypique de Vendôme</span></p></div>
+<div style="background:#f6f7fb;padding:14px 24px;font-size:12px;color:#5b6784;line-height:1.5">Vous recevez ce message car ${asso ? "votre association" : "votre établissement"} figure sur ${GUIDE.replace("https://", "")} (informations publiques). <a href="${stop}" style="color:#5b6784">Ne plus recevoir de message</a>.</div></div></div>`;
+  return { sujet, html };
+}
+
+// ===== Données : une ligne par commerçant / asso, avec où il en est =====
+async function donnees(env) {
+  await schema(env);
+  const q = async (s) => { try { return (await env.DB.prepare(s).all()).results; } catch (e) { return []; } };
+  const [rows, assos, crmL, dem, props, fiches] = await Promise.all([
+    annuaireRows(env).catch(() => []), assosListe(env), q("SELECT * FROM crm"), q("SELECT siret, nom, commune, tel, email FROM demarchage"),
+    q("SELECT jeton, type, statut, titre, ref, email, cree_le FROM propositions WHERE type IN ('revendiquer','commerce','entreprise','asso') AND statut IN ('attente','publie')"),
+    q("SELECT jeton, siret FROM fiches WHERE masque = 0"),
+  ]);
+  const crm = new Map(crmL.map((x) => [x.cle, x]));
+  const demS = new Map(dem.map((x) => [x.siret, x])), demN = new Map(dem.map((x) => [N0(x.nom) + "|" + N0(x.commune), x]));
+  const fic = new Map(fiches.map((x) => [x.siret, x.jeton]));
+  const attS = new Map(), attN = new Map(), pubAsso = new Set();
+  for (const p of props) {
+    if (p.statut === "attente") { if (p.ref) attS.set(p.ref, p); attN.set((p.type === "asso" ? "a|" : "c|") + N0(p.titre), p); }
+    else if (p.type === "asso") pubAsso.add(N0(p.titre));
+  }
+  const etat = (x, fiche, att) => fiche ? "valide" : att ? "attente" : x.stop ? "stop" : x.statut === "refus" ? "refus" : x.relance_le ? "relance" : x.mail1_le ? "invite" : "neuf";
+  const com = rows.map((r) => {
+    const nom = r.nomA || r.nom, d = demS.get(r.siret) || demN.get(N0(nom) + "|" + N0(r.commune)) || {}, x = crm.get(r.siret) || {};
+    const att = attS.get(r.siret) || attN.get("c|" + N0(nom));
+    return { type: r.genre === "pro" ? "pro" : "commerce", cle: r.siret, nom, sect: r.secteur || "", commune: r.commune || "", rue: r.rue || "", tel: r.tel || d.tel || "", email: x.email || d.email || "", site: r.site || "",
+      etat: etat(x, r.gere, att), att: att ? att.jeton : "", fiche: fic.get(r.siret) || "", mail1: x.mail1_le || "", relance: x.relance_le || "", nb: x.nb || 0, note: x.note || "", hist: x.hist || "" };
+  });
+  const as = assos.map((a) => {
+    const cle = "asso:" + a.rna, x = crm.get(cle) || {}, att = attN.get("a|" + N0(a.titre));
+    const ok = String(a.rna).startsWith("prop:") || pubAsso.has(N0(a.titre));
+    return { type: "asso", cle, nom: a.titre, sect: familleAsso(a)[0] || "", commune: "Vendôme", rue: "", tel: "", email: x.email || "", site: a.site || "",
+      etat: etat(x, ok, att), att: att ? att.jeton : "", fiche: "", mail1: x.mail1_le || "", relance: x.relance_le || "", nb: x.nb || 0, note: x.note || "", hist: x.hist || "" };
+  });
+  return { com, as };
+}
+
+// ===== Actions (appels du navigateur) =====
+async function action(request, env) {
+  const d = await request.json().catch(() => ({}));
+  const cle = String(d.cle || "").slice(0, 160); if (!cle) return Response.json({ ok: false, err: "Ligne inconnue" });
+  await schema(env);
+  const j = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const maj = async (set, vals, h) => env.DB.prepare(`INSERT INTO crm (cle, hist) VALUES (?, ?) ON CONFLICT(cle) DO NOTHING`).bind(cle, "").run()
+    .then(() => env.DB.prepare(`UPDATE crm SET ${set}, maj = datetime('now'), hist = COALESCE(hist,'') || ? WHERE cle = ?`).bind(...vals, h ? j + " " + h + "\n" : "", cle).run());
+  if (d.a === "email") { const m = String(d.email || "").trim().toLowerCase(); if (m && !okMail(m)) return Response.json({ ok: false, err: "Adresse e-mail pas valide" }); await maj("email = ?", [m || null], m ? "E-mail ajouté : " + m : ""); return Response.json({ ok: true }); }
+  if (d.a === "note") { await maj("note = ?", [String(d.note || "").slice(0, 800)], ""); return Response.json({ ok: true }); }
+  if (d.a === "refus") { await maj("statut = 'refus'", [], "Marqué « ne veut pas »"); return Response.json({ ok: true }); }
+  if (d.a === "reprendre") { await maj("statut = 'a_inviter', stop = 0", [], "Remis dans la liste"); return Response.json({ ok: true }); }
+  if (d.a === "mail1" || d.a === "relance") {
+    const { com, as } = await donnees(env);
+    const r = com.concat(as).find((x) => x.cle === cle); if (!r) return Response.json({ ok: false, err: "Ligne introuvable" });
+    if (["valide", "stop", "refus"].includes(r.etat)) return Response.json({ ok: false, err: "Pas d'envoi : " + ({ valide: "fiche déjà validée", stop: "il s'est désinscrit", refus: "marqué « ne veut pas »" })[r.etat] });
+    const email = String(d.email || r.email || "").trim().toLowerCase(); if (!okMail(email)) return Response.json({ ok: false, err: "Il manque l'e-mail" });
+    if (!env.BREVO_API_KEY) return Response.json({ ok: false, err: "Envoi des mails pas branché" });
+    let x = await env.DB.prepare("SELECT jeton FROM crm WHERE cle = ?").bind(cle).first().catch(() => null);
+    let jeton = x && x.jeton; if (!jeton) { jeton = crypto.randomUUID().replace(/-/g, ""); }
+    const m = leMail(r, d.a, jeton);
+    const rep = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "Karl · Kokoricool Vendôme", email: env.EXPEDITEUR_EMAIL || env.ALERTE_EMAIL }, replyTo: env.ALERTE_EMAIL ? { email: env.ALERTE_EMAIL } : undefined, to: [{ email }], subject: m.sujet, htmlContent: m.html, tags: ["demarchage-vendome"] }) });
+    if (!rep.ok) return Response.json({ ok: false, err: "Brevo a refusé l'envoi (" + rep.status + ")" });
+    await maj(`email = ?, jeton = ?, nb = COALESCE(nb,0) + 1, statut = ?, ${d.a === "mail1" ? "mail1_le" : "relance_le"} = datetime('now')`, [email, jeton, d.a === "mail1" ? "invite" : "relance"], (d.a === "mail1" ? "1er mail envoyé à " : "Relance envoyée à ") + email);
+    return Response.json({ ok: true });
+  }
+  return Response.json({ ok: false, err: "Action inconnue" });
+}
+
+// Lien « Ne plus recevoir de message » (public, sur vendome.kokoricool.fr/stop/<jeton>)
+export async function stopMail(env, jeton) {
+  jeton = String(jeton || "").replace(/[^0-9a-f]/g, "");
+  if (jeton) { await schema(env); await env.DB.prepare("UPDATE crm SET stop = 1, maj = datetime('now'), hist = COALESCE(hist,'') || ? WHERE jeton = ?").bind(new Date().toISOString().slice(0, 16).replace("T", " ") + " S'est désinscrit\n", jeton).run().catch(() => {}); }
+  return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Désinscription · Kokoricool Vendôme</title></head><body style="font-family:Arial,sans-serif;background:#f6f7fb;color:#0b1a3f;display:grid;place-items:center;min-height:90vh;margin:0;padding:16px"><div style="background:#fff;border-radius:18px;padding:28px;max-width:440px;text-align:center;border:1px solid #e3e7f0"><h1 style="font-size:22px">C'est noté ✓</h1><p>Vous ne recevrez plus de message de notre part.</p><p><a href="${GUIDE}" style="color:#d7141a;font-weight:bold">Retour à Kokoricool Vendôme</a></p></div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+}
+
+// ===== La page =====
+const CSS = `.pr-k{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.pr-k button{all:unset;cursor:pointer;background:#fff;border:1px solid #e6e9f2;border-radius:16px;padding:14px 14px 12px;display:grid;gap:2px;transition:.15s}.pr-k button:hover{border-color:#0b1a3f}.pr-k button.on{border-color:#0b1a3f;box-shadow:inset 0 0 0 1.5px #0b1a3f}.pr-k b{font:900 26px Figtree;font-variant-numeric:tabular-nums}.pr-k span{font:700 13px Figtree;color:#5a6680}
+.pr-k .k-ok b{color:#14866d}.pr-k .k-at b{color:#b26a00}.pr-k .k-in b{color:#0b2a8a}.pr-k .k-re b{color:#7a3bd1}.pr-k .k-ne b{color:#0b1a3f}.pr-k .k-no b{color:#9aa3b8}
+.pr-t{display:flex;gap:6px}.pr-t a{text-decoration:none;font:800 15px Figtree;padding:10px 18px;border-radius:12px;background:#fff;border:1px solid #e6e9f2;color:#0b1a3f}.pr-t a.on{background:#0b1a3f;color:#fff;border-color:#0b1a3f}
+.pr-l{background:#fff;border:1px solid #e6e9f2;border-radius:18px;overflow:hidden}.pr-f{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid #e6e9f2;background:#fbfcfe}.pr-f input,.pr-f select{font:600 14px Figtree;border:1px solid #d9deea;border-radius:10px;padding:9px 12px;background:#fff;color:#0b1a3f}.pr-f input[type=search]{flex:1;min-width:200px}.pr-f label{display:flex;align-items:center;gap:6px;font:700 13.5px Figtree;color:#5a6680}
+.pr-r{display:grid;grid-template-columns:1fr 190px auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #eef1f6}.pr-r:hover{background:#fafbfd}.pr-r b{font:800 15.5px Figtree;display:block}.pr-r small{color:#5a6680;font-size:13px}.pr-r .ac{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.st{display:inline-flex;align-items:center;gap:5px;font:700 12.5px Figtree;padding:6px 10px;border-radius:99px;background:#f1f3f8;color:#0b1a3f;white-space:nowrap}.st.valide{background:#e5f5f0;color:#14866d}.st.attente{background:#fff3dc;color:#b26a00}.st.invite{background:#e8eefc;color:#0b2a8a}.st.relance{background:#f1e9fd;color:#7a3bd1}.st.refus,.st.stop{background:#f1f3f8;color:#8a93a8}
+.b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:800 13.5px Figtree;padding:9px 13px;border-radius:10px;border:1px solid #d9deea;background:#fff;color:#0b1a3f;white-space:nowrap;text-decoration:none}.b:hover{border-color:#0b1a3f}.b.go{background:#d7141a;border-color:#d7141a;color:#fff}.b.go:hover{background:#b80f15}.b.nv{background:#0b1a3f;border-color:#0b1a3f;color:#fff}.b[disabled]{opacity:.5;cursor:default}
+.pr-p{display:flex;justify-content:center;gap:8px;padding:14px}
+.dr{position:fixed;inset:0;background:rgba(11,26,63,.35);z-index:50;display:flex;justify-content:flex-end}.dr[hidden]{display:none}.dr>div{background:#fff;width:min(480px,100%);height:100%;overflow:auto;padding:22px;display:grid;gap:14px;align-content:start;animation:drIn .2s ease-out}@keyframes drIn{from{transform:translateX(40px);opacity:0}}
+.dr h2{font:900 22px Figtree;padding-right:40px}.dr .x{position:absolute;margin-left:auto}.dr dl{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;font-size:14.5px;margin:0}.dr dt{color:#5a6680;font-weight:700}.dr dd{margin:0;word-break:break-word}.dr input,.dr textarea{font:500 15px Figtree;border:1px solid #d9deea;border-radius:10px;padding:10px 12px;width:100%;color:#0b1a3f}.dr textarea{min-height:70px}
+.dr .bloc{background:#f6f7fb;border-radius:14px;padding:14px;display:grid;gap:10px}.dr .hist{white-space:pre-wrap;font-size:13px;color:#5a6680}.dr .row{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0b1a3f;color:#fff;font:800 14.5px Figtree;padding:12px 20px;border-radius:12px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25)}.toast.err{background:#d7141a}
+.apm{position:fixed;inset:0;background:rgba(11,26,63,.5);z-index:70;display:grid;place-items:center;padding:14px}.apm[hidden]{display:none}.apm>div{background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:16px}
+@media(max-width:900px){.pr-k{grid-template-columns:repeat(3,1fr)}.pr-r{grid-template-columns:1fr auto}.pr-r .stc{grid-column:1}.pr-r .ac{grid-column:1/-1;justify-content:flex-start}}`;
+
+export async function pageProspect(request, env, url, shell) {
+  if (request.method === "POST") return action(request, env);
+  const t = url.searchParams.get("t") === "assos" ? "assos" : "commercants";
+  if (url.searchParams.get("apercu")) { // aperçu du mail, rien n'est envoyé
+    const r = { type: url.searchParams.get("type") || "commerce", nom: url.searchParams.get("nom") || "Nom du commerce", cle: url.searchParams.get("cle") || "", rue: "" };
+    const m = leMail(r, url.searchParams.get("apercu") === "relance" ? "relance" : "mail1", "apercu");
+    return new Response(`<!doctype html><meta charset="utf-8"><title>Aperçu</title><p style="font:700 14px Arial;margin:12px;color:#5a6680">Objet : ${esc(m.sujet)}</p>${m.html}`, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+  const { com, as } = await donnees(env);
+  const L = t === "assos" ? as : com;
+  const data = JSON.stringify(L.map((r) => [r.cle, r.nom, r.sect, r.commune, r.rue, r.tel, r.email, r.site, r.etat, r.att, r.fiche, r.mail1, r.relance, r.nb, r.note, r.hist, r.type])).replace(/</g, "\\u003c");
+  const communes = [...new Set(L.map((r) => r.commune))].filter(Boolean).sort((a, b) => (a === "Vendôme" ? -1 : b === "Vendôme" ? 1 : a.localeCompare(b, "fr")));
+  const secteurs = [...new Set(L.map((r) => r.sect))].filter(Boolean).sort((a, b) => a.localeCompare(b, "fr"));
+  return shell(t, t === "assos" ? "Associations" : "Commerçants", `<style>${CSS}</style>
+<h1>${t === "assos" ? "🤝 Les associations" : "🏪 Les commerçants & artisans"}<small>« Envoyer le 1er mail », puis « Relancer ». Les fiches remplies arrivent en « À valider ».</small></h1>
+<div class="pr-t"><a class="${t === "commercants" ? "on" : ""}" href="/admin/gazette?t=commercants">🏪 Commerçants (${com.length})</a><a class="${t === "assos" ? "on" : ""}" href="/admin/gazette?t=assos">🤝 Associations (${as.length})</a></div>
+<div class="pr-k" id="kp"></div>
+<div class="pr-l"><div class="pr-f"><input type="search" id="q" placeholder="Rechercher un nom, un métier, une rue…">${t === "commercants" ? `<select id="fc"><option value="">Toutes les communes</option>${communes.map((c) => `<option>${esc(c)}</option>`).join("")}</select>` : ""}<select id="fs"><option value="">${t === "assos" ? "Toutes les familles" : "Tous les métiers"}</option>${secteurs.map((c) => `<option>${esc(c)}</option>`).join("")}</select><label><input type="checkbox" id="fm"> avec e-mail</label>
+<a class="b" href="/admin/gazette?t=${t}&apercu=mail1&type=${t === "assos" ? "asso" : "commerce"}" target="_blank">👁️ Voir le 1er mail</a><a class="b" href="/admin/gazette?t=${t}&apercu=relance&type=${t === "assos" ? "asso" : "commerce"}" target="_blank">👁️ Voir la relance</a></div>
+<div id="li"></div><div class="pr-p" id="pg"></div></div>
+<div class="dr" id="dr" hidden><div><button class="b x" type="button" id="drx" style="position:absolute;right:22px;top:20px">✕</button><div id="drc"></div></div></div>
+<div class="apm" id="apm" hidden><div><div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:800 16px Figtree">Aperçu du mail</b><button class="b" type="button" onclick="document.getElementById('apm').hidden=true">Fermer</button></div><iframe id="api" style="width:100%;height:70vh;border:0"></iframe></div></div>
+<script>
+var D=${data}.map(function(a){return{cle:a[0],nom:a[1],sect:a[2],commune:a[3],rue:a[4],tel:a[5],email:a[6],site:a[7],etat:a[8],att:a[9],fiche:a[10],mail1:a[11],relance:a[12],nb:a[13],note:a[14],hist:a[15],type:a[16]}}),T=${JSON.stringify(t)},G=${JSON.stringify(GUIDE)},F=[],P=1,K="",PER=60;
+var LB={valide:"✓ Fiche validée",attente:"⏳ Fiche à valider",invite:"✉️ Mail envoyé",relance:"🔁 Relancé",neuf:"Pas encore contacté",refus:"Ne veut pas",stop:"Désinscrit"};
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function N(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")}
+function v(id){var x=document.getElementById(id);return x?(x.type==="checkbox"?x.checked:x.value):""}
+function dt(s){if(!s)return"";var d=s.slice(0,10).split("-");return d[2]+"/"+d[1]}
+function st(r){var t=LB[r.etat];if(r.etat==="invite")t+=" le "+dt(r.mail1);if(r.etat==="relance")t+=" le "+dt(r.relance);return'<span class="st '+r.etat+'">'+e(t)+"</span>"}
+function voir(r){return r.type==="asso"?G+"/#assos":G+"/?c="+encodeURIComponent(r.cle)+"#commercants"}
+function bouton(r,i){if(r.etat==="valide")return'<a class="b" href="'+voir(r)+'" target="_blank">Voir sa page ↗</a>';if(r.etat==="attente")return'<a class="b nv" href="'+G+"/valider/"+r.att+'" target="_blank">Valider la fiche</a>';if(r.etat==="refus"||r.etat==="stop")return"";if(!r.email)return'<button class="b" data-o="'+i+'">+ Ajouter l\\'e-mail</button>';if(r.etat==="neuf")return'<button class="b go" data-m="mail1" data-i="'+i+'">✉️ Envoyer le 1er mail</button>';return'<button class="b go" data-m="relance" data-i="'+i+'">🔁 Relancer</button>'}
+function kpi(){var c={valide:0,attente:0,invite:0,relance:0,neuf:0,refus:0};D.forEach(function(r){c[r.etat==="stop"?"refus":r.etat]++});var it=[["valide","k-ok","Fiches validées"],["attente","k-at","Fiches à valider"],["invite","k-in","Mail envoyé"],["relance","k-re","Relancés"],["neuf","k-ne","Pas encore contactés"],["refus","k-no","Ne veulent pas"]];document.getElementById("kp").innerHTML=it.map(function(x){return'<button type="button" data-k="'+x[0]+'" class="'+x[1]+(K===x[0]?" on":"")+'"><b>'+c[x[0]]+"</b><span>"+x[2]+"</span></button>"}).join("")}
+var ORD={attente:0,neuf:1,invite:2,relance:3,valide:4,refus:5,stop:6};
+function filtre(){var q=N(v("q")).split(/\\s+/).filter(Boolean);F=D.map(function(r,i){r.i=i;return r}).filter(function(r){var h=N(r.nom+" "+r.sect+" "+r.commune+" "+r.rue+" "+r.email);return q.every(function(w){return h.indexOf(w)>=0})&&(!v("fc")||r.commune===v("fc"))&&(!v("fs")||r.sect===v("fs"))&&(!v("fm")||r.email)&&(!K||r.etat===K||(K==="refus"&&r.etat==="stop"))});F.sort(function(a,b){return(ORD[a.etat]-ORD[b.etat])||((b.email?1:0)-(a.email?1:0))||(a.commune==="Vendôme"?0:1)-(b.commune==="Vendôme"?0:1)||a.nom.localeCompare(b.nom,"fr")});P=1;dessine()}
+function dessine(){var pages=Math.max(1,Math.ceil(F.length/PER));if(P>pages)P=pages;var h=F.slice((P-1)*PER,P*PER).map(function(r){return'<div class="pr-r"><div><b>'+e(r.nom)+"</b><small>"+e([r.sect,r.commune].filter(Boolean).join(" · "))+(r.email?" · ✉️ "+e(r.email):"")+'</small></div><div class="stc">'+st(r)+'</div><div class="ac"><button class="b" data-o="'+r.i+'">Ouvrir</button>'+bouton(r,r.i)+"</div></div>"}).join("")||'<p style="padding:24px;text-align:center;color:#5a6680">Aucune ligne.</p>';document.getElementById("li").innerHTML=h;document.getElementById("pg").innerHTML=pages>1?'<button class="b" data-p="'+(P-1)+'"'+(P<=1?" disabled":"")+'>‹ Précédent</button><span style="font:700 14px Figtree;align-self:center">Page '+P+" / "+pages+" · "+F.length+' lignes</span><button class="b" data-p="'+(P+1)+'"'+(P>=pages?" disabled":"")+">Suivant ›</button>":'<span style="font:700 14px Figtree;color:#5a6680">'+F.length+" ligne"+(F.length>1?"s":"")+"</span>"}
+function toast(m,err){var t=document.createElement("div");t.className="toast"+(err?" err":"");t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
+function api(o){return fetch(location.pathname+location.search,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json()}).catch(function(){return{ok:false,err:"Pas de connexion"}})}
+function envoyer(i,m,btn){var r=D[i];if(!confirm((m==="mail1"?"Envoyer le 1er mail":"Envoyer la relance")+" à « "+r.nom+" » ("+r.email+") ?"))return;if(btn){btn.disabled=true;btn.textContent="Envoi…"}api({a:m,cle:r.cle}).then(function(x){if(!x.ok){toast(x.err||"Erreur",1);if(btn){btn.disabled=false;btn.textContent=m==="mail1"?"✉️ Envoyer le 1er mail":"🔁 Relancer"}return}var n=new Date().toISOString().slice(0,16).replace("T"," ");if(m==="mail1"){r.mail1=n;r.etat="invite"}else{r.relance=n;r.etat="relance"}r.nb++;r.hist+=n+" "+(m==="mail1"?"1er mail envoyé à ":"Relance envoyée à ")+r.email+"\\n";toast("✓ Mail envoyé à "+r.nom);kpi();dessine();if(!document.getElementById("dr").hidden)ouvrir(i)})}
+function ouvrir(i){var r=D[i],typ=r.type==="asso"?"asso":"commerce";var h="<h2>"+e(r.nom)+"</h2><div>"+st(r)+"</div><dl>"+(r.sect?"<dt>"+(r.type==="asso"?"Famille":"Métier")+"</dt><dd>"+e(r.sect)+"</dd>":"")+"<dt>Adresse</dt><dd>"+e([r.rue,r.commune].filter(Boolean).join(", ")||"—")+"</dd>"+(r.tel?'<dt>Téléphone</dt><dd><a href="tel:'+e(r.tel.replace(/\\s/g,""))+'">'+e(r.tel)+"</a></dd>":"")+(r.site?'<dt>Site</dt><dd><a href="'+e(r.site)+'" target="_blank">'+e(r.site.replace(/^https?:\\/\\//,""))+"</a></dd>":"")+"</dl>";
+h+='<div class="bloc"><b style="font:800 15px Figtree">E-mail</b><div class="row"><input id="dem" type="email" value="'+e(r.email)+'" placeholder="adresse@exemple.fr" style="flex:1"><button class="b" type="button" id="dems">Enregistrer</button></div></div>';
+var act="";if(r.etat==="valide")act='<a class="b nv" href="'+voir(r)+'" target="_blank">Voir sa page ↗</a>'+(r.fiche?'<a class="b" href="'+G+"/ma-fiche/"+r.fiche+'" target="_blank">🔑 Sa fiche privée</a>':"");else if(r.etat==="attente")act='<a class="b nv" href="'+G+"/valider/"+r.att+'" target="_blank">Valider la fiche</a>';else if(r.etat==="refus"||r.etat==="stop")act='<button class="b" type="button" data-a="reprendre">Remettre dans la liste</button>';else act=(r.etat==="neuf"?'<button class="b go" type="button" data-dm="mail1">✉️ Envoyer le 1er mail</button>':'<button class="b go" type="button" data-dm="relance">🔁 Relancer</button>')+'<button class="b" type="button" data-a="refus">Ne veut pas</button>';
+h+='<div class="bloc"><b style="font:800 15px Figtree">Actions</b><div class="row">'+act+'</div><div class="row"><button class="b" type="button" data-ap="'+(r.etat==="invite"||r.etat==="relance"?"relance":"mail1")+'">👁️ Voir le mail</button><a class="b" href="'+voir(r)+'" target="_blank">Sur le site ↗</a></div></div>';
+h+='<div class="bloc"><b style="font:800 15px Figtree">Note</b><textarea id="dno" placeholder="Ex. : rappeler mardi, gérante = Sophie…">'+e(r.note)+'</textarea><div class="row"><button class="b" type="button" id="dnos">Enregistrer la note</button></div></div>';
+h+='<div class="bloc"><b style="font:800 15px Figtree">Suivi</b><div class="hist">'+(e(r.hist.trim())||"Aucune action pour l\\'instant.")+"</div></div>";
+var c=document.getElementById("drc");c.innerHTML=h;c.dataset.i=i;document.getElementById("dr").hidden=false;
+document.getElementById("dems").onclick=function(){var m=v("dem").trim();api({a:"email",cle:r.cle,email:m}).then(function(x){if(!x.ok)return toast(x.err,1);r.email=m.toLowerCase();if(m)r.hist+=new Date().toISOString().slice(0,16).replace("T"," ")+" E-mail ajouté : "+r.email+"\\n";toast("✓ E-mail enregistré");dessine();ouvrir(i)})};
+document.getElementById("dnos").onclick=function(){var n=v("dno");api({a:"note",cle:r.cle,note:n}).then(function(x){if(!x.ok)return toast(x.err,1);r.note=n;toast("✓ Note enregistrée")})}}
+document.addEventListener("click",function(ev){var b=ev.target.closest("[data-k]");if(b&&b.closest("#kp")){K=K===b.dataset.k?"":b.dataset.k;kpi();filtre();return}
+b=ev.target.closest("[data-o]");if(b)return ouvrir(+b.dataset.o);b=ev.target.closest("[data-m]");if(b)return envoyer(+b.dataset.i,b.dataset.m,b);b=ev.target.closest("[data-p]");if(b&&!b.disabled){P=+b.dataset.p;dessine();scrollTo(0,0);return}
+var i=+document.getElementById("drc").dataset.i,r=D[i];b=ev.target.closest("[data-dm]");if(b)return envoyer(i,b.dataset.dm,b);
+b=ev.target.closest("[data-ap]");if(b){document.getElementById("api").src="/admin/gazette?t="+T+"&apercu="+b.dataset.ap+"&type="+(r.type==="asso"?"asso":"commerce")+"&nom="+encodeURIComponent(r.nom)+"&cle="+encodeURIComponent(r.cle);document.getElementById("apm").hidden=false;return}
+b=ev.target.closest("[data-a]");if(b){var a=b.dataset.a;if(a==="refus"&&!confirm("Marquer « "+r.nom+" » comme « ne veut pas » ? Il ne recevra plus de mail."))return;api({a:a,cle:r.cle}).then(function(x){if(!x.ok)return toast(x.err,1);r.etat=a==="refus"?"refus":(r.relance?"relance":r.mail1?"invite":"neuf");kpi();dessine();ouvrir(i)});return}
+if(ev.target.id==="drx"||ev.target.id==="dr")document.getElementById("dr").hidden=true});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.getElementById("dr").hidden=true;document.getElementById("apm").hidden=true}});
+["q","fc","fs","fm"].forEach(function(id){var x=document.getElementById(id);if(x)x.addEventListener("input",filtre)});
+kpi();filtre();
+</script>`);
+}

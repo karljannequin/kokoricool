@@ -5,6 +5,7 @@ import { LOGO } from "./agence.js";
 import { annuaireRows } from "./commerces.js";
 import { assosListe, familleAsso } from "./assos.js";
 import { esc, slugify } from "./media.js";
+import { pageProspect } from "./prospect.js";
 
 const GUIDE = "https://vendome.kokoricool.fr";
 const ST = { a_inviter: "À inviter", invite: "Invité", relance: "Relancé", rdv: "Intéressé", refus: "Ne veut pas", tenue: "✓ Page remplie" };
@@ -33,7 +34,7 @@ form.pub{display:grid;gap:12px}form.pub label{font:800 14px Figtree}form.pub inp
 
 const shell = (on, titre, corps) => new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titre} · Back-office Kokoricool Vendôme</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet"><style>${CSS}</style></head><body>
-<header class="top"><div><a class="lg" href="/admin/gazette">${LOGO}<span class="v">Vendôme</span></a><nav>${[["", "Accueil"], ["commercants", "🏪 Commerçants"], ["assos", "🤝 Assos"], ["publier", "✍️ Publier une info"], ["relances", "📇 Relances"]].map(([k, l]) => `<a class="${on === k ? "on" : ""}" href="/admin/gazette${k ? "?t=" + k : ""}">${l}</a>`).join("")}<a href="${GUIDE}" target="_blank">Voir le site ↗</a></nav></div></header>
+<header class="top"><div><a class="lg" href="/admin/gazette">${LOGO}<span class="v">Vendôme</span></a><nav>${[["", "Accueil"], ["commercants", "🏪 Commerçants"], ["assos", "🤝 Assos"], ["publier", "✍️ Publier une info"]].map(([k, l]) => `<a class="${on === k ? "on" : ""}" href="/admin/gazette${k ? "?t=" + k : ""}">${l}</a>`).join("")}<a href="${GUIDE}" target="_blank">Voir le site ↗</a></nav></div></header>
 <main class="w">${corps}</main></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
 async function crmLire(env) {
@@ -62,7 +63,8 @@ Karl, Kokoricool`;
 export async function pageBof(request, env, url) {
   const t = url.searchParams.get("t") || "";
   if (url.searchParams.get("act")) return null; // actions de l'ancien écran (retirer, épingler, remettre)
-  if (!["", "commercants", "assos", "publier", "relances"].includes(t)) return null; // les autres onglets (marcheurs, propositions, archives…) restent sur l'ancien écran
+  if (!["", "commercants", "assos", "publier", "relances"].includes(t)) return null;
+  if (["commercants", "assos", "relances"].includes(t)) { if (t === "relances") url.searchParams.set("t", "commercants"); return pageProspect(request, env, url, shell); } // nouveau démarchage (10/12/2026) // les autres onglets (marcheurs, propositions, archives…) restent sur l'ancien écran
 
   // Suivi des relances : enregistrement du statut / de la note (appel du navigateur)
   if (t === "relances" && request.method === "POST") {
@@ -129,7 +131,7 @@ ${att ? `<div class="alerte">✉️ ${att} proposition${att > 1 ? "s" : ""} de l
 <a class="tu" href="/admin/gazette?t=commercants"><span class="e">🏪</span><b>Commerçants recensés</b><span class="n">${rows.length}</span><span>dont ${tenues} page${tenues > 1 ? "s" : ""} remplie${tenues > 1 ? "s" : ""} par le commerçant</span></a>
 <a class="tu" href="/admin/gazette?t=assos"><span class="e">🤝</span><b>Associations</b><span class="n">${assos.length}</span><span>associations actives recensées</span></a>
 <a class="tu" href="/admin/gazette?t=publier"><span class="e">✍️</span><b>Publier une info</b><span class="n">+</span><span>en ligne tout de suite dans « À la une »</span></a>
-<a class="tu" href="/admin/gazette?t=relances"><span class="e">📇</span><b>Relances</b><span class="n">${invites}</span><span>invités à remplir leur page</span></a>
+<a class="tu" href="/admin/gazette?t=commercants"><span class="e">✉️</span><b>Démarchage</b><span class="n">${invites}</span><span>invités par mail à remplir leur page</span></a>
 </div>
 <div class="carte"><h2>Aussi</h2><p class="filtres"><a class="btn c s" href="/admin/gazette?t=propositions">✉️ Propositions des lecteurs</a><a class="btn c s" href="/admin/gazette?t=fiches">🔑 Fiches tenues et liens privés</a><a class="btn c s" href="/admin/facebook">📣 Posts Facebook</a><a class="btn c s" href="/admin/agenda-coller">📋 Coller une annonce dans l'agenda</a><a class="btn c s" href="/admin/gazette?t=marcheurs">🚶 Marcheurs</a><a class="btn c s" href="/admin/gazette?t=archives">🗄️ Archives</a><a class="btn c s" href="/admin">⚙️ Ancien tableau de bord</a></p></div>`);
   }
