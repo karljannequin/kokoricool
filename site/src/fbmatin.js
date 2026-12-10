@@ -23,6 +23,7 @@ const ft = (a, b) => `<div class="ft"><b>${a}</b><i>${b}</i></div>`;
 const emo = (t) => /glace|ice|patin/i.test(t) ? "⛸️" : /no[eë]l|sapin/i.test(t) ? "🎄" : /conte|lecture|livre|biblio|m[ée]diath/i.test(t) ? "📖" : /expo|photo|peinture|art/i.test(t) ? "🖼️" : /concert|musique|chorale|chant|fanfare/i.test(t) ? "🎵" : /th[ée][âa]tre|spectacle|cirque/i.test(t) ? "🎭" : /cin[ée]/i.test(t) ? "🎬" : /loto|jeu|quiz/i.test(t) ? "🎲" : /march[ée]|brocante|vide|bourse/i.test(t) ? "🛍️" : /balade|rando|marche|nature/i.test(t) ? "🥾" : /atelier|couture|poterie|cuisine/i.test(t) ? "✂️" : /sport|match|course|foot|rugby|basket/i.test(t) ? "⚽" : "✨";
 
 function corps(m) {
+  if (m.t === "img") return `<img src="${esc(m.src)}" alt="" style="display:block;width:1080px;height:1350px;object-fit:cover">`;
   if (m.t === "plein") {
     const K = { gazole: "#f5b301", e10: "#1f9d55", sp98: "#0b2a8a" };
     return `<style>#shot{background:linear-gradient(#dcecff,#f3f8ff 45%,#fff)}.pump{position:absolute;right:70px;top:250px;width:210px}

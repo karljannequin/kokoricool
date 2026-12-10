@@ -998,6 +998,13 @@ export async function postsFacebook(env) {
       ajoute("cdj", "Chaque jour vers 11 h", "🏪", "Le commerçant du jour", `On passe le bonjour à « ${net(r.nomA)} » !`, [adr, r.horaires || ""].filter(Boolean),
         `🏪 Le commerçant du jour : on passe le bonjour à « ${net(r.nomA)} » !\n\n${mot ? `« ${mot} »\n\n` : ""}📍 ${adr}${r.horaires ? `\n🕐 ${net(r.horaires)}` : ""}${r.tel ? `\n📞 ${telFr(r.tel)}` : ""}\n\nAllez lui faire coucou ! Sa page est sur Kokoricool Vendôme.`, lienC);
       P[P.length - 1].mat = { t: "cdj", nom: net(r.nomA), photo: "https://vendome.kokoricool.fr" + r.photo, mot, adr, hor: r.horaires ? net(r.horaires) : "", siret: r.siret }; } }
+  // Les visuels faits avec Karl, de temps en temps sur Facebook (Karl, 10/12/2026) : la Fédération (lundi) et « Votre asso, publiez gratuitement » (jeudi)
+  ajoute("fede", "Le lundi vers 17 h", "🔑", "Consommez local !", "Fédération du Commerce Vendômois", [],
+    `🔑 Amis commerçants, rejoignez la Fédération du Commerce Vendômois !\n\n🎁 Amis Vendômois, profitez de la Clé vendômoise et des chèques cadeaux : une idée cadeau qui fait plaisir et qui fait vivre nos commerces.\n\nToutes les infos sont sur Kokoricool Vendôme.`, `${U}/federation-du-commerce-vendomois-cle-vendomoise-cheques-cadeaux`);
+  P[P.length - 1].mat = { t: "img", src: "https://kokoricool.fr/visuel/photo/vis-fede.webp" };
+  ajoute("assovis", "Le jeudi vers 17 h", "📣", "Amis des associations", "Votre asso sur Kokoricool Vendôme", [],
+    `📣 Amis des associations : publiez vos infos sur Kokoricool Vendôme, en illimité et gratuitement !\n\nLoto, concert, repas, tournoi, appel à bénévoles, belle réussite… Envoyez-nous votre affiche ou votre actu : quelques mots, une photo, et c'est en ligne après une rapide vérification.`, `${U}/votre-asso-dans-la-gazette-vendomoise`);
+  P[P.length - 1].mat = { t: "img", src: "https://kokoricool.fr/visuel/photo/vis-asso.webp" };
   if (dj === 0) ajoute("dimanche", "Le dimanche vers 9 h", "🎨", "Bon dimanche !", "Nos idées pour ne pas s'ennuyer ce dimanche", ["Les sorties du jour près de chez vous", "Des balades gratuites au bord du Loir", "Des bricolages et activités pas chers", "Une recette à faire ensemble"],
     `☀️ Bon dimanche à tous !\n\nDimanche, on fait quoi ? Sorties du jour dans le Vendômois, balades gratuites, bricolages pas chers pour les petits et les grands, recette à faire ensemble… On vous a tout préparé sur Kokoricool Vendôme.`, `${U}/dimanche-a-vendome-${A}`);
   // Le soir à Vendôme, une fois de temps en temps à 18 h (Karl, 05/12/2026)

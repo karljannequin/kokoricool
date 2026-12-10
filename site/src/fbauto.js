@@ -18,8 +18,10 @@ export function planHeure(h, dj, jn = 0) {
   const pr = { 1: "pratique", 5: "pratique" }[dj] || ""; // infos utiles 2 fois par semaine seulement (Karl, 07/12/2026)
   const tous3 = ["assos", "commerces", "parking"][jn % 3];
   const soir = jn % 4 === 3 ? (jn % 8 === 3 ? "atable" : "soiree") : jn % 2 ? "conseil" : "soleil|conseil"; // le soir à Vendôme, un jour sur 4 (Karl, 05/12/2026) // soleil seulement quand il y a une bonne nouvelle, sinon le conseil
-  const p = { 7: ["reveil"], 8: ["plein", "actu"], 9: ["marchejour", dj === 0 ? "dimanche" : "actu"], 10: ["sorties"], 11: ["cdj"], 12: [pr, "histoire"], 13: ["savoir"], 14: [tous3, { 2: "ouvre" }[dj]],
-    15: ["actu"], 16: ["histoire"], 17: [{ 3: "cine", 5: "weekend" }[dj] || "actu"], 18: [soir], 19: ["actu"], 20: ["actu"] }[h];
+  // 5 à 7 posts par jour, les plus forts (Karl, 10/12/2026 : « ok », on publiait trop) ; le site, lui, garde tout
+  void pr; void tous3; void soir;
+  const p = { 7: ["reveil"], 8: ["plein"], 9: ["marchejour", dj === 0 ? "dimanche" : ""], 10: ["sorties"], 11: ["cdj"], 13: ["actu"],
+    17: [{ 1: "fede", 3: "cine", 4: "assovis", 5: "weekend" }[dj]] }[h];
   return (p || []).filter(Boolean);
 }
 
@@ -95,7 +97,8 @@ export async function aPublier(env, url) {
     const g = genre(p);
     if (g !== "aucun") try { await imageFb(env, cle, jour, test, g); } catch (e) { if (test) return { err: String(e).slice(0, 300) }; continue; }
     if (!test) { await cEcrire(env, marque, { h }, 48); if (/^[ah]-/.test(cle)) await cEcrire(env, "fbart:" + cle, { jour }, 24 * 60); }
-    out.push({ cle, message: p.texte, image: g === "aucun" ? "" : `https://kokoricool.fr/vendome/fb-image/${jour}-${cle}.png` });
+    const mi = p.texte.lastIndexOf("\n\n👉 "), msg = mi > 0 ? p.texte.slice(0, mi) : p.texte; // le lien part en 1er commentaire (Karl, 10/12/2026 : « pour pas déranger Facebook »)
+    out.push({ cle, message: msg, commentaire: "👉 Tout est sur Kokoricool Vendôme : " + (p.lien || "https://vendome.kokoricool.fr"), image: g === "aucun" ? "" : `https://kokoricool.fr/vendome/fb-image/${jour}-${cle}.png` });
   }
   return { posts: out };
 }
@@ -112,6 +115,7 @@ export async function publierDirect(env, url = new URL("https://kokoricool.fr/ve
     const f = p.image ? new URLSearchParams({ url: p.image, caption: p.message, access_token: env.FB_PAGE_TOKEN }) : new URLSearchParams({ message: p.message, access_token: env.FB_PAGE_TOKEN });
     const r = await fetch(`https://graph.facebook.com/v21.0/${page}/${p.image ? "photos" : "feed"}`, { method: "POST", body: f });
     const j = await r.json().catch(() => ({}));
+    if (r.ok && p.commentaire) try { await fetch(`https://graph.facebook.com/v21.0/${j.post_id || j.id}/comments`, { method: "POST", body: new URLSearchParams({ message: p.commentaire, access_token: env.FB_PAGE_TOKEN }) }); } catch (e) {}
     out.push({ cle: p.cle, ok: r.ok, id: j.post_id || j.id, err: j.error?.message });
     if (!r.ok) { const n = parisNow(); await env.DB.prepare("DELETE FROM cache WHERE cle = ?").bind(`fbpub:${isoP(n)}:${p.cle}`).run().catch(() => {}); }
   }
