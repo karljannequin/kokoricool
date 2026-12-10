@@ -855,3 +855,44 @@ export async function robotSireneODS(env, force) {
   if (!err) await cEcrire(env, "sod:etat", { fait: Date.now(), lus, gardes }, 24 * 30);
   return { lus, gardes, err };
 }
+
+// ===== E-mails publiés par la Fédération du Commerce Vendômois (Karl, 10/12/2026 : « il y en a bien plus de visibles ») =====
+// La Fédération publie l'e-mail de ses adhérents sur achetezvendomois.fr (liens mailto) : on les ajoute à la liste de démarchage (jamais affichés sur le site).
+export async function mailsFcv(env) {
+  await schema(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS demarchage (siret TEXT PRIMARY KEY, nom TEXT, genre TEXT, secteur TEXT, commune TEXT, tel TEXT, email TEXT, site TEXT, statut TEXT NOT NULL DEFAULT 'a_inviter', historique TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT NOT NULL DEFAULT (datetime('now')))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS crm (cle TEXT PRIMARY KEY, hist TEXT)").run();
+  const rows = [];
+  for (let p = 1; p <= 15; p++) {
+    let s = "";
+    try { const r = await fetch(`${FCV}commerces.php?page=${p}&categorie=&q=`, { headers: { "user-agent": UA["user-agent"] }, signal: AbortSignal.timeout(12000) }); s = await r.text(); } catch (x) { break; }
+    const lignes = s.split('class="tab-row"').slice(1);
+    for (const b of lignes) {
+      const nom = (b.match(/class="field-name">\s*(?:<a[^>]*>)?([^<]+)/) || [])[1];
+      const mail = ((b.match(/href="mailto:([^"?]+)/i) || [])[1] || "").trim().toLowerCase();
+      if (!nom || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(mail)) continue;
+      rows.push({ nom: jolie(nom), mail, tel: chiffres((b.match(/href="tel:([^"]+)"/) || [])[1]), site: (b.match(/class="field-name">\s*<a href="([^"]+)"/) || [])[1] || "" });
+    }
+    if (lignes.length < 10) break;
+    await attendre(300);
+  }
+  const C = (await env.DB.prepare("SELECT siret, nom, enseigne, fcv_nom, tel, commune FROM commerces WHERE ville = 'vendome' AND COALESCE(masque,0) = 0").all()).results || [];
+  const parNom = new Map(), parTel = new Map();
+  for (const c of C) { for (const n of [c.fcv_nom, c.enseigne, c.nom]) { const k = norm(n); if (k && !parNom.has(k)) parNom.set(k, c); } const t = chiffres(c.tel); if (t.length === 10 && !parTel.has(t)) parTel.set(t, c); }
+  const jour = new Date().toISOString().slice(0, 16).replace("T", " ");
+  let ajoutes = 0, deja = 0; const lot = [];
+  for (const x of rows) {
+    const c = parNom.get(norm(x.nom)) || (x.tel.length === 10 && parTel.get(x.tel)) || null;
+    const cle = c ? c.siret : "fcv:" + slugify(x.nom).slice(0, 60);
+    const ex = await env.DB.prepare("SELECT email FROM demarchage WHERE siret = ?").bind(cle).first();
+    if (ex && ex.email) { deja++; continue; }
+    ajoutes++;
+    lot.push(env.DB.prepare(`INSERT INTO demarchage (siret, nom, genre, commune, tel, email, site, historique) VALUES (?,?,?,?,?,?,?,?)
+      ON CONFLICT(siret) DO UPDATE SET email = COALESCE(demarchage.email, excluded.email), tel = COALESCE(demarchage.tel, excluded.tel), site = COALESCE(demarchage.site, excluded.site), maj = datetime('now')`)
+      .bind(cle, c ? (c.enseigne || c.nom) : x.nom, "commerce", (c && c.commune) || "Vendôme", x.tel || null, x.mail, x.site || null, "E-mail publié par la Fédération du Commerce Vendômois"));
+    lot.push(env.DB.prepare("INSERT INTO crm (cle, hist) VALUES (?, '') ON CONFLICT(cle) DO NOTHING").bind(cle));
+    lot.push(env.DB.prepare("UPDATE crm SET hist = COALESCE(hist,'') || ? WHERE cle = ?").bind(jour + " 🔎 E-mail publié par la Fédération du Commerce : " + x.mail + "\n", cle));
+  }
+  for (let i = 0; i < lot.length; i += 60) await env.DB.batch(lot.slice(i, i + 60));
+  return { lus: rows.length, ajoutes, deja };
+}

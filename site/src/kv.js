@@ -108,6 +108,7 @@ export async function robotsKV(env) {
   try { const z = await robotZone(env); if (!z.deja) r.zone = z; } catch (e) {}
   try { const so = await robotSireneODS(env); if (!so.deja) r.sirene = so; } catch (e) {} // répertoire officiel, une fois par semaine (09/12/2026)
   try { const aq = await importAcquisitor(env); if (!aq.deja) r.acquisitor = aq; } catch (e) {} // une fois par jour (Karl, 09/12/2026)
+  try { if (!(await cLire(env, 'fcvmails:' + new Date().toISOString().slice(0, 10)))) { const { mailsFcv } = await import('./commerces.js'); r.mailsFcv = await mailsFcv(env); await cEcrire(env, 'fcvmails:' + new Date().toISOString().slice(0, 10), 1, 30); } } catch (e) {} // e-mails publiés par la Fédération, une fois par jour
   // L'actu en premier dans le quota IA gratuit (Karl, 05/12/2026 : « à la une il n'y a rien, fouille partout »)
   try { await robotVeille(env, v); } catch (e) {}
   // La rédaction Claude (3 fois par jour) : on publie ce qu'elle a déposé, puis on lui prépare les infos en attente

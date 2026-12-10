@@ -259,11 +259,11 @@ export async function robotMailsSites(env, n = 12) {
   await schema(env);
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS demarchage (siret TEXT PRIMARY KEY, nom TEXT, genre TEXT, secteur TEXT, commune TEXT, tel TEXT, email TEXT, site TEXT, statut TEXT NOT NULL DEFAULT 'a_inviter', historique TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT NOT NULL DEFAULT (datetime('now')))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS mails_sites (siret TEXT PRIMARY KEY, essai TEXT, trouve TEXT)").run();
-  const L = (await env.DB.prepare(`SELECT c.siret, c.nom, c.commune, c.site FROM commerces c
-    WHERE c.site LIKE 'http%' AND COALESCE(c.masque,0) = 0 AND c.ville = 'vendome'
+  const L = (await env.DB.prepare(`SELECT c.siret, c.nom, c.commune, COALESCE(NULLIF(c.site,''), d.site) site FROM commerces c LEFT JOIN demarchage d ON d.siret = c.siret
+    WHERE COALESCE(NULLIF(c.site,''), d.site) LIKE 'http%' AND COALESCE(c.masque,0) = 0 AND c.ville = 'vendome'
       AND c.siret NOT IN (SELECT siret FROM mails_sites WHERE essai > datetime('now','-30 days'))
       AND c.siret NOT IN (SELECT siret FROM demarchage WHERE email LIKE '%@%')
-      AND c.site NOT LIKE '%facebook.%' AND c.site NOT LIKE '%instagram.%' AND c.site NOT LIKE '%pagesjaunes%' AND c.site NOT LIKE '%google.%'
+      AND COALESCE(NULLIF(c.site,''), d.site) NOT LIKE '%facebook.%' AND COALESCE(NULLIF(c.site,''), d.site) NOT LIKE '%instagram.%' AND COALESCE(NULLIF(c.site,''), d.site) NOT LIKE '%pagesjaunes%' AND COALESCE(NULLIF(c.site,''), d.site) NOT LIKE '%google.%'
     ORDER BY (c.commune LIKE 'Vend%me') DESC, c.siret LIMIT ?`).bind(n).all()).results || [];
   let trouves = 0;
   for (const c of L) {
@@ -290,6 +290,6 @@ export async function robotMailsSites(env, n = 12) {
       await env.DB.prepare("UPDATE crm SET hist = COALESCE(hist,'') || ? WHERE cle = ?").bind(new Date().toISOString().slice(0, 16).replace("T", " ") + " 🔎 E-mail trouvé sur son site : " + best + "\n", c.siret).run();
     }
   }
-  const reste = (await env.DB.prepare(`SELECT COUNT(*) n FROM commerces c WHERE c.site LIKE 'http%' AND COALESCE(c.masque,0)=0 AND c.ville='vendome' AND c.siret NOT IN (SELECT siret FROM mails_sites) AND c.siret NOT IN (SELECT siret FROM demarchage WHERE email LIKE '%@%')`).first()).n;
+  const reste = (await env.DB.prepare(`SELECT COUNT(*) n FROM commerces c LEFT JOIN demarchage d ON d.siret = c.siret WHERE COALESCE(NULLIF(c.site,''), d.site) LIKE 'http%' AND COALESCE(c.masque,0)=0 AND c.ville='vendome' AND c.siret NOT IN (SELECT siret FROM mails_sites) AND c.siret NOT IN (SELECT siret FROM demarchage WHERE email LIKE '%@%')`).first()).n;
   return { lus: L.length, trouves, reste };
 }
