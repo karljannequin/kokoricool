@@ -21,7 +21,12 @@ export async function robotNational(env, v, forcer = false) {
     lien: String((m[1].match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "").replace(/\?xtor=.*$/, "").trim()
   })).filter((i) => i.lien && i.titre && !faits.includes(i.lien));
   const pourquoi = [];
-  for (const i of items.slice(0, 3)) {
+  // Karl, 10/12/2026 : rien qui ne concerne pas les Vendômois (autre région) ni de mauvaise nouvelle (hausses, taxes, sanctions…)
+  const HORS = /[iî]le-de-france|paris|francilien|corse|outre-mer|guadeloupe|martinique|guyane|r[ée]union|mayotte|cal[ée]donie|polyn[ée]sie|alsace|moselle|lyon|marseille|m[ée]tropole du grand/i;
+  const MAUVAIS = /augment|hausse|rench[ée]ri|plus cher|taxe|imp[ôo]t|amende|sanction|p[ée]nalit|malus|suppression|supprim|fin d[eu]s? |interdi|fermeture|baisse d[eu]s? (aide|allocation|remboursement)|r[ée]duction d[eu]s? (aide|allocation|remboursement)|d[ée]c[èe]s|fraude|arnaque/i;
+  for (const i of items) { if (HORS.test(i.titre + " " + i.resume) || MAUVAIS.test(i.titre + " " + i.resume)) { faits.push(i.lien); i.saute = 1; } }
+  await cEcrire(env, "sp:faits2", faits.slice(-400), 24 * 365);
+  for (const i of items.filter((x) => !x.saute).slice(0, 3)) {
     let texte = ""; try { texte = await lireArticle(i.lien); } catch (e) {}
     if (texte.length < 300) texte = i.resume;
     const vu = async () => { faits.push(i.lien); await cEcrire(env, "sp:faits2", faits.slice(-400), 24 * 365); };
