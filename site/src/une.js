@@ -59,7 +59,7 @@ export async function rechercheUne(env, q0) {
     const like = "%" + mots.sort((a, b) => b.length - a.length)[0] + "%";
     try { arts = (await env.DB.prepare("SELECT slug, titre, chapo, texte, rubrique, publie_le FROM articles WHERE ville='vendome' AND statut='publie' ORDER BY publie_le DESC LIMIT 1500").all()).results.filter(positif).filter((a) => ok(a.titre + " " + a.chapo + " " + String(a.texte).slice(0, 3000))).slice(0, 30); } catch (e) {}
     try { evs = (await env.DB.prepare("SELECT url, titre, date_debut, date_fin, commune, source, article_id FROM evenements WHERE ville='vendome' AND date_fin >= ? ORDER BY date_debut LIMIT 2000").bind(A).all()).results.filter((e) => ok(e.titre + " " + e.commune)).slice(0, 20); evs = await sansPV(env, evs); } catch (e) {}
-    try { com = (await annuaireRows(env)).filter((r) => ok([r.nomA, r.activite, r.rue].join(" "))).slice(0, 20); } catch (e) {}
+    try { com = (await annuaireRows(env)).filter(inscrit).filter((r) => ok([r.nomA, r.activite, r.rue].join(" "))).slice(0, 20); } catch (e) {}
     try { as = (await env.DB.prepare("SELECT titre, objet, site FROM assos WHERE ville='vendome' AND vis = 1").all()).results.filter((a) => ok(a.titre + " " + a.objet)).slice(0, 20); } catch (e) {}
     void like;
   }
@@ -428,7 +428,7 @@ export async function pageUne(env) {
   const numH = `<details class="pq-c pq-f"><summary><h3><span>☎️</span>Les numéros utiles<em>urgences</em></h3></summary><div class="pq-in">${NUM_UTILES.map(([n, t]) => `<a class="pq-l" href="tel:${n.replace(/\s/g, "")}" style="text-decoration:none"><b>${n}</b><small>${t}</small></a>`).join("")}</div></details>`;
   const pratH = pratHtml(prat, carbH, saH + (await liensPrat(env)), numH) + `<style>${SANTE_CSS}</style>`;
   // Les commerçants avec logo et fiche, filtrables par secteur (Karl, 04/12/2026) ; banques depuis OpenStreetMap
-  let comR = []; try { comR = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" }))); } catch (e) {}
+  let comR = []; try { comR = (await annuaireRows(env)).filter(inscrit); } catch (e) {}
   const coinD = await coinData(env);
   const mkS = (await marchesProchaines(env).catch(() => [])) || [];
   // Bouton bien visible sous la bannière des parkings (Karl, 06/12/2026)
@@ -684,7 +684,7 @@ export const slugC = (n) => String(n).normalize("NFD").replace(/[\u0300-\u036f]/
 const annCommunes = (rows) => { const m = {}; for (const r of rows) { const c = r.commune || "Vendôme"; m[c] = (m[c] || 0) + 1; } return Object.entries(m).sort((a, b) => (b[0] === "Vendôme") - (a[0] === "Vendôme") || a[0].localeCompare(b[0], "fr")); };
 export async function annFragment(env, sp) {
   let prat = {}; try { prat = (await pratData(env)) || {}; } catch (e) {}
-  const rows = await annuaireRows(env, (prat.banque || []).map((b) => ({ nomA: b.nom, osm_type: "bank", rue: b.rue, lat: b.la, lon: b.lo, tel: b.tel, site: b.site, horaires: b.h, activite: "Banques" })));
+  const rows = (await annuaireRows(env)).filter(inscrit);
   const s = sp.get("s");
   if (s) { const r = rows.find((x) => x.siret === s); return r ? { g: "tout", c: r.commune || "Vendôme" } : {}; }
   const g = ["pro", "tout"].includes(sp.get("g")) ? sp.get("g") : "commerce", c = sp.get("c") || "Vendôme";
@@ -989,7 +989,7 @@ export async function postsFacebook(env) {
   const nbA = await assosCompte(env).catch(() => 0), asL = (await assosListe(env, 30).catch(() => [])) || [];
   if (nbA) ajoute("assos", "Tous les 3 jours", "🤝", "Elles font vivre la ville", "Retrouvez les associations de Vendôme", (asL.length > 5 ? Array.from({ length: 5 }, (_, i) => asL[(Math.floor(auj.getTime() / 864e5) * 5 + i) % asL.length]) : asL).map((a) => net(a.titre)),
     `🤝 Sport, culture, solidarité, loisirs… Retrouvez les associations de Vendôme sur Kokoricool Vendôme !\n\nUne envie de bouger, de donner un coup de main ou de rencontrer du monde ? Il y a forcément une asso pour vous. Merci à tous les bénévoles qui font vivre notre ville 💛\n\nVous êtes une association ? Publiez gratuitement vos actus et vos sorties sur Kokoricool Vendôme.`, U + "#assos");
-  let comL = []; try { comL = await annuaireRows(env); } catch (e) {}
+  let comL = []; try { comL = (await annuaireRows(env)).filter(inscrit); } catch (e) {}
   if (comL.length) { const jn0 = Math.floor(auj.getTime() / 864e5), ok0 = comL.filter((r) => r.nomA && r.secteur && !/^Autres/.test(r.secteur)), ex = ok0.length ? Array.from({ length: Math.min(5, ok0.length) }, (_, i) => ok0[(jn0 * 7 + i * Math.floor(ok0.length / 5 || 1)) % ok0.length]) : []; ajoute("commerces", "Tous les 3 jours", "🛍️", "Consommez local !", "Découvrez les commerçants de Vendôme", ex.map((r) => net(r.nomA)),
     `🛍️ Consommez local ! Découvrez la liste des commerçants de Vendôme et alentours sur Kokoricool Vendôme : adresses, horaires, promos du moment.\n\nChaque achat chez un commerçant du coin, c'est notre ville qui garde son cœur qui bat 💛\n\nVous êtes commerçant ? Votre fiche est offerte.`, U + "#commercants"); }
   { const cg = comL.filter((r) => r.gere && r.photo && r.nomA), jn2 = Math.floor(auj.getTime() / 864e5);
@@ -1139,3 +1139,6 @@ async function cdjDuJour(env, cg, auj) {
     return r;
   } catch (e) { return cg[Math.floor(auj.getTime() / 864e5) % cg.length]; }
 }
+
+// Seuls les commerçants qui se sont inscrits eux-mêmes sont affichés au public (Karl, 10/12/2026 : « comme ça on ne froisse personne »). Le back-office garde la liste complète pour le démarchage.
+export const inscrit = (r) => !!r.gere;

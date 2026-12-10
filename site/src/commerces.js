@@ -589,7 +589,7 @@ export const ANN_CSS = `.an-d>summary{list-style:none;cursor:pointer;font:700 13
 .an-bds{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.an-bd{background:#fff4d6;color:#7a4b00;border-radius:99px;padding:3px 8px;font:700 11.5px Figtree,sans-serif}
 .an-s{font-size:12.5px;color:#666;margin:0 0 26px}.an-v{display:none;color:#666}`;
 export async function pageAnnuaire(env, tete, ENTETE, PIED) {
-  const rows = await annuaireRows(env);
+  const rows = (await annuaireRows(env)).filter((r) => !!r.gere);
   const ordre = secteursDe(rows).map(([f, [e, n]]) => [f, n, e]);
   const carte = carteCommerce;
   const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
