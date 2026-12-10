@@ -182,3 +182,52 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){document.
 kpi();filtre();
 </script>`);
 }
+
+// ===== Suivi Brevo (Karl, 10/12/2026 : voir qui ouvre, qui clique) =====
+// Brevo envoie chaque événement des mails de démarchage (tag demarchage-vendome) sur /api/brevo-hook?k=<clé>.
+// La clé est tirée du secret SESSION_SECRET (jamais écrite dans le code).
+export async function cleHook(env) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("brevo-hook|" + (env.SESSION_SECRET || "")));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 24);
+}
+const EVT = {
+  opened: ["👀 A ouvert le mail", 0], unique_opened: ["👀 A ouvert le mail", 0], uniqueOpened: ["👀 A ouvert le mail", 0],
+  click: ["👆 A cliqué sur le lien", 0],
+  hard_bounce: ["⚠️ Adresse invalide (mail non reçu)", 0], hardBounce: ["⚠️ Adresse invalide (mail non reçu)", 0],
+  invalid_email: ["⚠️ Adresse invalide (mail non reçu)", 0], invalid: ["⚠️ Adresse invalide (mail non reçu)", 0],
+  blocked: ["⚠️ Mail bloqué (non reçu)", 0],
+  soft_bounce: ["⚠️ Boîte pleine ou injoignable pour l'instant", 0], softBounce: ["⚠️ Boîte pleine ou injoignable pour l'instant", 0],
+  spam: ["🚫 A classé le mail en indésirable", 1], complaint: ["🚫 A classé le mail en indésirable", 1],
+  unsubscribed: ["S'est désinscrit", 1],
+};
+export async function brevoHook(env, request, url) {
+  const ok = new Response("ok");
+  if (url.searchParams.get("k") !== await cleHook(env)) return new Response("non", { status: 403 });
+  let d; try { d = await request.json(); } catch (e) { return ok; }
+  for (const ev of Array.isArray(d) ? d : [d]) {
+    const tags = [].concat(ev.tags || [], ev.tag || []).map(String);
+    if (!tags.some((t) => t.includes("demarchage-vendome"))) continue;
+    const m = EVT[ev.event]; const email = String(ev.email || "").trim().toLowerCase();
+    if (!m || !email) continue;
+    await schema(env);
+    const rows = (await env.DB.prepare("SELECT cle, hist FROM crm WHERE lower(email) = ?").bind(email).all()).results || [];
+    const j = new Date().toISOString().slice(0, 16).replace("T", " ");
+    for (const r of rows) {
+      // Une ouverture / un clic : noté une fois par jour au plus (Apple Mail ouvre parfois tout seul).
+      if (/ouvert|cliqué/.test(m[0]) && String(r.hist || "").split("\n").some((l) => l.startsWith(j.slice(0, 10)) && l.includes(m[0]))) continue;
+      await env.DB.prepare(`UPDATE crm SET ${m[1] ? "stop = 1, " : ""}maj = datetime('now'), hist = COALESCE(hist,'') || ? WHERE cle = ?`).bind(j + " " + m[0] + "\n", r.cle).run().catch(() => {});
+    }
+  }
+  return ok;
+}
+// Crée le branchement chez Brevo (une seule fois, sans doublon).
+export async function brancherBrevo(env, base) {
+  if (!env.BREVO_API_KEY) return { ok: false, err: "BREVO_API_KEY manquante" };
+  const H = { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" };
+  const urlH = base + "/api/brevo-hook?k=" + await cleHook(env);
+  const l = await (await fetch("https://api.brevo.com/v3/webhooks?type=transactional", { headers: H })).json().catch(() => ({}));
+  const deja = (l.webhooks || []).find((w) => String(w.url || "").startsWith(base + "/api/brevo-hook"));
+  if (deja) return { ok: true, deja: true, id: deja.id, events: deja.events };
+  const r = await fetch("https://api.brevo.com/v3/webhooks", { method: "POST", headers: H, body: JSON.stringify({ url: urlH, description: "Kokoricool Vendôme : suivi du démarchage", type: "transactional", events: ["opened", "uniqueOpened", "click", "hardBounce", "softBounce", "invalid", "blocked", "spam", "unsubscribed"] }) });
+  return { ok: r.ok, status: r.status, rep: await r.text() };
+}
