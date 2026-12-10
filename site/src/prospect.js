@@ -62,7 +62,7 @@ async function donnees(env) {
   const as = assos.map((a) => {
     const cle = "asso:" + a.rna, x = crm.get(cle) || {}, att = attN.get("a|" + N0(a.titre));
     const ok = String(a.rna).startsWith("prop:") || pubAsso.has(N0(a.titre));
-    return { type: "asso", cle, nom: a.titre, sect: familleAsso(a)[0] || "", commune: "Vendôme", rue: "", tel: "", email: x.email || "", site: a.site || "",
+    return { type: "asso", cle, nom: a.titre, sect: familleAsso(a)[0] || "", commune: a.commune || "Vendôme", rue: "", tel: "", email: x.email || "", site: a.site || "",
       etat: etat(x, ok, att), att: att ? att.jeton : "", fiche: "", mail1: x.mail1_le || "", relance: x.relance_le || "", nb: x.nb || 0, note: x.note || "", hist: x.hist || "" };
   });
   return { com, as };
@@ -139,7 +139,7 @@ export async function pageProspect(request, env, url, shell) {
 <h1>${t === "assos" ? "🤝 Les associations" : "🏪 Les commerçants & artisans"}<small>« Envoyer le 1er mail », puis « Relancer ». Les fiches remplies arrivent en « À valider ».</small></h1>
 <div class="pr-t"><a class="${t === "commercants" ? "on" : ""}" href="/admin/gazette?t=commercants">🏪 Commerçants (${com.length})</a><a class="${t === "assos" ? "on" : ""}" href="/admin/gazette?t=assos">🤝 Associations (${as.length})</a></div>
 <div class="pr-k" id="kp"></div>
-<div class="pr-l"><div class="pr-f"><input type="search" id="q" placeholder="Rechercher un nom, un métier, une rue…">${t === "commercants" ? `<select id="fc"><option value="">Toutes les communes</option>${communes.map((c) => `<option${(cSel ? c === cSel : /^vend[oô]me$/i.test(c)) ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select id="ft"><option value="">Commerçants + artisans</option><option value="commerce"${gSel === "commerce" ? " selected" : ""}>Commerçants seulement</option><option value="pro"${gSel === "pro" ? " selected" : ""}>Artisans & pros seulement</option></select>` : ""}<select id="fs"><option value="">${t === "assos" ? "Toutes les familles" : "Tous les métiers"}</option>${secteurs.map((c) => `<option>${esc(c)}</option>`).join("")}</select><label><input type="checkbox" id="fm"> avec e-mail</label>
+<div class="pr-l"><div class="pr-f"><input type="search" id="q" placeholder="Rechercher un nom, un métier, une rue…">${`<select id="fc"><option value="">Toutes les communes</option>${communes.map((c) => `<option${(cSel ? c === cSel : /^vend[oô]me$/i.test(c)) ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>${t === "commercants" ? `<select id="ft"><option value="">Commerçants + artisans</option><option value="commerce"${gSel === "commerce" ? " selected" : ""}>Commerçants seulement</option><option value="pro"${gSel === "pro" ? " selected" : ""}>Artisans & pros seulement</option></select>` : ""}`}<select id="fs"><option value="">${t === "assos" ? "Toutes les familles" : "Tous les métiers"}</option>${secteurs.map((c) => `<option>${esc(c)}</option>`).join("")}</select><label><input type="checkbox" id="fm"> avec e-mail</label>
 <a class="b" href="/admin/gazette?t=${t}&apercu=mail1&type=${t === "assos" ? "asso" : "commerce"}" target="_blank">👁️ Voir le 1er mail</a><a class="b" href="/admin/gazette?t=${t}&apercu=relance&type=${t === "assos" ? "asso" : "commerce"}" target="_blank">👁️ Voir la relance</a></div>
 <div id="li"></div><div class="pr-p" id="pg"></div></div>
 <div class="dr" id="dr" hidden><div><button class="b x" type="button" id="drx" style="position:absolute;right:22px;top:20px">✕</button><div id="drc"></div></div></div>

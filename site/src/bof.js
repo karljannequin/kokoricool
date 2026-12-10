@@ -135,7 +135,7 @@ ${att ? `<div class="alerte">✉️ ${att} proposition${att > 1 ? "s" : ""} de l
 <div class="tuiles">
 <a class="tu" href="/admin/gazette?t=commercants&c=${encodeURIComponent(cSel)}&g=commerce"><span class="e">🏪</span><b>Commerçants</b><span class="n">${nCom}</span><span>à ${esc(cSel || "toutes communes")}${tenC ? ` · ${tenC} page${tenC > 1 ? "s" : ""} remplie${tenC > 1 ? "s" : ""}` : ""}</span></a>
 <a class="tu" href="/admin/gazette?t=commercants&c=${encodeURIComponent(cSel)}&g=pro"><span class="e">🔧</span><b>Artisans & pros</b><span class="n">${nPro}</span><span>à ${esc(cSel || "toutes communes")}</span></a>
-<a class="tu" href="/admin/gazette?t=assos"><span class="e">🤝</span><b>Associations</b><span class="n">${/^vend[oô]me$/i.test(cSel) || !cSel ? assos.length : "—"}</span><span>${/^vend[oô]me$/i.test(cSel) || !cSel ? "associations actives de Vendôme" : "recensées pour Vendôme seulement"}</span></a>
+<a class="tu" href="/admin/gazette?t=assos&c=${encodeURIComponent(cSel)}"><span class="e">🤝</span><b>Associations</b><span class="n">${assos.filter((a) => !cSel || (a.commune || "Vendôme") === cSel).length}</span><span>associations actives à ${esc(cSel || "toutes communes")}</span></a>
 <a class="tu" href="/admin/gazette?t=publier"><span class="e">✍️</span><b>Publier une info</b><span class="n">+</span><span>en ligne tout de suite dans « À la une »</span></a>
 <a class="tu" href="/admin/gazette?t=commercants"><span class="e">✉️</span><b>Démarchage</b><span class="n">${invites}</span><span>invités par mail à remplir leur page</span></a>
 </div>

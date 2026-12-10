@@ -11,24 +11,32 @@ const JO = "https://journal-officiel-datadila.opendatasoft.com/api/explore/v2.1/
 const UA = { "user-agent": "Kokoricool-Gazette/1.0 (kokoricool.fr)" };
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\b(association|asso|amicale|club|les|le|la|l|de|du|des|d|et|vendome|vendomois|vendomoise)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 const jolie = (t) => { t = String(t || "").trim().replace(/\.$/, ""); return t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s'(/-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Du|Des|La|Le|Les|Et|D'|L'|En|Au|Aux|À|Pour|Sur)\b/g, (m) => m.toLowerCase()).replace(/^./, (c) => c.toUpperCase()) : t; };
+const nc = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+async function schema(env) { await env.DB.prepare(DDL).run(); try { await env.DB.prepare("ALTER TABLE assos ADD COLUMN commune TEXT").run(); } catch (x) {} }
+const estVendome = (a) => !a.commune || a.commune === "Vendôme";
 const maj1 = (t) => { t = String(t || "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 async function etapeJo(env, e) {
-  const ou = encodeURIComponent(`commune_actuelle = "Vendôme" or codepostal_actuel = "41100"`);
-  const r = await fetch(`${JO}?where=${ou}&select=numero_rna,titre,objet,typeavis,dateparution,datedeclaration,siteweb,domaine_activite_libelle_categorise,commune_actuelle,geo_point&limit=-1`, { headers: UA, signal: AbortSignal.timeout(25000) });
+  // Vendôme + les communes à 20 km (Karl, 10/12/2026 : « rajoute celles des villes aux alentours »)
+  const cs = [{ nom: "Vendôme", insee: "41269" }, ...(((await cLire(env, "communes20").catch(() => null)) || []).filter((c) => c.nom !== "Vendôme"))];
+  const parNom = new Map(cs.map((c) => [nc(c.nom), c]));
+  const ou = encodeURIComponent(`commune_actuelle in (${cs.map((c) => '"' + c.nom.replace(/"/g, "") + '"').join(",")}) or codepostal_actuel = "41100"`);
+  const r = await fetch(`${JO}?where=${ou}&select=numero_rna,titre,objet,typeavis,dateparution,datedeclaration,siteweb,domaine_activite_libelle_categorise,commune_actuelle,codepostal_actuel,geo_point&limit=-1`, { headers: UA, signal: AbortSignal.timeout(25000) });
   if (!r.ok) { e.err = "JO " + r.status; return; }
   const lignes = await r.json();
   const par = new Map();
   for (const x of lignes) {
-    if (x.commune_actuelle && !/vend[oô]me/i.test(x.commune_actuelle)) continue;
+    const cm = parNom.get(nc(x.commune_actuelle)) || (!x.commune_actuelle && x.codepostal_actuel === "41100" ? cs[0] : null);
+    if (!cm || String(x.codepostal_actuel || "").slice(0, 2) !== String(cm.insee).slice(0, 2)) continue; // homonymes d'autres départements écartés
     const k = x.numero_rna || "t:" + norm(x.titre);
     if (!k || k === "t:") continue;
-    const a = par.get(k) || { rna: k, dissoute: false, creation: "", derniere: "" };
+    const a = par.get(k) || { rna: k, dissoute: false, creation: "", derniere: "", commune: cm.nom };
     if (x.typeavis === "Dissolution") a.dissoute = true;
     if (x.typeavis === "Création") a.creation = x.datedeclaration || x.dateparution;
     if (!a.derniere || x.dateparution > a.derniere) {
       a.derniere = x.dateparution;
       if (x.titre) a.titre = x.titre;
+      a.commune = cm.nom;
       if (x.objet) a.objet = x.objet;
       if (x.geo_point) { a.lat = x.geo_point.lat; a.lon = x.geo_point.lon; }
     }
@@ -40,10 +48,10 @@ async function etapeJo(env, e) {
   }
   const garde = [...par.values()].filter((a) => !a.dissoute && a.titre);
   await env.DB.prepare("DELETE FROM assos WHERE ville = 'vendome'").run();
-  const st = garde.map((a) => env.DB.prepare("INSERT OR REPLACE INTO assos (rna, ville, titre, objet, domaine, sous, site, creation, derniere, lat, lon) VALUES (?, 'vendome', ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(a.rna, jolie(a.titre), a.objet ? maj1(a.objet).slice(0, 600) : null, a.domaine || null, a.sous || null, a.site || null, a.creation || null, a.derniere || null, a.lat ?? null, a.lon ?? null));
+  const st = garde.map((a) => env.DB.prepare("INSERT OR REPLACE INTO assos (rna, ville, titre, objet, domaine, sous, site, creation, derniere, lat, lon, commune) VALUES (?, 'vendome', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(a.rna, jolie(a.titre), a.objet ? maj1(a.objet).slice(0, 600) : null, a.domaine || null, a.sous || null, a.site || null, a.creation || null, a.derniere || null, a.lat ?? null, a.lon ?? null, a.commune || "Vendôme"));
   for (let i = 0; i < st.length; i += 50) await env.DB.batch(st.slice(i, i + 50));
-  e.jo = { declarations: lignes.length, assos: par.size, actives: garde.length, avecSite: garde.filter((a) => a.site).length };
+  e.jo = { communes: cs.length, parCommune: Object.fromEntries(Object.entries(garde.reduce((m, a) => ((m[a.commune] = (m[a.commune] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 15)), declarations: lignes.length, assos: par.size, actives: garde.length, avecSite: garde.filter((a) => a.site).length };
   e.phase = "osm";
 }
 
@@ -57,7 +65,7 @@ async function etapeOsm(env, e) {
   e.phase = "visuels";
   if (!j) { e.errOsm = "osm indisponible"; return; }
   const osm = (j.elements || []).map((x) => ({ nom: x.tags.name, site: x.tags.website || x.tags["contact:website"] || "", logo: x.tags.logo || "", fb: x.tags["contact:facebook"] || "" })).filter((o) => o.site || o.logo);
-  const { results: rows } = await env.DB.prepare("SELECT rna, titre FROM assos WHERE ville = 'vendome'").all();
+  const { results: rows } = await env.DB.prepare("SELECT rna, titre FROM assos WHERE ville = 'vendome' AND (commune IS NULL OR commune = 'Vendôme')").all();
   const st = [];
   for (const o of osm) {
     const no = norm(o.nom);
@@ -82,10 +90,10 @@ async function etapeVisuels(env, e) {
 }
 
 export async function robotAssosVille(env) {
-  await env.DB.prepare(DDL).run();
+  await schema(env);
   let e = (await cLire(env, "assos:etat")) || { phase: "jo" };
-  if (e.phase === "fini" && !e.v2) e = { phase: "jo" };
-  e.v2 = 1;
+  if (!e.v5) e = { phase: "jo" };
+  e.v5 = 1;
   if (e.phase === "fini") { if (Date.now() - Date.parse(e.fini) < 7 * 864e5) return e; e = { phase: "jo" }; }
   if (await cLire(env, "assos:verrou")) return e;
   await cEcrire(env, "assos:verrou", 1, 0.02);
@@ -121,12 +129,12 @@ const urlOk = (u) => (/^https?:\/\//i.test(u || "") ? u : u ? "https://" + u : "
 
 export async function assosListe(env, n = 0) {
   try {
-    await env.DB.prepare(DDL).run();
+    await schema(env);
     const { results } = await env.DB.prepare(`SELECT * FROM assos WHERE ville = 'vendome' AND (derniere >= date('now','-10 years') OR site IS NOT NULL) ORDER BY (logo IS NOT NULL) DESC, (site IS NOT NULL) DESC, derniere DESC${n ? " LIMIT " + n : ""}`).all();
     return results;
   } catch (e) { return []; }
 }
-export async function assosCompte(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM assos WHERE ville = 'vendome' AND (derniere >= date('now','-10 years') OR site IS NOT NULL)").first()).n || 0; } catch (e) { return 0; } }
+export async function assosCompte(env) { try { return (await env.DB.prepare("SELECT COUNT(*) n FROM assos WHERE ville = 'vendome' AND (commune IS NULL OR commune = 'Vendôme') AND (derniere >= date('now','-10 years') OR site IS NOT NULL)").first()).n || 0; } catch (e) { return 0; } }
 
 // Une carte d'asso (gazette et annuaire)
 export const familleAsso = (a) => dom(a);
@@ -152,7 +160,7 @@ export const ASSO_CSS = `.as-d>summary{list-style:none;cursor:pointer;font:700 1
 .as-b em{position:absolute;top:8px;right:8px;background:#fff;border:1px solid #dde1ea;border-radius:99px;padding:2px 8px;font:700 11px Figtree,sans-serif;font-style:normal;color:#5a6378}`;
 
 export async function pageAssos(env, tete, ENTETE, PIED) {
-  const rows = await assosListe(env);
+  const rows = (await assosListe(env)).filter(estVendome);
   const fams = {}; for (const a of rows) { const f = dom(a)[0]; fams[f] = (fams[f] || 0) + 1; }
   const ordre = Object.entries(fams).sort((a, b) => b[1] - a[1]);
   const emoF = (f) => (DOM.find((x) => x[0] === f) || [, "🤝"])[1];
@@ -184,6 +192,12 @@ export async function pageAssosEssai(env, go) {
 // Assos en menus déroulants par famille, sans logo (Karl, 09/12/2026 : « les logos servent à rien et moches », trop de scroll)
 export function assosMenus(rows) {
   if (!rows.length) return "";
+  const pc = {}; for (const a of rows) (pc[a.commune || "Vendôme"] ||= []).push(a);
+  const cs = Object.entries(pc).sort((a, b) => (a[0] === "Vendôme" ? -1 : b[0] === "Vendôme" ? 1 : a[0].localeCompare(b[0], "fr")));
+  if (cs.length < 2) return assosMenus1(rows);
+  return `<label class="ann-cl asm-cl">📍 <select class="ann-c" aria-label="Choisir la commune" onchange="var v=this.value;[].forEach.call(document.querySelectorAll('.asm-b'),function(b){b.hidden=b.dataset.c!==v})">${cs.map(([c, L]) => `<option value="${esc(c)}">${esc(c)} (${L.length})</option>`).join("")}</select></label>${cs.map(([c, L], i) => `<div class="asm-b" data-c="${esc(c)}"${i ? " hidden" : ""}>${assosMenus1(L)}</div>`).join("")}<style>.asm-cl{display:inline-flex;align-items:center;gap:6px;margin:4px 0 12px;font:800 14px Figtree,sans-serif;color:#0b1a3f}.asm-cl .ann-c{border:1.5px solid #0b1a3f;border-radius:99px;padding:8px 14px;font:700 15px Figtree,sans-serif;color:#0b1a3f;background:#fff;max-width:80vw}</style>`;
+}
+function assosMenus1(rows) {
   const g = {}; for (const a of rows) { const [f, e] = dom(a); (g[f] ||= { e, L: [] }).L.push(a); }
   const cats = Object.entries(g).sort((a, b) => (a[0] === "Autres") - (b[0] === "Autres") || b[1].L.length - a[1].L.length);
   const li = (a) => `<details class="pq-l pq-d"><summary><b>${esc(a.titre)}</b><i>▾</i></summary><div class="pq-x">${a.objet ? `<p>${esc(court(a.objet, 300))}</p>` : ""}${a.creation ? `<p>📅 Créée en ${esc(String(a.creation).slice(0, 4))}</p>` : ""}${a.site ? `<p><a href="${esc(urlOk(a.site))}" target="_blank" rel="noopener">🌐 Site internet</a></p>` : ""}</div></details>`;
