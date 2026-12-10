@@ -993,7 +993,7 @@ export async function postsFacebook(env) {
   if (comL.length) { const jn0 = Math.floor(auj.getTime() / 864e5), ok0 = comL.filter((r) => r.nomA && r.secteur && !/^Autres/.test(r.secteur)), ex = ok0.length ? Array.from({ length: Math.min(5, ok0.length) }, (_, i) => ok0[(jn0 * 7 + i * Math.floor(ok0.length / 5 || 1)) % ok0.length]) : []; ajoute("commerces", "Tous les 3 jours", "🛍️", "Consommez local !", "Découvrez les commerçants de Vendôme", ex.map((r) => net(r.nomA)),
     `🛍️ Consommez local ! Découvrez la liste des commerçants de Vendôme et alentours sur Kokoricool Vendôme : adresses, horaires, promos du moment.\n\nChaque achat chez un commerçant du coin, c'est notre ville qui garde son cœur qui bat 💛\n\nVous êtes commerçant ? Votre fiche est offerte.`, U + "#commercants"); }
   { const cg = comL.filter((r) => r.gere && r.photo && r.nomA), jn2 = Math.floor(auj.getTime() / 864e5);
-    if (cg.length) { const r = cg[jn2 % cg.length], phr = String(r.texte || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/)[0] || "", mot = phr.length > 170 ? coupe(phr, 165) : phr;
+    if (cg.length) { const r = await cdjDuJour(env, cg, auj), phr = String(r.texte || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/)[0] || "", mot = phr.length > 170 ? coupe(phr, 165) : phr;
       const adr = [r.rue, r.commune && !/vend[oô]me/i.test(r.commune) ? r.commune : "Vendôme"].filter(Boolean).join(", "), lienC = `${U}/?c=${encodeURIComponent(r.siret)}#commercants`;
       ajoute("cdj", "Chaque jour vers 11 h", "🏪", "Le commerçant du jour", `On passe le bonjour à « ${net(r.nomA)} » !`, [adr, r.horaires || ""].filter(Boolean),
         `🏪 Le commerçant du jour : on passe le bonjour à « ${net(r.nomA)} » !\n\n${mot ? `« ${mot} »\n\n` : ""}📍 ${adr}${r.horaires ? `\n🕐 ${net(r.horaires)}` : ""}${r.tel ? `\n📞 ${telFr(r.tel)}` : ""}\n\nAllez lui faire coucou ! Sa page est sur Kokoricool Vendôme.`, lienC);
@@ -1123,4 +1123,19 @@ export async function articleMeteo(env) {
 async function meteoBloc(env) {
   const m = await meteoJour(env).catch(() => null); if (!m) return `<p><a class="mt-gros" href="${RADAR}" target="_blank" rel="noopener">Voir le radar en temps réel ›</a></p>`;
   return `<div class="mt-art">${meteoCarte(m)}</div><p class="mt-gb"><a href="${RADAR}" target="_blank" rel="noopener">🛰️ Voir le radar en temps réel</a></p><style>.mt-gb{text-align:center;margin:0 0 20px}.mt-gb a{display:inline-block;background:#d7141a;color:#fff!important;text-decoration:none;font:900 17px Figtree,sans-serif;padding:13px 24px;border-radius:99px;box-shadow:0 6px 16px rgba(215,20,26,.3)}</style><style>.mt-art{max-width:460px;margin:16px auto 22px}.mt-art .tc-mt{min-height:380px;box-shadow:0 10px 26px rgba(11,26,63,.18)}.mt-art .mt-e{font-size:72px}</style>`;
+}
+
+// Commerçant du jour : vrai tour de rôle, le moins récemment mis en avant passe (Karl, 10/12/2026 : promesse « au moins une fois par mois »)
+async function cdjDuJour(env, cg, auj) {
+  const j = auj.toISOString().slice(0, 10);
+  try {
+    const d = await env.DB.prepare("SELECT valeur FROM cache WHERE cle = ?").bind("cdj:" + j).first();
+    const deja = d && cg.find((r) => r.siret === d.valeur); if (deja) return deja;
+    const last = {}; const rs = await env.DB.prepare("SELECT cle, valeur FROM cache WHERE cle LIKE 'cdjlast:%'").all();
+    for (const x of rs.results || []) last[x.cle.slice(8)] = x.valeur;
+    const r = [...cg].sort((a, b) => String(last[a.siret] || "").localeCompare(String(last[b.siret] || "")) || String(a.siret).localeCompare(String(b.siret)))[0];
+    await env.DB.batch([env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?, ?, ?)").bind("cdj:" + j, r.siret, Date.now() + 3 * 864e5),
+      env.DB.prepare("INSERT OR REPLACE INTO cache (cle, valeur, expire) VALUES (?, ?, ?)").bind("cdjlast:" + r.siret, j, Date.now() + 400 * 864e5)]);
+    return r;
+  } catch (e) { return cg[Math.floor(auj.getTime() / 864e5) % cg.length]; }
 }
