@@ -72,7 +72,7 @@ async function action(request, env) {
   const j = new Date().toISOString().slice(0, 16).replace("T", " ");
   const maj = async (set, vals, h) => env.DB.prepare(`INSERT INTO crm (cle, hist) VALUES (?, ?) ON CONFLICT(cle) DO NOTHING`).bind(cle, "").run()
     .then(() => env.DB.prepare(`UPDATE crm SET ${set}, maj = datetime('now'), hist = COALESCE(hist,'') || ? WHERE cle = ?`).bind(...vals, h ? j + " " + h + "\n" : "", cle).run());
-  if (d.a === "email") { const m = String(d.email || "").trim().toLowerCase(); if (m && !okMail(m)) return Response.json({ ok: false, err: "Adresse e-mail pas valide" }); await maj("email = ?", [m || null], m ? "E-mail ajouté : " + m : ""); return Response.json({ ok: true }); }
+  if (d.a === "email") { const m = String(d.email || "").trim().toLowerCase(); if (m && !okMail(m)) return Response.json({ ok: false, err: "Adresse e-mail pas valide" }); const av = await env.DB.prepare("SELECT email FROM crm WHERE cle = ?").bind(cle).first().catch(() => null); const ch = !!m && (!av || av.email !== m); await maj("email = ?", [m || null], ch ? "E-mail ajouté : " + m : ""); return Response.json({ ok: true, ch }); }
   if (d.a === "note") { await maj("note = ?", [String(d.note || "").slice(0, 800)], ""); return Response.json({ ok: true }); }
   if (d.a === "refus") { await maj("statut = 'refus'", [], "Marqué « ne veut pas »"); return Response.json({ ok: true }); }
   if (d.a === "reprendre") { await maj("statut = 'a_inviter', stop = 0", [], "Remis dans la liste"); return Response.json({ ok: true }); }
@@ -164,7 +164,7 @@ h+='<div class="bloc"><b style="font:800 15px Figtree">Actions</b><div class="ro
 h+='<div class="bloc"><b style="font:800 15px Figtree">Note</b><textarea id="dno" placeholder="Ex. : rappeler mardi, gérante = Sophie…">'+e(r.note)+'</textarea><div class="row"><button class="b" type="button" id="dnos">Enregistrer la note</button></div></div>';
 h+='<div class="bloc"><b style="font:800 15px Figtree">Suivi</b><div class="hist">'+(e(r.hist.trim())||"Aucune action pour l\\'instant.")+"</div></div>";
 var c=document.getElementById("drc");c.innerHTML=h;c.dataset.i=i;document.getElementById("dr").hidden=false;
-document.getElementById("dems").onclick=function(){var m=v("dem").trim();api({a:"email",cle:r.cle,email:m}).then(function(x){if(!x.ok)return toast(x.err,1);r.email=m.toLowerCase();if(m)r.hist+=new Date().toISOString().slice(0,16).replace("T"," ")+" E-mail ajouté : "+r.email+"\\n";toast("✓ E-mail enregistré");dessine();ouvrir(i)})};
+document.getElementById("dems").onclick=function(){var m=v("dem").trim();api({a:"email",cle:r.cle,email:m}).then(function(x){if(!x.ok)return toast(x.err,1);r.email=m.toLowerCase();if(x.ch)r.hist+=new Date().toISOString().slice(0,16).replace("T"," ")+" E-mail ajouté : "+r.email+"\\n";toast("✓ E-mail enregistré");dessine();ouvrir(i)})};
 document.getElementById("dnos").onclick=function(){var n=v("dno");api({a:"note",cle:r.cle,note:n}).then(function(x){if(!x.ok)return toast(x.err,1);r.note=n;toast("✓ Note enregistrée")})}}
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-k]");if(b&&b.closest("#kp")){K=K===b.dataset.k?"":b.dataset.k;kpi();filtre();return}
 b=ev.target.closest("[data-o]");if(b)return ouvrir(+b.dataset.o);b=ev.target.closest("[data-m]");if(b)return envoyer(+b.dataset.i,b.dataset.m,b);b=ev.target.closest("[data-p]");if(b&&!b.disabled){P=+b.dataset.p;dessine();scrollTo(0,0);return}
