@@ -37,29 +37,34 @@ async function donnees(env) {
   const q = async (s) => { try { return (await env.DB.prepare(s).all()).results; } catch (e) { return []; } };
   const [rows, assos, crmL, dem, props, fiches] = await Promise.all([
     annuaireRows(env).catch(() => []), assosListe(env), q("SELECT * FROM crm"), q("SELECT siret, nom, commune, tel, email FROM demarchage"),
-    q("SELECT jeton, type, statut, titre, ref, email, cree_le FROM propositions WHERE type IN ('revendiquer','commerce','entreprise','asso') AND statut IN ('attente','publie')"),
-    q("SELECT jeton, siret FROM fiches WHERE masque = 0"),
+    q("SELECT jeton, type, statut, titre, ref, email, cree_le, traite_le FROM propositions WHERE type IN ('revendiquer','commerce','entreprise','asso') AND statut IN ('attente','publie')"),
+    q("SELECT jeton, siret, cree_le FROM fiches WHERE masque = 0"),
   ]);
   const crm = new Map(crmL.map((x) => [x.cle, x]));
   const demS = new Map(dem.map((x) => [x.siret, x])), demN = new Map(dem.map((x) => [N0(x.nom) + "|" + N0(x.commune), x]));
-  const fic = new Map(fiches.map((x) => [x.siret, x.jeton]));
+  const fic = new Map(fiches.map((x) => [x.siret, x.jeton])), ficD = new Map(fiches.map((x) => [x.siret, x.cree_le]));
+  const pubS = new Map(), pubN = new Map();
+  // Suivi : inscription et validation ajoutées automatiquement, triées par date
+  const d16 = (t) => String(t || "").slice(0, 16).replace("T", " ");
+  const suivi = (h, ins, val) => { const L = String(h || "").split("\n").filter(Boolean); if (ins) L.push(d16(ins) + " ✅ S'est inscrit (fiche envoyée)"); if (val) L.push(d16(val) + " 🎉 Fiche validée, en ligne sur le guide"); return L.sort().join("\n"); };
   const attS = new Map(), attN = new Map(), pubAsso = new Set();
   for (const p of props) {
     if (p.statut === "attente") { if (p.ref) attS.set(p.ref, p); attN.set((p.type === "asso" ? "a|" : "c|") + N0(p.titre), p); }
-    else if (p.type === "asso") pubAsso.add(N0(p.titre));
+    else { if (p.type === "asso") pubAsso.add(N0(p.titre)); if (p.ref) pubS.set(p.ref, p); pubN.set((p.type === "asso" ? "a|" : "c|") + N0(p.titre), p); }
   }
   const etat = (x, fiche, att) => fiche ? "valide" : att ? "attente" : x.stop ? "stop" : x.statut === "refus" ? "refus" : x.relance_le ? "relance" : x.mail1_le ? "invite" : "neuf";
   const com = rows.map((r) => {
     const nom = r.nomA || r.nom, d = demS.get(r.siret) || demN.get(N0(nom) + "|" + N0(r.commune)) || {}, x = crm.get(r.siret) || {};
     const att = attS.get(r.siret) || attN.get("c|" + N0(nom));
+    const ins = att || pubS.get(r.siret) || pubN.get("c|" + N0(nom));
     return { type: r.genre === "pro" ? "pro" : "commerce", cle: r.siret, nom, sect: r.secteur || "", commune: r.commune || "", rue: r.rue || "", tel: r.tel || d.tel || "", email: x.email || d.email || "", site: r.site || "",
-      etat: etat(x, r.gere, att), att: att ? att.jeton : "", fiche: fic.get(r.siret) || "", mail1: x.mail1_le || "", relance: x.relance_le || "", nb: x.nb || 0, note: x.note || "", hist: x.hist || "" };
+      etat: etat(x, r.gere, att), att: att ? att.jeton : "", fiche: fic.get(r.siret) || "", mail1: x.mail1_le || "", relance: x.relance_le || "", nb: x.nb || 0, note: x.note || "", hist: suivi(x.hist, ins && ins.cree_le, r.gere ? ficD.get(r.siret) || "" : "") };
   });
   const as = assos.map((a) => {
-    const cle = "asso:" + a.rna, x = crm.get(cle) || {}, att = attN.get("a|" + N0(a.titre));
+    const cle = "asso:" + a.rna, x = crm.get(cle) || {}, att = attN.get("a|" + N0(a.titre)); const ins = att || pubN.get("a|" + N0(a.titre));
     const ok = String(a.rna).startsWith("prop:") || pubAsso.has(N0(a.titre));
     return { type: "asso", cle, nom: a.titre, sect: familleAsso(a)[0] || "", commune: a.commune || "Vendôme", rue: "", tel: "", email: x.email || "", site: a.site || "",
-      etat: etat(x, ok, att), att: att ? att.jeton : "", fiche: "", mail1: x.mail1_le || "", relance: x.relance_le || "", nb: x.nb || 0, note: x.note || "", hist: x.hist || "" };
+      etat: etat(x, ok, att), att: att ? att.jeton : "", fiche: "", mail1: x.mail1_le || "", relance: x.relance_le || "", nb: x.nb || 0, note: x.note || "", hist: suivi(x.hist, ins && ins.cree_le, ok && ins && ins.statut === "publie" ? ins.traite_le || "" : "") };
   });
   return { com, as };
 }
