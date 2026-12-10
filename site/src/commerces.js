@@ -896,3 +896,53 @@ export async function mailsFcv(env) {
   for (let i = 0; i < lot.length; i += 60) await env.DB.batch(lot.slice(i, i + 60));
   return { lus: rows.length, ajoutes, deja };
 }
+
+// ===== E-mails et sites inscrits sur OpenStreetMap (Karl, 10/12/2026 : « cherche en d'autres ») =====
+// Commerces et artisans à 21 km dont la fiche OpenStreetMap porte un e-mail (email / contact:email) ou un site : ajoutés à la liste de démarchage (jamais affichés).
+export async function mailsOsm(env) {
+  await schema(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS demarchage (siret TEXT PRIMARY KEY, nom TEXT, genre TEXT, secteur TEXT, commune TEXT, tel TEXT, email TEXT, site TEXT, statut TEXT NOT NULL DEFAULT 'a_inviter', historique TEXT, cree_le TEXT NOT NULL DEFAULT (datetime('now')), maj TEXT NOT NULL DEFAULT (datetime('now')))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS crm (cle TEXT PRIMARY KEY, hist TEXT)").run();
+  const A = "around:21000,47.7929,1.0656";
+  const q = `[out:json][timeout:60];(nwr(${A})[name][email];nwr(${A})[name]["contact:email"];nwr(${A})[name][website][~"^(shop|craft|office)$"~"."];nwr(${A})[name]["contact:website"][~"^(shop|craft|office)$"~"."];nwr(${A})[name][website][amenity~"^(restaurant|cafe|bar|pub|fast_food|ice_cream)$"];);out tags center;`;
+  let j = null;
+  for (const u of ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+    try { const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { ...UA, "content-type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(40000) }); if (!r.ok) continue; j = JSON.parse(await r.text()); break; } catch (x) {}
+  }
+  if (!j) return { erreur: "osm indisponible" };
+  const C = (await env.DB.prepare("SELECT siret, nom, enseigne, lat, lon, commune FROM commerces WHERE ville = 'vendome' AND COALESCE(masque,0) = 0").all()).results || [];
+  const km = (a, b, c, d) => Math.hypot((a - c) * 111.2, (b - d) * 74.6);
+  const jour = new Date().toISOString().slice(0, 16).replace("T", " ");
+  let lus = 0, mails = 0, sites = 0, sans = 0; const lot = [];
+  for (const x of j.elements || []) {
+    const t = x.tags || {}, la = x.lat ?? x.center?.lat, lo = x.lon ?? x.center?.lon;
+    if (/^(townhall|school|place_of_worship|social_facility|community_centre|library|doctors|dentist|clinic|hospital)$/.test(t.amenity || "") || t.healthcare) continue;
+    const mail = String(t.email || t["contact:email"] || "").split(/[;,\s]/)[0].trim().toLowerCase();
+    const site = String(t.website || t["contact:website"] || "").split(";")[0].trim();
+    const okM = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(mail) ? mail : "", okS = /^https?:\/\//.test(site) && !/facebook|instagram|pagesjaunes/.test(site) ? site : "";
+    if (!okM && !okS) continue;
+    lus++;
+    const no = norm(t.name); if (!no) continue;
+    let best = null, bd = 9;
+    for (const c of C) {
+      const ok = [norm(c.enseigne), norm(c.nom)].some((n) => n && (n === no || (n.length > 3 && no.length > 3 && (n.includes(no) || no.includes(n)))));
+      if (!ok) continue;
+      const d = c.lat && c.lon && la ? km(c.lat, c.lon, la, lo) : 0.5;
+      if (d < 0.3 && d < bd) { bd = d; best = c; }
+    }
+    if (!best) { sans++; continue; }
+    const ex = await env.DB.prepare("SELECT email, site FROM demarchage WHERE siret = ?").bind(best.siret).first();
+    const neufM = okM && !(ex && ex.email), neufS = okS && !(ex && ex.site);
+    if (!neufM && !neufS) continue;
+    if (neufM) mails++; else sites++;
+    lot.push(env.DB.prepare(`INSERT INTO demarchage (siret, nom, genre, commune, email, site, historique) VALUES (?,?,?,?,?,?,?)
+      ON CONFLICT(siret) DO UPDATE SET email = COALESCE(demarchage.email, excluded.email), site = COALESCE(demarchage.site, excluded.site), maj = datetime('now')`)
+      .bind(best.siret, best.enseigne || best.nom, "commerce", best.commune || "Vendôme", okM || null, okS || null, okM ? "E-mail inscrit sur OpenStreetMap" : "Site inscrit sur OpenStreetMap"));
+    if (neufM) {
+      lot.push(env.DB.prepare("INSERT INTO crm (cle, hist) VALUES (?, '') ON CONFLICT(cle) DO NOTHING").bind(best.siret));
+      lot.push(env.DB.prepare("UPDATE crm SET hist = COALESCE(hist,'') || ? WHERE cle = ?").bind(jour + " 🔎 E-mail inscrit sur OpenStreetMap : " + okM + "\n", best.siret));
+    }
+  }
+  for (let i = 0; i < lot.length; i += 60) await env.DB.batch(lot.slice(i, i + 60));
+  return { lus, nouveaux_emails: mails, nouveaux_sites: sites, non_rapproches: sans };
+}
