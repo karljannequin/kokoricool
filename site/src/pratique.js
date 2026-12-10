@@ -117,7 +117,7 @@ const PQ_JS = `<script>(function(){function o(){var h=location.hash.slice(1);if(
 export function pratHtml(d, carb, plus = "", avant = "") {
   const cartes = CATS.filter(([k]) => d[k]?.length).map(([k, e, t, n]) => {
     const L = d[k];
-    return `<details class="pq-c pq-f"${k === "parking" ? ' id="garer"' : ""}><summary><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3></summary><div class="pq-in">${L.slice(0, 40).map(ligne).join("")}${k === "parking" ? `<a class="pq-add" href="/vendome/proposer?type=parking">➕ Signaler un parking utile</a>` : ""}</div></details>`;
+    return `<details class="pq-c pq-f"${k === "parking" ? ' id="garer"' : k === "marche" ? ' id="marches"' : ""}><summary><h3><span>${e}</span>${t}<em>${L.length} ${n}</em></h3></summary><div class="pq-in">${L.slice(0, 40).map(ligne).join("")}${k === "parking" ? `<a class="pq-add" href="/vendome/proposer?type=parking">➕ Signaler un parking utile</a>` : ""}</div></details>`;
   }).join("");
   return `
 <div class="pq">${avant}${cartes}${carb ? `<details class="pq-c pq-f" id="plein"><summary><h3><span>⛽</span>Le plein le moins cher<em>prix du jour</em></h3></summary><div class="pq-in">${carb}</div></details>` : ""}${plus}</div>
