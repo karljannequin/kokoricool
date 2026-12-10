@@ -26,7 +26,7 @@ export function leMail(r, quoi, jeton) {
 <div style="background:#fff;padding:18px 24px;border-bottom:3px solid #d7141a"><span style="font:900 26px Arial;color:#0b2a8a;letter-spacing:-1px">Kokori<span style="color:#d7141a">cool</span></span> <span style="display:inline-block;background:#d7141a;color:#fff;font:900 13px Arial;padding:3px 9px;border-radius:6px;transform:rotate(-4deg)">Vendôme</span><div style="color:#0b1a3f;font-size:12px;font-weight:bold;letter-spacing:.12em;margin-top:6px">LE GUIDE POSITIF DE VOTRE VILLE</div></div>
 <div style="padding:24px;font-size:16px;line-height:1.55"><p>Bonjour,</p>${corps}
 <p style="text-align:center;margin:22px 0"><a href="${lienInscr(r)}" style="display:inline-block;background:#d7141a;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px 26px;border-radius:99px">Je m'inscris →</a></p>
-<p>Belle journée,<br><b>L'équipe Kokoricool Vendôme</b></p><p style="margin:18px 0 0;font-size:14px;color:#5b6784">Un guide offert par la boîte de kom Kokoricool.</p></div>
+<p>Belle journée,<br><b>L'équipe Kokoricool Vendôme</b></p><p style="margin:18px 0 0;font-size:14px;color:#5b6784">Un guide offert par <a href="https://kokoricool.fr/?kom=1" style="color:#d7141a;font-weight:bold">la boîte de kom Kokoricool</a>.</p></div>
 <div style="background:#f6f7fb;padding:14px 24px;font-size:12px;color:#5b6784;line-height:1.5">Vous recevez ce message car ${asso ? "votre association" : "votre établissement"} est recensé dans les informations publiques de Vendôme et alentours. <a href="${stop}" style="color:#5b6784">Ne plus recevoir de message</a>.</div></div></div>`;
   return { sujet, html };
 }
