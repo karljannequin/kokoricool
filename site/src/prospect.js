@@ -293,3 +293,77 @@ export async function robotMailsSites(env, n = 12) {
   const reste = (await env.DB.prepare(`SELECT COUNT(*) n FROM commerces c LEFT JOIN demarchage d ON d.siret = c.siret WHERE COALESCE(NULLIF(c.site,''), d.site) LIKE 'http%' AND COALESCE(c.masque,0)=0 AND c.ville='vendome' AND c.siret NOT IN (SELECT siret FROM mails_sites) AND c.siret NOT IN (SELECT siret FROM demarchage WHERE email LIKE '%@%')`).first()).n;
   return { lus: L.length, trouves, reste };
 }
+
+// ===== Encore plus d'e-mails (Karl, 10/12/2026 : « cherche encore ») =====
+const GENM = /@(orange|wanadoo|gmail|laposte|free|sfr|neuf|hotmail|outlook|live|yahoo|mailo|icloud|aol|bbox|numericable)\./;
+const N1 = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\b(sarl|sas|sasu|eurl|sa|snc|ets|etablissements|entreprise)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+const chif = (t) => String(t || "").replace(/\D/g, "").replace(/^33/, "0").slice(-10);
+async function ajouterMail(env, siret, nom, commune, email, site, origine) {
+  const ex = await env.DB.prepare("SELECT email FROM demarchage WHERE siret = ?").bind(siret).first();
+  if (ex && ex.email) return false;
+  await env.DB.prepare(`INSERT INTO demarchage (siret, nom, commune, email, site, historique) VALUES (?,?,?,?,?,?)
+    ON CONFLICT(siret) DO UPDATE SET email = COALESCE(demarchage.email, excluded.email), site = COALESCE(demarchage.site, excluded.site), maj = datetime('now')`).bind(siret, nom, commune, email, site || null, origine).run();
+  await env.DB.prepare("INSERT INTO crm (cle, hist) VALUES (?, '') ON CONFLICT(cle) DO NOTHING").bind(siret).run();
+  await env.DB.prepare("UPDATE crm SET hist = COALESCE(hist,'') || ? WHERE cle = ?").bind(new Date().toISOString().slice(0, 16).replace("T", " ") + " 🔎 " + origine + " : " + email + "\n", siret).run();
+  return true;
+}
+
+// 1) Pages « artisans / commerçants » des mairies qui publient les e-mails : chaque e-mail est rattaché à l'entreprise par son téléphone ou son nom écrits juste avant.
+const PAGES_MAIRIES = [
+  ["Azé", "https://www.aze-41.fr/artisans-entreprises/"], ["Azé", "https://www.aze-41.fr/commercants/"],
+  ["Villiersfaux", "https://villiersfaux.fr/vivre-a-villiersfaux/commerces-et-artisans/"], ["Pezou", "https://pezou.fr/fr/rb/1017122/commercants-artisans-entrepreneurs-2"],
+];
+export async function mailsMairies(env) {
+  await schema(env);
+  let lus = 0, ajoutes = 0, sans = 0;
+  for (const [commune, u] of PAGES_MAIRIES) {
+    const html = await lirePage(u); if (!html) continue;
+    const txt = html.replace(/<[^>]+>/g, " ").replace(/&#0?38;/g, "&").replace(/&#8211;/g, "-").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ");
+    const C = (await env.DB.prepare("SELECT c.siret, c.nom, c.enseigne, c.tel, d.tel dtel FROM commerces c LEFT JOIN demarchage d ON d.siret = c.siret WHERE c.ville = 'vendome' AND c.commune = ? AND COALESCE(c.masque,0) = 0").bind(commune).all()).results || [];
+    for (const m of txt.matchAll(/[a-z0-9][a-z0-9._%+-]{0,60}@[a-z0-9.-]{2,80}\.[a-z]{2,10}/gi)) {
+      const mail = m[0].toLowerCase(); if (MAIL_NON.test(mail) || /mairie|commune|aze-41/.test(mail)) continue;
+      lus++;
+      const avant = txt.slice(Math.max(0, m.index - 260), m.index);
+      const bloc = avant.split(/@[a-z0-9.-]+\.[a-z]{2,10}/i).pop(); // seulement depuis l'e-mail précédent
+      const tels = (bloc.match(/0\d(?:[\s.]?\d\d){4}/g) || []).map(chif);
+      const nb = " " + N1(bloc) + " ";
+      const c = C.find((c) => tels.length && [chif(c.tel), chif(c.dtel)].some((t) => t.length === 10 && tels.includes(t)))
+        || C.find((c) => { const mots = N1(c.enseigne || c.nom).split(" ").filter((w) => w.length >= 4); return mots.length && mots.every((w) => nb.includes(" " + w + " ")); });
+      if (!c) { sans++; continue; }
+      if (await ajouterMail(env, c.siret, c.enseigne || c.nom, commune, mail, null, "E-mail publié par la mairie de " + commune)) ajoutes++;
+    }
+  }
+  return { lus, ajoutes, non_rapproches: sans };
+}
+
+// 2) Deviner le site d'un commerce dont on ne connaît ni site ni e-mail (nom.fr, nom.com, nom-commune.fr…) :
+// le site n'est retenu que s'il cite la commune ET (le téléphone du commerce ou son nom), jamais une page « domaine à vendre ».
+export async function robotDevineSites(env, n = 6) {
+  await schema(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS sites_devines (siret TEXT PRIMARY KEY, essai TEXT, site TEXT)").run();
+  const L = (await env.DB.prepare(`SELECT c.siret, c.nom, c.enseigne, c.commune, COALESCE(NULLIF(c.tel,''), d.tel) tel FROM commerces c LEFT JOIN demarchage d ON d.siret = c.siret
+    WHERE c.ville = 'vendome' AND COALESCE(c.masque,0) = 0 AND COALESCE(NULLIF(c.site,''), d.site) IS NULL AND COALESCE(d.email,'') NOT LIKE '%@%'
+      AND (c.ei = 0 OR COALESCE(c.enseigne,'') <> '') AND c.siret NOT IN (SELECT siret FROM sites_devines)
+    ORDER BY (c.commune LIKE 'Vend%me') DESC, c.siret LIMIT ?`).bind(n).all()).results || [];
+  let trouves = 0, mails = 0;
+  for (const c of L) {
+    const nom = N1(c.enseigne || c.nom), b = nom.replace(/ /g, ""), h = nom.replace(/ /g, "-"), co = N1(c.commune || "vendome").replace(/ /g, "-");
+    let site = "";
+    if (b.length >= 6 && !/^(boulangerie|restaurant|coiffure|pharmacie|garage|boucherie|tabac|fleuriste|pizzeria|plomberie|electricite|maconnerie|menuiserie|peinture)$/.test(b)) {
+      const cand = [...new Set([b + ".fr", h + ".fr", b + ".com", h + "-" + co + ".fr"])].slice(0, 4);
+      for (const d of cand) {
+        const html = await lirePage("https://" + d + "/"); if (!html) continue;
+        const t = N1(html.replace(/<[^>]+>/g, " ")), dig = html.replace(/\D/g, "");
+        if (/domaine (est )?a vendre|this domain|parked|sedo|buy this|nom de domaine.*disponible/.test(t)) continue;
+        const okCom = t.includes(N1(c.commune || "vendome")), okTel = chif(c.tel).length === 10 && dig.includes(chif(c.tel).slice(1)), okNom = t.includes(nom);
+        if (okCom && (okTel || okNom)) { site = "https://" + d + "/"; break; }
+      }
+    }
+    await env.DB.prepare("INSERT OR REPLACE INTO sites_devines (siret, essai, site) VALUES (?, datetime('now'), ?)").bind(c.siret, site || null).run();
+    if (!site) continue;
+    trouves++;
+    await env.DB.prepare(`INSERT INTO demarchage (siret, nom, commune, site, historique) VALUES (?,?,?,?,?) ON CONFLICT(siret) DO UPDATE SET site = COALESCE(demarchage.site, excluded.site), maj = datetime('now')`).bind(c.siret, c.enseigne || c.nom, c.commune, site, "Site retrouvé").run();
+  }
+  const reste = (await env.DB.prepare(`SELECT COUNT(*) n FROM commerces c LEFT JOIN demarchage d ON d.siret = c.siret WHERE c.ville = 'vendome' AND COALESCE(c.masque,0) = 0 AND COALESCE(NULLIF(c.site,''), d.site) IS NULL AND COALESCE(d.email,'') NOT LIKE '%@%' AND (c.ei = 0 OR COALESCE(c.enseigne,'') <> '') AND c.siret NOT IN (SELECT siret FROM sites_devines)`).first()).n;
+  return { essayes: L.length, sites_trouves: trouves, reste };
+}
