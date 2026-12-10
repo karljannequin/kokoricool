@@ -95,8 +95,8 @@ export async function robotsKV(env) {
   if (!(await cLire(env, "kvjour:" + new Date().toISOString().slice(0, 10)))) {
     await cEcrire(env, "kvjour:" + new Date().toISOString().slice(0, 10), 1, 30);
     try { r.bodacc = await robotBodacc(env, v.slug, v.nom_officiel || v.nom); } catch (e) {}
-    try { r.ouvertures = await robotOuvertures(env); } catch (e) {}
-    try { r.ouvZone = await robotOuverturesZone(env); } catch (e) {}
+    // Plus d'articles « Ça ouvre » automatiques (Karl, 10/12/2026) : seul un commerçant / artisan qui nous rejoint a son article
+    try { await env.DB.prepare("UPDATE articles SET statut = 'retire-ouv' WHERE ville = 'vendome' AND statut = 'publie' AND origine IN ('robot:ouvertures','robot:ouvertures-zone')").run(); } catch (e) {}
     try { await robotCarburant(env, v); } catch (e) {}
     try { if (!(await cLire(env, "sante:" + v.slug))) await robotSante(env, v); } catch (e) {}
     try { await robotAssos(env, v); } catch (e) {}
