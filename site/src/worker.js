@@ -243,6 +243,8 @@ export default {
   },
   async fetchSite(request, env, ctx) {
     const url = new URL(request.url);
+    // Une seule adresse pour Google : www.kokoricool.fr -> kokoricool.fr (Karl, 11/12/2026)
+    if (url.hostname === "www.kokoricool.fr") return Response.redirect("https://kokoricool.fr" + url.pathname + url.search, 301);
 
     // Le média est l'accueil ; l'aide à domicile est sur /maison
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) { let r = await routeAdmin(request, env, url, ensureSchema, () => lancerRobots(env, ctx)); if (await estAdmin(request, env)) { r = new Response(r.body, r); r.headers.append("set-cookie", "kk_moi=1; Domain=kokoricool.fr; Path=/; Max-Age=31536000; Secure; SameSite=Lax"); } return r; }
